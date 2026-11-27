@@ -89,7 +89,7 @@ var commands = map[string]command{
 		required: []string{"project-root", "request"}, run: collection,
 	},
 	"inspect": {
-		options:  map[string]int{"project-root": 1, "host": 1, "sdd-spec": 1, "sdd-shared": 1, "user-agent-dir": 1, "available-agents": 1, "names": all, "output": 1},
+		options:  map[string]int{"project-root": 1, "host": 1, "user-agent-dir": 1, "available-agents": 1, "names": all, "output": 1},
 		required: []string{"project-root", "host"}, run: inspectCommand,
 	},
 	"plan": {

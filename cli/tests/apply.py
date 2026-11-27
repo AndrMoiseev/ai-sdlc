@@ -270,6 +270,8 @@ print(json.dumps({"index": names, **{
     if expected.returncode or expected.stderr:
         raise PilotFailure(f"Pinned help catalogue failed: {expected.stderr!r}")
     catalogue = json.loads(expected.stdout)
+    # Only the Python validator loads the sibling skill at runtime.
+    catalogue["operations"]["validate"]["rules"].remove("Critical dependency sdd-shared must be installed alongside sdd-apply.")
     for selector in ("operation", "event"):
         for name, contract in catalogue[selector + "s"].items():
             got = harness.process("Go", "help", {selector: name})["result"]

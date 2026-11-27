@@ -83,51 +83,8 @@ func rolePresets() object {
 	return asObject(asObject(value)["roles"])
 }
 
-func sharedEvidence(explicit, legacy string) (string, string, error) {
-	if explicit != "" && legacy != "" {
-		return "", "", errors.New("Choose sdd_shared or legacy sdd_spec, not both")
-	}
-	if explicit == "" && legacy == "" {
-		binary, err := os.Executable()
-		if err != nil {
-			return "", "", err
-		}
-		explicit = filepath.Join(filepath.Dir(resolve(binary)), "sdd-shared")
-	} else if explicit == "" {
-		explicit = filepath.Join(filepath.Dir(resolve(legacy)), "sdd-shared")
-	}
-	root := resolve(explicit)
-	api, err := readJSON(filepath.Join(root, "api.json"))
-	if err != nil {
-		return "", "", fmt.Errorf("Install matching sdd-shared alongside the consumer or supply sdd_shared: %s", root)
-	}
-	if asObject(api)["api_version"] != json.Number("2") {
-		return "", "", fmt.Errorf("Incompatible sdd-shared API; expected 2: %s", root)
-	}
-	schemas := asObject(asObject(asObject(api)["document_schemas"])["change"])
-	for _, kind := range []string{"state", "review", "decisions"} {
-		if !equal(schemas[kind], []any{2}) {
-			return "", "", fmt.Errorf("sdd-shared does not support change checkpoint formats v2; install the matching SDD bundle: %s", root)
-		}
-	}
-	required := []string{"SKILL.md", "scripts/sdd_shared/__init__.py"}
-	for _, name := range []string{"check", "snapshot", "resolve_agent", "checkpoint"} {
-		required = append(required, "scripts/"+name+".py", "scripts/"+name+".py.lock")
-	}
-	for _, name := range []string{"documents", "paths", "validation", "snapshots", "reviews", "subagents", "checkpoints", "checkpoint_git"} {
-		required = append(required, "scripts/sdd_shared/"+name+".py")
-	}
-	for _, path := range required {
-		if !isFile(filepath.Join(root, path)) {
-			return "", "", fmt.Errorf("Incomplete sdd-shared package: %s", root)
-		}
-	}
-	raw, err := os.ReadFile(filepath.Join(root, "scripts", "sdd_shared", "subagents.py"))
-	if err != nil {
-		return "", "", err
-	}
-	return root, digest(raw), nil
-}
+// Increment when changes to role setup rules invalidate earlier inspections.
+const roleContractVersion = 1
 
 func inspectCommand(args arguments) (object, error) {
 	var available any
@@ -138,19 +95,14 @@ func inspectCommand(args arguments) (object, error) {
 			return nil, err
 		}
 	}
-	return inspectProject(args.value("project-root"), args.value("host"), args.value("sdd-shared"),
-		args.value("sdd-spec"), args.value("user-agent-dir"), available, args.values("names"))
+	return inspectProject(args.value("project-root"), args.value("host"), args.value("user-agent-dir"), available, args.values("names"))
 }
 
-func inspectProject(root, host, shared, legacy, userDirectory string, available any, requested []string) (object, error) {
+func inspectProject(root, host, userDirectory string, available any, requested []string) (object, error) {
 	if host != "codex" && host != "claude-code" {
 		return nil, errors.New("Supported hosts: codex, claude-code")
 	}
 	project, err := projectDirectory(root, "project_root must be a directory")
-	if err != nil {
-		return nil, err
-	}
-	shared, contract, err := sharedEvidence(shared, legacy)
 	if err != nil {
 		return nil, err
 	}
@@ -240,10 +192,10 @@ func inspectProject(root, host, shared, legacy, userDirectory string, available 
 	}
 	result := object{
 		"schema_version": 1, "project_root": project, "host": host,
-		"inputs": object{"project_root": project, "host": host, "sdd_shared": shared,
+		"inputs": object{"project_root": project, "host": host,
 			"user_agent_dir": userDirectory, "available_agents": available, "names": names},
 		"roles": roleRows, "agents": agents,
-		"evidence": object{"settings": settings, "agents": evidence, "contract": contract, "defaults": digest(defaultRoles)},
+		"evidence": object{"settings": settings, "agents": evidence, "role_contract_version": roleContractVersion, "defaults": digest(defaultRoles)},
 	}
 	result["snapshot"] = identity(result)
 	return result, nil

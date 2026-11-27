@@ -227,7 +227,6 @@
         ]
       },
       "rules": [
-        "Critical dependency sdd-shared must be installed alongside sdd-apply.",
         "work_kind=null discovers both roots; ambiguous identity returns explicit candidates."
       ]
     }
