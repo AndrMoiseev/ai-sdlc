@@ -181,7 +181,8 @@ foreach ($name in $settings.Keys) {
 
 ### Работа над этим репозиторием
 
-Корневой [apm.yml](apm.yml) подключает оба пакета по локальным путям.
+Корневой [apm.yml](apm.yml) подключает пакеты по локальным путям и отдельно
+добавляет [sdd-cli-release](skills/sdd-cli-release/README.md) для выпуска CLI этого репозитория.
 Установка рассчитана на Codex и Claude Code: полные копии скиллов попадают
 в `.agents/skills/` и `.claude/skills/` соответственно.
 
