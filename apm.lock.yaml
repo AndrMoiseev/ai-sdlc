@@ -22,6 +22,33 @@ dependencies:
   source: local
   local_path: ./packages/aisdlc-skills
   content_hash: sha256:7848854f824bce18ea20e4c65a6cb37b2a0347b825a3c0a9bb129ae3f7b51516
+- repo_url: _local/sdd-cli-release
+  name: sdd-cli-release
+  version: unknown
+  package_type: claude_skill
+  deployed_files:
+  - .agents/skills/sdd-cli-release
+  - .agents/skills/sdd-cli-release/README.md
+  - .agents/skills/sdd-cli-release/SKILL.md
+  - .agents/skills/sdd-cli-release/evals/evals.json
+  - .agents/skills/sdd-cli-release/references/github.md
+  - .claude/skills/sdd-cli-release
+  - .claude/skills/sdd-cli-release/README.md
+  - .claude/skills/sdd-cli-release/SKILL.md
+  - .claude/skills/sdd-cli-release/evals/evals.json
+  - .claude/skills/sdd-cli-release/references/github.md
+  deployed_file_hashes:
+    .agents/skills/sdd-cli-release/README.md: sha256:8cea08e94d2a94e9f0ac90bfe0168384b04769c6b5a80632cbe60a038acd22f5
+    .agents/skills/sdd-cli-release/SKILL.md: sha256:d16abda09fb96751f3e76ebbfbb12c4c70a6abe2e4a7222e11d57a4b1c56824c
+    .agents/skills/sdd-cli-release/evals/evals.json: sha256:68d0f4e51f2178370ed83734eadee479c9820e7d07183cfebe02f8409588cd9c
+    .agents/skills/sdd-cli-release/references/github.md: sha256:070677440cb74b4be2ea3abf6415f1c55bf2508e6ab4fa70a039f4b33733aced
+    .claude/skills/sdd-cli-release/README.md: sha256:8cea08e94d2a94e9f0ac90bfe0168384b04769c6b5a80632cbe60a038acd22f5
+    .claude/skills/sdd-cli-release/SKILL.md: sha256:d16abda09fb96751f3e76ebbfbb12c4c70a6abe2e4a7222e11d57a4b1c56824c
+    .claude/skills/sdd-cli-release/evals/evals.json: sha256:68d0f4e51f2178370ed83734eadee479c9820e7d07183cfebe02f8409588cd9c
+    .claude/skills/sdd-cli-release/references/github.md: sha256:070677440cb74b4be2ea3abf6415f1c55bf2508e6ab4fa70a039f4b33733aced
+  source: local
+  local_path: ./skills/sdd-cli-release
+  content_hash: sha256:21f1a933cdca975afbfce582a12f145523875cd73b7f3f5bc3b8503da991d227
 - repo_url: _local/common-dependencies
   name: common-dependencies
   version: 0.1.0
@@ -32329,6 +32356,51 @@ deployments:
   content_hash: sha256:3d6771b85f3ce5dac23dcb4509e13ed55b2ef67631fd4b97b427bae4044725a1
 - kind: project-relative
   target: claude
+  value: .claude/skills/sdd-cli-release
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/sdd-cli-release/README.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: sha256:8cea08e94d2a94e9f0ac90bfe0168384b04769c6b5a80632cbe60a038acd22f5
+- kind: project-relative
+  target: claude
+  value: .claude/skills/sdd-cli-release/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: sha256:d16abda09fb96751f3e76ebbfbb12c4c70a6abe2e4a7222e11d57a4b1c56824c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/sdd-cli-release/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: sha256:68d0f4e51f2178370ed83734eadee479c9820e7d07183cfebe02f8409588cd9c
+- kind: project-relative
+  target: claude
+  value: .claude/skills/sdd-cli-release/references/github.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: sha256:070677440cb74b4be2ea3abf6415f1c55bf2508e6ab4fa70a039f4b33733aced
+- kind: project-relative
+  target: claude
   value: .claude/skills/sdd-code-design
   runtime: null
   scope: project
@@ -55223,6 +55295,51 @@ deployments:
   - local:skills/sdd-architect
   active_owner: local:skills/sdd-architect
   content_hash: sha256:3d6771b85f3ce5dac23dcb4509e13ed55b2ef67631fd4b97b427bae4044725a1
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-cli-release
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: null
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-cli-release/README.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: sha256:8cea08e94d2a94e9f0ac90bfe0168384b04769c6b5a80632cbe60a038acd22f5
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-cli-release/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: sha256:d16abda09fb96751f3e76ebbfbb12c4c70a6abe2e4a7222e11d57a4b1c56824c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-cli-release/evals/evals.json
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: sha256:68d0f4e51f2178370ed83734eadee479c9820e7d07183cfebe02f8409588cd9c
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-cli-release/references/github.md
+  runtime: null
+  scope: project
+  owners:
+  - ./skills/sdd-cli-release
+  active_owner: ./skills/sdd-cli-release
+  content_hash: sha256:070677440cb74b4be2ea3abf6415f1c55bf2508e6ab4fa70a039f4b33733aced
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-code-design

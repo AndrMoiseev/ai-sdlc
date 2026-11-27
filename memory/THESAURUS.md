@@ -49,6 +49,7 @@ baseline проверок. Совпадение имён само по себе 
 
 ## Index
 
+- **Релиз SDD CLI** `SddCliRelease` kind:entity
 - **Статус проекта** `ProjectStatus` kind:value
 - **Интегральные показатели** `QualityIndicators` kind:value
 - **Токены кода** `CodeTokens` kind:value
@@ -205,6 +206,11 @@ baseline проверок. Совпадение имён само по себе 
 - **Изменения на единицу объёма кода** `ChangesPerCode` kind:value
 
 ## Terms
+
+### Релиз SDD CLI
+
+- **Definition**: Выпуск командной утилиты SDD для конкретного коммита. Тег `sdd-vX.Y.Z` связывает его с исходниками, а GitHub Release содержит утверждённые Release Notes, архивы для установки и контрольные суммы.
+- **Source**: [Сборка и публикация CLI](../cli/README.md).
 
 ### Плагин измерений
 
