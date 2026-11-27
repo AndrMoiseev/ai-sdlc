@@ -8,6 +8,7 @@ serves only mise and Node. The Python baseline runs without monkeypatches.
 import argparse
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -35,6 +36,12 @@ def dump(path, value):
 
 def load(path):
     return json.loads(path.read_bytes())
+
+
+def verify_identity(document, key):
+    body = {name: value for name, value in document.items() if name != key}
+    raw = json.dumps(body, ensure_ascii=False, sort_keys=True).encode()
+    require(hashlib.sha256(raw).hexdigest() == document[key], f"incorrect {key}")
 
 
 @contextmanager
@@ -351,13 +358,25 @@ class Comparison:
     def inspect_args(self, host):
         users = self.transport / "user definitions"
         users.mkdir(exist_ok=True)
-        return ("inspect", "--project-root", self.project, "--host", host, "--user-agent-dir", users,
-                "--sdd-shared", self.baseline.parent / "sdd-shared")
+        return ("inspect", "--project-root", self.project, "--host", host, "--user-agent-dir", users)
+
+    def compare_inspection_fields(self, inspection):
+        # Check each implementation's contract evidence before comparing the common fields.
+        verify_identity(inspection, "snapshot")
+        del inspection["snapshot"]
+        evidence = inspection["evidence"]
+        if self.label == "Python":
+            shared = self.baseline.parent / "sdd-shared"
+            require(inspection["inputs"].pop("sdd_shared") == str(shared), "wrong Python contract path")
+            require(evidence.pop("contract") == file_digest(shared / "scripts/sdd_shared/subagents.py"),
+                    "wrong Python contract digest")
+        else:
+            version = evidence.pop("role_contract_version")
+            require(type(version) is int and version == 1, "unexpected CLI role contract version")
 
     def inspect(self):
         codex = self.inspect_args("codex")
         without = self.success(*codex)
-        require(self.success(*codex[:-2]) == without, "adjacent shared package must supply the same inspection evidence")
         agents = codex[6]
         (agents / "custom.toml").write_bytes(b'name = "custom"\ndescription = "Personal"\ndeveloper_instructions = "Work"\n'
                                              b'model = "gpt-6-luna"\nmodel_reasoning_effort = "low"\n')
@@ -384,6 +403,9 @@ class Comparison:
                 with_settings["agents"]["custom"]["scope"] == "native" and
                 without_settings["agents"]["sdd-executor"]["scope"] == "native",
                 "Claude catalog, nested definitions or native scope differs")
+        require(receipt["summary"].pop("snapshot") == configured["snapshot"], "wrong summary snapshot")
+        for inspection in (without, configured, with_settings, without_settings):
+            self.compare_inspection_fields(inspection)
         return [without, configured, receipt["summary"], rejected, with_settings, without_settings]
 
     def plan_apply(self):
@@ -423,6 +445,12 @@ class Comparison:
         request_path = self.transport / "decisions.json"
         dump(request_path, request)
         plan_args = ("plan", "--request", request_path)
+        if self.label == "Go":
+            stale = load(inspect)
+            stale["evidence"]["role_contract_version"] += 1
+            dump(request_path, {"inspection": stale, "roles": request["roles"], "agents": request["agents"]})
+            self.failure("Role setup contract changed", *plan_args)
+            dump(request_path, request)
         original = inspect.read_bytes()
         inspect.write_bytes(original + b"\n")
         stale_file = self.failure("Inspection file changed", *plan_args)
@@ -481,6 +509,11 @@ class Comparison:
                 and refreshed["agents"]["sdd-executor"]["model"] is None
                 and refreshed["agents"]["sdd-executor"]["effort"] is None,
                 "role inspection did not reflect written settings or the lock survived")
+        verify_identity(plan, "plan_id")
+        require(receipt["summary"].pop("plan_id") == applied.pop("plan_id") == plan.pop("plan_id"),
+                "plan identity differs across receipts")
+        self.compare_inspection_fields(plan["request"]["inspection"])
+        self.compare_inspection_fields(refreshed)
         return [plan, receipt["summary"], stale_file, stale_settings, rejected, foreign, stale_apply, partial,
                 applied, refreshed, snapshot(self.project, self.deadline)]
 
@@ -509,16 +542,13 @@ def main():
         baseline = prepare_baseline(repository, workspace, deadline,
                                     skills=("sdd-spec", "sdd-shared", "sdd-setup", "sdd-architect")).parent / "sdd-setup"
         binary = build_cli(repository, workspace, deadline)
-        # Put the two consumers alongside the same versioned sdd-shared payload.
-        bundled = baseline.parent / binary.name
-        shutil.copy2(binary, bundled)
         fake = workspace / ("fixture.exe" if os.name == "nt" else "fixture")
         built = run(["go", "build", "-mod=readonly", "-o", str(fake), "./tests/setupfixture"], repository / "cli", deadline)
         require(built.returncode == 0, f"cannot build native process fixture: {built.stderr!r}")
         uv = shutil.which("uv")
         require(uv is not None, "uv was not found on PATH")
         commands = (("Python", [uv, "run", "--quiet", "--python", str(args.python), "--locked", "--script",
-                                 str(baseline / "scripts" / "setup.py")]), ("Go", [str(bundled), "setup"]))
+                                 str(baseline / "scripts" / "setup.py")]), ("Go", [str(binary), "setup"]))
         suite = Comparison(workspace, baseline, commands, fake, deadline)
         suite.help()
         for chosen, scenario in (

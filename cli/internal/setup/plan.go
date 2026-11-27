@@ -122,8 +122,11 @@ func makePlan(request object) (object, error) {
 	if inputs == nil {
 		return nil, errors.New("Provide the inspect result")
 	}
-	current, err := inspectProject(asString(inputs["project_root"]), asString(inputs["host"]), asString(inputs["sdd_shared"]),
-		"", asString(inputs["user_agent_dir"]), inputs["available_agents"], stringsIn(inputs["names"]))
+	if !equal(asObject(previous["evidence"])["role_contract_version"], roleContractVersion) {
+		return nil, errors.New("Role setup contract changed; inspect again and reconcile choices")
+	}
+	current, err := inspectProject(asString(inputs["project_root"]), asString(inputs["host"]),
+		asString(inputs["user_agent_dir"]), inputs["available_agents"], stringsIn(inputs["names"]))
 	if err != nil {
 		return nil, err
 	}
