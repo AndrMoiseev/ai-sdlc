@@ -13,7 +13,7 @@ description: >
 
 # SDD Skill Conductor
 
-Run every `uv` and `sdd` command through `mise exec --` from the project root. Before first use, check `mise which <tool>` and report a missing tool if resolution fails.
+Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
 
 Full lifecycle management for agent skills: **draft → test → review → improve → repeat**.
 

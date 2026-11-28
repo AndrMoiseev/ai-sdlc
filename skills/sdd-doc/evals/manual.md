@@ -5,6 +5,7 @@
 Скопируй папку `sdd-doc` целиком в
 `<проект>/.agents/skills/sdd-doc`, включая `agents/openai.yaml`:
 в нём `policy.allow_implicit_invocation: false` отключает автоматический выбор.
+Размести рядом `sdd-shared` того же релиза и подготовь проектную среду через `$sdd-setup`.
 Открой проект в Codex и новый чат. Если скилл не появился в списке, перезапусти
 Codex. Явный вызов — `$sdd-doc` вместе с задачей.
 Основание настройки: [документация Codex](https://developers.openai.com/codex/skills).

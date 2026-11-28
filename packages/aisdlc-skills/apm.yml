@@ -4,4 +4,6 @@ description: Authoring, evaluating, and maintaining agent skills.
 dependencies:
   apm:
     - path: ../common-dependencies
+    - path: ../../skills/sdd-shared
+    - path: ../../skills/sdd-setup
     - path: ../../skills/sdd-skill-conductor
