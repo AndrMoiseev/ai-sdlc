@@ -8,8 +8,7 @@ keeping user decisions with the workflow that requested them.
 investigates refactoring opportunities;
 [sdd-spec](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-spec/README.md)
 prepares the plan; [sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-apply/README.md)
-implements it, and [sdd-sync](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-sync/README.md)
-promotes completed requirements. Shared contracts define what each result means.
+implements it. Shared contracts define what each result means.
 The architect synthesizes findings, compares solutions and authors assigned
 materials. Explorer gathers assigned source facts or runs exact assigned checks.
 Each workflow chooses the documents, checks, role sequence and context policy;

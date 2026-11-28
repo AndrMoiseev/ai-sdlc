@@ -1,6 +1,6 @@
-# Скриптовый интерфейс
+# Команды SDD CLI
 
-Запускай `uv run --locked --script "<skill-root>/scripts/setup.py" <command>`.
+Запускай `sdd setup <command>`.
 Ответ: `{"ok":true,"result":...}` либо `{"ok":false,"code":"sdd_setup","message":...}`
 с ненулевым exit code. JSON читается как UTF-8, включая BOM.
 
@@ -14,7 +14,7 @@
 ## progress
 
 После подготовки mise и uv прочитай прогресс проектных шагов. Все команды ниже — аргументы
-служебного `setup.py` из условий запуска.
+`sdd setup` из условий запуска.
 
 ```text
 progress --project-root "<проект>"
@@ -26,12 +26,11 @@ progress --project-root "<проект>" --applicable ktlint detekt --failed ktl
 
 Состояние проекта — массив ID в `.sdd/settings.json → setup.completed_steps`.
 Отсутствующий массив означает пустой список. Чтение не создаёт файлов. Сброс
-нескольких ID выполняется одной записью. Скрипт перечитывает настройки под
+нескольких ID выполняется одной записью. CLI перечитывает настройки под
 общей блокировкой setup и атомарно заменяет файл, сохраняя остальные поля.
 Ошибка JSON или формата требует исправления исходных данных.
 
-`--applicable` задаёт применимые шаги текущего вызова. Порядок задаёт каталог
-`STEPS` в скрипте, результат содержит `completed_steps`, `pending_steps`,
+`--applicable` задаёт применимые шаги текущего вызова. Порядок задаёт каталог шагов CLI, результат содержит `completed_steps`, `pending_steps`,
 `next_step` и `stop`. До выяснения стека указывай только известные шаги;
 после подготовки общих инструментов вычисли применимость следующих. Для сообщения
 о следующем шаге после узкого запроса можно прочитать прогресс полного маршрута.
@@ -40,7 +39,7 @@ progress --project-root "<проект>" --applicable ktlint detekt --failed ktl
 
 `--complete` подтверждает уже проверенный результат. Для ktlint и detekt передай
 фактический код каждой выполненной проектной команды через повторяемый
-`--check-exit-code`. При ненулевом коде скрипт возвращает `failed_step`, останавливает
+`--check-exit-code`. При ненулевом коде CLI возвращает `failed_step`, останавливает
 маршрут и оставляет список завершённых без записи. Проверь также охват исходников
 и фактическое участие правил. При пропущенной или подавленной проверке используй
 `--failed`. Передай `--project-changed`,
@@ -69,7 +68,7 @@ jvm-step archunit --project-root "<проект>" --observation missing "<гра
 ## audit — проверка требований к проекту
 
 ```text
-uv run --locked --script "<skill-root>/scripts/setup.py" audit --project-root "<project>" --jvm temurin-21 --no-ktlint --no-detekt --output "<workspace>/audit.json"
+sdd setup audit --project-root "<project>" --jvm temurin-21 --no-ktlint --no-detekt --output "<workspace>/audit.json"
 ```
 
 Команда проверяет требования из [аудита проекта](project-audit.md) в текущей
@@ -94,7 +93,7 @@ uv run --locked --script "<skill-root>/scripts/setup.py" audit --project-root "<
 При готовом общем наборе и `--jvm` аудит также возвращает обязательное требование `gradle`.
 `evidence.wrapper` и `evidence.mise` показывают каждый способ отдельно.
 Достаточно одного со статусом `configured`. Если способы дают разные версии,
-смотри версии в этих записях. Для известной версии скрипт запрашивает текущий
+смотри версии в этих записях. Для известной версии CLI запрашивает текущий
 стабильный выпуск Gradle (таймаут 5 секунд). Более новая стабильная версия
 появляется в `suggested_version` соответствующей записи. Ошибка запроса
 фиксируется в `release_error`; обновление остаётся выбором пользователя.
@@ -104,15 +103,15 @@ uv run --locked --script "<skill-root>/scripts/setup.py" audit --project-root "<
 `use_command` для новой установки, активной версией, статусом и свидетельством.
 При недоступной mise команды получают статус `unverified`. Пока общий набор
 неполон, `compliant` равен `false`, а JVM-проверки отложены. Подготовку до первого
-запуска скрипта выполняй по [правилам аудита](project-audit.md).
+запуска CLI выполняй по [правилам аудита](project-audit.md).
 
-При `--jvm` и готовом общем наборе скрипт также включает обязательные требования
+При `--jvm` и готовом общем наборе CLI также включает обязательные требования
 `junit`, `jacoco` и `archunit`. Для JaCoCo в `audit` и `jvm-step jacoco`
 повтори `--jacoco-module <модуль>` для каждого JVM-модуля из модели сборки.
 Передай `--jacoco <модуль> <satisfied|failed|unverified> "<свидетельство>"` по
 результатам [сверки классов и тестовых задач со сводным XML](jacoco.md).
 Используй уникальный путь с именем сборки для совпадающих путей подпроектов.
-Скрипт сверяет наблюдения с переданным перечнем. Пустой перечень или модуль без
+CLI сверяет наблюдения с переданным перечнем. Пустой перечень или модуль без
 наблюдения оставляет проверку неподтверждённой. Ошибка любого модуля даёт `failed`.
 
 Для зависимостей передай наблюдения из [проверки JUnit и ArchUnit](jvm-test-dependencies.md):
@@ -123,7 +122,7 @@ uv run --locked --script "<skill-root>/scripts/setup.py" audit --project-root "<
   При ошибке переноса или потере тестов передай `failed` с причиной.
 - `--archunit <версия> "<координаты, модуль и источник>"` для фактически
   разрешённой проектной тестовой зависимости. Для нескольких объявлений повтори
-  аргумент. Скрипт сравнит каждую версию с последним стабильным релизом Maven Central.
+  аргумент. CLI сравнит каждую версию с последним стабильным релизом Maven Central.
 - Для проверенного отсутствия используй `missing`, для недостаточных данных —
   `unverified`. Пропущенное наблюдение по требованию оставляет его неподтверждённым.
   Вне JVM оба требования пропускаются.
@@ -134,7 +133,7 @@ uv run --locked --script "<skill-root>/scripts/setup.py" audit --project-root "<
 или `--no-detekt`. В примере выше проект на Java без Kotlin. Отсутствие обязательной
 интеграции фиксируй как `failed`. Пример работающей интеграции:
 `--ktlint :api satisfied "CI этой ревизии выполнил :api:ktlintCheck"`.
-Скрипт учитывает переданные наблюдения как обязательные требования. Область
+CLI учитывает переданные наблюдения как обязательные требования. Область
 определяет агент по сборке и CI. До проверки используй `unverified` с причиной,
 при ошибке запуска, конфликте настроек или провале штатной проверки — `failed`.
 Передавай `satisfied` только для успешной проверки исходников данной области
@@ -149,7 +148,7 @@ uv run --locked --script "<skill-root>/scripts/setup.py" audit --project-root "<
 ## typespec — проверка после настройки mise
 
 ```text
-uv run --locked --script "<skill-root>/scripts/setup.py" typespec --project-root "<project>" --package-dir "api" --output "<workspace>/typespec.json"
+sdd setup typespec --project-root "<project>" --package-dir "api" --output "<workspace>/typespec.json"
 ```
 
 По умолчанию проверяется корень проекта. Команда находит Node.js через
@@ -166,7 +165,7 @@ uv run --locked --script "<skill-root>/scripts/setup.py" typespec --project-root
 содержащий `default-detekt-config.yml`. Допустим и сам файл умолчаний.
 
 ```text
-uv run --locked --script "<skill-root>/scripts/setup.py" detekt --project-root "<проект>" --version 1.23.8 --defaults "<detekt-core.jar>" --config config/detekt/detekt.yml --output "<workspace>/detekt.json"
+sdd setup detekt --project-root "<проект>" --version 1.23.8 --defaults "<detekt-core.jar>" --config config/detekt/detekt.yml --output "<workspace>/detekt.json"
 ```
 
 Повтори `--config` в порядке передачи файлов задаче detekt: последнее объявление
@@ -187,17 +186,16 @@ uv run --locked --script "<skill-root>/scripts/setup.py" detekt --project-root "
 ## inspect — чтение настроек ролей
 
 ```text
-uv run --locked --script "<skill-root>/scripts/setup.py" inspect --project-root "<project>" --host codex --output "<workspace>/inspection.json"
+sdd setup inspect --project-root "<project>" --host codex --output "<workspace>/inspection.json"
 ```
 
 Для Claude Code укажи `--host claude-code --available-agents <catalog.json>`.
-Дополнительные параметры: `--sdd-shared <shared-root>` (прежний `--sdd-spec`
-выбирает соседний sdd-shared), `--user-agent-dir <path>`, `--names <name> <name>`
+Дополнительные параметры: `--user-agent-dir <path>`, `--names <name> <name>`
 для имён вне настроек/пресетов.
 
 Сводка содержит все `roles` (`present`, `current`, `default`, `profile_default`),
 `agents` (модель, effort, область, путь), корень, среду и `snapshot`.
-Полный файл также хранит `inputs` и `evidence`; их переносит скрипт.
+Полный файл также хранит `inputs` и `evidence`; их переносит CLI.
 Ошибки конфигурации и дубликаты имён требуют исправления; пустой каталог допустим.
 
 ## plan — подготовка записи
@@ -232,7 +230,7 @@ request) и `inspection_sha256` из inspect. Добавь `roles` с решен
 чтение и согласуй изменившиеся значения, сохранив остальные ответы.
 
 ```text
-uv run --locked --script "<skill-root>/scripts/setup.py" plan --request "<workspace>/request.json" --output "<workspace>/plan.json"
+sdd setup plan --request "<workspace>/request.json" --output "<workspace>/plan.json"
 ```
 
 Сводка показывает `selected_roles`, `selected_agents` с моделью/effort,
@@ -247,10 +245,10 @@ uv run --locked --script "<skill-root>/scripts/setup.py" plan --request "<worksp
 точный diff показан, новых несогласованных изменений нет.
 
 ```text
-uv run --locked --script "<skill-root>/scripts/setup.py" apply --plan "<workspace>/plan.json"
+sdd setup apply --plan "<workspace>/plan.json"
 ```
 
-Скрипт пересчитывает план, проверяет пути/исходное содержимое и блокирует
+CLI пересчитывает план, проверяет пути/исходное содержимое и блокирует
 параллельный setup через `.sdd/.setup.lock`. Определения записываются перед
 settings; файлы заменяются атомарно, хэши проверяются. При обычной ошибке записи
 сделанные изменения откатываются, если их не изменил другой процесс.
@@ -263,7 +261,7 @@ settings; файлы заменяются атомарно, хэши прове�
 
 `changed` перечисляет записанные пути; пустой список означает отсутствие записей.
 Повтори inspect после apply. Версия settings фиксирована: 1. Неизвестные верхние
-поля сохраняются; неизвестные поля subagents отклоняет контракт `sdd-shared`.
+поля сохраняются; неизвестные поля subagents отклоняет CLI.
 
 ## Настроить сбор для архитектурного аудита
 

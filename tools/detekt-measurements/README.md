@@ -69,19 +69,18 @@ and output semantics; host version changes can still affect measured values.
 
 ## Validation
 
-The mandatory sequential suite is `skills/sdd-architect/scripts/test.py`. Set:
+The host integration tests require both detekt distributions. Set:
 
 - `ARCHITECT_TEST_JAVA`: absolute Java launcher path.
 - `ARCHITECT_TEST_DETEKT1_JAR`, `ARCHITECT_TEST_DETEKT2_JAR`: existing baseline CLI distributions.
 
 ```text
-uv run --python "<python>" --locked --script "<repo>/skills/sdd-architect/scripts/test.py"
+uv run --python "<python>" --locked --script "<repo>/tools/detekt-measurements/test_plugin.py"
 ```
 
-It validates plugin packaging, selection boundaries, both actual host APIs,
+It validates both actual host APIs,
 suppressed and zero-complexity functions, nested functions, Unicode/CRLF positions,
-and new context parameters. Other
-metric and audit contracts run in the same suite. Keep fixtures and logs external.
+and new context parameters. Keep fixtures and logs external.
 The entire sequential run, including setup/build when performed together, must
 finish within the repository's 120-second limit. Agent behavior evaluations
 require separate user authorization.

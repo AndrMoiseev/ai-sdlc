@@ -6,32 +6,24 @@ incomplete or incompatible packages before operating on project data.
 This is an internal contract of aisdlc-core, not a per-skill dependency declaration.
 Install and update the entire bundle; its skill folders use the shared sibling.
 
-The public commands are `scripts/check.py`, `scripts/checkpoint.py` and
-`scripts/resolve_agent.py`. Run them with `uv run --locked --script` and absolute
-paths; `--help` lists their arguments. Check accepts `--project-root`,
-`--change` and `--stage documents|plan`. Resolve accepts the role, host and observed
-parent model described in [subagent selection](subagents.md).
-
-| Interface | Contract |
-|---|---|
-| `check.py` | JSON document, discussion, review and approval diagnostics; exits 0 for valid structure, 1 for structural errors, 2 for an unperformed check |
-| `checkpoint.py` | inspect/initialize/accept/create; Git checkpoint observation and guarded writes; JSON schema v2 |
-| `snapshot.py` | Migration diagnostic directing callers to checkpoint inspect; no normative byte manifest |
-| `resolve_agent.py` | `{ok, result}` or error JSON; resolves selection without launching or writing settings |
-| `sdd_shared.module(name)` | Imports one public domain module, leaving unrelated dependencies unloaded |
-| `subagents` | `ROLES`, `settings`, `resolve`, `validate_selection`, `launch_identity`, strict JSON reads |
-| `explorer` | `validate_assignment`, `check_capabilities`; bounded research/check assignments and observed host capabilities |
-| `check_runner` | `valid_command`, `run_command(command, cwd, timeout)`; exact argument arrays, process-tree timeout handling and complete stdout/stderr |
-| `check_summary` | `report_specs`, `junit_counts`, `check_summary`, `aggregate`; machine summaries without execution-state ownership |
-| `documents` | Document parsing, record IDs, `InputError` and `ValidationError` |
-| `paths` | Contained document paths, change roots and verification locations |
-| `validation`, `reviews`, `checkpoints` | Structural validation, commit review/approval diagnostics and accepted Git checkpoints |
+Use `sdd check` for document diagnostics, `sdd checkpoint inspect|initialize|accept|create` for Git checkpoints, `sdd resolve-agent` for role selection and `sdd explorer validate --request FILE` for saved assignments and capability observations. Run each command with absolute paths. See [runtime setup](runtime-setup.md) and the [assignment contract](explorer.md).
 
 The normative data formats are [document formats](document-format.md) and
 [settings](subagents.md). `schemas/settings.schema.json` describes settings v1;
-the Python reader additionally rejects duplicate keys and whitespace-only agent
-names. Cross-record and filesystem constraints are checked by the Python modules.
+the settings reader also rejects duplicate keys and whitespace-only names. Document checks enforce cross-record and filesystem constraints.
 Execution events and state remain owned by sdd-apply.
+
+## Python library API
+
+Python consumers and package tests can use `sdd_shared.module(name)` to import a single domain module. The package exposes the following contracts.
+
+| Module | Public operations |
+|---|---|
+| `subagents` | Role catalogue, settings, selection, launch identity and strict JSON reads |
+| `explorer` | Assignment shape and observed host capabilities |
+| `check_runner`, `check_summary` | Exact command execution, timeouts, captured output, structured reports, JUnit counts and aggregate summaries |
+| `documents`, `paths` | Parsing, record IDs, contained paths, work roots and verification locations |
+| `validation`, `reviews`, `checkpoints` | Document validation, review and approval diagnostics, and accepted Git checkpoints |
 
 ## Check evidence and summaries
 
@@ -103,12 +95,6 @@ reviewed OID as legacy evidence outside the active v2 report set.
 Apply execution basis uses plan_commit and document_paths instead of the normative
 basis.manifest. Its persisted format requires explicit migration; independent
 candidate, check registry and transfer integrity checks retain their own hashes.
-The old sdd_spec locator can still locate its sibling sdd-shared; it does not permit
-loading API v1. Refresh obsolete setup dependency evidence after the upgrade.
-
-The small `scripts/shared.py` bootstrap is shipped in each consumer because a
-missing dependency cannot locate itself. Its copies must stay identical. It performs
-discovery and API checks only; domain rules stay here.
 
 ## Refactoring document model
 
@@ -126,16 +112,14 @@ it requires `sdd/refactoring/<change_id>` and no specs. The return shape preserv
 errors/warnings and plan tasks/progress. These are structural facts, not evidence
 of whole-work completion or runtime retirement of transitional checks.
 
-Consumers call `shared.locate(..., work_kind="refactoring")` or
-`shared.load(root, module, work_kind="refactoring")` before dependent operations.
-An incompatible package fails before dependent operations. Install the matching whole bundle. The full model is in the
+Select the work kind explicitly using the CLI. The full model is in the
 [refactoring format](document-format-refactoring.md) and its linked JSON schema.
 `paths.change_root(project_root, change_id, work_kind="change")` resolves either
 allowed root with containment checks, including existing linked parents.
 `paths.list_work(project_root, change_id=None)` returns explicit kind, ID, root
 and `has_plan` for both roots without selecting a first match.
 
-Check accepts `--work-kind change|refactoring`, defaulting to change. The compatible sdd-spec wrapper forwards the same option. Review and approval checks bind kind and ID; equal commits do not transfer authority between identities.
+Check accepts `--work-kind change|refactoring`, defaulting to change. Review and approval checks bind kind and ID; equal commits do not transfer authority between identities.
 
 `reviews.review_status(project_root, work_root, stage, work_kind="change")`
 checks that the selected root and document identities agree. State, decisions and review v2 require explicit work_kind and change_id for both kinds. Questions and summary retain their v1 schemas.
@@ -149,9 +133,7 @@ pending tasks and local criteria; read verifies the selected execution root.
 
 ## Git checkpoint operations
 
-Run `uv run --python "<python>" --locked --script "<shared-root>/scripts/checkpoint.py"`
-with `inspect|initialize|accept|create --project-root "<repo>" --work-kind change|refactoring --change <id>`.
-Resolve Python and external runtime storage by [runtime setup](runtime-setup.md).
+Run `sdd checkpoint <operation> --project-root "<repo>" --work-kind change|refactoring --change <id>` with operation `inspect`, `initialize`, `accept` or `create`.
 
 The ref is `refs/sdd/checkpoints/<work_kind>/<change-id>/<worktree-key>`.
 The key is SHA-256 of the canonical absolute worktree Git directory (realpath,

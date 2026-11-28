@@ -1,17 +1,17 @@
-# Resolve the analysis policy through the script
+# Resolve the analysis policy through `sdd architect metrics policy`
 
 Before using a threshold, weight, budget, formula parameter or command limit, obtain
-the effective policy through `metrics.py policy`. Use its output in assignments and
+the effective policy through `sdd architect metrics policy`. Use its output in assignments and
 decisions. Project policy files remain read-only throughout this workflow; do not infer
 effective values by reading defaults, copying a documentation example or merging
-project overrides by hand. `collect` and `rank` use the same Python resolver.
+project overrides by hand. `collect` and `rank` use the same policy resolver.
 
 Follow [runtime](runtime.md#execution-environment) before executing these commands:
 
 ```text
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" policy --repository "<project-root>" --get signals.shape.parameter_list_minimum
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" policy --repository "<project-root>" --output "<report-dir>/resolved-policy.json"
+sdd architect metrics policy --repository "<project-root>" --get signals.shape.parameter_list_minimum
+sdd architect metrics policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
+sdd architect metrics policy --repository "<project-root>" --output "<report-dir>/resolved-policy.json"
 ```
 
 Use `--get` with a numeric leaf for a decision that needs one value. Use project
@@ -30,7 +30,7 @@ Add `--get` to save just the selected group. `--defaults` selects bundled values
 | `<report-dir>/collection.json`, field `analysis_policy` | Complete resolved values used by this audit |
 
 Both input files have the same nested object structure. A project can supply a
-full document or only the leaves it changes. The script merges objects recursively;
+full document or only the leaves it changes. The CLI merges objects recursively;
 a supplied leaf replaces its default. An absent project file uses defaults. A
 present malformed file, unknown key, invalid type, non-finite number or invalid
 range fails explicitly. Numeric strings, booleans and null are not numbers here.
@@ -87,7 +87,7 @@ minimum remains a measurement and does not seed a candidate group.
 
 Unsupported or ambiguous declarations retain an unknown count and a collection gap;
 they do not satisfy a numeric threshold. Obtain a supported complete declaration
-if resolving the gap can change the diagnosis. The script never substitutes the
+if resolving the gap can change the diagnosis. The CLI never substitutes the
 detector's threshold or guesses by splitting the message on every comma.
 
 ## Interpretation
@@ -96,5 +96,5 @@ Configuration changes selection policy, not the strength of the resulting claim.
 Keep the [measurement limits](measurements.md), [family caps](candidate-groups.md)
 and [grounded effect categories](decision-output.md) when using overrides. Diagnostic
 weights, investigation points and recommendation effect points remain separate.
-In a card, explain the actual policy returned by the script and any sensitivity to
+In a card, explain the actual policy returned by the CLI and any sensitivity to
 it. An overridden CRAP formula or history population also changes comparability.

@@ -15,7 +15,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-PACKAGES = ("sdd-apply", "sdd-shared", "sdd-spec", "sdd-setup", "sdd-sync", "sdd-doc",
+PACKAGES = ("sdd-apply", "sdd-shared", "sdd-spec", "sdd-setup", "sdd-doc",
             "sdd-skill-conductor", "humanizer-ru", "archify")
 VARIANTS = ("with_skill", "old_skill", "no_guidance")
 ROLES = ("executor", "reviewer")

@@ -21,11 +21,9 @@ questions to the affected contracts, mechanisms and consumers.
 
 Before comparing values, compare tool versions, configurations, source sets,
 variants, exclusions, history windows, mapping, graph node normalization and row
-populations. Obtain each collection's [analysis policy](analysis-policy.md) through
-the script and compare its measurement parameters and selection thresholds.
+populations. Obtain each collection's [analysis policy](analysis-policy.md) through `sdd architect metrics policy` and compare its measurement parameters and selection thresholds.
 Use separate series when definitions differ; calculate current
-values under the needed definition if that resolves the question. Never subtract incomparable values to claim improvement. The scripts do
-not automate a semantic comparison between configurations.
+values under the needed definition if that resolves the question. Never subtract incomparable values to claim improvement. Use the recorded configurations to interpret differences.
 
 After implementation of a selected recommendation, link the original card,
 diagnosis, keyed measurements and the effect criteria in section 6 to the observed

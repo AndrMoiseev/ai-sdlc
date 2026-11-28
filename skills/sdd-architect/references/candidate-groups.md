@@ -1,7 +1,6 @@
 # Preliminary candidate groups and investigation queue
 
-`collect` prepares these selections after measurements and signal filters, through
-[candidate_groups.py](../scripts/candidate_groups.py). The calculation is pure:
+`collect` prepares these selections after measurements and signal filters, using the resolved collection policy. The calculation is pure:
 it reads normalized rows and declared package ownership, with no additional tools,
 source copies or source-version checks. Equal inputs and parameters produce equal
 groups and ordering regardless of input iteration order.
@@ -24,7 +23,7 @@ suitability and ordinal weights. It is addressed by
 These IDs address retained records only; they are not durable source identities.
 
 `investigation.candidate_group_limit` in the [analysis policy](analysis-policy.md)
-sets the automatic budget. Obtain its actual value through `metrics.py policy`.
+sets the automatic budget. Obtain its actual value through `sdd architect metrics policy`.
 The resolved value is retained in `collection.json.analysis_policy`. It limits
 automatic selection, not the number of groups retained or an architect's justified
 adjustment. Fewer available groups need no artificial additions to fill the budget.

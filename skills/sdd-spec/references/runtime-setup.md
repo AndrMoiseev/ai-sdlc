@@ -2,20 +2,15 @@
 
 Определи абсолютные `<skill-root>` (каталог скилла), `<repo>` (корень проверяемого
 проекта) и безопасный `<id>`. Проверь комплектность flows,
-references, templates, scripts, соседних script lock-файлов и метаданных хоста, доступ
+references, templates и метаданных хоста, доступ
 к источникам и запись в выбранный корень `sdd/changes/` или `sdd/refactoring/`. Существующее изменение сохраняй.
 
-## Автономные скрипты uv
-
-Установи полный `sdd-shared` рядом с этим скиллом и прочитай
-[общие условия запуска](../../sdd-shared/references/runtime-setup.md).
-Парсер, проверки, Git-чекпойнты и resolver принадлежат API v2 общего пакета;
-команды ниже сохраняют прежний интерфейс. Обновляй комплект скиллов вместе.
+Прочитай [общие условия запуска CLI](../../sdd-shared/references/runtime-setup.md).
 
 ## Команды
 
 Детерминированные проверки документов выполняет explorer по
-[контракту поручения](explorer.md). Команды check.py ниже предназначены для его
+[контракту поручения](explorer.md). Команды `sdd check` ниже предназначены для его
 checks-пакета; основной агент сохраняет запрос и принимает машинный результат.
 Перед запуском проверь возможность записи внешних артефактов и выполнения
 точных команд. Недоступность explorer означает невыполненную проверку.
@@ -23,21 +18,18 @@ checks-пакета; основной агент сохраняет запрос
 Запускай из любой директории, подставляя абсолютные пути в кавычках:
 
 ```text
-uv run --locked --script "<skill-root>/scripts/check.py" --project-root "<repo>" --change <id> --stage documents
-uv run --locked --script "<skill-root>/scripts/check.py" --project-root "<repo>" --change <id> --stage plan
-uv run --locked --script "<skill-root>/scripts/test.py" -q
-uv run --locked --script "<skill-root>/scripts/resolve_agent.py" --project-root "<repo>" --role sdd-spec.reviewer --host codex --parent-model "<observed-model>"
-uv run --locked --script "<skill-root>/scripts/simplicity.py" --model "<selected-or-observed-model>"
+sdd check --project-root "<repo>" --change <id> --stage documents
+sdd check --project-root "<repo>" --change <id> --stage plan
+sdd resolve-agent --project-root "<repo>" --role sdd-spec.reviewer --host codex --parent-model "<observed-model>"
+sdd simplicity --model "<selected-or-observed-model>"
 ```
 
-Зависимости команд объявлены в самих скриптах и устанавливаются при запуске;
-pytest нужен тестовому runner. simplicity только читает поставляемые инструкции:
-[правила подготовки](simplicity-instructions.md). Модель неизвестна — опусти `--model`.
+Для `sdd simplicity` см. [правила подготовки](simplicity-instructions.md). Модель неизвестна — опусти `--model`.
 
-Check только читает проект; JSON идёт в stdout. Для Git-входа и завершения перехода используй inspect/initialize/accept/create по [общему API](../../sdd-shared/references/api.md). Вход выбирает операцию по [новой или существующей работе](entry.md). Записи выполняет основной агент; snapshot сообщает о миграции и не создаёт нормативный манифест.
+Check только читает проект; JSON идёт в stdout. Для Git-входа и завершения перехода используй inspect/initialize/accept/create по [общему API](../../sdd-shared/references/api.md). Вход выбирает операцию по [новой или существующей работе](entry.md). Записи выполняет основной агент.
 Check разделяет errors/warnings, checkpoint_status, discussion_status, review_status и approval_status:
 exit 0 — структура корректна, 1 — структурные ошибки, 2 — проверка
-не выполнена. Ошибка запуска uv также означает, что проверка не выполнена.
+не выполнена. Ошибка запуска CLI также означает, что проверка не выполнена.
 Exit 0 не разрешает переход. Documents не требует tasks;
 plan добавляет покрытие AC, граф и проверки задач.
 

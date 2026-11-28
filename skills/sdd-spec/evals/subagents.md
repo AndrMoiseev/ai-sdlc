@@ -6,30 +6,21 @@ transcripts and reports outside the executor's fixture. Do not change user-wide 
 definitions, copy credentials, or disable sandbox/approval controls. Model runs use
 the selected host's existing authentication and consume its normal quota.
 
-## Deterministic tests (no model calls)
+## Deterministic checks
 
-```text
-uv run --locked --script "<sdd-spec-root>/scripts/test.py" -q -k subagents
-uv run --locked --script "<sdd-apply-root>/scripts/test.py" tests/test_subagents.py -q
-```
-
-These tests cover both hosts' selection logic with synthetic catalogs/attestations.
-The shared suite includes `sdd-spec.architect` profile selection and observed-catalog
-selection; setup checks its inherited model/effort preset. Authoring and continuation
-cases are listed separately in [architect scenarios](architect.md).
-They do not demonstrate Claude Code or Codex launch behavior. The Claude cases can
-run without Claude Code installed. Native Claude evaluations below remain separate.
+The repository's CLI spec suite exercises role selection for both hosts. The
+[architect scenarios](architect.md) cover authoring and continuation.
 
 ## Prepare a host fixture
 
 ```text
-uv run --locked --script "<sdd-spec-root>/scripts/prepare_subagent_eval.py" --host claude-code --output-dir "<new-external-directory>"
+uv run --python "<python>" --locked --script "<sdd-spec-root>/evals/prepare_subagent_eval.py" --host claude-code --output-dir "<new-external-directory>"
 ```
 
 Use `--host codex` for the Codex profile test. The command creates one project with
 an agent definition, role mapping and host prompt, plus an evidence template outside
 that project. It does not start any model or alter host settings. The generated
-`prompt.txt` contains the absolute reference/resolver paths; prepare it again after
+`prompt.txt` contains the absolute reference path and uses `sdd resolve-agent` from PATH; prepare it again after
 moving the installed skill. Keep its model version and the parent model in results.
 
 Start the chosen host in the generated `project` directory with its existing login.

@@ -1,6 +1,6 @@
 # Runtime and storage
 
-Use `uv` and a system Python 3.11+ for the skill scripts. Fresh measurements use the
+Run `sdd` from PATH in the execution environment. Fresh measurements use the
 configured [project collection command](collection.md#project-collection-command).
 
 ## Report storage
@@ -27,7 +27,7 @@ After the complete full audit succeeds, the final `status` command alone replace
 | Audit configuration and collection plan | `collection-input.json`, `collection-plan.md` |
 | One retained copy of each raw input and tool logs | `raw/`, `logs/` |
 | Collection parameters, output links and outcomes; no value tables | `collection.json` |
-| Effective numerical policy | `collection.json.analysis_policy`, read through `metrics.py policy --collection` |
+| Effective numerical policy | `collection.json.analysis_policy`, read through `sdd architect metrics policy --collection` |
 | Calculated project/module aggregates, awaiting final publication | `metrics/quality-indicators.json` |
 | One metric at one granularity | `metrics/<metric>/<granularity>.jsonl` |
 | Keyed sorting and threshold selections | `selections/rankings.jsonl`, `selections/signals.jsonl` |
@@ -75,25 +75,16 @@ an output. Current inputs are described by scope and paths, without content hash
 
 ## Execution environment
 
-Keep environments, caches, disposable fixtures and temporary build workspaces
-outside the consuming project and skill collections. Preserve inherited
-`UV_CACHE_DIR` and `UV_TOOL_DIR`. If absent, resolve the OS temporary directory
-through its API and set absolute `uv-runtime/cache` and `uv-runtime/tools` paths
-for the process. Create them and check `uv cache dir` plus actual create/write/read/list
-access. Reapply these variables and `PYTHONDONTWRITEBYTECODE=1` in new shells.
-
-Find Python once: `uv python find --system --no-managed-python ">=3.11"`.
-Use its absolute path in every run. Entry points have PEP 723 metadata and adjacent
-lockfiles; the consuming project needs no Python environment or dependencies.
+Keep temporary inputs and workspaces outside the project and skill collections. Verify `sdd architect metrics policy --help` and pass absolute paths.
 
 ```text
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" policy --repository "<project-root>" --get investigation.candidate_group_limit
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" configure --repository "<project-root>" --input "<external-temporary-dir>/collection-candidate.json" --output "<report-dir>/collection-input.json"
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" collect --repository "<project-root>" --config "<report-dir>/collection-input.json" --output "<report-dir>"
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" evidence --repository "<project-root>" --collection "<report-dir>/collection.json" --group group-0001 --output "<report-dir>/diagnoses/group-0001/evidence-1.json"
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" rank --repository "<project-root>" --collection "<report-dir>/collection.json" --recommendations "<report-dir>/cards.json" --output "<report-dir>/ranked-1.json" --markdown "<report-dir>/ranked-1.md"
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" status --repository "<project-root>" --collection "<report-dir>/collection.json"
+sdd architect metrics policy --repository "<project-root>" --get investigation.candidate_group_limit
+sdd architect metrics configure --repository "<project-root>" --input "<external-temporary-dir>/collection-candidate.json" --output "<report-dir>/collection-input.json"
+sdd architect metrics collect --repository "<project-root>" --config "<report-dir>/collection-input.json" --output "<report-dir>"
+sdd architect metrics evidence --repository "<project-root>" --collection "<report-dir>/collection.json" --group group-0001 --output "<report-dir>/diagnoses/group-0001/evidence-1.json"
+sdd architect metrics policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
+sdd architect metrics rank --repository "<project-root>" --collection "<report-dir>/collection.json" --recommendations "<report-dir>/cards.json" --output "<report-dir>/ranked-1.json" --markdown "<report-dir>/ranked-1.md"
+sdd architect metrics status --repository "<project-root>" --collection "<report-dir>/collection.json"
 ```
 
 `configure` reads candidate JSON from `--input` or stdin and validates before
@@ -116,8 +107,6 @@ add `--focused` to `collect`; that collection cannot publish project status.
 
 Register resolved commands, cwd, paths, expected outputs and limits in
 `collection-plan.md` before assigning checks. Execute only the exact assigned set.
-Python scripts use the standard library. Keep `--locked`; update Python lockfiles
-only for an intentional dependency change.
 
 The collector launches the project's configured argument array directly in the project
 root. Its runtime policy bounds the command. Treat per-report commands only as
@@ -133,13 +122,12 @@ timeouts stop their process trees. Report command text is never executed implici
 The orchestrator runs this helper directly; it does not dispatch state maintenance
 to a worker. These commands are the exclusive agent interface to saved `state.json`:
 read through `read`, prepare the changed document, and persist through `write`.
-Use `check` for material consistency. Use the same system Python and uv environment
-as the metric commands:
+Use `check` for material consistency. Run from the same environment as the metric commands:
 
 ```text
-uv run --python "<python>" --locked --script "<skill>/scripts/audit_state.py" read --report-dir "<report-dir>"
-uv run --python "<python>" --locked --script "<skill>/scripts/audit_state.py" check --report-dir "<report-dir>"
-uv run --python "<python>" --locked --script "<skill>/scripts/audit_state.py" write --report-dir "<report-dir>" --input "<external-temporary-dir>/state-input.json"
+sdd architect audit-state read --report-dir "<report-dir>"
+sdd architect audit-state check --report-dir "<report-dir>"
+sdd architect audit-state write --report-dir "<report-dir>" --input "<external-temporary-dir>/state-input.json"
 ```
 
 `write` also accepts the whole JSON document on stdin when `--input` is omitted.
@@ -158,16 +146,6 @@ Run `check` before dependent work and obtain fresh host observations on resumpti
 
 ## Developer validation
 
-Run `scripts/test.py` with the same uv invocation. Set absolute external paths:
-`ARCHITECT_TEST_JAVA` to JDK 17+, `ARCHITECT_TEST_DETEKT1_JAR` and
-`ARCHITECT_TEST_DETEKT2_JAR` to the two baseline CLI `all.jar` distributions. The mandatory JVM scenarios verify both SPI/PSI APIs and
-new context parameters. Project task selection is covered through the command adapter.
-Version boundaries and formula/rule combinations run in memory.
-Plugin sources and the reproducible build command live in the repository's
-`tools/detekt-measurements/`; rebuild both bundled JARs after changing those sources.
-The publication scenario
-checks real status files in an external temporary directory. The full
-sequential deterministic suite has a 120-second wall-clock budget including setup
-and launch. Stop its process tree and work if the limit is exceeded. Keep test logs
-and fixtures outside the project and package. Behavior scenarios require separate
-explicit consent under project instructions.
+The repository's `scripts/tests/sdd/check_packages.py sdd-architect` checks packaged
+resources and detekt service descriptors. The host ABI tests and reproducible build
+are maintained in `tools/detekt-measurements/`.

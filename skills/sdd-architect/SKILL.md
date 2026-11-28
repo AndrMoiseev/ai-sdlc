@@ -25,7 +25,7 @@ work; creating or splitting Gradle projects is outside this method.
 ## Audit configuration, storage and tech debt plan
 
 Before using numerical settings, read [analysis policy](references/analysis-policy.md)
-and obtain actual values only through `metrics.py policy`. The script resolves bundled
+and obtain actual values only through `sdd architect metrics policy`. The CLI resolves bundled
 defaults and `.sdd/architect/analysis-policy.json` with one schema. During an audit,
 use its saved collection policy; thresholds, weights and budgets are not prescribed
 numerically in these instructions.
@@ -39,7 +39,7 @@ analysis and reassessment.
 For every route, the orchestrator saves researched audit configuration in
 `<report-dir>/collection-input.json` through
 [audit configuration](references/collection.md#prepare-audit-configuration).
-Explorer proposes it; `metrics.py configure` validates and saves it. All configuration
+Explorer proposes it; `sdd architect metrics configure` validates and saves it. All configuration
 paths are project-relative; the project root is a runtime argument.
 Each new audit researches current conditions; earlier configuration is evidence to
 recheck, never an inherited authority.
@@ -53,7 +53,7 @@ them in this audit or invoke setup automatically.
 For a full audit or a focused request needing fresh measurements, first check
 `architect.collection` in `.sdd/settings.json` under the [collection contract](references/collection.md#project-collection-command).
 If absent or incomplete, stop and ask the user to configure collection with `sdd-setup`.
-`metrics.py collect` runs the configured project command once and imports its reports.
+`sdd architect metrics collect` runs the configured project command once and imports its reports.
 Focused analysis of supplied reports, saved evidence and plan edits need no collection settings.
 
 Read [tech debt plan maintenance](references/tech-debt-plan.md) before selecting
@@ -111,8 +111,8 @@ Kotlin/Gradle checkout.
 
 | Situation | Read at this point | Result |
 | --- | --- | --- |
-| Read thresholds, weights, formula parameters or budgets | [Analysis policy](references/analysis-policy.md) | Validated effective values returned by the script; project settings remain read-only |
-| Research configuration or collect missing measurements | [Collection](references/collection.md), then [runtime](references/runtime.md) before any script | Justified scope, complete measurement catalog and explicit gaps |
+| Read thresholds, weights, formula parameters or budgets | [Analysis policy](references/analysis-policy.md) | Validated effective values returned by the CLI; project settings remain read-only |
+| Research configuration or collect missing measurements | [Collection](references/collection.md), then [runtime](references/runtime.md) before collection | Justified scope, complete measurement catalog and explicit gaps |
 | Explicit request to analyze existing reports, including reports without sources | [Focused routes](references/continuation.md#explicit-focused-routes), then [collection import](references/collection.md#import-existing-reports) | Qualified JSONL evidence; source-free results remain hypotheses |
 | Calculate or interpret a signal | [Measurements](references/measurements.md) | Deterministic views and keyed signals |
 | Collect project/module aggregates or publish the final status | [Quality indicators](references/quality-indicators.md) | scc statistics, D/L/U/Q and diagnostics; JSON as the source of rendered Markdown |
@@ -129,9 +129,8 @@ the shared `sdd-spec.architect` and `sdd-spec.explorer`
 this audit does not invoke the `sdd-spec` planning workflow. Role instructions
 define work quality; this workflow defines assignments, documents and transitions.
 
-Assign [metrics.py](scripts/metrics.py) commands `collect`, `evidence`, `rank` and the final `status` to explorer
-through the shared checks contract. Keep formulas in the
-supplied scripts. Scripts calculate observations; architects establish
+Assign `sdd architect metrics` commands `collect`, `evidence`, `rank` and the final `status` to explorer
+through the shared checks contract. The CLI calculates observations; architects establish
 responsibilities, mechanisms and effects. The orchestrator launches all roles
 and handles requests for further research or checks.
 

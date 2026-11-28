@@ -1,7 +1,7 @@
-# Script and event contract
+# CLI and event contract
 
-Call `execute.py --request <file>` with
-`{"operation":"<name>","args":{...}}`. The script owns state writes, Git effects
+Call `sdd apply --request <file>` with
+`{"operation":"<name>","args":{...}}`. The CLI owns state writes, Git effects
 and generated views. Read this contract once per context; load details for the
 current step:
 
@@ -11,11 +11,12 @@ current step:
 | Register/run checks, freeze a candidate, assess evidence | [Checks and evidence](api-checks.md) |
 | Start, review, repair, commit or accept a task | [Task events](api-tasks.md) |
 | Select or launch a worker | [Subagent selection](subagents.md), [role coordination](role-coordination.md) |
+| Prepare an explorer assignment for a task or the entire run | `explorer_basis` in [role coordination](role-coordination.md) |
 | Resume, revise the plan or hand off ownership | [Resume](../flows/resume.md) |
 | Complete the run | [Finalize](../flows/finalize.md) |
 
-For exact installed arguments use `execute.py --help-operation <name>` or
-`execute.py --help-event <type>`. The read-only request equivalent is
+For exact installed arguments use `sdd apply --help-operation <name>` or
+`sdd apply --help-event <type>`. The read-only request equivalent is
 `{"operation":"help","args":{"event":"resume"}}`; use `operation` instead
 of `event` for a public operation, or empty args to list both. A missing required
 operation is a package gap: report it and stop that step. Help describes inputs,
@@ -44,7 +45,7 @@ upgrading: an old envelope containing `owner` cannot be retried through this API
 Retry a lost response with the identical envelope, including its original
 revision; a changed payload needs a new ID and current revision. Re-read after
 revision conflict. A rejected event authorizes no side effects. Recover a lock
-only through the script's owner-liveness check; age alone proves nothing.
+only through the CLI's owner-liveness check; age alone proves nothing.
 
 ## Read views
 
@@ -75,7 +76,7 @@ event results also keep large values behind references.
 
 Use `{"operation":"audit","args":{"directory":"<execution>"}}` for a full
 integrity audit of current objects, the entire event chain and event-ID index.
-The script runs this audit before `resume` and `finalize`. Ordinary reads do not
+The CLI runs this audit before `resume` and `finalize`. Ordinary reads do not
 claim to detect corruption in unaccessed historical objects. See
 [state storage](state-storage.md) for commit boundaries and recovery.
 

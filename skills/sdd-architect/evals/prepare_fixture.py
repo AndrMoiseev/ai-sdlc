@@ -10,12 +10,9 @@ sys.dont_write_bytecode = True
 
 import argparse
 import json
+import subprocess
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from collection import collect, run
-from analysis_policy import load_policy
-from metrics import write_audit_configuration
 
 
 def main():
@@ -61,16 +58,15 @@ class OrderServiceTest {
         path = repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
-    policy = load_policy(repo)
-    run(["git", "init", "--quiet"], repo, policy)
-    run(["git", "add", "."], repo, policy)
-    run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "Synthetic fixture"], repo, policy)
+    subprocess.run(["git", "init", "--quiet"], cwd=repo, check=True)
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "Synthetic fixture"], cwd=repo, check=True)
     report = repo / "memory" / "tech-debt" / "audits" / "2026-11-14T14-30-00Z"
     raw = report / "raw"
     raw.mkdir(parents=True)
     (raw / "dependencies.csv").write_text("from,to\nexample.order.OrderService,example.pricing.PriceCalculator\nexample.pricing.PriceCalculator,example.order.OrderService\n", encoding="utf-8")
-    (raw / "history.log").write_bytes(run(["git", "log", "--no-merges", "--no-renames", "--date=short",
-                                         "--format=--%H--%ad--%an", "--numstat"], repo, policy))
+    (raw / "history.log").write_bytes(subprocess.check_output(["git", "log", "--no-merges", "--no-renames", "--date=short",
+                                         "--format=--%H--%ad--%an", "--numstat"], cwd=repo))
     config = {"source_roots": ["src/main/kotlin"],
               "package_prefixes": ["example"], "modules": {"order": ["example.order"], "pricing": ["example.pricing"]},
               "scope": {"gradle_projects": [":"], "source_sets": ["main"], "variant": "synthetic JVM", "test_tasks": []},
@@ -79,8 +75,12 @@ class OrderServiceTest {
               "artifacts": {"history": {"path": (raw / "history.log").relative_to(repo).as_posix(), "format": "git-log"}}}
     config["artifacts"]["dependencies"] = {"path": (raw / "dependencies.csv").relative_to(repo).as_posix(), "format": "class-csv", "tool": "synthetic-fixture",
                                             "version": "1", "command": ["synthetic-explicit-edges"]}
-    write_audit_configuration(config, report / "collection-input.json", repo)
-    collect(config, report, repository=repo, full=False)
+    config_path = report / "collection-input.json"
+    metrics = ["sdd", "architect", "metrics"]
+    subprocess.run([*metrics, "configure", "--repository", str(repo), "--output", str(config_path)],
+                   input=json.dumps(config), text=True, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([*metrics, "collect", "--repository", str(repo), "--config", str(config_path),
+                    "--output", str(report), "--focused"], check=True, stdout=subprocess.DEVNULL)
     print(destination)
 
 

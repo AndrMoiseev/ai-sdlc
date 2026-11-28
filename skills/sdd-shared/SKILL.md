@@ -1,6 +1,6 @@
 ---
 name: sdd-shared
-description: Shared SDD document formats, validation scripts, reusable role instructions and subagent selection contracts. Use when sdd-setup, sdd-spec, sdd-architect, sdd-apply or sdd-sync needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
+description: Shared SDD document formats, CLI contracts, reusable role instructions and subagent selection contracts. Use when sdd-setup, sdd-spec, sdd-architect or sdd-apply needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
 ---
 
 # SDD Shared
@@ -27,11 +27,10 @@ decisions, review authorization and execution.
 
 ## Ownership
 
-The package owns parsers, validators, Git checkpoints, settings, role resolution
-and reusable role instructions. The calling workflow defines phases, documents,
+The package defines document formats, settings schemas and reusable role instructions.
+The SDD CLI implements validation, Git checkpoints and role resolution. The calling workflow defines phases, documents,
 checks, worker lifecycle and context policy; the orchestrator executes it under
 the [shared coordination invariants](references/coordination.md).
 Specification-bundle authoring flows and templates belong to sdd-spec, configuration writes to sdd-setup,
-execution state, criterion conclusions and Git operations to sdd-apply, and baseline synchronization and
-change archiving to sdd-sync. A successful structural check
+execution state, criterion conclusions and Git operations to sdd-apply. A successful structural check
 reports evidence; the calling workflow determines whether it may proceed.

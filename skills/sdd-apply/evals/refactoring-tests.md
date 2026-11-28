@@ -1,9 +1,6 @@
 # Boundary-test decisions: paired evaluation
 
-Run actual agents only for an explicitly authorized evaluation. A plan that explicitly defers evaluation requires a separate user instruction; preparation is not permission to launch it. Task-level checks
-exercise `test_refactoring_boundary_tests.py` and
-`test_refactoring_behavior_runner.py` without a model. Those synthetic contracts
-do not establish old or new agent behavior.
+Run actual agents only for an explicitly authorized evaluation. A plan that explicitly defers evaluation requires a separate user instruction; preparation is not permission to launch it.
 
 ## Scenarios and roles
 

@@ -139,29 +139,14 @@ class Driver:
                          "fresh": True, "host": "codex", "launch_ref": "parity-fixture",
                          "capabilities": {"fresh_context": True}, **extra})
 
-    def source(self, state):
-        relative = self.h.change.relative_to(self.h.project)
-        root = self.root
-        files = {}
-        for directory, children, names in os.walk(root / relative):
-            if Path(directory) == root / relative and "execution" in children:
-                children.remove("execution")
-            for name in names:
-                path = Path(directory) / name
-                files[path.relative_to(root).as_posix()] = {"sha256": digest(path.read_bytes())}
-        def git(*args):
-            return self.h.git("-C", str(root), *args)
-        return {"files": files, "digest": digest(files), "commit": git("rev-parse", "HEAD"),
-                "branch": git("branch", "--show-current"), "dirty_paths": []}
-
     def explorer(self, stage):
         state = self.state
         task = state["tasks"]["TASK-one"]
         ident = f"{stage}-{state['revision']}"
-        paths = sorted(["design.md", "proposal.md", "tasks.md", "specs/demo/spec.md"])
-        basis = {"run_id": state["run_id"], "change_id": state["change_id"], "source": self.source(state),
-                 "manifest": digest({"head": state["basis"]["head"], "document_paths": paths}),
-                 "registry_revision": task["check_registry"]["revision"], "checks": task["checks"]}
+        basis = self.h.explorer_basis(self.implementation, "TASK-one", "checks", stage)
+        assert basis["registry_revision"] == task["check_registry"]["revision"]
+        assert basis["source"]["digest"] == digest(basis["source"]["files"])
+        self.trace.append(["explorer_basis", self.comparable(basis)])
         assignment = {"id": ident, "kind": "checks", "stage": stage, "basis": basis,
                       "scope": {"project": str(self.h.project), "work": "demo", "task":"TASK-one"},
                       "read_scope": ["project"], "outputs": [str(self.h.execution)], "limits": {"timeout": 90},
@@ -286,6 +271,19 @@ class Driver:
 
     def lifecycle(self, on_transfer=None):
         from apply_transfers import BINARY, SOURCE, integrate_binary
+        with self.branch("research"):
+            basis = self.h.explorer_basis(self.implementation, None, "research")
+            assignment = {"id": "research", "kind": "research", "question": "Where is the contract?", "basis": basis,
+                          "scope": {"project": str(self.h.project), "work": "demo", "task": None},
+                          "read_scope": ["docs"], "outputs": [str(self.h.execution)], "limits": {"timeout": 90}}
+            observations = {k: {"available": True, "trace": "fixture"} for k in ("launch", "read", "write_artifacts")}
+            self.send("role_register", {"role_id": "research", "kind": "explorer", "context_id": "research",
+                      "fresh": True, "host": "codex", "launch_ref": "fixture", "assignment": assignment,
+                      "capabilities": {"fresh_context": True, "observations": observations}}, task_id=None)
+            self.send("role_result", {"role_id": "research", "trace": "fixture",
+                      "result": {"kind": "research", "answer": "docs/contracts.md", "references": ["docs/contracts.md"],
+                                 "inspected_scope": ["docs"], "limitations": [], "assumptions": [], "questions": []}},
+                      task_id=None)
         self.send("start", {"role_id":"missing","paths":["result.bin"]},error="dashboard_missing" if not (self.h.execution/"dashboard.html").exists() else "checks_missing")
         self.send("accept", error="commit_phase")
         self.begin(paths=["result.bin","check.py"],additional=[{"id":"planned","source":"fixture","criteria":["AC-one"],

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/explorer"
 )
 
 func documentPaths(basis mapping) ([]string, error) {
@@ -30,6 +31,30 @@ func documentPaths(basis mapping) ([]string, error) {
 	}
 	sort.Strings(paths)
 	return paths, nil
+}
+
+func (e *execution) assignmentBasis(args mapping) (mapping, error) {
+	kind, stage := str(args["kind"]), str(args["stage"])
+	if kind != "research" && kind != "checks" {
+		return nil, reject("assignment_kind", "Explorer kind must be research or checks")
+	}
+	if kind == "checks" && !includes([]string{"baseline", "self", "independent", "integration"}, stage) {
+		return nil, reject("assignment_stage", "Use an applicable task stage")
+	}
+	// A refactoring may inherit checks from previously accepted tasks. Use the
+	// same state and registry selection as role registration.
+	state, err := e.readState()
+	if err != nil {
+		return nil, err
+	}
+	var task mapping
+	if args["task_id"] != nil {
+		task = object(object(state["tasks"])[str(args["task_id"])])
+		if task == nil {
+			return nil, reject("unknown_task", "Unknown TASK-ID")
+		}
+	}
+	return explorerBasis(state, task, kind, stage, e.directory)
 }
 
 func explorerBasis(state, task mapping, kind, stage, directory string) (mapping, error) {
@@ -77,75 +102,9 @@ func nonemptyStrings(value any) bool {
 	return true
 }
 
-func validateAssignmentShape(assignment mapping) error {
-	if assignment == nil {
-		return fmt.Errorf("Explorer assignment must be an object")
-	}
-	if !meaningful(assignment["id"]) {
-		return fmt.Errorf("Explorer assignment requires id")
-	}
-	kind := str(assignment["kind"])
-	if kind != "research" && kind != "checks" {
-		return fmt.Errorf("Explorer kind must be research or checks")
-	}
-	scope := object(assignment["scope"])
-	if len(scope) != 3 {
-		return fmt.Errorf("Explorer scope requires project, work and task (null when absent)")
-	}
-	for _, key := range []string{"project", "work", "task"} {
-		value, exists := scope[key]
-		if !exists {
-			return fmt.Errorf("Explorer scope requires project, work and task (null when absent)")
-		}
-		if value != nil && !meaningful(value) {
-			return fmt.Errorf("Explorer scope values must be identities or null")
-		}
-	}
-	if len(object(assignment["basis"])) == 0 {
-		return fmt.Errorf("Explorer assignment requires a nonempty basis")
-	}
-	for _, key := range []string{"read_scope", "outputs"} {
-		if !nonemptyStrings(assignment[key]) {
-			return fmt.Errorf("Explorer assignment requires %s", key)
-		}
-	}
-	if len(object(assignment["limits"])) == 0 {
-		return fmt.Errorf("Explorer assignment requires explicit limits")
-	}
-	if kind == "research" {
-		if !meaningful(assignment["question"]) {
-			return fmt.Errorf("Research requires a question")
-		}
-		if _, exists := assignment["check_ids"]; exists {
-			return fmt.Errorf("Research cannot execute check_ids")
-		}
-		return nil
-	}
-	if !nonemptyStrings(assignment["check_ids"]) {
-		return fmt.Errorf("Checks require exact check_ids")
-	}
-	ids := map[string]bool{}
-	for _, id := range stringArray(assignment["check_ids"]) {
-		if ids[id] {
-			return fmt.Errorf("Checks require unique check_ids")
-		}
-		ids[id] = true
-	}
-	if _, question := assignment["question"]; question {
-		return fmt.Errorf("Checks use check_ids, not a research question")
-	}
-	if !meaningful(assignment["stage"]) {
-		return fmt.Errorf("Checks require a stage")
-	}
-	if revision, ok := integer(assignment["registry_revision"]); !ok || revision < 0 {
-		return fmt.Errorf("Checks require a nonnegative registry_revision")
-	}
-	return nil
-}
-
 func validateExplorerAssignment(state, task, role mapping, directory string) error {
 	assignment := object(role["assignment"])
-	if err := validateAssignmentShape(assignment); err != nil {
+	if err := explorer.Validate(assignment); err != nil {
 		return err
 	}
 	if assignment["id"] != role["role_id"] {
@@ -167,7 +126,6 @@ func validateExplorerAssignment(state, task, role mapping, directory string) err
 	if digest(assignment["basis"]) != digest(basis) {
 		return reject("assignment_basis", "Assignment requires the current source, manifest and registry")
 	}
-	capabilities := []string{"launch", "read", "write_artifacts"}
 	if kind == "checks" {
 		ids := []string{}
 		for _, check := range array(basis["checks"]) {
@@ -176,27 +134,15 @@ func validateExplorerAssignment(state, task, role mapping, directory string) err
 		if digest(assignment["check_ids"]) != digest(ids) || intValue(assignment["registry_revision"]) != intValue(basis["registry_revision"]) {
 			return reject("assignment_checks", "Assign the complete exact check set and registry revision")
 		}
-		capabilities = append(capabilities, "run_command")
 	}
 	observed := object(object(role["capabilities"])["observations"])
-	if observed == nil {
-		return fmt.Errorf("Capability observations must be an object")
+	gate, err := explorer.Capabilities(kind, observed)
+	if err != nil {
+		return err
 	}
 	problems := []string{}
-	for _, capability := range capabilities {
-		item := object(observed[capability])
-		reason, trace := "", any(nil)
-		switch {
-		case item == nil:
-			reason = "Capability was not observed"
-		case item["available"] != true:
-			reason, trace = orText(item["reason"], "Capability is unavailable or unconfirmed"), item["trace"]
-		case !meaningful(item["trace"]):
-			reason = "Capability has no host evidence trace"
-		default:
-			continue
-		}
-		problems = append(problems, fmt.Sprintf("{'capability': %s, 'reason': %s, 'trace': %s}", pythonQuote(capability), pythonQuote(reason), pythonRepr(trace)))
+	for _, p := range gate.Unavailable {
+		problems = append(problems, fmt.Sprintf("{'capability': %s, 'reason': %s, 'trace': %s}", pythonQuote(p.Capability), pythonQuote(p.Reason), pythonRepr(p.Trace)))
 	}
 	if len(problems) != 0 {
 		return reject("host_limits", "Explorer capability unavailable: ["+strings.Join(problems, ", ")+"]")

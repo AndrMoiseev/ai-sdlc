@@ -67,7 +67,7 @@ criterion ID. A structural retirement uses its approved architecture decision.
 Changing the obligation, group or lifetime itself returns through
 `spec_conflict` and `revised_plan`.
 
-The script stages a revision and retains the original registry snapshots and logs.
+The CLI stages a revision and retains the original registry snapshots and logs.
 Its pending applicability lets the removal candidate run the replacing-state
 checks after the old boundary is gone. Freeze a new candidate, run independent
 checks and review, and confirm the task commit. `accept` confirms the new

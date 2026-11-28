@@ -220,6 +220,13 @@ def scenario_calls(project, transport, revision, today, execute, cases):
     if "A01" in cases:
         ensure(load(policy_path)["investigation"]["candidate_group_limit"] == 3, "A01 resolved policy file omitted override")
     call("A01", "policy", "--repository", project, "--get", "investigation.missing", code=2, message="Unknown policy key: investigation.missing", read_only=True)
+    if "A01" in cases:
+        defaults = load(revision / "assets/analysis-policy.json")["investigation"]
+        call("A01", "policy", "--defaults", "--get", "investigation.candidate_group_limit",
+             check=lambda o: o == defaults["candidate_group_limit"], read_only=True)
+        group = full / "investigation.json"
+        call("A01", "policy", "--repository", project, "--get", "investigation", "--output", group)
+        ensure(load(group) == {**defaults, "candidate_group_limit": 3}, "A01 incomplete selected group")
     call("A02", "collection-settings", "--repository", project, check=lambda o: o == settings["architect"]["collection"], read_only=True)
     broken_settings = deepcopy(settings)
     del broken_settings["architect"]["collection"]["artifacts"]["coverage"]
@@ -268,12 +275,18 @@ def scenario_calls(project, transport, revision, today, execute, cases):
         ensure(result["route"] == "focused" and len(result["gaps"]) == 4, "A04 partial inputs must describe four gaps")
         ensure((project / "task.log").read_bytes().count(b"\n") == 1, "A04 focused import ran the project command")
     if "A04" in cases:
+        fresh = tech_debt / "audits/2026-11-16T09-00-00Z"
+        dump(fresh / "collection-input.json", config)
+        call("A04", "collect", "--repository", project, "--config", fresh / "collection-input.json",
+             "--output", fresh, "--focused", "--fresh")
+        ensure(load(fresh / "collection.json")["route"] == "focused" and
+               (project / "task.log").read_bytes().count(b"\n") == 2, "A04 focused fresh must execute once")
         dump(failed / "collection-input.json", config)
         dump(report_fixture, {"mode": "fail", "reports": reports})
         call("A04", "collect", "--repository", project, "--config", failed / "collection-input.json", "--output", failed,
              code=2, message="Command failed (7): ['mise', 'run', 'audit inputs']")
         ensure(load(failed / "collection.json")["status"] == "blocked", "A04 failed command must leave a blocked description")
-        ensure((project / "task.log").read_bytes().count(b"\n") == 2, "A04 failed command did not execute exactly once")
+        ensure((project / "task.log").read_bytes().count(b"\n") == 3, "A04 failed command did not execute exactly once")
         for index, field, invalid, error in ((16, "tokens", None, "'NoneType' object is not iterable"),
                                             (17, "functions", {"invalid": 1}, "string indices must be integers, not 'str'"),
                                             (18, "containers", False, "'bool' object is not iterable")):

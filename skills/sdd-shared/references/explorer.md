@@ -9,7 +9,7 @@ evidence, and give the worker [its role instructions](../agents/explorer.md).
 
 Validate the saved assignment, then establish the host capabilities below within
 the current permissions. Probe the actual runtime and allowed artifact directory;
-a writable path in a different shell does not prove Python or child-process access.
+a writable path in a different shell does not prove CLI or child-process access.
 Record each observation as `{available: true|false|null, trace, reason}`. `trace`
 identifies the actual tool/catalog evidence or probe result; record a concrete
 reason for unavailable or unknown capabilities.
@@ -21,12 +21,7 @@ reason for unavailable or unknown capabilities.
 | `write_artifacts` | Allowed outputs can be created, written, read and listed by the relevant runtime |
 | `run_command` | Checks only: exact commands and required child processes can run under the current permissions |
 
-`sdd_shared.explorer.validate_assignment(assignment)` validates the shared data
-shape and raises `ValueError` on invalid input. `check_capabilities(assignment,
-observations)` returns `ready`, `required` and `unavailable` records containing
-capability, reason and trace. Both are data-only helpers: they neither probe the
-host nor launch a role. A name, truthy string or unsupported assertion without a
-trace cannot satisfy the gate. The caller checks the evidence against the actual
+Run `sdd explorer validate --request FILE` on the saved JSON object with `assignment` and `capabilities` (the observations keyed by capability). It checks recorded evidence and returns `ready`, `required` and `unavailable`. Exit 0 means ready, 1 reports unavailable capabilities, and 2 reports invalid input or a read error. The caller checks the evidence against the actual
 host and stops dependent work when `ready` is false. Preserve the limitation;
 do not simulate the role or switch profiles to bypass a denied operation.
 
