@@ -2,10 +2,11 @@
 
 Определи путь этого скилла из загруженного SKILL.md и прочитай
 [общие условия запуска](../../sdd-shared/references/runtime-setup.md).
-Перед первой операцией проверь доступность SDD CLI.
+Их команды помощи выполняй только после успешной [сверки релиза](sdd-release.md)
+и проверки запуска `sdd version` в проектной среде mise.
 
 ```text
-sdd setup --help
+mise exec -- sdd setup --help
 ```
 
 Храни audit/inspection/request/plan, каталоги хоста и отчёты в отдельном рабочем
