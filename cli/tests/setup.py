@@ -177,27 +177,40 @@ class Comparison:
         print("S00 PASS", flush=True)
 
     def progress(self):
-        args = ("progress", "--project-root", self.project, "--applicable", "common-tools", "ktlint", "detekt", "roles")
+        progress = ("progress", "--project-root", self.project)
+        if self.label == "Go":
+            # A recurring check cannot be recorded, including on a narrow invocation.
+            for flag, step in (("--complete", "jacoco"), ("--reset", "common-tools")):
+                rejected = run([*self.prefix, *map(str, progress), flag, step], self.cwd, self.deadline)
+                require(rejected.returncode == 2 and b"invalid step" in rejected.stderr,
+                        f"progress accepted {flag} {step} or returned the wrong diagnostic")
+            settings = self.project / ".sdd" / "settings.json"
+            dump(settings, {"schema_version": 1, "setup": {"completed_steps": ["jacoco"]}})
+            before = settings.read_bytes()
+            require(self.success(*progress)["completed_steps"] == [] and settings.read_bytes() == before,
+                    "reading progress exposed a recurring check or modified settings")
+            settings.unlink()
+        args = (*progress, "--applicable", "ktlint", "detekt", "roles")
         rows = [self.success(*args)]
-        require(rows[-1]["next_step"] == "common-tools" and rows[-1]["stop"] is False, "incorrect initial route")
-        rows.append(self.success(*args, "--complete", "common-tools", "--project-changed"))
-        require(rows[-1]["next_step"] == "ktlint" and rows[-1]["stop"] is True, "completion did not pause route")
+        require(rows[-1]["next_step"] == "ktlint" and rows[-1]["stop"] is False, "incorrect initial route")
         check = "--check-exit-code"
         rows.append(self.success(*args, "--complete", "ktlint", check, "0", check, "4"))
-        require(rows[-1]["failed_step"] == "ktlint" and rows[-1]["completed_steps"] == ["common-tools"],
+        require(rows[-1]["failed_step"] == "ktlint" and rows[-1]["completed_steps"] == [],
                 "a failed check was recorded as complete")
-        rows.append(self.success(*args, "--complete", "ktlint", check, "0", check, "0"))
+        rows.append(self.success(*args, "--complete", "ktlint", check, "0", check, "0", "--project-changed"))
+        require(rows[-1]["next_step"] == "detekt" and rows[-1]["stop"] is True, "completion did not pause route")
         rows.append(self.success(*args, "--complete", "detekt", check, "0", check, "-1"))
         require(rows[-1]["failed_step"] == "detekt", "detekt check failure was not reported")
         rows.append(self.success(*args, "--complete", "detekt", check, "0", check, "0"))
         rows.append(self.success(*args, "--failed", "roles"))
         require(rows[-1]["failed_step"] == "roles" and rows[-1]["stop"] is True, "explicit failure did not pause route")
         rows.append(self.success(*args, "--reset", "ktlint"))
-        require(rows[-1]["completed_steps"] == ["common-tools", "detekt"] and rows[-1]["next_step"] == "ktlint",
+        require(rows[-1]["completed_steps"] == ["detekt"] and rows[-1]["next_step"] == "ktlint",
                 "partial reset changed the wrong steps")
         rows.append(self.success(*args, "--complete", "ktlint", check, "0"))
+        rows.append(self.success(*args, "--complete", "roles"))
         rows.append(self.success(*args, "--reset", "ktlint", "detekt"))
-        require(rows[-1]["completed_steps"] == ["common-tools"], "multi-step reset changed the wrong steps")
+        require(rows[-1]["completed_steps"] == ["roles"], "multi-step reset changed the wrong steps")
         rows.append(self.success(*args, "--reset", "all"))
         require(rows[-1]["completed_steps"] == [], "reset all retained steps")
         return [rows, snapshot(self.project, self.deadline)]

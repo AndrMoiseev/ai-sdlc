@@ -8,10 +8,7 @@ import (
 	"strconv"
 )
 
-var steps = []string{
-	"common-tools", "jdk", "gradle", "junit5", "jacoco", "archunit",
-	"ktlint", "detekt", "typespec", "collection", "mise-tasks", "roles",
-}
+var steps = []string{"ktlint", "detekt", "roles"}
 
 func progress(args arguments) (object, error) {
 	project, err := projectDirectory(args.value("project-root"), "Expected a project directory")
@@ -83,14 +80,14 @@ func progress(args arguments) (object, error) {
 			}
 		}
 		for _, step := range recorded {
-			if !slices.Contains(reset, "all") && !slices.Contains(reset, step) {
+			if slices.Contains(steps, step) && !slices.Contains(reset, "all") && !slices.Contains(reset, step) {
 				completed = append(completed, step)
 			}
 		}
 		if complete != "" && !slices.Contains(completed, complete) {
 			completed = append(completed, complete)
 		}
-		if !slices.Equal(completed, recorded) {
+		if (complete != "" || reset != nil) && !slices.Equal(completed, recorded) {
 			settings["setup"] = setup
 			setup["completed_steps"] = completed
 			return replaceFile(path, []byte(jsonText(settings, true, order)+"\n"))
