@@ -125,6 +125,8 @@ Kotlin/Gradle checkout.
 | Review a diff or verify an implemented recommendation | [Reassessment](references/reassessment.md) | Comparable evidence for the affected code and consumers |
 | Request more evidence, resume after interruption or reconcile a changed basis | [Continuation](references/continuation.md) | Bounded follow-up, verified saved work and the next affected phase |
 
+Before launching an explorer, select the route in
+[assignments and context](references/orchestration.md#choose-the-context-boundary).
 Read only the references required by the current phase. The orchestrator uses
 the shared `sdd-spec.architect` and `sdd-spec.explorer`
 [selection keys](../sdd-shared/references/subagents.md) and their role instructions;

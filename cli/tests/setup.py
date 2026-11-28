@@ -170,6 +170,13 @@ class Comparison:
             require(observation.returncode == 0 and not observation.stderr, f"{label}: help failed")
             output = observation.stdout.decode().replace("\r\n", "\n")
             program = "setup.py" if label == "Python" else "sdd setup"
+            if label == "Go":
+                require("{" + names + ",session}" in output and
+                        "Inspect or configure independent audit explorer sessions" in output,
+                        "native setup help is missing session configuration")
+                output = output.replace("{" + names + ",session}", "{" + names + "}")
+                output = "\n".join(line for line in output.splitlines()
+                                   if not line.lstrip().startswith("session "))
             require(output.startswith(f"usage: {program} ") and "{" + names + "}" in output,
                     f"{label}: help is missing the executable or commands")
             result.append(" ".join(output.replace("usage: " + program, "usage: <program>", 1).split()))

@@ -10,14 +10,14 @@ import (
 )
 
 const help = `usage: sdd setup [-h]
-                 {progress,audit,jvm-step,typespec,detekt,collection,inspect,plan,apply}
+                 {progress,audit,jvm-step,typespec,detekt,collection,inspect,plan,apply,session}
                  ...
 
 Audit project requirements; inspect, plan and apply SDD role settings. JSON in;
 JSON out.
 
 positional arguments:
-  {progress,audit,jvm-step,typespec,detekt,collection,inspect,plan,apply}
+  {progress,audit,jvm-step,typespec,detekt,collection,inspect,plan,apply,session}
     progress            Read, reset, or record successfully verified setup
                         steps
     audit               Read-only project requirements audit
@@ -26,6 +26,7 @@ positional arguments:
     typespec            Inspect local TypeSpec after mise tool setup
     detekt              Compare recommended settings for one detekt task
     collection          Verify and save the project audit command
+    session             Inspect or configure independent audit explorer sessions
 
 options:
   -h, --help            show this help message and exit
@@ -64,6 +65,10 @@ type command struct {
 }
 
 var commands = map[string]command{
+	"session": {
+		options:  map[string]int{"project-root": 1, "request": 1, "probe": 0},
+		required: []string{"project-root"}, exclusive: [][]string{{"request", "probe"}}, run: configureSession,
+	},
 	"progress": {
 		options:  map[string]int{"project-root": 1, "applicable": all, "reset": onePlus, "complete": 1, "failed": 1, "project-changed": 0, "check-exit-code": 1},
 		required: []string{"project-root"}, exclusive: [][]string{{"reset", "complete", "failed"}}, run: progress,
