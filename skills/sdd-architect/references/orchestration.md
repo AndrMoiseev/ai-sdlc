@@ -124,6 +124,11 @@ the checks result links them instead of returning full logs in chat.
 
 ## Choose the context boundary
 
+Read the project selection with `mise exec -- sdd setup session --project-root <root>`.
+When `result.agent_session` contains a profile, use the [independent Codex session](agent-session.md)
+for every explorer launch and continuation in this audit. A read or launch error
+blocks that assignment. The architect uses the shared native resolver.
+
 | Assignment | Context and permitted continuation |
 | --- | --- |
 | Configuration research | Fresh explorer; bounded follow-up may continue only this research on its updated request |
@@ -151,7 +156,7 @@ result, stop dependent writing and return it. The orchestrator divides the remai
 question and dispatches a fresh worker from primary artifacts. Do not hand off a
 summary of a summary as the evidence for a claim.
 
-Use the [shared resolver](../../sdd-shared/references/subagents.md) before each new
+For native launches use the [shared resolver](../../sdd-shared/references/subagents.md) before each new
 launch and preserve its launch parameters, including Codex `fork_turns: none`.
 Check that the host can provide the required boundary. Unsupported isolation or
 launch capability blocks the dependent assignment; a role name is not proof of

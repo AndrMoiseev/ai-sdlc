@@ -62,6 +62,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Методный CRAP** `CrapExec` kind:value
 - **Покрытие инструкций** `InstructionCoverage` kind:value
 
+- **Агентская сессия** `AgentSession` kind:entity
 - **Архив изменения** `ChangeArchive` kind:concept
 - **Архитектор** `Architect` kind:role
 - **Архитектурная рекомендация** `Recommendation` kind:entity
@@ -649,6 +650,10 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Число изменений на заданное количество строк кода для Kotlin-файлов; политика анализа задаёт единицу объёма, минимальную частоту и минимальное CodeLines.
 - **Source**: [каталог измерений архитектуры](../skills/sdd-architect/references/measurements.md).
+
+### Агентская сессия
+
+- **Definition**: Независимый сеанс агентского CLI, в котором исполнитель сохраняет контекст между поручениями одного процесса работы.
 
 ### Архив изменения
 

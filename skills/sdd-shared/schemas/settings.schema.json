@@ -5,6 +5,18 @@
   "required": ["schema_version"],
   "properties": {
     "schema_version": {"const": 1, "type": "integer"},
+    "agent_session": {
+      "description": "Independent Codex session for the sdd-architect explorer",
+      "type": "object",
+      "required": ["adapter", "sandbox"],
+      "additionalProperties": false,
+      "properties": {
+        "adapter": {"const": "herdr"},
+        "model": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$", "not": {"const": "inherit"}},
+        "effort": {"enum": ["none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"]},
+        "sandbox": {"enum": ["read-only", "workspace-write"]}
+      }
+    },
     "subagents": {
       "type": "object",
       "additionalProperties": false,
