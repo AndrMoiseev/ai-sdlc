@@ -107,7 +107,7 @@ Each entry contains only:
 - `metric_evidence`: relative JSONL `path` and complete `key`; interpretation lives
   in section 2. An empty list is valid for a source-grounded issue without a metric.
 - `effects`: `modularity`, `regression_risk`, `change_cost_reduction`, required for
-  ready recommendations. The script computes `priority_score`; authors do not supply it.
+  ready recommendations. The CLI computes `priority_score`; authors do not supply it.
 
 Keep the explanations and diagrams in the Markdown card. Match every metadata
 address and effect to the card; do not copy narrative fields into JSON.
@@ -119,7 +119,7 @@ by descending `priority_score` and preserves equal-score priority groups even
 when their effect profiles differ. IDs order display within a tie and give no
 criterion preference. Unresolved cards receive no score. It produces
 no implementation order. The integration architect checks meaning, duplicate
-causes, evidence correspondence and cross-recommendation conflicts; the script
+causes, evidence correspondence and cross-recommendation conflicts; the CLI
 cannot establish those judgments. Return failures to that author and rerun after
 changes to cards or metadata.
 

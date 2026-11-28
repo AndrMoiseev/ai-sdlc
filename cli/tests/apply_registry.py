@@ -117,6 +117,10 @@ def registry_cases(harness):
         assert finished["tasks"][TASK]["status"] == "accepted"
         assert confirmed["confirmed_revision"] == pending["revision"]
         assert confirmed["confirmation_event"] == ACCEPT and confirmed["history"] == pending["history"]
+        left, right = (harness.explorer_basis(impl, TASK, "checks", "integration", directory=directory)
+                       for impl in harness.commands)
+        equal(left, right, "/O14/refactoring", ("Python", "Go"))
+        assert right["registry_revision"] == confirmed["confirmed_revision"] and right["checks"] == after
     finally:
         harness.git("update-ref", "HEAD", before_head, candidate)
         if change.is_dir():

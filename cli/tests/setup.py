@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from zipfile import ZipFile
 import platform
 import shutil
 import sys
@@ -194,6 +195,9 @@ class Comparison:
         rows.append(self.success(*args, "--reset", "ktlint"))
         require(rows[-1]["completed_steps"] == ["common-tools", "detekt"] and rows[-1]["next_step"] == "ktlint",
                 "partial reset changed the wrong steps")
+        rows.append(self.success(*args, "--complete", "ktlint", check, "0"))
+        rows.append(self.success(*args, "--reset", "ktlint", "detekt"))
+        require(rows[-1]["completed_steps"] == ["common-tools"], "multi-step reset changed the wrong steps")
         rows.append(self.success(*args, "--reset", "all"))
         require(rows[-1]["completed_steps"] == [], "reset all retained steps")
         return [rows, snapshot(self.project, self.deadline)]
@@ -225,6 +229,9 @@ class Comparison:
                  "--ktlint", ":app", "satisfied", "task listed", "--detekt", ":lib", "unverified", "not run")
         with environment(PATH=tools, SDD_SETUP_FIXTURE=fixture, HTTPS_PROXY="http://127.0.0.1:1", NO_PROXY=""):
             _, full, receipt, rejected = self.artifact("audit.json", *multi)
+            unknown = self.success(*args, "--jvm", "--no-ktlint", "--no-detekt")
+            require(any(row["id"] == "java" and row["status"] != "satisfied" for row in unknown["requirements"]),
+                    "unknown JVM version was treated as verified")
         require(full == receipt["summary"] and full["compliant"] is False and full["build_root"] == str(build),
                 "audit summary or compliance differs")
         requirements = {row["id"]: row for row in full["requirements"]}
@@ -232,7 +239,7 @@ class Comparison:
                 and requirements["junit"]["status"] == "failed" and requirements["java"]["status"] == "satisfied"
                 and requirements["gradle"]["status"] == "satisfied" and "release_error" in requirements["gradle"],
                 "wrong requirements for the partially checked multi-module build")
-        return [normalize(non_jvm), normalize(full), rejected]
+        return [normalize(non_jvm), normalize(full), normalize(unknown), rejected]
 
     def jvm_steps(self):
         tools, fixture, _ = self.fake_mise()
@@ -294,7 +301,14 @@ class Comparison:
                 full["yaml_edits"]["naming"]["VariableMaxLength"]["active"] is True and
                 "formatting" in full["yaml_edits"] and receipt["summary"]["differences"] == len(full["differences"]),
                 "configuration precedence or proposed edits differ")
-        return [merged, full, receipt["summary"], rejected]
+        jar = self.transport / "detekt-core.jar"
+        with ZipFile(jar, "w") as archive:
+            archive.writestr("default-detekt-config.yml", defaults.read_bytes())
+        all_args = list(args)
+        all_args[all_args.index(defaults)] = jar
+        accepted = self.success(*all_args, "--accept", "all")
+        require(bool(accepted["yaml_edits"]), "accept all produced no edits from the JAR")
+        return [merged, full, receipt["summary"], rejected, accepted]
 
     def collection(self):
         tools, fixture, payload = self.fake_mise()

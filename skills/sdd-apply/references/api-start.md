@@ -4,9 +4,8 @@ Read the [common API contract](api.md) and installed operation help before
 constructing a request.
 
 `validate` accepts `project_root`, optional `change` and `work_kind`, and
-`instruction: {text, source}`. The critical dependency `sdd-shared` must be in
-the sibling directory next to `sdd-apply`; a missing dependency stops execution.
-Preserve the returned basis. Use the actual explicit execution instruction and its
+`instruction: {text, source}`. The CLI validates the approved plan and returns its
+basis. Preserve this result. Use the actual explicit execution instruction and its
 message or saved source; plan approval alone is not an execution instruction.
 Approval and permission to execute may appear in one message. Verify the instruction's
 scope and latest cancellations or pauses before calling `initialize`; reuse existing

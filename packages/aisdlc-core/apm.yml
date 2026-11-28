@@ -9,7 +9,6 @@ dependencies:
     - path: ../../skills/sdd-architect
     - path: ../../skills/sdd-spec
     - path: ../../skills/sdd-apply
-    - path: ../../skills/sdd-sync
     - path: ../../skills/sdd-code-design
     - CodeAlive-AI/ai-driven-development/skills/ubiquitous-language
     - CodeAlive-AI/ai-driven-development/skills/fpf-problem-solving

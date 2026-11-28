@@ -1,7 +1,7 @@
 # Project and module quality indicators
 
 This is the full-audit aggregate contract. Resolve numerical parameters through
-`metrics.py policy`, group `measurements.quality_indicators`. The scripts calculate
+`sdd architect metrics policy`, group `measurements.quality_indicators`. The CLI calculates
 these values separately from recommendation priority points and the keyed JSONL
 diagnostic catalog. They do not establish a diagnosis or measured future benefit.
 
@@ -195,7 +195,7 @@ No collection step writes or clears the live status.
 After successful analysis, ranking, report and plan update, run the publication command:
 
 ```text
-uv run --python "<python>" --locked --script "<skill>/scripts/metrics.py" status --repository "<project-root>" --collection "<report-dir>/collection.json"
+sdd architect metrics status --repository "<project-root>" --collection "<report-dir>/collection.json"
 ```
 
 The command requires a complete full collection, calculated aggregates, report and

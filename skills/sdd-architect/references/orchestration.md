@@ -11,7 +11,7 @@ workers request additional research, checks or decisions through it.
 Project settings remain read-only for the orchestrator and all workers.
 Their modification belongs to user-initiated `sdd-setup`, never to audit-time approval.
 Before assigning work that depends on thresholds, weights or budgets, obtain the
-[analysis policy](analysis-policy.md) through `metrics.py policy`. Pass the
+[analysis policy](analysis-policy.md) through `sdd architect metrics policy`. Pass the
 required values or saved file path to the worker. Use the collection as the
 policy source after collection.
 Workers must not read defaults or merge project overrides to obtain actual values.

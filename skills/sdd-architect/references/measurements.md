@@ -1,7 +1,7 @@
 # Measurement meanings and filters
 
 The `collect` command completes the arithmetic before substantive analysis. Values select questions; source investigation
-establishes whether there is a problem. The script outputs measurements and
+establishes whether there is a problem. The CLI outputs measurements and
 signals. A full audit additionally calculates the separate
 [project/module quality profile](quality-indicators.md); neither output is a
 refactoring verdict or the recommendation priority score.
@@ -10,11 +10,7 @@ The names below refer to its resolved output; they do not prescribe defaults.
 
 ## JSONL catalog and record addressing
 
-The executable catalog is [scripts/measurements.py](../scripts/measurements.py).
-Adapters live in `inputs.py` and `history.py`; `analysis.py` joins normalized inputs
-and emits the catalog; `graph.py` calculates graph definitions. `collection.py`
-handles commands and storage. Aggregate formulas live in `quality_indicators.py`
-and `design_rule_hierarchy.py`; `project_status.py` prepares and renders their result.
+Read the output descriptors in `collection.json` to find a metric's JSONL file, key fields and availability. Use `sdd architect metrics evidence` for a candidate group, selected files, co-changes or dependencies.
 
 Every `metrics/<name>/<level>.jsonl` is UTF-8: one independent JSON object per
 nonempty line, never an array. Each row has exactly one measurement plus its key,

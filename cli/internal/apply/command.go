@@ -137,7 +137,7 @@ func dispatch(request mapping, stdout io.Writer) (any, error) {
 		return validate(args)
 	case "initialize":
 		return initialize(args)
-	case "read", "audit", "read_object", "resolve_agent", "available", "event", "dashboard", "recover_lock", "serve", "stop_server":
+	case "explorer_basis", "read", "audit", "read_object", "resolve_agent", "available", "event", "dashboard", "recover_lock", "serve", "stop_server":
 	default:
 		return nil, fmt.Errorf("Unsupported operation: %s", pythonText(operation))
 	}
@@ -187,6 +187,8 @@ func dispatch(request mapping, stdout io.Writer) (any, error) {
 			return nil, err
 		}
 		return e.readObject(args["reference"])
+	case "explorer_basis":
+		return e.assignmentBasis(args)
 	case "available":
 		state, err := e.schedulerState()
 		if err != nil {
@@ -207,17 +209,18 @@ type operationArguments struct {
 }
 
 var argumentsByOperation = map[string]operationArguments{
-	"help":         {"describe", "", "operation event"},
-	"validate":     {"validate", "project_root", "change instruction work_kind"},
-	"initialize":   {"validate", "project_root", "change instruction work_kind isolation"},
-	"read":         {"inspect", "directory", "view"},
-	"audit":        {"audit", "directory", ""},
-	"read_object":  {"read_object", "directory reference", ""},
-	"event":        {"apply", "directory event", ""},
-	"dashboard":    {"render", "directory", ""},
-	"recover_lock": {"recover_lock", "directory", ""},
-	"serve":        {"serve", "directory", "port"},
-	"stop_server":  {"stop", "directory", ""},
+	"help":           {"describe", "", "operation event"},
+	"validate":       {"validate", "project_root", "change instruction work_kind"},
+	"initialize":     {"validate", "project_root", "change instruction work_kind isolation"},
+	"read":           {"inspect", "directory", "view"},
+	"audit":          {"audit", "directory", ""},
+	"read_object":    {"read_object", "directory reference", ""},
+	"explorer_basis": {"explorer_basis", "directory kind", "task_id stage"},
+	"event":          {"apply", "directory event", ""},
+	"dashboard":      {"render", "directory", ""},
+	"recover_lock":   {"recover_lock", "directory", ""},
+	"serve":          {"serve", "directory", "port"},
+	"stop_server":    {"stop", "directory", ""},
 }
 
 func validateOperationArguments(operation string, args mapping) error {

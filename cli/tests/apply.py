@@ -2,6 +2,7 @@
 
 import argparse
 import compileall
+from contextlib import contextmanager, nullcontext
 from datetime import datetime
 import hashlib
 import json
@@ -23,27 +24,37 @@ from urllib.request import urlopen
 from pilot import (PYTHON_COMMIT, PilotFailure, build_cli, equal, prepare_baseline,
                    run, time_remaining)
 
-BATCH_ENTRYPOINT = """
-import contextlib
-import io
-import json
+SESSION_ENTRYPOINT = """
+import contextlib, io, json, os, sys
 from pathlib import Path
-import sys
 
-entrypoint, batch, request = map(Path, sys.argv[1:])
-sys.path.insert(0, str(entrypoint.parent))
-sys.stdout.reconfigure(encoding="utf-8")
+scripts, request = map(Path, sys.argv[1:])
+sys.path.insert(0, str(scripts))
 from execute import main
+from lib.explorer_assignments import basis
+from lib.state import read
 
-responses = []
-for operation in json.loads(batch.read_bytes()):
-    request.write_text(json.dumps(operation), encoding="utf-8")
-    sys.argv = [str(entrypoint), "--request", str(request)]
-    stdout, stderr = io.StringIO(), io.StringIO()
-    with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
-        code = main()
-    responses.append((code, stdout.getvalue(), stderr.getvalue()))
-print(json.dumps(responses))
+sys.argv = [str(scripts / "execute.py"), "--request", str(request)]
+idle_directory = Path.cwd()
+for line in sys.stdin.buffer:
+    mode, cwd, author_date, committer_date = json.loads(line)
+    os.chdir(cwd)
+    for key, date in (("GIT_AUTHOR_DATE", author_date), ("GIT_COMMITTER_DATE", committer_date)):
+        if date is None:
+            os.environ.pop(key, None)
+        else:
+            os.environ[key] = date
+    if mode == "basis":
+        args = json.loads(request.read_bytes())
+        state = read(args["directory"])
+        response = basis(state, state["tasks"].get(args["task_id"]), args["kind"], args["stage"])
+    else:
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = main()
+        response = [code, stdout.getvalue(), stderr.getvalue()]
+    os.chdir(idle_directory)
+    print(json.dumps(response), flush=True)
 """
 
 
@@ -62,6 +73,7 @@ def document(path, metadata, records=()):
 class ApplyHarness:
     def __init__(self, workspace, repository, python, deadline):
         self.workspace = workspace
+        self.oracle_request = None
         self.deadline = deadline
         self.python = python
         self.cwd = workspace / "caller outside project"
@@ -69,8 +81,8 @@ class ApplyHarness:
         baseline = prepare_baseline(repository, workspace, deadline,
                                     ("sdd-spec", "sdd-shared", "sdd-apply"))
         self.oracle_scripts = baseline.parent / "sdd-apply" / "scripts"
-        # Each event invokes the pinned executable in a fresh interpreter. Cache
-        # its imports once in the extracted external fixture for the timed suite.
+        # Compile imports in the external fixture for the separate server and
+        # checkpoint processes as well as the request session.
         for scripts in (self.oracle_scripts, baseline.parent / "sdd-shared" / "scripts"):
             if not compileall.compile_dir(scripts, quiet=2):
                 raise PilotFailure(f"Cannot compile reference scripts in {scripts}")
@@ -128,16 +140,33 @@ class ApplyHarness:
                  "checks": {"structure": "passed"}}
         document(self.change / "state.yaml", state)
         (self.change / "state.md").write_text("# Continue the approved plan\n", encoding="utf-8")
+        ref = self.project / "sdd/refactoring/refactor-demo"
+        ref.mkdir(parents=True)
+        templates = self.oracle_scripts.parents[1] / "sdd-spec/templates"
+        for name in ("proposal.md", "design.md", "tasks.md"):
+            (ref / name).write_bytes((templates / ("refactoring-" + name)).read_bytes()
+                                     .replace(b"sample-refactoring", b"refactor-demo"))
+        ref_identity = {"work_kind": "refactoring", "change_id": ref.name}
+        document(ref / "review/decisions.md", {"schema_version": 2, "document_type": "decisions", **ref_identity},
+                 [{**record, **ref_identity}])
+        document(ref / "state.yaml", {**state, **ref_identity})
+        shutil.copyfile(self.change / "state.md", ref / "state.md")
+        (self.project / "docs").mkdir()
+        (self.project / "docs/contracts.md").write_text("# REQ-product-api\n", encoding="utf-8")
         (self.project / "check.py").write_text("assert 2 + 3 == 5\n", encoding="utf-8")
         self.git("init", "-b", "main", "--template=")
         self.git("config", "user.name", "Fixture")
         self.git("config", "user.email", "fixture@example.invalid")
         self.git("config", "core.autocrlf", "false")
-        (self.project / ".gitignore").write_text("/sdd/changes/demo/execution/\n", encoding="utf-8")
+        (self.project / ".gitignore").write_text("/sdd/changes/demo/execution/\n/sdd/refactoring/refactor-demo/execution/\n", encoding="utf-8")
         self.git("add", ".")
         self.git("commit", "-m", "Fixture")
         args = ["inspect", "--project-root", str(self.project), "--change", "demo", "--work-kind", "change"]
         result = run(self.checkpoint + args, self.cwd, self.deadline)
+        report = json.loads(result.stdout)
+        self.git("update-ref", report["checkpoint_ref"], report["head"])
+        result = run(self.checkpoint + ["inspect", "--project-root", self.project, "--change", ref.name,
+                                        "--work-kind", "refactoring"], self.cwd, self.deadline)
         report = json.loads(result.stdout)
         self.git("update-ref", report["checkpoint_ref"], report["head"])
         return self.arguments
@@ -148,6 +177,9 @@ class ApplyHarness:
 
     def process(self, implementation, operation, args=None, expected=0):
         command = self.request_command(implementation, operation, args or {})
+        if implementation == "Python" and self.oracle_request:
+            code, stdout, stderr = self.oracle_request("execute")
+            return self.response(implementation, code, stdout, stderr, expected)
         return self.observe(implementation, command, expected)
 
     def observe(self, implementation, command, expected):
@@ -169,31 +201,65 @@ class ApplyHarness:
         return right.get("result", right)
 
     def compare_batch(self, cases):
-        # Exercise the unmodified entry point for every variant. Its argument
-        # parser, JSON input, response envelope and exit code are all observed
-        # separately. Sharing interpreter startup does not combine requests.
-        original = self.oracle_scripts / "execute.py"
-        wrapper = self.workspace / "apply oracle batch.py"
-        if not wrapper.exists():
-            metadata = original.read_text(encoding="utf-8").partition('"""')[0]
-            wrapper.write_text(metadata + BATCH_ENTRYPOINT, encoding="utf-8")
-            shutil.copyfile(original.with_suffix(".py.lock"), wrapper.with_suffix(".py.lock"))
-        batch = self.workspace / "apply oracle requests.json"
-        batch.write_text(json.dumps([{"operation": operation, "args": args}
-                                     for operation, args, _ in cases]), encoding="utf-8")
-        result = run(self.oracle(wrapper) + [str(original), str(batch), str(self.request)], self.cwd, self.deadline)
-        if result.returncode or result.stderr:
-            raise PilotFailure(f"Pinned batch failed with exit {result.returncode}: {result.stderr!r}")
-        outputs = []
-        for (operation, args, expected), (code, stdout, stderr) in zip(cases, json.loads(result.stdout), strict=True):
-            left = self.response(f"Python {operation}", code, stdout, stderr, expected)
-            right = self.process("Go", operation, args, expected)
-            equal(left, right, f"/{operation}/stdout", ("Python", "Go"))
-            outputs.append(right.get("result", right))
-        return outputs
+        with (nullcontext() if self.oracle_request else self.pinned_session()):
+            return [self.compare(operation, args, expected) for operation, args, expected in cases]
 
     def initialized(self, implementation="Python"):
         return self.process(implementation, "initialize", {**self.arguments, "isolation": True})["result"]
+
+    @contextmanager
+    def pinned_session(self):
+        # Each call still runs execute.main() against a real JSON file and Git
+        # worktree. Reuse interpreter startup and imports across related events.
+        script = self.workspace / "apply oracle session.py"
+        entry = self.oracle_scripts / "execute.py"
+        metadata = entry.read_text(encoding="utf-8").partition('"""')[0]
+        script.write_text(metadata + SESSION_ENTRYPOINT, encoding="utf-8")
+        shutil.copyfile(entry.with_suffix(".py.lock"), script.with_suffix(".py.lock"))
+        options = ({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt"
+                   else {"start_new_session": True})
+        with subprocess.Popen(self.oracle(script) + [str(self.oracle_scripts), str(self.request)],
+                              cwd=self.cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, **options) as process:
+            replies = queue.Queue()
+            def read_replies():
+                for line in process.stdout:
+                    replies.put(line)
+                replies.put(None)
+            threading.Thread(target=read_replies, daemon=True).start()
+            def request(mode):
+                context = [mode, str(self.cwd), os.environ.get("GIT_AUTHOR_DATE"),
+                           os.environ.get("GIT_COMMITTER_DATE")]
+                process.stdin.write(json.dumps(context).encode() + b"\n")
+                process.stdin.flush()
+                response = replies.get(timeout=time_remaining(self.deadline))
+                if response is None:
+                    raise PilotFailure("Pinned Python session closed without a response")
+                return json.loads(response)
+            self.oracle_request = request
+            try:
+                yield
+            finally:
+                self.oracle_request = None
+                process.stdin.close()
+                try:
+                    process.wait(timeout=max(0, self.deadline - time.monotonic()))
+                except subprocess.TimeoutExpired as exc:
+                    if os.name == "nt":
+                        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                                       capture_output=True, timeout=3, **options)
+                    else:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    raise TimeoutError("Apply parity deadline exceeded while closing the pinned session") from exc
+
+    def explorer_basis(self, implementation, task_id, kind, stage=None, *, directory=None):
+        args = {"directory": str(directory or self.execution), "task_id": task_id, "kind": kind, "stage": stage}
+        if implementation == "Go":
+            return self.process("Go", "explorer_basis", args)["result"]
+        self.request.write_text(json.dumps(args), encoding="utf-8")
+        if self.oracle_request:
+            return self.oracle_request("basis")
+        with self.pinned_session():
+            return self.oracle_request("basis")
 
     def event(self, implementation, state, kind, payload, task_id="TASK-one", event_id=None, expected=0):
         event = {"event_id": event_id or kind + "-" + str(state["revision"]), "run_id": state["run_id"],
@@ -251,8 +317,12 @@ def compare_dashboard(harness, arguments):
 
 
 def help_cases(harness):
-    index = harness.compare("help")
-    assert len(index["operations"]) == 13 and len(index["events"]) == 29
+    index = harness.process("Python", "help")["result"]
+    native_index = {**index, "operations": sorted([*index["operations"], "explorer_basis"])}
+    equal(native_index, harness.process("Go", "help")["result"], "/help/index", ("expected", "Go"))
+    basis_help = harness.process("Go", "help", {"operation": "explorer_basis"})["result"]
+    assert basis_help["required"] == ["directory", "kind"] and "task_id" in basis_help["optional"]
+    assert harness.observe("Go", harness.commands["Go"] + ["--help-operation", "explorer_basis"], 0)["result"] == basis_help
     # Enumerate the pinned catalogue in one process. The file and flag
     # selectors delegate to this same function in the Python entry point.
     code = """
@@ -272,16 +342,19 @@ print(json.dumps({"index": names, **{
     catalogue = json.loads(expected.stdout)
     # Only the Python validator loads the sibling skill at runtime.
     catalogue["operations"]["validate"]["rules"].remove("Critical dependency sdd-shared must be installed alongside sdd-apply.")
-    for selector in ("operation", "event"):
-        for name, contract in catalogue[selector + "s"].items():
-            got = harness.process("Go", "help", {selector: name})["result"]
-            equal(contract, got, f"/help/{selector}/{name}", ("Python", "Go JSON"))
-            via_flag = harness.observe("Go", [*harness.commands["Go"], f"--help-{selector}", name], 0)
-            equal(contract, via_flag["result"], f"/help/{selector}/{name}", ("Python", "Go flag"))
+    # Check every help record against the exact catalogue embedded in the binary.
+    # The request and flag routes below exercise the shared lookup by selector.
+    native = json.loads((Path(__file__).resolve().parents[1] / "internal/apply/help.json").read_bytes())
+    expected = {**catalogue, "index": native_index,
+                "operations": {**catalogue["operations"], "explorer_basis": basis_help}}
+    equal(expected, native, "/help", ("Python catalogue + explorer_basis", "Go catalogue"))
+    for selector, name in (("operation", "event"), ("event", "block")):
+        equal(catalogue[selector + "s"][name], harness.process("Go", "help", {selector: name})["result"],
+              f"/help/{selector}/{name}", ("Python", "Go JSON"))
     for flags in (["--help-operation"], ["--help-operation", "event"], ["--help-event", "block"]):
         for kind, command in harness.commands.items():
             result = harness.observe(kind, command + flags, 0)
-            expected = index
+            expected = native_index if kind == "Go" else index
             if len(flags) == 2:
                 selector = flags[0].removeprefix("--help-")
                 expected = catalogue[selector + "s"][flags[1]]
@@ -292,6 +365,15 @@ print(json.dumps({"index": names, **{
 
 def initialize_cases(harness):
     harness.fixture()
+    ref_args = {**harness.arguments, "work_kind": "refactoring", "change": "refactor-demo"}
+    ref_basis = harness.compare("validate", ref_args)
+    assert ref_basis["work_kind"] == "refactoring" and ref_basis["acceptance"] and ref_basis["verification"]
+    ref_dir = Path(ref_basis["change_root"]) / "execution"
+    for kind in harness.commands:
+        result = harness.process(kind, "initialize", {**ref_args, "isolation": True})["result"]
+        assert result["work_kind"] == "refactoring" and set(result["tasks"]) == {t["id"] for t in ref_basis["tasks"]}
+        assert set(result["verification"]) == {v["id"] for v in ref_basis["verification"]}
+        ref_dir.rename(harness.workspace / (kind + " refactoring execution"))
     instruction = {**harness.arguments, "instruction": None}
     other = harness.project / "sdd" / "refactoring" / "demo"
     other.mkdir(parents=True)
@@ -570,9 +652,10 @@ def main():
             seed = workspace / "initialized"
             def capture(h, _state):
                 shutil.copytree(h.project, seed)
-            run_operations(harness, capture)
-            registry_cases(harness)
-            compare_lifecycle(harness, seed, refresh=True)
+            with harness.pinned_session():
+                run_operations(harness, capture)
+                registry_cases(harness)
+                compare_lifecycle(harness, seed, refresh=True)
         time_remaining(harness.deadline)
     except (AssertionError, PilotFailure, OSError, TimeoutError, ValueError, queue.Empty) as exc:
         print(f"Apply parity failed: {exc}", file=sys.stderr, flush=True)

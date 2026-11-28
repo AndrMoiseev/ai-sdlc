@@ -4,7 +4,7 @@
 
 Install the aisdlc-core bundle with its sibling SDD skill folders. For manual
 deployment copy the complete bundle. Follow [shared runtime setup](../../sdd-shared/references/runtime-setup.md)
-for API v2 compatibility and external cache storage. Resolve `sdd-shared` only
+for API v2 compatibility and CLI availability. Resolve `sdd-shared` only
 as a sibling of the installed `sdd-apply` directory. If it is missing, stop and
 report the missing critical dependency and its expected path.
 Keep execution directories when updating. Execution state uses schema version 3;
@@ -12,12 +12,12 @@ older state requires an explicit, backed-up conversion before execution resumes.
 
 ## Preflight and recovery
 
-Check `uv --version`, `uv cache dir`, Git, the actual host's fresh-context tools, writable project storage, and local Git author/committer identity before admitting tasks. Resolve the installed skill root; verify `scripts/execute.py` and its adjacent lockfile. Verify that the sibling `sdd-shared` package is complete and compatible. Missing dependencies or host capabilities produce a concrete blocker.
+Check `sdd apply --help-operation explorer_basis`, Git, the actual host's fresh-context tools, writable project storage and local Git identity before admitting tasks. Resolve the shared instructions from the installed bundle. Missing dependencies or host capabilities produce a concrete blocker.
 
-Run every Python entry point with its own PEP 723 metadata and shipped lockfile:
+Submit each operation as a JSON request:
 
 ```text
-uv run --locked --script "<skill-root>/scripts/execute.py" --request "<absolute-request.json>"
+sdd apply --request "<absolute-request.json>"
 ```
 
 Apply the shared runtime requirements to runtime entry points. Keep worktrees outside

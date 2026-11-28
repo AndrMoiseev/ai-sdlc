@@ -13,15 +13,18 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/architect"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/check"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/checkpoint"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/explorer"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/setup"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/simplicity"
 )
 
 func run(args []string, stdout, stderr io.Writer) int {
 	const usage = "Usage: sdd check --project-root DIR --change ID --stage documents|plan [--work-kind change|refactoring]"
-	const commands = "Usage: sdd <setup|architect|check|resolve-agent|simplicity|checkpoint|apply> [options]"
+	const commands = "Usage: sdd <setup|architect|check|explorer|resolve-agent|simplicity|checkpoint|apply> [options]"
 	if len(args) > 0 {
 		switch args[0] {
+		case "explorer":
+			return explorer.Run(args[1:], stdout, stderr)
 		case "architect":
 			return architect.Run(args[1:], os.Stdin, stdout, stderr)
 		case "apply":

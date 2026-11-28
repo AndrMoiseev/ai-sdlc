@@ -1,6 +1,6 @@
 # sdd
 
-`sdd` — CLI на Go для рабочих команд SDD. Скиллы по-прежнему вызывают свои Python-скрипты. CLI можно вызывать напрямую из каталога проекта или передать ему путь к проекту.
+`sdd` — CLI на Go для рабочих команд SDD. `sdd-setup`, `sdd-spec`, `sdd-apply` и `sdd-architect` вызывают `sdd` из PATH. CLI можно вызывать напрямую из каталога проекта или передать ему путь к проекту.
 
 ## Установка через mise
 
@@ -38,7 +38,9 @@ GitHub Actions собирает CLI при изменениях в `cli/`, `.git
 
 ## Команды
 
-| Вызов Go | Точка входа Python | Назначение |
+Столбец Python указывает путь внутри [эталонной версии в Git](https://github.com/AndrMoiseev/ai-sdlc/tree/89b40724dfaa44259dcf64781f30493b42b52191/skills). Сравнительные тесты извлекают её отдельно.
+
+| Команда CLI | Эталон Python | Назначение |
 |---|---|---|
 | `sdd setup <команда>` | `sdd-setup/scripts/setup.py` | Маршрут настройки, инструменты проекта, настройка ролей через `inspect`, `plan` и `apply` |
 | `sdd architect metrics <команда>` | `sdd-architect/scripts/metrics.py` | Сбор метрик, свидетельства, ранжирование и статус аудита |
@@ -46,8 +48,10 @@ GitHub Actions собирает CLI при изменениях в `cli/`, `.git
 | `sdd check` | `sdd-spec/scripts/check.py` | Документы, граф задач и согласование изменения или рефакторинга |
 | `sdd resolve-agent` | `sdd-spec/scripts/resolve_agent.py` | Выбор исполнителя и параметров модели |
 | `sdd simplicity` | `sdd-spec/scripts/simplicity.py` | Профиль проверки простоты для указанной модели |
+| `sdd explorer validate --request <файл>` | `sdd_shared.explorer.check_capabilities` | Проверка сохранённых `assignment` и `capabilities` перед запуском роли. Код 0 означает готовность, 1 — недоступные возможности, 2 — ошибку запроса. |
+| `sdd explorer create-directory\|save-request\|save-artifact\|save-result\|recover --request FILE` | `sdd-spec/scripts/explorer.py` | Временный каталог, создание артефактов без перезаписи, проверка результата и восстановление по SHA-256, basis и launch. Поля запросов приведены в [инструкции explorer](../skills/sdd-spec/references/explorer.md). |
 | `sdd checkpoint <команда>` | `sdd-shared/scripts/checkpoint.py` | Операции Git `inspect`, `initialize`, `accept` и `create` |
-| `sdd apply --request <файл>` | `sdd-apply/scripts/execute.py` | 13 операций исполнения, включая `event` с 29 типами событий |
+| `sdd apply --request <файл>` | `sdd-apply/scripts/execute.py` | 14 операций исполнения, включая `event` с 29 типами событий |
 
 `setup inspect` записывает версию правил настройки ролей CLI в `evidence.role_contract_version`. Перед планированием и применением CLI повторно проверяет эту версию, настройки проекта, каталог агентов и профили по умолчанию. Если инспекция или план созданы версией CLI, которая требовала `sdd-shared`, заново выполните `setup inspect` и `setup plan`. При вызове `setup inspect` уберите прежние флаги `--sdd-shared` и `--sdd-spec`.
 
@@ -62,6 +66,8 @@ GitHub Actions собирает CLI при изменениях в `cli/`, `.git
 .\sdd.exe apply --request C:\work\requests\read.json
 ```
 
+Перед регистрацией explorer запросите основание через `sdd apply --request <файл>`. Для исследования всего исполнения запрос имеет вид `{"operation":"explorer_basis","args":{"directory":"<execution>","kind":"research","task_id":null}}`. Для проверки передайте `kind: checks`, ID задачи и `stage`. Используйте `result` как `assignment.basis`.
+
 Файл запроса для чтения состояния имеет вид `{"operation":"read","args":{"directory":"C:/work/example/sdd/changes/sample-change/execution"}}`. Для `check` код 0 означает успешную структурную проверку, 1 — ошибку структуры, 2 — ошибку входных данных. Состояние согласования команда возвращает отдельно в `approval_status`.
 
 ## Сравнение с Python
@@ -72,7 +78,7 @@ GitHub Actions собирает CLI при изменениях в `cli/`, `.git
 
 ```powershell
 $python = uv python find --system --no-managed-python '>=3.11'
-$tmp = [IO.Path]::GetTempPath()
+$tmp = [IO.Directory]::CreateDirectory((Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N')))).FullName
 & $python -B (Resolve-Path cli/tests/spec.py) spec --basetemp $tmp
 & $python -B (Resolve-Path cli/tests/spec.py) checkpoint --basetemp $tmp
 & $python -B (Resolve-Path cli/tests/setup.py) --basetemp $tmp

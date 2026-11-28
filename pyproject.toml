@@ -11,6 +11,5 @@ sdd-checks = { path = "skills/sdd-spec" }
 dev = ["pytest==8.4.2"]
 
 [tool.pytest.ini_options]
-pythonpath = ["skills/sdd-spec/scripts"]
-testpaths = ["skills/sdd-spec/tests"]
-cache_dir = ".cache/pytest"
+testpaths = ["scripts/tests/sdd"]
+addopts = "-p no:cacheprovider"

@@ -5,6 +5,7 @@
       "available",
       "dashboard",
       "event",
+      "explorer_basis",
       "help",
       "initialize",
       "read",
@@ -89,6 +90,16 @@
         "task_id": "TASK-ID or null for run event",
         "payload": {}
       }
+    },
+    "explorer_basis": {
+      "operation": "explorer_basis",
+      "summary": "Return the current source and manifest for an explorer assignment. Checks include the selected checks and registry revision.",
+      "required": ["directory", "kind"],
+      "optional": ["task_id", "stage"],
+      "rules": [
+        "Research accepts a task or the entire run. Checks require task_id and stage (baseline, self, independent or integration).",
+        "Pass the returned basis unchanged to role_register. Registration verifies its freshness."
+      ]
     },
     "help": {
       "operation": "help",

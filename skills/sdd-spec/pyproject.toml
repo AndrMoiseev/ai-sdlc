@@ -8,5 +8,5 @@ dependencies = ["PyYAML==6.0.3", "markdown-it-py==4.0.0"]
 package = false
 
 [tool.pytest.ini_options]
-pythonpath = ["scripts"]
+addopts = "-p no:cacheprovider"
 testpaths = ["tests"]

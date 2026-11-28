@@ -30,8 +30,9 @@ The sample JUnit reports are synthetic preparation data, never execution evidenc
    tests the bundle change and cannot attribute an effect to one sentence or skill.
    A snapshot taken after the Explorer implementation is not the old control.
 2. Inventory dependencies of the exercised flows: sdd-apply and its matching
-   sdd-shared are required. The synthetic approved plan is prepared before the
-   run, so these cases do not invoke sdd-spec, sdd-sync or setup. Keep required role
+   sdd-shared are required. Put the candidate SDD CLI on PATH for the candidate workspace
+   and record its version. The synthetic approved plan is prepared before the
+   run, so these cases do not invoke sdd-spec or setup. Keep required role
    definitions and permission controls with each arm. Use conductor runtime setup
    for interpreter, external uv directories and actual host capabilities.
 3. Make separate external fixture workspaces for every case, variant and repetition.
@@ -118,8 +119,4 @@ version differences, and present the evidence-backed result before any further e
 
 The spec [manual procedure](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-spec/evals/manual.md)
 uses its existing `evals/fixtures/explorer.json` for pre-change research, document
-checks and lost artifacts. The sync [manual procedure](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-sync/evals/manual.md)
-uses `evals/explorer-read-fixtures.json` for separate execution/conclusion states.
-Their inputs and AC owners stay in those packages; measure each authorized skill
-set separately. Links here describe related evaluation scope and do not make
-sdd-spec or sdd-sync runtime dependencies of an apply/shared installation.
+checks and lost artifacts. Measure each authorized skill separately.

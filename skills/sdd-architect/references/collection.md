@@ -50,7 +50,7 @@ If setup lacks an option, report that limitation without adding an audit workaro
    into this audit's `raw/` before referring to them. Always
    pass the project root as a runtime argument.
 4. Prepare candidate JSON on stdin or in external temporary storage. Save it only
-   through `metrics.py configure` under the [runtime contract](runtime.md).
+   through `sdd architect metrics configure` under the [runtime contract](runtime.md).
    The helper validates before writing `collection-input.json`; `collect` checks
    it again before measurements. Save `collection-plan.md` beside it.
    The helper allows updates before collection and preserves configuration once
@@ -92,12 +92,12 @@ Full audits and focused work that needs fresh measurements read
 `architect.collection` from `.sdd/settings.json` (schema version 1). It contains
 `command`, an executable and its arguments as a JSON array, and `artifacts`,
 a map of the six named reports to project-relative paths, formats and qualifications.
-Read it with `metrics.py collection-settings --repository <project-root>` before starting
+Read it with `sdd architect metrics collection-settings --repository <project-root>` before starting
 fresh collection. Only `sdd-setup` writes this setting. Missing or invalid settings stop fresh collection
 before the command starts. Direct the user to run `sdd-setup` to configure audit collection.
 
 Save only the researched scope in the audit configuration for fresh collection.
-Register `metrics.py collect` as one check. It invokes the saved argument array
+Register `sdd architect metrics collect` as one check. It invokes the saved argument array
 once from the project root, then imports the six reports. Do not separately invoke
 the command, a build task, a report producer or a per-source fallback. Record the
 actual failure if the command exits unsuccessfully. A missing output identifies

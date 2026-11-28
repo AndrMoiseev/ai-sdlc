@@ -1,13 +1,31 @@
 """Compare the SDD spec and shared commands against the registry's pinned Python version."""
 import argparse
+from unittest.mock import patch
 import json
 import os
+import re
+import runpy
 from pathlib import Path
 import sys
 import tempfile
 import time
 
 import pilot
+
+
+def check_skill_commands(repository):
+    # Compare against archived Python and verify that current skill instructions call the CLI.
+    entry = r"(?:setup|metrics|audit_state|check|checkpoint|resolve_agent|simplicity|execute|explorer)\.py\b"
+    scripts = re.compile(r"(?:scripts[/\\]|(?:python3?|--script)\s+[\"']?)" + entry + r"|`" + entry + r"\s")
+    for skill in ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect", "sdd-shared"):
+        root = repository / "skills" / skill
+        paths = [root / "SKILL.md"]
+        for folder in ("references", "flows", "agents"):
+            paths.extend((root / folder).rglob("*.md"))
+        for path in paths:
+            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if scripts.search(line) or (skill != "sdd-setup" and re.search(r"\bmise\b", line, re.I)):
+                    raise AssertionError(f"{path.relative_to(repository)}:{number}: {line}")
 
 
 def check_response(result, expected_exit, label):
@@ -57,6 +75,10 @@ def readonly(spec, workspace, binary, deadline):
                                  .replace(b"sample-refactoring", pilot.CHANGE_ID.encode()))
     (fixture / "docs").mkdir()
     (fixture / "docs/contracts.md").write_text("# REQ-product-api\n")
+    (ref / "tasks.md").rename(workspace / "planned-tasks.md")
+    call("check", ["--project-root", fixture, "--change", pilot.CHANGE_ID, "--work-kind", "refactoring",
+                   "--stage", "documents"], 0, lambda o: not o["errors"], fixture)
+    (workspace / "planned-tasks.md").rename(ref / "tasks.md")
     check = ["--project-root", fixture, "--change", pilot.CHANGE_ID, "--stage", "plan", "--work-kind"]
     call("check", [*check, "refactoring"], 0, lambda o: o["progress"]["total"] == 3, fixture)
     call("check", [*check, "change"], 0, lambda o: o["progress"]["total"] == 1, fixture)
@@ -109,6 +131,89 @@ def readonly(spec, workspace, binary, deadline):
         call("simplicity", [] if model is None else ["--model", model], code,
              lambda o: o.get("profile") == expected and o["ok"] == (code == 0))
     print("D03 PASS", flush=True)
+    explorer_requests(spec, workspace, binary, deadline)
+
+
+def explorer_requests(spec, workspace, binary, deadline):
+    # Exercise the saved-file/exit-code boundary against the pinned data-only Python helper.
+    contract = runpy.run_path(str(spec.parent / "sdd-shared/scripts/sdd_shared/explorer.py"))
+    research = {"id": "find", "kind": "research", "question": "Where is the contract?",
+                "scope": {"project": str(workspace), "work": None, "task": None}, "basis": {"head": "a"},
+                "read_scope": ["docs"], "outputs": [str(workspace / "result.json")], "limits": {"seconds": 5}}
+    checks = {k: v for k, v in research.items() if k != "question"}
+    checks.update(kind="checks", stage="documents", check_ids=["structure"], registry_revision=0)
+    capabilities = {key: {"available": True, "trace": "observed"} for key in
+                    ("launch", "read", "write_artifacts", "run_command")}
+    path = workspace / "explorer request.json"
+    for assignment, observed in [(research, capabilities), (checks, capabilities), (checks, {}),
+                                 (checks, {**capabilities, "run_command": {"available": False, "reason": "denied"}}),
+                                 (research, {**capabilities, "launch": {"available": True}}),
+                                 ({**checks, "registry_revision": True}, capabilities),
+                                 ({**checks, "check_ids": ["a", "a"]}, capabilities)]:
+        path.write_text(json.dumps({"assignment": assignment, "capabilities": observed}), encoding="utf-8")
+        result = pilot.run([binary, "explorer", "validate", "--request", path], workspace, deadline)
+        try:
+            gate = contract["check_capabilities"](assignment, observed)
+        except ValueError as exc:
+            assert result.returncode == 2 and not result.stdout and result.stderr.decode().strip() == str(exc)
+        else:
+            compare("D08", gate, check_response(result, 0 if gate["ready"] else 1, "explorer"))
+            assert not result.stderr
+    explorer_artifacts(spec, workspace, binary, deadline, research, checks, capabilities)
+    print("D08 PASS", flush=True)
+
+
+def explorer_artifacts(spec, workspace, binary, deadline, research, checks, capabilities):
+    # The reference must read native artifacts and vice versa. Only real files
+    # exercise exclusive creation, digests, containment and recovery together.
+    with patch.object(sys, "path", [str(spec / "scripts"), *sys.path]):
+        helper = runpy.run_path(str(spec / "scripts/explorer.py"))
+    path = workspace / "artifact operation.json"
+    def call(command, args, code=0):
+        path.write_text(json.dumps(args), encoding="utf-8")
+        response = pilot.run([binary, "explorer", command, "--request", path], workspace, deadline)
+        if code == 2:
+            assert response.returncode == 2 and response.stderr and not response.stdout, (command, response)
+            return
+        return check_response(response, code, command)
+
+    with patch.dict(os.environ, {key: str(workspace) for key in ("TMP", "TEMP", "TMPDIR")}):
+        call("create-directory", {"excluded_roots": [str(workspace)]}, 2)
+        output = Path(call("create-directory", {"excluded_roots": [str(spec)]}))
+    assert output.parent == workspace and output.is_dir()
+    for assignment in (research, checks):
+        assignment = {**assignment, "id": assignment["kind"], "outputs": [str(output / "logs")]}
+        packet = {"directory": str(output), "assignment": assignment, "selection": {"role": "sdd-spec.explorer"},
+                  "capabilities": capabilities}
+        assert not call("save-request", {**packet, "capabilities": {}}, 1)["ready"]
+        call("save-request", {**packet, "selection": {}}, 2)
+        call("save-request", {**packet, "assignment": {**assignment, "outputs": [str(workspace)]}}, 2)
+        ref = call("save-request", packet)
+        call("save-request", packet, 2)
+        assert helper["read_artifact"](ref) == {key: packet[key] for key in ("assignment", "selection", "capabilities")}
+        launch = {"context_id": "observed", "trace": {"tool": "host observation"}}
+        saved = helper["write_artifact"](output, assignment["id"] + ".launch.json", launch)
+        result = {key: assignment[key] for key in ("id", "kind", "scope", "basis")}
+        result.update(status="completed", launch=launch, limitations=[])
+        if assignment["kind"] == "research":
+            result.update(answer="Found", inspected_scope=["docs"], sources=["doc.md"], gaps=[], questions=[], assumptions=[])
+        else:
+            result.update(summary={"exit_code": 0}, raw_artifacts=[], diagnosis="Valid")
+        call("save-result", {"directory": str(output), "assignment": assignment, "result": {**result, "id": "foreign"}}, 2)
+        result_ref = call("save-result", {"directory": str(output), "assignment": assignment, "result": result})
+        assert helper["read_artifact"](result_ref) == helper["validate_result"](assignment, result)
+        foreign = call("save-artifact", {"directory": str(output), "name": assignment["id"] + ".other.json",
+                                          "value": {**launch, "context_id": "other"}})
+        call("save-artifact", {"directory": str(output), "name": "../escape", "value": {}}, 2)
+        def recover(received, basis, launched):
+            observed = call("recover", {"request": ref, "result": received, "launch": launched, "current_basis": basis})
+            compare("D08/recover", helper["recover"](ref, received, basis, launched), observed)
+        recover(None, assignment["basis"], None)
+        recover(result_ref, assignment["basis"], saved)
+        recover(result_ref, {"new": True}, saved)
+        recover(result_ref, assignment["basis"], foreign)
+        Path(result_ref["path"]).write_bytes(b"{}")
+        recover(result_ref, assignment["basis"], saved)
 
 
 def oracle(path):
@@ -136,8 +241,8 @@ def checkpoints(shared, workspace, binary, deadline):
             if p.returncode:
                 raise AssertionError(f"git {args}: {p.stderr!r}")
             return p.stdout.decode().strip()
-        def call(op, status, *extra, slug="sample-change"):
-            args = [op, "--work-kind", "change", "--change", slug, "--project-root", project, *extra]
+        def call(op, status, *extra, slug="sample-change", kind="change"):
+            args = [op, "--work-kind", kind, "--change", slug, "--project-root", project, *extra]
             p = pilot.run([*command, *args], workspace, deadline)
             code = int(status in {"changes_changed", "concurrent_change", "commit_created_unaccepted", "work_exists"})
             data = check_response(p, code, op)
@@ -158,6 +263,10 @@ def checkpoints(shared, workspace, binary, deadline):
         call("inspect", "acceptance_required", slug="occupied")
         call("initialize", "work_exists", "--expected-head", head, "--instruction", instruction, slug="occupied")
         cp = call("initialize", "initialized", "--expected-head", head, "--instruction", instruction)
+        ref_args = {"kind": "refactoring"}
+        call("inspect", "initialization_required", **ref_args)
+        refactoring = call("initialize", "initialized", "--expected-head", head, "--instruction", instruction, **ref_args)
+        assert refactoring["checkpoint_ref"] != cp["checkpoint_ref"]
         git("worktree", "add", "-q", "--detach", str(workspace / "linked tree"), head)
         other = pilot.run([*command, "inspect", "--project-root", workspace / "linked tree", "--work-kind", "change",
                            "--change", "sample-change"], workspace, deadline)
@@ -174,6 +283,24 @@ def checkpoints(shared, workspace, binary, deadline):
                                             accepted_commit=new)))
         call("accept", "accepted", "--expected-head", new, "--expected-accepted", head, "--decision", decision)
         call("accept", "concurrent_change", "--expected-head", new, "--expected-accepted", head, "--decision", decision)
+        call("accept", "accepted", "--expected-head", new, "--expected-accepted", head, "--decision", decision, **ref_args)
+        observed = call("inspect", "ready", "--review-changes", **ref_args)
+        changes.write_text(json.dumps(observed["reviewed_changes"]))
+        call("create", "unchanged", "--expected-head", new, "--expected-accepted", new, "--instruction", instruction,
+             "--reviewed-changes", changes, "--message", "refactoring checkpoint", **ref_args)
+        ref_document = project / "sdd/refactoring/sample-change/design.md"
+        ref_document.parent.mkdir(parents=True)
+        ref_document.write_bytes(b"# Refactoring design\n")
+        observed = call("inspect", "dirty", "--review-changes", **ref_args)
+        changes.write_text(json.dumps(observed["reviewed_changes"]))
+        ref_head = call("create", "created", "--expected-head", new, "--expected-accepted", new,
+                        "--instruction", instruction, "--reviewed-changes", changes,
+                        "--message", "record refactoring design", **ref_args)["created_commit"]
+        assert git("rev-parse", cp["checkpoint_ref"]) == new
+        decision.write_text(json.dumps(dict(id="USER-ref", response="yes", source="test", date="2025-01-01",
+                                            accepted_commit=ref_head)))
+        call("accept", "accepted", "--expected-head", ref_head, "--expected-accepted", new, "--decision", decision)
+        new = ref_head
         (project / "module.txt").write_bytes(b"candidate\n")
         current = call("inspect", "dirty", "--review-changes")["reviewed_changes"]
         changes.write_text(json.dumps(current))
@@ -221,6 +348,7 @@ def main():
         spec = pilot.prepare_baseline(repo, workspace, deadline)
         binary = pilot.build_cli(repo, workspace, deadline)
         if args.suite == "spec":
+            check_skill_commands(repo)
             readonly(spec, workspace, binary, deadline)
         else:
             checkpoints(spec.parent / "sdd-shared", workspace, binary, deadline)

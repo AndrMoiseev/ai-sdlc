@@ -1,8 +1,6 @@
 # Execution state version 3
 
-The executable format contract lives in `scripts/lib/state.py`,
-`state_objects.py` and `state_history.py`; transition handlers enforce
-event-specific invariants. These checks govern persisted execution state.
+`sdd apply` validates the stored manifest, referenced objects and event history. Transition handlers enforce event-specific invariants.
 
 The runtime accepts schema version 3 with the current required records. Preserve
 older execution artifacts unchanged; this contract supplies no migration or

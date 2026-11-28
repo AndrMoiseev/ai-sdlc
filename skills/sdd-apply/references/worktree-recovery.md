@@ -18,10 +18,10 @@ registered `worktree.base` differs from the execution branch's current HEAD:
    base and its verification. This existing execution authorization covers local
    worktree replacement once the main HEAD is reconciled; refresh does not accept an unknown HEAD.
    First preserve unfinished edits in a local task commit and leave the source
-   worktree clean, including ignored data. The script creates a new task branch
+   worktree clean, including ignored data. The CLI creates a new task branch
    and worktree at current HEAD, transfers committed owned changes with a
    three-way merge, and retains the old worktree and branch for recovery.
-3. Use the returned worktree path for all subsequent roles. The script replaces
+3. Use the returned worktree path for all subsequent roles. The CLI replaces
    the task's source baseline and invalidates its candidate and transfer package.
    Old reviews/checks remain historical and budgets retain their usage. Continue
    an active repair cycle; if the previous independent check failed and no cycle is

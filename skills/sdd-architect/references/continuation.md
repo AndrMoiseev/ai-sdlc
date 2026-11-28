@@ -28,7 +28,7 @@ Missing execution is a gap, not a successful check.
 
 The orchestrator owns `<report-dir>/state.json`. Save it before dispatch, after
 recording the actual launch, after assessing a handoff and before context replacement.
-Access the saved file exclusively through `audit_state.py read`, `write` and `check`
+Access the saved file exclusively through `sdd architect audit-state read`, `write` and `check`
 under the [runtime contract](runtime.md#continuation-state-commands). For an update,
 read through the helper, prepare the changed JSON and pass it to `write`.
 Direct file reads, editor patches and shell overwrites bypass this contract.
@@ -73,12 +73,11 @@ It can investigate a reported gap without repeating completed independent work.
 
 ## Resume after interruption
 
-1. Use `audit_state.py read` and `check`, then open the active request, collection
+1. Use `sdd architect audit-state read` and `check`, then open the active request, collection
    plan and primary artifacts needed for the next action. A missing record is a
    gap to resolve; its saved assessment cannot prove the lost evidence. Keep the
    next recovery action and blockers in state. A summary cannot prove an executed check.
-   Resolve the saved collection's [analysis policy](analysis-policy.md) through the
-   script; project overrides edited later do not replace it during continuation.
+   Resolve the saved collection's [analysis policy](analysis-policy.md) through `sdd architect metrics policy`; project overrides edited later do not replace it during continuation.
 2. Ask the host for the recorded worker's state and save the new observation.
    Verify that a previous writer has stopped before transferring an output; the
    saved observation is historical even when `check` passes. If interruption left
@@ -125,7 +124,7 @@ explicitly. Semantic questions justify further work; source identity checks do n
 
 A focused route requires an explicit request. Bare invocation and general audit
 follow the [full workflow](workflow.md); an existing report alone does not select
-a shorter route. Save this audit's configuration through `metrics.py configure`
+a shorter route. Save this audit's configuration through `sdd architect metrics configure`
 for every route, including work without sources. Project settings remain read-only.
 
 | Requested route | Work and result |
