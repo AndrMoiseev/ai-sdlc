@@ -11,6 +11,8 @@ mise use 'github:AndrMoiseev/ai-sdlc[version_prefix=sdd-v]@latest'
 mise exec -- sdd --help
 ```
 
+Команда `mise exec -- sdd version` выводит версию установленного CLI одной строкой. Для тега `sdd-v0.5.0-rc.1` она выведет `0.5.0-rc.1`, а при обычной сборке из исходников — `dev`.
+
 Чтобы попробовать предварительный релиз, возьмите точный номер из GitHub Releases и подставьте его вместо `0.5.0-rc.1`.
 
 ```sh

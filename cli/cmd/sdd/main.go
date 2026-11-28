@@ -18,11 +18,20 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/simplicity"
 )
 
+var version = "dev"
+
 func run(args []string, stdout, stderr io.Writer) int {
 	const usage = "Usage: sdd check --project-root DIR --change ID --stage documents|plan [--work-kind change|refactoring]"
-	const commands = "Usage: sdd <setup|architect|check|explorer|resolve-agent|simplicity|checkpoint|apply> [options]"
+	const commands = "Usage: sdd <version|setup|architect|check|explorer|resolve-agent|simplicity|checkpoint|apply> [options]"
 	if len(args) > 0 {
 		switch args[0] {
+		case "version":
+			if len(args) != 1 {
+				fmt.Fprintln(stderr, "Usage: sdd version")
+				return 2
+			}
+			fmt.Fprintln(stdout, version)
+			return 0
 		case "explorer":
 			return explorer.Run(args[1:], stdout, stderr)
 		case "architect":
