@@ -1,0 +1,37 @@
+plugins { id 'java' }
+
+repositories { mavenCentral() }
+
+// Both upstream JARs are pinned and verified before they enter an SDD executable.
+def archives = [
+    'archunit-1.5.1.jar': 'a4dbfc51c90005ad6ac9967672a7efb43aa6928287a57238b28e60e0a75c5c6f',
+    'slf4j-api-2.0.19.jar': 'e91ff6d720609e7a194ffe758c3ed5c84e798617ae07b0a0f6a4fe229741b4bb'
+]
+dependencies {
+    implementation('com.tngtech.archunit:archunit:1.5.1') { transitive = false }
+    implementation('org.slf4j:slf4j-api:2.0.19') { transitive = false }
+}
+
+tasks.compileJava {
+    options.release = 11
+    options.encoding = 'UTF-8'
+}
+tasks.jar {
+    archiveFileName = 'archunit-collector.jar'
+    destinationDirectory = file('../assets')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    manifest { attributes 'Main-Class': 'dev.aisdlc.modules.CollectDependencies' }
+    from({
+        configurations.runtimeClasspath.files.sort().collect { jar ->
+            def digest = java.security.MessageDigest.getInstance('SHA-256').digest(jar.bytes).encodeHex().toString()
+            if (digest != archives[jar.name]) {
+                throw new GradleException("Unexpected checksum for ${jar.name}")
+            }
+            zipTree(jar)
+        }
+    }) {
+        exclude 'META-INF/MANIFEST.MF', 'META-INF/versions/**/module-info.class'
+    }
+}

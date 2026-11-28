@@ -14,6 +14,7 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/check"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/checkpoint"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/explorer"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/session"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/setup"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/simplicity"
@@ -23,9 +24,11 @@ var version = "dev"
 
 func run(args []string, stdout, stderr io.Writer) int {
 	const usage = "Usage: sdd check --project-root DIR --change ID --stage documents|plan [--work-kind change|refactoring]"
-	const commands = "Usage: sdd <version|setup|session|architect|check|explorer|resolve-agent|simplicity|checkpoint|apply> [options]"
+	const commands = "Usage: sdd <version|setup|session|modules|architect|check|explorer|resolve-agent|simplicity|checkpoint|apply> [options]"
 	if len(args) > 0 {
 		switch args[0] {
+		case "modules":
+			return modules.Run(args[1:], stdout, stderr)
 		case "session":
 			return session.Run(args[1:], stdout, stderr)
 		case "version":
