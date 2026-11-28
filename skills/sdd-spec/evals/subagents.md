@@ -14,13 +14,13 @@ The repository's CLI spec suite exercises role selection for both hosts. The
 ## Prepare a host fixture
 
 ```text
-uv run --python "<python>" --locked --script "<sdd-spec-root>/evals/prepare_subagent_eval.py" --host claude-code --output-dir "<new-external-directory>"
+mise exec -- uv run --python "<python>" --locked --script "<sdd-spec-root>/evals/prepare_subagent_eval.py" --host claude-code --output-dir "<new-external-directory>"
 ```
 
 Use `--host codex` for the Codex profile test. The command creates one project with
 an agent definition, role mapping and host prompt, plus an evidence template outside
 that project. It does not start any model or alter host settings. The generated
-`prompt.txt` contains the absolute reference path and uses `sdd resolve-agent` from PATH; prepare it again after
+`prompt.txt` contains the absolute reference path and uses `mise exec -- sdd resolve-agent` from the project root; prepare it again after
 moving the installed skill. Keep its model version and the parent model in results.
 
 Start the chosen host in the generated `project` directory with its existing login.

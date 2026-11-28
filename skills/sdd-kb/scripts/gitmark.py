@@ -1247,7 +1247,7 @@ def main(argv=None):
     elif a.cmd == "map":
         out = Path(a.out) if a.out else (root / ".gitmark" / "docs-map.html")
         r = cmd_map(root, out)
-        warn = "" if r["pretty"] else "  (raw md; use uv run --locked --script for rendered Markdown)"
+        warn = "" if r["pretty"] else "  (raw md; use mise exec -- uv run --locked --script for rendered Markdown)"
         print(f"✓ map: {r['out']} · {r['files']} файлов · {r['refs']} ссылок · "
               f"{r['unreached']} вне индекса{warn}")
     elif a.cmd == "serve":

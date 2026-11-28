@@ -3,7 +3,7 @@
 Resolve the skill directory from the loaded `SKILL.md`, and the target repository
 from the user's workspace. Use the repository root as the working directory;
 never run against the skill directory itself. If no Git root exists, use the
-explicit project directory. Check `uv --version`, `git --version`, and the bundled
+explicit project directory. Check `mise exec -- uv --version`, `git --version`, and the bundled
 `scripts/gitmark.py` and `scripts/gitmark.py.lock` before execution.
 If any prerequisite is missing or its check fails, stop the selected route and
 report the exact failing check and remedy. Resume after it succeeds; do not
@@ -12,7 +12,7 @@ continue with unverified runtime assumptions.
 In every route, `G <arguments>` means this argument vector, not a shell variable:
 
 ```text
-uv run --locked --script "<absolute-skill-dir>/scripts/gitmark.py" --root "<absolute-project-dir>" <arguments>
+mise exec -- uv run --locked --script "<absolute-skill-dir>/scripts/gitmark.py" --root "<absolute-project-dir>" <arguments>
 ```
 
 Resolve placeholders before execution. Pass queries and paths as individual quoted

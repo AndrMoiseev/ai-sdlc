@@ -1,6 +1,6 @@
 # sdd
 
-`sdd` — CLI на Go для рабочих команд SDD. `sdd-setup`, `sdd-spec`, `sdd-apply` и `sdd-architect` вызывают `sdd` из PATH. CLI можно вызывать напрямую из каталога проекта или передать ему путь к проекту.
+`sdd` — CLI на Go для рабочих команд SDD. `sdd-setup`, `sdd-spec`, `sdd-apply` и `sdd-architect` используют проектную версию через `mise exec -- sdd` из корня проекта. Для запуска из другого каталога укажите корень через `mise -C "<проект>" exec -- sdd`.
 
 ## Установка через mise
 

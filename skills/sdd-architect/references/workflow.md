@@ -29,7 +29,7 @@ before commissioning research. For fresh collection, first check the project col
    Inventory dependencies, history, scc statistics, Kotlin tokens/functions,
    complexity and coverage under [quality indicators](quality-indicators.md). Record exact
    configured command and report paths and known limitations; unknown ownership stays explicit.
-3. The orchestrator uses `sdd architect metrics configure` to save project-relative
+3. The orchestrator uses `mise exec -- sdd architect metrics configure` to save project-relative
    `<report-dir>/collection-input.json`, then writes `collection-plan.md` beside it.
    Register executable commands with dependencies, destinations and limits under
    the [checks contract](orchestration.md#register-checks-in-the-collection-plan).
@@ -45,7 +45,7 @@ silently configure the project's tests or continue with missing sources.
 
 **Input:** saved configuration, exact registered commands and output destinations.
 
-Resolve the project [analysis policy](analysis-policy.md) through `sdd architect metrics policy` before
+Resolve the project [analysis policy](analysis-policy.md) through `mise exec -- sdd architect metrics policy` before
 running collection. Preserve low detector thresholds used to collect observations.
 
 1. Start a fresh explorer with a checks assignment containing the registered IDs,
@@ -119,7 +119,7 @@ result does not establish the truth of the diagnosis; that belongs to phase 3.
 **Input:** shortlist, diagnoses, current cards, validated ordering and scope/gaps.
 
 Start a fresh architect to author `report.md` from primary evidence. Obtain the
-saved collection policy through `sdd architect metrics policy` and show ready directions within
+saved collection policy through `mise exec -- sdd architect metrics policy` and show ready directions within
 `recommendations.report_limit`, their priority rationale, dependencies and effect criteria,
 the investigation queue and all `observe`/`rejected` cards. Link concrete JSONL
 files and object keys, collection description, diagnoses, cards and ranking with
@@ -151,7 +151,7 @@ duplicates. All substantive audit work is complete before publishing project sta
 
 The orchestrator verifies that all preceding phases succeeded, saves
 `phase: publication` and its pending assignment in `state.json`, and assigns
-the final `sdd architect metrics status --repository <project-root> --collection <report-dir>/collection.json`
+the final `mise exec -- sdd architect metrics status --repository <project-root> --collection <report-dir>/collection.json`
 under the checks contract. The command replaces `memory/tech-debt/status.json` and
 renders `status.md` from that JSON structure. It also copies the bundled indicator
 guide beside the report for readers. Keep the guide out of every agent's context.

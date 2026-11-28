@@ -184,7 +184,7 @@ def run_sessions(workspace, isolation, conductor, python, harness, model):
     for run in manifest["runs"]:
         inputs = inside(workspace, run["input"])
         output = inside(workspace, run["output"])
-        command = ["uv", "run", "--python", str(Path(python).resolve()), "--locked", "--script", str(runner),
+        command = ["mise", "exec", "--", "uv", "run", "--python", str(Path(python).resolve()), "--locked", "--script", str(runner),
                    "--harness", harness, "--model", model, "--prompt-file", str(inputs / "prompt.txt"),
                    "--workspace", str(inside(workspace, run["fixture"])),
                    "--fixture-manifest", str(inputs / "fixture.json"), "--output-dir", str(output)]

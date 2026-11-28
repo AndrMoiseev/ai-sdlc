@@ -13,7 +13,7 @@ skill directories, including files ignored by Git.
 2. Make authored Python entry points standalone uv scripts. Declare Python
    requirements and dependencies using PEP 723, including `dependencies = []`
    for standard-library scripts. Create and ship each adjacent `<script>.lock`
-   with `uv lock --script "<script>"`. The consuming project needs no Python
+   with `mise exec -- uv lock --script "<script>"`. The consuming project needs no Python
    manifest, lockfile, dependency additions or environment preparation.
 3. Let uv manage isolated script environments in its user cache. Use the
    once-per-user `UV_CACHE_DIR` setting for writable external storage; on Windows
@@ -22,7 +22,7 @@ skill directories, including files ignored by Git.
    calls. Document disposable storage and automatic restoration on the next run. Keep reports
    in an explicit workspace outside the cache. Check the actual host's write access.
 4. For ordinary execution use
-   `uv run --locked --script "<script>"` with absolute paths outside
+   `mise exec -- uv run --locked --script "<script>"` with absolute paths outside
    the working directory. uv applies the script's metadata and lockfile, ignoring
    the consuming project's dependencies. uv automatically downloads missing packages
    and restores environments after cache cleanup. No separate sync is required.

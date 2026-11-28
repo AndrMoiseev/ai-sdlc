@@ -11,6 +11,8 @@ description: >-
 
 # SDD KB
 
+Run every `uv` and `sdd` command through `mise exec --` from the project root. Before first use, check `mise which <tool>` and report a missing tool if resolution fails.
+
 Choose the route from the request; read only its reference and the
 [runtime setup](references/runtime-setup.md). Paths are relative to this skill.
 

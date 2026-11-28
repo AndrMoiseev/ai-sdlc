@@ -106,11 +106,11 @@ frontmatter; правила онтологии нужны при структу�
 Из корня целевого проекта, подставив абсолютный путь установленного скилла:
 
 ```text
-uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." index
-uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." search "billing webhook"
-uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." query "type=decision" "status=active"
-uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." lint --strict --json
-uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." map
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." index
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." search "billing webhook"
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." query "type=decision" "status=active"
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." lint --strict --json
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." map
 ```
 
 Полный список: `… gitmark.py --help`. Параметр `--root` идёт перед командой.

@@ -1,7 +1,7 @@
-# Resolve the analysis policy through `sdd architect metrics policy`
+# Resolve the analysis policy through `mise exec -- sdd architect metrics policy`
 
 Before using a threshold, weight, budget, formula parameter or command limit, obtain
-the effective policy through `sdd architect metrics policy`. Use its output in assignments and
+the effective policy through `mise exec -- sdd architect metrics policy`. Use its output in assignments and
 decisions. Project policy files remain read-only throughout this workflow; do not infer
 effective values by reading defaults, copying a documentation example or merging
 project overrides by hand. `collect` and `rank` use the same policy resolver.
@@ -9,9 +9,9 @@ project overrides by hand. `collect` and `rank` use the same policy resolver.
 Follow [runtime](runtime.md#execution-environment) before executing these commands:
 
 ```text
-sdd architect metrics policy --repository "<project-root>" --get signals.shape.parameter_list_minimum
-sdd architect metrics policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
-sdd architect metrics policy --repository "<project-root>" --output "<report-dir>/resolved-policy.json"
+mise exec -- sdd architect metrics policy --repository "<project-root>" --get signals.shape.parameter_list_minimum
+mise exec -- sdd architect metrics policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
+mise exec -- sdd architect metrics policy --repository "<project-root>" --output "<report-dir>/resolved-policy.json"
 ```
 
 Use `--get` with a numeric leaf for a decision that needs one value. Use project

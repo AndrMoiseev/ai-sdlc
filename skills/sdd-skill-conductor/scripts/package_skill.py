@@ -7,11 +7,11 @@
 Skill Packager - Creates a distributable .skill file of a skill folder
 
 Usage:
-    uv run --locked --script scripts/package_skill.py <path/to/skill-folder> [output-directory]
+    mise exec -- uv run --locked --script scripts/package_skill.py <path/to/skill-folder> [output-directory]
 
 Example:
-    uv run --locked --script scripts/package_skill.py skills/my-skill
-    uv run --locked --script scripts/package_skill.py skills/my-skill ./dist
+    mise exec -- uv run --locked --script scripts/package_skill.py skills/my-skill
+    mise exec -- uv run --locked --script scripts/package_skill.py skills/my-skill ./dist
 """
 
 import fnmatch
@@ -118,10 +118,10 @@ def package_skill(skill_path, output_dir=None):
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: uv run --locked --script scripts/package_skill.py <path/to/skill-folder> [output-directory]")
+        print("Usage: mise exec -- uv run --locked --script scripts/package_skill.py <path/to/skill-folder> [output-directory]")
         print("\nExample:")
-        print("  uv run --locked --script scripts/package_skill.py skills/my-skill")
-        print("  uv run --locked --script scripts/package_skill.py skills/my-skill ./dist")
+        print("  mise exec -- uv run --locked --script scripts/package_skill.py skills/my-skill")
+        print("  mise exec -- uv run --locked --script scripts/package_skill.py skills/my-skill ./dist")
         sys.exit(1)
 
     skill_path = sys.argv[1]

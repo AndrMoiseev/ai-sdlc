@@ -12,12 +12,12 @@ older state requires an explicit, backed-up conversion before execution resumes.
 
 ## Preflight and recovery
 
-Check `sdd apply --help-operation explorer_basis`, Git, the actual host's fresh-context tools, writable project storage and local Git identity before admitting tasks. Resolve the shared instructions from the installed bundle. Missing dependencies or host capabilities produce a concrete blocker.
+Check `mise exec -- sdd apply --help-operation explorer_basis`, Git, the actual host's fresh-context tools, writable project storage and local Git identity before admitting tasks. Resolve the shared instructions from the installed bundle. Missing dependencies or host capabilities produce a concrete blocker.
 
 Submit each operation as a JSON request:
 
 ```text
-sdd apply --request "<absolute-request.json>"
+mise exec -- sdd apply --request "<absolute-request.json>"
 ```
 
 Apply the shared runtime requirements to runtime entry points. Keep worktrees outside

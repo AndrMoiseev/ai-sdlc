@@ -125,7 +125,7 @@ OpenSpec CLI и установленные в этом проекте скилл
 
 ### SDD CLI
 
-Установите `sdd` для рабочей среды агента и проверьте `sdd --help`. `sdd-setup`, `sdd-spec`, `sdd-apply` и `sdd-architect` вызывают бинарник из PATH. Для проверки поручений требуется `sdd explorer validate`, для исполнения также `sdd apply --help-operation explorer_basis`. [Сборка и установка CLI](cli/README.md)
+Настройте `sdd` в проектной mise и проверьте его путь через `mise which sdd` из корня проекта. Скиллы запускают CLI через `mise exec -- sdd`, а uv через `mise exec -- uv`. При подготовке проекта `sdd-setup` сверяет релиз до первого запуска CLI. [Сборка и установка CLI](cli/README.md)
 
 ### Проверка исходников скиллов
 
