@@ -9,7 +9,10 @@ on:
       - '.github/workflows/sdd-cli.yml'
   push:
     branches: [main]
-    tags: ['sdd-v[0-9]+.[0-9]+.[0-9]+']
+    tags:
+      - 'sdd-v[0-9]+.[0-9]+.[0-9]+'
+      - 'sdd-v[0-9]+.[0-9]+.[0-9]+-rc.[1-9]'
+      - 'sdd-v[0-9]+.[0-9]+.[0-9]+-rc.[1-9][0-9]+'
     paths:
       - 'cli/**'
       - 'LICENSE'
@@ -102,6 +105,9 @@ jobs:
     concurrency:
       group: sdd-release-${{ github.ref }}
       cancel-in-progress: false
+    env:
+      TAG: ${{ github.ref_name }}
+      PRERELEASE: ${{ contains(github.ref_name, '-rc.') && 'true' || 'false' }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
@@ -113,13 +119,15 @@ jobs:
         working-directory: dist
         env:
           REPOSITORY: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           archives=(sdd-windows-{amd64,arm64}.zip sdd-darwin-{amd64,arm64}.tar.gz)
           sha256sum --binary "${archives[@]}" > SHA256SUMS
           {
             printf '[tools."github:%s"]\nversion = "%s"\nversion_prefix = "sdd-v"\n' "$REPOSITORY" "${TAG#sdd-v}"
+            if [[ "$PRERELEASE" == true ]]; then
+              echo 'prerelease = true'
+            fi
             echo 'os = ["windows", "macos"]'
             while read -r digest binary_file; do
               archive=${binary_file#\*}
@@ -137,11 +145,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           assets=(sdd-windows-{amd64,arm64}.zip sdd-darwin-{amd64,arm64}.tar.gz sdd.mise.toml SHA256SUMS)
-          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
+          if state=$(gh release view "$TAG" --json isDraft,isPrerelease --jq '[.isDraft, .isPrerelease] | @tsv'); then
+            read -r draft prerelease <<< "$state"
+            if [[ "$prerelease" != "$PRERELEASE" ]]; then
+              echo "Release $TAG has isPrerelease=$prerelease, expected $PRERELEASE" >&2
+              exit 1
+            fi
             if [[ "$draft" == false ]]; then
               gh release view "$TAG" --json assets \
                 --jq '.assets[] | select(.state == "uploaded") | [.name, .digest] | @tsv' > "$RUNNER_TEMP/published-assets"
@@ -170,7 +182,7 @@ jobs:
               exit 0
             fi
           else
-            gh release create "$TAG" --verify-tag --draft --title "sdd ${TAG#sdd-}" --generate-notes
+            gh release create "$TAG" --verify-tag --draft --prerelease="$PRERELEASE" --title "sdd ${TAG#sdd-}" --generate-notes
           fi
           gh release upload "$TAG" "${assets[@]}" --clobber
-          gh release edit "$TAG" --draft=false
+          gh release edit "$TAG" --draft=false --prerelease="$PRERELEASE"
