@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # SDD Code Design
 
+Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
+
 Engineering heuristics for sustainable software, based on Mark Seemann's 2021 book and clearly labelled agent-era amendments.
 
 The bundled rules are language-neutral. Select C#, Kotlin/JVM or Go examples by the affected module's stack using `guidelines.md`. Projects can contribute heuristics for their own conditions.

@@ -1,5 +1,51 @@
-# Runtime and installation
+# Общие условия запуска SDD
 
-Install the aisdlc-core skill bundle with its sibling folders, references and schemas. Read the sibling `sdd-shared/api.json` and require API version 2 for the shared document and role contracts. Resolve references, schemas and role instructions relative to that package.
+## Базовые проверки
 
-From the project root, verify the required tool with `mise which sdd` or `mise which uv`. Use `mise exec --` for every invocation, including help and version checks. In sdd-setup, complete release verification before the first SDD CLI invocation. Then check CLI availability with `mise exec -- sdd --help`. For explorer assignments check `mise exec -- sdd explorer validate --help`; for apply also check `mise exec -- sdd apply --help-operation explorer_basis`. Report a missing executable or command before the dependent operation. Supply absolute project, request and output paths. Keep temporary inputs outside the project and skill collections.
+До первого действия любого SDD-скилла пройди проверки ниже из корня проекта в рабочей среде текущего хоста. Проверки нужны и для задач, которым не потребуется запуск CLI. При продолжении или передаче работы другому скиллу в той же сессии используй уже подтверждённые результаты для того же проекта и среды. В новой сессии проверь всё заново. Если сменились среда, бинарник, конфигурация mise или установленные скиллы, повтори затронутую проверку перед продолжением.
+
+Проверяй без изменения проекта и установки инструментов. На время проверки отключи автоустановку mise (`MISE_AUTO_INSTALL=false` и `MISE_EXEC_AUTO_INSTALL=false`). Все вызовы uv и sdd выполняй через проектную mise.
+
+При первой ошибке, расхождении или нехватке данных сообщи, что проверялось, ожидаемое значение и фактический результат. Предложи пользователю вызвать `$sdd-setup` для настройки и остановись до выполнения задачи. Сам `sdd-setup` при явном вызове исправляет проблему по своему маршруту и повторяет проверку.
+
+### mise и uv
+
+1. Выполни `mise --version` в рабочей оболочке проекта.
+2. По `mise ls --current --json` проверь проектный источник и установленную версию uv. Сверь поставщика и путь через `mise which --plugin uv` и `mise which uv`, затем выполни `mise exec -- uv --version`.
+
+Для каждого инструмента сразу проверь успешный запуск и сравни фактическую версию с последним стабильным релизом издателя. В ответе GitHub Releases используй `tag_name`, убери префикс `v` и сравни компоненты численно с учётом предрелизов. Устаревшая версия означает провал проверки. Укажи обе версии. [mise](https://api.github.com/repos/jdx/mise/releases/latest) · [uv](https://api.github.com/repos/astral-sh/uv/releases/latest)
+
+### Соответствие релиза SDD
+
+До подтверждения соответствия установленным скиллам файл CLI проверяют без запуска, включая справку и команды чтения состояния.
+
+1. Найди фактически загруженный скилл и остальные установленные скиллы
+   SDD из `AndrMoiseev/ai-sdlc`. По `apm.lock.yaml` соответствующей области
+   установки определи пакет, его `resolved_commit` и тег `sdd-v<версия>`.
+   Для вложенной локальной зависимости проследи связь с родительским Git-пакетом.
+   Проверь, что тег указывает на этот коммит (для аннотированного тега используй
+   разыменованный SHA), а файлы активной установки совпадают с
+   `deployed_file_hashes`. Учти все установленные пакеты SDD и отсутствие ожидаемых файлов.
+   Если тег не записан, найди релиз по точному коммиту. Для установки без
+   данных APM сверь состав и содержимое активных скиллов с деревом конкретного
+   релизного тега. Поле `version` пакетного манифеста и номер API скиллов
+   не идентифицируют релиз CLI.
+2. Через `mise ls --current --json` проверь проектный источник настройки,
+   активную разрешённую версию и признак установки CLI. Через
+   `mise which --plugin sdd`, `mise which --version sdd` и `mise which sdd`
+   установи поставщика, точную версию и реальный путь. Проверь соответствие
+   поставщика релизу, принадлежность файла этой установке и совпадение версии
+   с тегом скиллов, включая суффикс предварительного релиза.
+3. Подтверди сам файл без его запуска. Возьми архив своей ОС и архитектуры
+   и `SHA256SUMS` из этого GitHub Release. Проверь SHA-256 архива по строке
+   его имени. Сравни SHA-256 файла `sdd` или `sdd.exe` внутри архива с файлом
+   по пути из mise. Для повторной проверки можно использовать ранее проверенный
+   архив того же тега и платформы во внешнем кэше. Сверяй установленный файл
+   в начале новой сессии и при изменении бинарника или релиза.
+4. Только после совпадения запусти `mise exec -- sdd version` с отключённой
+   автоустановкой. Требуются код 0 и точный номер релиза одной строкой.
+   Только теперь переходи к рабочим командам, используя тот же корень и mise.
+
+## Использование общего пакета
+
+Для операций с общими форматами и ролями прочитай соседний `sdd-shared/api.json` и проверь версию API 2. Разрешай ссылки на схемы и инструкции относительно установленного пакета. После базовых проверок проверяй команды, необходимые конкретной операции: для explorer — `mise exec -- sdd explorer validate --help`, для apply — `mise exec -- sdd apply --help-operation explorer_basis`. Передавай абсолютные пути и храни временные файлы вне проекта и коллекций скиллов.

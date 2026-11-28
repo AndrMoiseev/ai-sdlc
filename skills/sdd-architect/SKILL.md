@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # SDD Architect
 
-Run every `uv` and `sdd` command through `mise exec --` from the project root. Before first use, check `mise which <tool>` and report a missing tool if resolution fails.
+Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
 
 Run only after an explicit `$sdd-architect`, `/sdd-architect`, or user selection
 of this skill. Follow-up messages continue the selected workflow without another invocation.

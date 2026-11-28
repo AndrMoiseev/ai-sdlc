@@ -208,6 +208,16 @@ def check_apply(root):
 
 
 def check_shared(root):
+    # Every SDD entry point must reach the shipped preflight, including prose-only skills.
+    runtime = root / "references/runtime-setup.md"
+    for entry in SKILLS.glob("sdd-*/SKILL.md"):
+        relative = "references" if entry.parent == root else "../sdd-shared/references"
+        assert f"]({relative}/runtime-setup.md#базовые-проверки)" in read(entry), entry
+    assert "базовые-проверки" in anchors(runtime)
+    packages = SKILLS.parent / "packages"
+    for bundle in ("aisdlc-core", "aisdlc-skills"):
+        deps = yaml.safe_load(read(packages / bundle / "apm.yml"))["dependencies"]["apm"]
+        assert {"path": "../../skills/sdd-shared"} in deps and {"path": "../../skills/sdd-setup"} in deps, bundle
     schema = json.loads(read(root / "schemas/settings.schema.json"))["properties"]
     example = json.loads(read(root / "templates/settings.example.json"))
     assert example["schema_version"] == schema["schema_version"]["const"]

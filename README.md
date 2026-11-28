@@ -55,7 +55,7 @@
 | Пакет | Состав |
 |---|---|
 | [aisdlc-core](packages/aisdlc-core/apm.yml) | `sdd-shared`, `sdd-setup`, `sdd-architect`, `sdd-spec`, `sdd-apply`, `sdd-code-design`, `sdd-doc`, `sdd-implement`, пакет `common-dependencies` |
-| [aisdlc-skills](packages/aisdlc-skills/apm.yml) | `sdd-skill-conductor`, пакет `common-dependencies` |
+| [aisdlc-skills](packages/aisdlc-skills/apm.yml) | `sdd-skill-conductor`, `sdd-shared`, `sdd-setup`, пакет `common-dependencies` |
 | [aisdlc-experimental](packages/aisdlc-experimental/apm.yml) | `sdd-kb`, [ubiquitous-language](https://github.com/CodeAlive-AI/ai-driven-development/tree/79d911b773d83986bee7ac4170d09a972e61fe31/skills/ubiquitous-language), [fpf-problem-solving](https://github.com/CodeAlive-AI/ai-driven-development/tree/abac3b368d3a45749a7eb71c31034ff4aefbb7df/skills/fpf-problem-solving) |
 | [common-dependencies](packages/common-dependencies/apm.yml) | [humanizer-ru](https://github.com/smixs/humanizer-ru), [Archify 3.0.1](https://github.com/tt-a1i/archify/tree/v3.0.1/archify) |
 
@@ -125,7 +125,7 @@ OpenSpec CLI и установленные в этом проекте скилл
 
 ### SDD CLI
 
-Настройте `sdd` в проектной mise и проверьте его путь через `mise which sdd` из корня проекта. Скиллы запускают CLI через `mise exec -- sdd`, а uv через `mise exec -- uv`. При подготовке проекта `sdd-setup` сверяет релиз до первого запуска CLI. [Сборка и установка CLI](cli/README.md)
+Все SDD-скиллы начинают с [проверки mise, проектного uv и соответствия релиза скиллов и CLI](skills/sdd-shared/references/runtime-setup.md#базовые-проверки). При ошибке скилл сообщает причину и предлагает вызвать `$sdd-setup`. Команды CLI и uv выполняются через проектную mise. [Сборка и установка CLI](cli/README.md)
 
 ### Проверка исходников скиллов
 

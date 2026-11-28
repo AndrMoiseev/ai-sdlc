@@ -72,6 +72,7 @@ flowchart LR
 Схема не означает автоматический запуск следующего скилла.
 
 `sdd-shared` обслуживает настройку, аудит и SDD-процессы общими контрактами.
+Все SDD-скиллы используют его [базовые проверки среды](../skills/sdd-shared/references/runtime-setup.md#базовые-проверки).
 `sdd-setup` готовит проект к их использованию и единолично меняет проектные
 настройки. Он проверяет mise, настраивает роли, модели и effort, а для Kotlin/JVM
 на Gradle регистрирует проверенную команду сбора первичных данных.
@@ -366,8 +367,8 @@ flowchart LR
 - [aisdlc-core](../packages/aisdlc-core/apm.yml): `sdd-shared`, `sdd-setup`,
   `sdd-architect`, `sdd-spec`, `sdd-apply`, `sdd-code-design`,
   `ubiquitous-language`, `fpf-problem-solving` и `common-dependencies`.
-- [aisdlc-skills](../packages/aisdlc-skills/apm.yml): `sdd-skill-conductor`
-  и `common-dependencies`.
+- [aisdlc-skills](../packages/aisdlc-skills/apm.yml): `sdd-skill-conductor`,
+  `sdd-shared` для общих проверок среды, `sdd-setup` для настройки и `common-dependencies`.
 - [common-dependencies](../packages/common-dependencies/apm.yml): `humanizer-ru`
   и `archify`.
 - [aisdlc-experimental](../packages/aisdlc-experimental/apm.yml): зависимостей нет.

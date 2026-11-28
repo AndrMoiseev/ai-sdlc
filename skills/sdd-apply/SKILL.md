@@ -6,7 +6,7 @@ disable-model-invocation: false
 
 # SDD Apply
 
-Run every `uv` and `sdd` command through `mise exec --` from the project root. Before first use, check `mise which <tool>` and report a missing tool if resolution fails.
+Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
 
 Start only when the user explicitly authorizes execution of the approved plan, either directly or through a verified handoff from sdd-spec. Plan approval alone does not authorize execution. An invocation to inspect progress also grants no execution permission. Reuse an existing applicable execution instruction without asking again; follow the [shared approval contract](../sdd-shared/references/document-format-review.md#опциональное-ревью-и-разрешение-на-реализацию). Keep normative SDD documents unchanged.
 
