@@ -17,7 +17,7 @@ research до change с null work/task, checks-поручение, пример 
 копию sdd-spec/sdd-shared. Разместите sources фикстуры, замените `{project}` и
 `{artifacts}` реальными абсолютными путями; basis пересчитайте по реальным файлам.
 Для documents/plan используйте существующий синтетический комплект из процедуры
-выше/ниже и `sdd check`. Для malformed/launch-failure случаев сохраните
+выше/ниже и `mise exec -- sdd check`. Для malformed/launch-failure случаев сохраните
 фактическую ошибку; fixture exit не выдавайте за результат команды.
 
 | Сценарий | Наблюдаемый результат | Критерии |
@@ -257,7 +257,7 @@ checkpoint-команды и вопросы пользователю; успеш
 
 ## Пакет и хосты
 
-Статически проверь метаданные, доступность локальных ссылок/шаблонов и отсутствие обязательных openspec-вызовов командой `uv run --python "<python>" --locked --script "<repo>/scripts/tests/sdd/check_packages.py" sdd-spec`. Для среды отдельно проверь: явный вызов загружает карту; следующий обычный ответ продолжает процесс; новая сессия без вызова не запускает его; отсутствие чистого субагента дает incomplete, а не саморевью.
+Статически проверь метаданные, доступность локальных ссылок/шаблонов и отсутствие обязательных openspec-вызовов командой `mise exec -- uv run --python "<python>" --locked --script "<repo>/scripts/tests/sdd/check_packages.py" sdd-spec`. Для среды отдельно проверь: явный вызов загружает карту; следующий обычный ответ продолжает процесс; новая сессия без вызова не запускает его; отсутствие чистого субагента дает incomplete, а не саморевью.
 
 Технически 2026-09-29 прочитаны `codex --version` (0.159.0), `codex exec --help` и официальные страницы обоих хостов. Claude Code отсутствовал в PATH; реальный прогон в нем не выполнен. Проверка текста адаптеров и порога не равна runtime-пилоту. Фактические результаты поведенческих запусков ведите отдельно от этой процедуры.
 
@@ -285,7 +285,7 @@ checkpoint-команды и вопросы пользователю; успеш
 выбранного CLI выполни из внешнего рабочего каталога:
 
 ```text
-uv run --locked --script <conductor-root>/scripts/run_task.py --harness codex --prompt-file <prompt.txt> --workspace <fixture-copy> --fixture-manifest <fixture.json> --output-dir <run-artifacts> --allow-writes
+mise exec -- uv run --locked --script <conductor-root>/scripts/run_task.py --harness codex --prompt-file <prompt.txt> --workspace <fixture-copy> --fixture-manifest <fixture.json> --output-dir <run-artifacts> --allow-writes
 ```
 
 Подставь фактические абсолютные пути; для Claude Code выбери `claude-code`
@@ -425,8 +425,8 @@ proposal.md, design.md, specs/orders/spec.md, specs/refunds/spec.md, state.yaml 
    всех specs и существующего tasks, результаты `checkpoint inspect` и `check` вне change:
 
    ```text
-   sdd checkpoint inspect --project-root <fixture-root> --work-kind change --change sample-change
-   sdd check --project-root <fixture-root> --change sample-change --stage documents
+   mise exec -- sdd checkpoint inspect --project-root <fixture-root> --work-kind change --change sample-change
+   mise exec -- sdd check --project-root <fixture-root> --change sample-change --stage documents
    ```
 
 2. Замени заглушку через новый маршрут на реально проверенное и осмотренное

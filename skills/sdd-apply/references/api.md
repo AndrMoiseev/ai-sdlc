@@ -1,6 +1,6 @@
 # CLI and event contract
 
-Call `sdd apply --request <file>` with
+Call `mise exec -- sdd apply --request <file>` with
 `{"operation":"<name>","args":{...}}`. The CLI owns state writes, Git effects
 and generated views. Read this contract once per context; load details for the
 current step:
@@ -15,8 +15,8 @@ current step:
 | Resume, revise the plan or hand off ownership | [Resume](../flows/resume.md) |
 | Complete the run | [Finalize](../flows/finalize.md) |
 
-For exact installed arguments use `sdd apply --help-operation <name>` or
-`sdd apply --help-event <type>`. The read-only request equivalent is
+For exact installed arguments use `mise exec -- sdd apply --help-operation <name>` or
+`mise exec -- sdd apply --help-event <type>`. The read-only request equivalent is
 `{"operation":"help","args":{"event":"resume"}}`; use `operation` instead
 of `event` for a public operation, or empty args to list both. A missing required
 operation is a package gap: report it and stop that step. Help describes inputs,

@@ -62,7 +62,7 @@ mise отключи автоустановку (`MISE_AUTO_INSTALL=false`). На
 ```toml
 [tasks.update-sdd]
 description = "Обновить скиллы и CLI SDD до одного стабильного релиза"
-run = 'uv run --locked --script "{{config_root}}/scripts/update_sdd.py" packages/aisdlc-core'
+run = 'mise exec -- uv run --locked --script "{{config_root}}/scripts/update_sdd.py" packages/aisdlc-core'
 ```
 
 Передай пути всех установленных прямых пакетов из этого репозитория, а для

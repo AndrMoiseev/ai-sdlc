@@ -1,6 +1,6 @@
 # Runtime and storage
 
-Run `sdd` from PATH in the execution environment. Fresh measurements use the
+Run SDD commands through `mise exec -- sdd` from the project root. Fresh measurements use the
 configured [project collection command](collection.md#project-collection-command).
 
 ## Report storage
@@ -27,7 +27,7 @@ After the complete full audit succeeds, the final `status` command alone replace
 | Audit configuration and collection plan | `collection-input.json`, `collection-plan.md` |
 | One retained copy of each raw input and tool logs | `raw/`, `logs/` |
 | Collection parameters, output links and outcomes; no value tables | `collection.json` |
-| Effective numerical policy | `collection.json.analysis_policy`, read through `sdd architect metrics policy --collection` |
+| Effective numerical policy | `collection.json.analysis_policy`, read through `mise exec -- sdd architect metrics policy --collection` |
 | Calculated project/module aggregates, awaiting final publication | `metrics/quality-indicators.json` |
 | One metric at one granularity | `metrics/<metric>/<granularity>.jsonl` |
 | Keyed sorting and threshold selections | `selections/rankings.jsonl`, `selections/signals.jsonl` |
@@ -75,16 +75,16 @@ an output. Current inputs are described by scope and paths, without content hash
 
 ## Execution environment
 
-Keep temporary inputs and workspaces outside the project and skill collections. Verify `sdd architect metrics policy --help` and pass absolute paths.
+Keep temporary inputs and workspaces outside the project and skill collections. Verify `mise exec -- sdd architect metrics policy --help` and pass absolute paths.
 
 ```text
-sdd architect metrics policy --repository "<project-root>" --get investigation.candidate_group_limit
-sdd architect metrics configure --repository "<project-root>" --input "<external-temporary-dir>/collection-candidate.json" --output "<report-dir>/collection-input.json"
-sdd architect metrics collect --repository "<project-root>" --config "<report-dir>/collection-input.json" --output "<report-dir>"
-sdd architect metrics evidence --repository "<project-root>" --collection "<report-dir>/collection.json" --group group-0001 --output "<report-dir>/diagnoses/group-0001/evidence-1.json"
-sdd architect metrics policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
-sdd architect metrics rank --repository "<project-root>" --collection "<report-dir>/collection.json" --recommendations "<report-dir>/cards.json" --output "<report-dir>/ranked-1.json" --markdown "<report-dir>/ranked-1.md"
-sdd architect metrics status --repository "<project-root>" --collection "<report-dir>/collection.json"
+mise exec -- sdd architect metrics policy --repository "<project-root>" --get investigation.candidate_group_limit
+mise exec -- sdd architect metrics configure --repository "<project-root>" --input "<external-temporary-dir>/collection-candidate.json" --output "<report-dir>/collection-input.json"
+mise exec -- sdd architect metrics collect --repository "<project-root>" --config "<report-dir>/collection-input.json" --output "<report-dir>"
+mise exec -- sdd architect metrics evidence --repository "<project-root>" --collection "<report-dir>/collection.json" --group group-0001 --output "<report-dir>/diagnoses/group-0001/evidence-1.json"
+mise exec -- sdd architect metrics policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
+mise exec -- sdd architect metrics rank --repository "<project-root>" --collection "<report-dir>/collection.json" --recommendations "<report-dir>/cards.json" --output "<report-dir>/ranked-1.json" --markdown "<report-dir>/ranked-1.md"
+mise exec -- sdd architect metrics status --repository "<project-root>" --collection "<report-dir>/collection.json"
 ```
 
 `configure` reads candidate JSON from `--input` or stdin and validates before
@@ -125,9 +125,9 @@ read through `read`, prepare the changed document, and persist through `write`.
 Use `check` for material consistency. Run from the same environment as the metric commands:
 
 ```text
-sdd architect audit-state read --report-dir "<report-dir>"
-sdd architect audit-state check --report-dir "<report-dir>"
-sdd architect audit-state write --report-dir "<report-dir>" --input "<external-temporary-dir>/state-input.json"
+mise exec -- sdd architect audit-state read --report-dir "<report-dir>"
+mise exec -- sdd architect audit-state check --report-dir "<report-dir>"
+mise exec -- sdd architect audit-state write --report-dir "<report-dir>" --input "<external-temporary-dir>/state-input.json"
 ```
 
 `write` also accepts the whole JSON document on stdin when `--input` is omitted.

@@ -30,7 +30,7 @@ The sample JUnit reports are synthetic preparation data, never execution evidenc
    tests the bundle change and cannot attribute an effect to one sentence or skill.
    A snapshot taken after the Explorer implementation is not the old control.
 2. Inventory dependencies of the exercised flows: sdd-apply and its matching
-   sdd-shared are required. Put the candidate SDD CLI on PATH for the candidate workspace
+   sdd-shared are required. Select the candidate SDD CLI in the mise configuration for the candidate workspace
    and record its version. The synthetic approved plan is prepared before the
    run, so these cases do not invoke sdd-spec or setup. Keep required role
    definitions and permission controls with each arm. Use conductor runtime setup

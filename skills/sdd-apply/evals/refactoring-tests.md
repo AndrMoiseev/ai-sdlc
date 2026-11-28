@@ -43,7 +43,7 @@ Substitute absolute paths; `<candidate-collection>` and `<control-collection>`
 contain the package directories, not a repository or an execution directory.
 
 ```text
-uv run --python "<python>" --locked --script "<runner>" prepare --workspace "<external-workspace>" --candidate "<candidate-collection>" --control "<control-collection>" --repetitions 5
+mise exec -- uv run --python "<python>" --locked --script "<runner>" prepare --workspace "<external-workspace>" --candidate "<candidate-collection>" --control "<control-collection>" --repetitions 5
 ```
 
 Preparation creates `manifest.json`, fixture hash inventories and prompts under
@@ -67,8 +67,8 @@ host attestations; the runner cannot prove a filesystem permission boundary.
 The source manifest and isolation observation are unavailable to the executor.
 
 ```text
-uv run --python "<python>" --locked --script "<runner>" preflight --workspace "<external-workspace>" --isolation "<isolation.json>"
-uv run --python "<python>" --locked --script "<runner>" run --workspace "<external-workspace>" --isolation "<isolation.json>" --conductor "<conductor-root>" --python "<python>" --harness codex --model "<one-verified-model>"
+mise exec -- uv run --python "<python>" --locked --script "<runner>" preflight --workspace "<external-workspace>" --isolation "<isolation.json>"
+mise exec -- uv run --python "<python>" --locked --script "<runner>" run --workspace "<external-workspace>" --isolation "<isolation.json>" --conductor "<conductor-root>" --python "<python>" --harness codex --model "<one-verified-model>"
 ```
 
 Use the same harness/model across all paired runs. The runner launches the locked
@@ -98,9 +98,9 @@ An independent analyst reviews nondiscriminating cases and remaining gaps.
 Show the viewer to the user before any evidence-driven instruction revision.
 
 ```text
-uv run --python "<python>" --locked --script "<conductor-root>/scripts/aggregate_benchmark.py" "<external-workspace>/results" --output "<external-workspace>/benchmark.json" --skill-name sdd-apply
-uv run --python "<python>" --locked --script "<conductor-root>/eval-viewer/generate_review.py" "<external-workspace>/results" --skill-name sdd-apply --benchmark "<external-workspace>/benchmark.json" --static "<external-workspace>/review.html"
-uv run --python "<python>" --locked --script "<runner>" verify --workspace "<external-workspace>"
+mise exec -- uv run --python "<python>" --locked --script "<conductor-root>/scripts/aggregate_benchmark.py" "<external-workspace>/results" --output "<external-workspace>/benchmark.json" --skill-name sdd-apply
+mise exec -- uv run --python "<python>" --locked --script "<conductor-root>/eval-viewer/generate_review.py" "<external-workspace>/results" --skill-name sdd-apply --benchmark "<external-workspace>/benchmark.json" --static "<external-workspace>/review.html"
+mise exec -- uv run --python "<python>" --locked --script "<runner>" verify --workspace "<external-workspace>"
 ```
 
 Automatic discovery is skipped because sdd-apply is explicitly invoked. This

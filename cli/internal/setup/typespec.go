@@ -6,7 +6,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"time"
 )
 
 const typespecCompiler = "@typespec/compiler"
@@ -41,15 +40,8 @@ func typespec(args arguments) (object, error) {
 			return errors.New("mise did not resolve a Node executable")
 		}
 		runNode := func(args ...string) (string, error) {
-			argv := append([]string{node}, args...)
-			run, err := runProcess(dir, 10*time.Second, nil, argv)
-			if err != nil {
-				return "", err
-			}
-			if run.code != 0 {
-				return "", commandExit{argv, run}
-			}
-			return strings.TrimSpace(run.stdout), nil
+			output, err := execute(append([]string{"mise", "exec", "--", node}, args...))
+			return strings.TrimSpace(output), err
 		}
 		version, err := runNode("--version")
 		if err != nil {

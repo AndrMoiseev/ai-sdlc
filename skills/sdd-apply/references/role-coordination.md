@@ -61,7 +61,7 @@ The dispatch rules below govern registered Explorer checks.
 
 Before registered baseline, self, independent or integration checks, prepare a checks assignment
 with the check IDs in the order returned by `result.checks`, the returned registry revision and current basis.
-Request the read-only `explorer_basis` operation through `sdd apply --request <file>` with `directory`, `kind: checks`, the task ID in `task_id` and the check `stage`.
+Request the read-only `explorer_basis` operation through `mise exec -- sdd apply --request <file>` with `directory`, `kind: checks`, the task ID in `task_id` and the check `stage`.
 Use the result unchanged as `assignment.basis`. For research use `kind: research` with the task ID or null for the entire run.
 Registration recomputes the basis and rejects stale assignments. Preserve the shared assignment format
 from [explorer](../../sdd-shared/references/explorer.md).

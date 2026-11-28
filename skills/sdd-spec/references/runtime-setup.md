@@ -10,21 +10,21 @@ references, templates и метаданных хоста, доступ
 ## Команды
 
 Детерминированные проверки документов выполняет explorer по
-[контракту поручения](explorer.md). Команды `sdd check` ниже предназначены для его
+[контракту поручения](explorer.md). Команды `mise exec -- sdd check` ниже предназначены для его
 checks-пакета; основной агент сохраняет запрос и принимает машинный результат.
 Перед запуском проверь возможность записи внешних артефактов и выполнения
 точных команд. Недоступность explorer означает невыполненную проверку.
 
-Запускай из любой директории, подставляя абсолютные пути в кавычках:
+Запускай из корня проверяемого проекта, подставляя абсолютные пути в кавычках:
 
 ```text
-sdd check --project-root "<repo>" --change <id> --stage documents
-sdd check --project-root "<repo>" --change <id> --stage plan
-sdd resolve-agent --project-root "<repo>" --role sdd-spec.reviewer --host codex --parent-model "<observed-model>"
-sdd simplicity --model "<selected-or-observed-model>"
+mise exec -- sdd check --project-root "<repo>" --change <id> --stage documents
+mise exec -- sdd check --project-root "<repo>" --change <id> --stage plan
+mise exec -- sdd resolve-agent --project-root "<repo>" --role sdd-spec.reviewer --host codex --parent-model "<observed-model>"
+mise exec -- sdd simplicity --model "<selected-or-observed-model>"
 ```
 
-Для `sdd simplicity` см. [правила подготовки](simplicity-instructions.md). Модель неизвестна — опусти `--model`.
+Для `mise exec -- sdd simplicity` см. [правила подготовки](simplicity-instructions.md). Модель неизвестна — опусти `--model`.
 
 Check только читает проект; JSON идёт в stdout. Для Git-входа и завершения перехода используй inspect/initialize/accept/create по [общему API](../../sdd-shared/references/api.md). Вход выбирает операцию по [новой или существующей работе](entry.md). Записи выполняет основной агент.
 Check разделяет errors/warnings, checkpoint_status, discussion_status, review_status и approval_status:

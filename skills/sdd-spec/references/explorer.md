@@ -19,9 +19,9 @@ Research можно делегировать в explore/draft/revise/plan/resume
 ## Подготовка и передача
 
 1. Раздели research (вопрос, источники и границы поиска) и checks (точные команды
-   `sdd check` из [runtime-setup](runtime-setup.md)). В research разрешены
+   `mise exec -- sdd check` из [runtime-setup](runtime-setup.md)). В research разрешены
    поиск, чтение и просмотр справки; тесты и валидаторы требуют checks.
-2. Вызови `sdd explorer create-directory --request FILE`. Передай в `excluded_roots` массив абсолютных путей проекта, коллекций скиллов и известных каталогов кеша. CLI вернёт путь нового каталога в системной временной области. Проверь запись, чтение и перечисление через среду, в которой будет работать роль.
+2. Вызови `mise exec -- sdd explorer create-directory --request FILE`. Передай в `excluded_roots` массив абсолютных путей проекта, коллекций скиллов и известных каталогов кеша. CLI вернёт путь нового каталога в системной временной области. Проверь запись, чтение и перечисление через среду, в которой будет работать роль.
 3. Подготовь входной JSON для `save-request`. Включи assignment по общему контракту,
    resolver selection, наблюдения capabilities и ожидаемую форму результата.
    Выбирай `sdd-spec.explorer` по [resolver](../../sdd-shared/references/subagents.md).
@@ -36,15 +36,15 @@ Research можно делегировать в explore/draft/revise/plan/resume
    идентичность набора, без создания execution, фиктивного TASK или нового реестра.
    Разреши outputs только внутри временного каталога; исходники, настройки,
    нормативные документы и реестры остаются только для чтения.
-4. До запуска роли выполни `sdd explorer save-request --request FILE`. Входной объект содержит `directory` из шага 2, `assignment`, непустой результат resolver в `selection` и наблюдения хоста в `capabilities`. CLI проверяет возможности и границы outputs, сохраняет новый `<id>.request.json` и возвращает ссылку `{path, sha256}`. Код 1 перечисляет недоступные возможности, код 2 сообщает ошибку запроса или записи. Для отдельной проверки возможностей используй `sdd explorer validate --request FILE`.
+4. До запуска роли выполни `mise exec -- sdd explorer save-request --request FILE`. Входной объект содержит `directory` из шага 2, `assignment`, непустой результат resolver в `selection` и наблюдения хоста в `capabilities`. CLI проверяет возможности и границы outputs, сохраняет новый `<id>.request.json` и возвращает ссылку `{path, sha256}`. Код 1 перечисляет недоступные возможности, код 2 сообщает ошибку запроса или записи. Для отдельной проверки возможностей используй `mise exec -- sdd explorer validate --request FILE`.
    По [политике контекста](#политика-контекста)
    запусти или продолжи explorer с выбранным профилем через фактический инструмент хоста.
    Передай пути запроса
-   и инструкции роли, read_scope, outputs и лимиты. Вызови `sdd explorer save-artifact --request FILE` с полями `directory`, `name: "<id>.launch.json"` и `value`. В value запиши сведения о запуске
+   и инструкции роли, read_scope, outputs и лимиты. Вызови `mise exec -- sdd explorer save-artifact --request FILE` с полями `directory`, `name: "<id>.launch.json"` и `value`. В value запиши сведения о запуске
    с context_id, фактическим trace и аргументами. Неизвестные effective
    model/effort остаются null. Имя встроенного explorer не доказывает возможности.
    Недоступная возможность блокирует зависимое поручение; сообщи её конкретно.
-5. Сохрани ответ через `sdd explorer save-result --request FILE` с полями `directory`, `assignment`, `result`. CLI сверит id/kind/scope/basis и обязательные поля ответа и вернёт ссылку на `<id>.result.json`. Research возвращает answer, sources с путями/строками,
+5. Сохрани ответ через `mise exec -- sdd explorer save-result --request FILE` с полями `directory`, `assignment`, `result`. CLI сверит id/kind/scope/basis и обязательные поля ответа и вернёт ссылку на `<id>.result.json`. Research возвращает answer, sources с путями/строками,
    inspected_scope, gaps, assumptions, questions и limitations. Checks возвращает
    summary, raw_artifacts и отдельно diagnosis. Основной агент проверяет ссылки
    и границы ответа; запрос правки передаёт автору, а не расширяет права explorer.
@@ -61,10 +61,10 @@ Research можно делегировать в explore/draft/revise/plan/resume
 
 ## Проверка документов
 
-Explorer выполняет точные команды documents/plan через `sdd check`.
+Explorer выполняет точные команды documents/plan через `mise exec -- sdd check`.
 Сохрани stdout JSON и stderr отдельными файлами в outputs, фактические аргументы,
 cwd, время, exit code и basis до/после. Сводку и ссылки на raw artifacts формирует
-исполнитель, не основной агент по догадке. JSON команды `sdd check` уже содержит структуру
+исполнитель, не основной агент по догадке. JSON команды `mise exec -- sdd check` уже содержит структуру
 результата; неизвестные счётчики тестов оставь null. Полные логи передавай ссылками.
 
 | Наблюдение | Значение |
@@ -90,7 +90,7 @@ Exit 0 не создаёт USER, planning_command, document_approval или ра
 исходные null work/task в запросе. В state.yaml.document_links входят только
 существующие локальные Markdown-документы; JSON и внешние файлы туда не добавляй.
 
-При resume выполни `sdd explorer recover --request FILE`. Передай ссылки `{path, sha256}` в `request`, `launch`, `result` и независимо перечитанное основание в `current_basis`. Для ещё не полученного launch или result передай null. CLI сверяет digest, id, scope, basis и launch. Прочитай поля `status` и `reason` ответа, затем проверь выполненную часть. Живой context_id проверь инструментами хоста перед
+При resume выполни `mise exec -- sdd explorer recover --request FILE`. Передай ссылки `{path, sha256}` в `request`, `launch`, `result` и независимо перечитанное основание в `current_basis`. Для ещё не полученного launch или result передай null. CLI сверяет digest, id, scope, basis и launch. Прочитай поля `status` и `reason` ответа, затем проверь выполненную часть. Живой context_id проверь инструментами хоста перед
 продолжением. Ответ ещё не получен — incomplete; удалённый, повреждённый,
 подменённый или устаревший артефакт — unavailable с конкретной причиной.
 Очистка временной области допустима: краткий итог в state.md не заменяет файл.

@@ -23,8 +23,8 @@ convention plugins, Maven toolchains и parent POM, настройки sbt, пр
 версию у пользователя. До этого аудит с `--jvm` оставляет требование невыполненным.
 
 В режиме исправления используй `use_command` из требования `java` для установки
-версии проекта. Повтори `jvm-step jdk` с тем же запросом JDK и проверь `java -version`
-и `javac -version` в среде mise. В режиме «только аудит» сообщи результат
+версии проекта. Повтори `jvm-step jdk` с тем же запросом JDK и проверь `mise exec -- java -version`
+и `mise exec -- javac -version` в среде mise. В режиме «только аудит» сообщи результат
 и нужные действия. [Настройка JDK в mise](https://mise.jdx.dev/lang/java.html)
 
 ## Когда предложить обновление

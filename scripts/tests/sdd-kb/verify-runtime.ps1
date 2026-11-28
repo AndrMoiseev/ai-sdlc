@@ -28,7 +28,7 @@ function Invoke-Check([string]$Name, [string]$Directory, [string[]]$Arguments, [
     try {
         $previous = $ErrorActionPreference
         $ErrorActionPreference = 'Continue'
-        $output = & uv @Arguments 2>&1 | Out-String
+        $output = & mise exec -- uv @Arguments 2>&1 | Out-String
         $code = $LASTEXITCODE
         $ErrorActionPreference = $previous
     } finally { Pop-Location }

@@ -33,7 +33,11 @@ func main() {
 	cwd, err := os.Getwd()
 	check(err)
 	output := ""
-	if strings.HasPrefix(strings.ToLower(filepath.Base(os.Args[0])), "node") {
+	miseNode := len(args) >= 4 && args[0] == "exec" && args[1] == "--" && args[2] == test.Paths["node"]
+	if miseNode {
+		args = args[3:]
+	}
+	if miseNode || strings.HasPrefix(strings.ToLower(filepath.Base(os.Args[0])), "node") {
 		if args[0] == "--version" {
 			output = "v22.6.0\n"
 		} else {

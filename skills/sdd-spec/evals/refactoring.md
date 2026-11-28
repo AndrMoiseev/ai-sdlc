@@ -77,7 +77,7 @@ preflight проверяет доступность каждого обязат�
 целого; сохрани точный argv вместе с финальным HEAD и хешем fixture-spec:
 
 ```text
-uv run --python "<system-python>" --locked --script "<skill-root>/evals/run_refactoring.py" --conductor-root "<frozen-conductor>" --fixture-spec "<frozen-fixture-spec>" --output-root "<retained-output-root>" --harness codex
+mise exec -- uv run --python "<system-python>" --locked --script "<skill-root>/evals/run_refactoring.py" --conductor-root "<frozen-conductor>" --fixture-spec "<frozen-fixture-spec>" --output-root "<retained-output-root>" --harness codex
 ```
 
 Каждый запуск сравнивает old_skill, without_skill и with_skill на свежих fixtures,

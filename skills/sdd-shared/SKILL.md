@@ -5,6 +5,8 @@ description: Shared SDD document formats, CLI contracts, reusable role instructi
 
 # SDD Shared
 
+Run every `uv` and `sdd` command through `mise exec --` from the project root. Before first use, check `mise which <tool>` and report a missing tool if resolution fails.
+
 Use this package as the common contract for SDD consumers. Read only the reference
 needed by the calling operation; its workflow retains responsibility for user
 decisions, review authorization and execution.

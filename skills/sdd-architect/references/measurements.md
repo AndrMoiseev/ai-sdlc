@@ -10,7 +10,7 @@ The names below refer to its resolved output; they do not prescribe defaults.
 
 ## JSONL catalog and record addressing
 
-Read the output descriptors in `collection.json` to find a metric's JSONL file, key fields and availability. Use `sdd architect metrics evidence` for a candidate group, selected files, co-changes or dependencies.
+Read the output descriptors in `collection.json` to find a metric's JSONL file, key fields and availability. Use `mise exec -- sdd architect metrics evidence` for a candidate group, selected files, co-changes or dependencies.
 
 Every `metrics/<name>/<level>.jsonl` is UTF-8: one independent JSON object per
 nonempty line, never an array. Each row has exactly one measurement plus its key,

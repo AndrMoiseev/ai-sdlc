@@ -1,6 +1,6 @@
 # Команды SDD CLI
 
-Запускай `sdd setup <command>`.
+Запускай `mise exec -- sdd setup <command>`.
 Ответ: `{"ok":true,"result":...}` либо `{"ok":false,"code":"sdd_setup","message":...}`
 с ненулевым exit code. JSON читается как UTF-8, включая BOM.
 
@@ -14,7 +14,7 @@
 ## progress
 
 После подготовки mise, uv, APM и успешной сверки релиза SDD прочитай прогресс ktlint, detekt и ролей. Все команды ниже — аргументы
-`sdd setup` из условий запуска.
+`mise exec -- sdd setup` из условий запуска.
 
 ```text
 progress --project-root "<проект>"
@@ -66,7 +66,7 @@ jvm-step archunit --project-root "<проект>" --observation missing "<гра
 ## audit — проверка требований к проекту
 
 ```text
-sdd setup audit --project-root "<project>" --jvm temurin-21 --no-ktlint --no-detekt --output "<workspace>/audit.json"
+mise exec -- sdd setup audit --project-root "<project>" --jvm temurin-21 --no-ktlint --no-detekt --output "<workspace>/audit.json"
 ```
 
 Команда проверяет требования из [аудита проекта](project-audit.md) в текущей
@@ -146,7 +146,7 @@ CLI учитывает переданные наблюдения как обяз
 ## typespec — проверка после настройки mise
 
 ```text
-sdd setup typespec --project-root "<project>" --package-dir "api" --output "<workspace>/typespec.json"
+mise exec -- sdd setup typespec --project-root "<project>" --package-dir "api" --output "<workspace>/typespec.json"
 ```
 
 По умолчанию проверяется корень проекта. Команда находит Node.js через
@@ -163,7 +163,7 @@ sdd setup typespec --project-root "<project>" --package-dir "api" --output "<wor
 содержащий `default-detekt-config.yml`. Допустим и сам файл умолчаний.
 
 ```text
-sdd setup detekt --project-root "<проект>" --version 1.23.8 --defaults "<detekt-core.jar>" --config config/detekt/detekt.yml --output "<workspace>/detekt.json"
+mise exec -- sdd setup detekt --project-root "<проект>" --version 1.23.8 --defaults "<detekt-core.jar>" --config config/detekt/detekt.yml --output "<workspace>/detekt.json"
 ```
 
 Повтори `--config` в порядке передачи файлов задаче detekt: последнее объявление
@@ -184,7 +184,7 @@ sdd setup detekt --project-root "<проект>" --version 1.23.8 --defaults "<d
 ## inspect — чтение настроек ролей
 
 ```text
-sdd setup inspect --project-root "<project>" --host codex --output "<workspace>/inspection.json"
+mise exec -- sdd setup inspect --project-root "<project>" --host codex --output "<workspace>/inspection.json"
 ```
 
 Для Claude Code укажи `--host claude-code --available-agents <catalog.json>`.
@@ -228,7 +228,7 @@ request) и `inspection_sha256` из inspect. Добавь `roles` с решен
 чтение и согласуй изменившиеся значения, сохранив остальные ответы.
 
 ```text
-sdd setup plan --request "<workspace>/request.json" --output "<workspace>/plan.json"
+mise exec -- sdd setup plan --request "<workspace>/request.json" --output "<workspace>/plan.json"
 ```
 
 Сводка показывает `selected_roles`, `selected_agents` с моделью/effort,
@@ -243,7 +243,7 @@ sdd setup plan --request "<workspace>/request.json" --output "<workspace>/plan.j
 точный diff показан, новых несогласованных изменений нет.
 
 ```text
-sdd setup apply --plan "<workspace>/plan.json"
+mise exec -- sdd setup apply --plan "<workspace>/plan.json"
 ```
 
 CLI пересчитывает план, проверяет пути/исходное содержимое и блокирует

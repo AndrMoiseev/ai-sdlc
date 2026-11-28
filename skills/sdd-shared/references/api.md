@@ -6,7 +6,7 @@ incomplete or incompatible packages before operating on project data.
 This is an internal contract of aisdlc-core, not a per-skill dependency declaration.
 Install and update the entire bundle; its skill folders use the shared sibling.
 
-Use `sdd check` for document diagnostics, `sdd checkpoint inspect|initialize|accept|create` for Git checkpoints, `sdd resolve-agent` for role selection and `sdd explorer validate --request FILE` for saved assignments and capability observations. Run each command with absolute paths. See [runtime setup](runtime-setup.md) and the [assignment contract](explorer.md).
+Use `mise exec -- sdd check` for document diagnostics, `mise exec -- sdd checkpoint inspect|initialize|accept|create` for Git checkpoints, `mise exec -- sdd resolve-agent` for role selection and `mise exec -- sdd explorer validate --request FILE` for saved assignments and capability observations. Run each command with absolute paths. See [runtime setup](runtime-setup.md) and the [assignment contract](explorer.md).
 
 The normative data formats are [document formats](document-format.md) and
 [settings](subagents.md). `schemas/settings.schema.json` describes settings v1;
@@ -133,7 +133,7 @@ pending tasks and local criteria; read verifies the selected execution root.
 
 ## Git checkpoint operations
 
-Run `sdd checkpoint <operation> --project-root "<repo>" --work-kind change|refactoring --change <id>` with operation `inspect`, `initialize`, `accept` or `create`.
+Run `mise exec -- sdd checkpoint <operation> --project-root "<repo>" --work-kind change|refactoring --change <id>` with operation `inspect`, `initialize`, `accept` or `create`.
 
 The ref is `refs/sdd/checkpoints/<work_kind>/<change-id>/<worktree-key>`.
 The key is SHA-256 of the canonical absolute worktree Git directory (realpath,

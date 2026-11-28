@@ -5,7 +5,7 @@
 # ///
 """Smoke tests for sdd-skill-conductor scripts.
 
-Run: uv run --locked --script <skill-root>/scripts/test_smoke.py
+Run: mise exec -- uv run --locked --script <skill-root>/scripts/test_smoke.py
 
 Tests verify the most critical scripts execute successfully on a known-good
 skill, fail loudly on a known-bad skill, and produce expected output shapes.
@@ -27,7 +27,7 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 SCRIPTS_DIR = SKILL_DIR / "scripts"
-# Child checks inherit the interpreter selected by the outer uv run.
+# Child checks inherit the interpreter selected by the outer mise exec -- uv run.
 PYTHON = [sys.executable, "-X", "utf8", "-B"]
 RESULTS = []
 
@@ -264,11 +264,11 @@ def test_init_skill_creates_structure():
         assert content.startswith("---"), "frontmatter missing"
         assert "name: smoke-init-test" in content, "name not set"
         script = created / "scripts/example.py"
-        assert "uv lock --script" in result.stdout, "missing preparation instructions"
-        locked = subprocess.run(["uv", "lock", "--offline", "--script", str(script)],
+        assert "mise exec -- uv lock --script" in result.stdout, "missing preparation instructions"
+        locked = subprocess.run(["mise", "exec", "--", "uv", "lock", "--offline", "--script", str(script)],
                                 capture_output=True, text=True, encoding="utf-8", timeout=30)
         assert locked.returncode == 0, locked.stderr
-        executed = subprocess.run(["uv", "run", "--locked", "--offline", "--script", str(script)],
+        executed = subprocess.run(["mise", "exec", "--", "uv", "run", "--locked", "--offline", "--script", str(script)],
                                   capture_output=True, text=True, encoding="utf-8", timeout=30)
         assert executed.returncode == 0, executed.stderr
         assert not list(created.rglob("__pycache__"))

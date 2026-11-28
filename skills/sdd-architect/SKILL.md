@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # SDD Architect
 
+Run every `uv` and `sdd` command through `mise exec --` from the project root. Before first use, check `mise which <tool>` and report a missing tool if resolution fails.
+
 Run only after an explicit `$sdd-architect`, `/sdd-architect`, or user selection
 of this skill. Follow-up messages continue the selected workflow without another invocation.
 
@@ -25,7 +27,7 @@ work; creating or splitting Gradle projects is outside this method.
 ## Audit configuration, storage and tech debt plan
 
 Before using numerical settings, read [analysis policy](references/analysis-policy.md)
-and obtain actual values only through `sdd architect metrics policy`. The CLI resolves bundled
+and obtain actual values only through `mise exec -- sdd architect metrics policy`. The CLI resolves bundled
 defaults and `.sdd/architect/analysis-policy.json` with one schema. During an audit,
 use its saved collection policy; thresholds, weights and budgets are not prescribed
 numerically in these instructions.
@@ -39,7 +41,7 @@ analysis and reassessment.
 For every route, the orchestrator saves researched audit configuration in
 `<report-dir>/collection-input.json` through
 [audit configuration](references/collection.md#prepare-audit-configuration).
-Explorer proposes it; `sdd architect metrics configure` validates and saves it. All configuration
+Explorer proposes it; `mise exec -- sdd architect metrics configure` validates and saves it. All configuration
 paths are project-relative; the project root is a runtime argument.
 Each new audit researches current conditions; earlier configuration is evidence to
 recheck, never an inherited authority.
@@ -53,7 +55,7 @@ them in this audit or invoke setup automatically.
 For a full audit or a focused request needing fresh measurements, first check
 `architect.collection` in `.sdd/settings.json` under the [collection contract](references/collection.md#project-collection-command).
 If absent or incomplete, stop and ask the user to configure collection with `sdd-setup`.
-`sdd architect metrics collect` runs the configured project command once and imports its reports.
+`mise exec -- sdd architect metrics collect` runs the configured project command once and imports its reports.
 Focused analysis of supplied reports, saved evidence and plan edits need no collection settings.
 
 Read [tech debt plan maintenance](references/tech-debt-plan.md) before selecting
@@ -129,7 +131,7 @@ the shared `sdd-spec.architect` and `sdd-spec.explorer`
 this audit does not invoke the `sdd-spec` planning workflow. Role instructions
 define work quality; this workflow defines assignments, documents and transitions.
 
-Assign `sdd architect metrics` commands `collect`, `evidence`, `rank` and the final `status` to explorer
+Assign `mise exec -- sdd architect metrics` commands `collect`, `evidence`, `rank` and the final `status` to explorer
 through the shared checks contract. The CLI calculates observations; architects establish
 responsibilities, mechanisms and effects. The orchestrator launches all roles
 and handles requests for further research or checks.
