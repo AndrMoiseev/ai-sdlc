@@ -69,7 +69,11 @@ jobs:
           $format = if ($IsWindows) { 'zip' } else { 'tar.gz' }
           $tar = if ($IsWindows) { "$env:SystemRoot/System32/tar.exe" } else { '/usr/bin/tar' }
           $archive = "$dist/sdd-$env:TARGET.$format"
-          go -C cli build -mod=readonly -trimpath -o "$stage/$binary" ./cmd/sdd
+          $version = 'dev'
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cmatch '^sdd-v([0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[1-9][0-9]*)?)$') {
+            $version = $Matches[1]
+          }
+          go -C cli build -mod=readonly -trimpath -ldflags "-X main.version=$version" -o "$stage/$binary" ./cmd/sdd
 
           Copy-Item -LiteralPath LICENSE -Destination $stage
           & $tar -acf $archive -C $stage $binary LICENSE
@@ -81,6 +85,10 @@ jobs:
           $checksum = (Get-FileHash -LiteralPath $archive).Hash.ToLowerInvariant()
           $tool = "http:sdd[url=$uri,checksum=sha256:$checksum]@0.0.0"
           mise -C $project install $tool
+          $actualVersion = mise -C $project exec $tool -- sdd version
+          if ($actualVersion -isnot [string] -or $actualVersion -cne $version) {
+            throw "Packaged CLI reported '$actualVersion', expected '$version'"
+          }
           $inspection = mise -C $project exec $tool -- sdd setup inspect --host codex --project-root $project --user-agent-dir $project
           $result = $inspection | ConvertFrom-Json
           if (!$result.ok -or !$result.result.roles.Count -or $result.result.evidence.role_contract_version -lt 1) {
