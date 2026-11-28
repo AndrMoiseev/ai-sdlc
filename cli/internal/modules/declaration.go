@@ -1,0 +1,314 @@
+// Package modules checks architectural module declarations and direct JVM dependencies.
+package modules
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"strconv"
+	"strings"
+
+	"go.yaml.in/yaml/v3"
+)
+
+type location struct {
+	File    string `json:"file"`
+	Line    int    `json:"line,omitempty"`
+	Column  int    `json:"column,omitempty"`
+	Pointer string `json:"pointer,omitempty"`
+}
+
+type diagnostic struct {
+	RuleID       string     `json:"ruleId"`
+	Message      string     `json:"message"`
+	Location     *location  `json:"location,omitempty"`
+	Related      []location `json:"relatedLocations,omitempty"`
+	Source       string     `json:"source,omitempty"`
+	Target       string     `json:"target,omitempty"`
+	SourceModule string     `json:"sourceModule,omitempty"`
+	TargetModule string     `json:"targetModule,omitempty"`
+	Evidence     string     `json:"evidence,omitempty"`
+}
+
+type nameRef struct {
+	name string
+	at   location
+}
+
+type module struct {
+	nameRef       // Local name, possibly containing multiple package segments.
+	fullName, pkg string
+	parent        *module
+	children      []*module
+	shared        bool
+	composition   bool
+	inherit       bool
+	exports       []nameRef // nil means all directly owned packages; [] means none.
+	exportsAt     location
+	dependencies  []nameRef
+	grants        map[*module]location
+}
+
+type declaration struct {
+	base     string
+	baseAt   location
+	root     *module
+	packages map[string]*module
+}
+
+func containsPackage(parent, pkg string) bool {
+	return parent == pkg || strings.HasPrefix(pkg, parent+".")
+}
+
+func overlaps(a, b string) bool { return containsPackage(a, b) || containsPackage(b, a) }
+
+func validName(name string) bool {
+	for _, part := range strings.Split(name, ".") {
+		if strings.TrimSpace(part) == "" || strings.ContainsAny(part, "/;[") {
+			return false
+		}
+	}
+	return true
+}
+
+var pointerEscape = strings.NewReplacer("~", "~0", "/", "~1")
+
+func childPointer(path, key string) string { return path + "/" + pointerEscape.Replace(key) }
+
+func yamlLocation(n *yaml.Node, path string) location {
+	return location{File: "modules.yaml", Pointer: path, Line: n.Line, Column: n.Column}
+}
+
+type reader struct {
+	issues []diagnostic
+	active map[*yaml.Node]bool
+}
+
+func (r *reader) issue(id, msg string, at location, related ...location) {
+	r.issues = append(r.issues, diagnostic{RuleID: id, Message: msg, Location: &at, Related: related})
+}
+
+// An alias retains the location of its use in the declaration tree.
+func value(n *yaml.Node) *yaml.Node {
+	if n.Kind == yaml.AliasNode {
+		return n.Alias
+	}
+	return n
+}
+
+type field struct {
+	key  string
+	node *yaml.Node
+	at   location
+}
+
+func (r *reader) mapping(n *yaml.Node, path string) []field {
+	v := value(n)
+	if v.Kind != yaml.MappingNode || v.ShortTag() != "!!map" {
+		r.issue("EXPECTED_MAPPING", "Ожидается словарь YAML.", yamlLocation(n, path))
+		return nil
+	}
+	seen := make(map[string]location)
+	var fields []field
+	for i := 0; i < len(v.Content); i += 2 {
+		key := v.Content[i]
+		k := value(key)
+		if k.Kind != yaml.ScalarNode || k.ShortTag() != "!!str" {
+			r.issue("EXPECTED_STRING_KEY", "Ключ словаря должен быть строкой.", yamlLocation(key, path))
+			continue
+		}
+		name := k.Value
+		at := yamlLocation(key, childPointer(path, name))
+		if first, exists := seen[name]; exists {
+			r.issue("DUPLICATE_KEY", fmt.Sprintf("Ключ %q указан повторно.", name), at, first)
+			continue
+		}
+		seen[name] = at
+		fields = append(fields, field{name, v.Content[i+1], at})
+	}
+	return fields
+}
+
+func (r *reader) stringValue(n *yaml.Node, path string, packageName bool) (string, bool) {
+	v := value(n)
+	at := yamlLocation(n, path)
+	if v.Kind != yaml.ScalarNode || v.ShortTag() != "!!str" {
+		r.issue("EXPECTED_STRING", "Ожидается строка YAML.", at)
+		return "", false
+	}
+	if packageName && !validName(v.Value) {
+		r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Имя %q должно состоять из непустых сегментов JVM-пакета через точку.", v.Value), at)
+		return "", false
+	}
+	return v.Value, true
+}
+
+func (r *reader) names(f field) []nameRef {
+	v := value(f.node)
+	if v.Kind != yaml.SequenceNode || v.ShortTag() != "!!seq" {
+		r.issue("EXPECTED_LIST", fmt.Sprintf("Поле %s должно содержать список имён.", f.key), f.at)
+		return nil
+	}
+	out := make([]nameRef, 0, len(v.Content))
+	for i, n := range v.Content {
+		path := childPointer(f.at.Pointer, strconv.Itoa(i))
+		if name, ok := r.stringValue(n, path, true); ok {
+			out = append(out, nameRef{name, yamlLocation(n, path)})
+		}
+	}
+	return out
+}
+
+func (r *reader) invalidYAML(err error) {
+	at := location{File: "modules.yaml"}
+	if errors.Is(err, io.EOF) {
+		r.issue("INVALID_YAML", "Файл modules.yaml пуст. Укажите basePackage приложения.", at)
+		return
+	}
+	message := strings.TrimPrefix(err.Error(), "yaml: ")
+	if line, detail, ok := strings.Cut(message, ": "); ok {
+		if number, err := strconv.Atoi(strings.TrimPrefix(line, "line ")); err == nil {
+			at.Line, message = number, detail
+		}
+	}
+	r.issue("INVALID_YAML", "Не удалось прочитать YAML: "+message, at)
+}
+
+func parseDeclaration(raw []byte) (*declaration, []diagnostic) {
+	dec := yaml.NewDecoder(bytes.NewReader(raw))
+	var doc, extra yaml.Node
+	r := reader{active: make(map[*yaml.Node]bool)}
+	if err := dec.Decode(&doc); err != nil {
+		r.invalidYAML(err)
+		return nil, r.issues
+	}
+	if err := dec.Decode(&extra); err == nil {
+		r.issue("INVALID_YAML", "В modules.yaml ожидается один YAML-документ.", yamlLocation(&extra, ""))
+		return nil, r.issues
+	} else if !errors.Is(err, io.EOF) {
+		r.invalidYAML(err)
+		return nil, r.issues
+	}
+	root := &module{nameRef: nameRef{at: yamlLocation(doc.Content[0], "")}}
+	d := &declaration{root: root, packages: make(map[string]*module)}
+	r.readModule(d, root, doc.Content[0])
+	if d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
+		r.issue("MISSING_BASE_PACKAGE", "Укажите базовый JVM-пакет приложения в basePackage.", root.at)
+	}
+	if len(r.issues) == 0 {
+		r.resolve(root)
+	}
+	return d, r.issues
+}
+
+func (r *reader) readModule(d *declaration, m *module, n *yaml.Node) {
+	v := value(n)
+	if r.active[v] {
+		r.issue("RECURSIVE_MODULE", "Ссылка YAML повторяет модуль из цепочки его предков.", m.at)
+		return
+	}
+	r.active[v] = true
+	defer delete(r.active, v)
+	var submodules *field
+	var composition *nameRef
+	isRoot := m.parent == nil
+	for _, f := range r.mapping(n, m.at.Pointer) {
+		switch {
+		case f.key == "basePackage" && isRoot:
+			d.base, _ = r.stringValue(f.node, f.at.Pointer, true)
+			d.baseAt = f.at
+		case f.key == "modules":
+			submodules = &f
+		case f.key == "compositionRoot":
+			if name, ok := r.stringValue(f.node, f.at.Pointer, true); ok {
+				composition = &nameRef{name, yamlLocation(f.node, f.at.Pointer)}
+			}
+		case f.key == "purpose" && !isRoot:
+			r.stringValue(f.node, f.at.Pointer, false)
+		case f.key == "kind" && m.parent == d.root:
+			if kind, ok := r.stringValue(f.node, f.at.Pointer, false); ok {
+				if kind != "regular" && kind != "shared" {
+					r.issue("INVALID_KIND", "В поле kind допустимы regular и shared.", f.at)
+				}
+				m.shared = kind == "shared"
+			}
+		case f.key == "exports" && !isRoot:
+			m.exports, m.exportsAt = r.names(f), f.at
+		case f.key == "allowedDependencies" && !isRoot:
+			m.dependencies = r.names(f)
+		case f.key == "inheritParentDependencies" && !isRoot && m.parent != d.root:
+			b := value(f.node)
+			if b.Kind != yaml.ScalarNode || b.ShortTag() != "!!bool" || b.Decode(&m.inherit) != nil {
+				r.issue("EXPECTED_BOOLEAN", "Для inheritParentDependencies укажите true или false.", f.at)
+			}
+		default:
+			r.issue("INVALID_FIELD", fmt.Sprintf("Поле %q недопустимо на этом уровне декларации.", f.key), f.at)
+		}
+	}
+	if isRoot {
+		m.pkg = d.base
+	}
+	if submodules != nil {
+		for _, child := range r.mapping(submodules.node, submodules.at.Pointer) {
+			if !validName(child.key) {
+				r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное локальное имя модуля %q.", child.key), child.at)
+				continue
+			}
+			c := r.addChild(d, m, nameRef{child.key, child.at}, false)
+			r.readModule(d, c, child.node)
+		}
+	}
+	if composition != nil {
+		r.addChild(d, m, *composition, true)
+	}
+}
+
+func (r *reader) addChild(d *declaration, parent *module, ref nameRef, composition bool) *module {
+	for _, other := range parent.children {
+		if overlaps(other.name, ref.name) {
+			r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Имена соседей %q и %q совпадают или одно включает другое.", ref.name, other.name), ref.at, other.at)
+		}
+	}
+	name := ref.name
+	if parent != d.root {
+		name = parent.fullName + "." + name
+	}
+	m := &module{nameRef: ref, parent: parent, fullName: name, pkg: parent.pkg + "." + ref.name,
+		composition: composition, shared: parent.shared}
+	parent.children = append(parent.children, m)
+	d.packages[m.pkg] = m
+	return m
+}
+
+func (r *reader) resolve(m *module) {
+	neighbors := make(map[string]*module, len(m.children))
+	for _, c := range m.children {
+		neighbors[c.name] = c
+		for _, export := range m.exports {
+			if overlaps(export.name, c.name) {
+				r.issue("EXPORT_OVERLAPS_CHILD", fmt.Sprintf("Экспорт %s.%s пересекается с пакетом %s. Экспортировать можно только собственные пакеты модуля.", m.fullName, export.name, c.fullName), export.at, c.at)
+			}
+		}
+	}
+	for _, c := range m.children {
+		c.grants = make(map[*module]location)
+		if c.inherit {
+			for target, at := range m.grants {
+				c.grants[target] = at
+			}
+		}
+		for _, dep := range c.dependencies {
+			target := neighbors[dep.name]
+			switch {
+			case target == nil || target == c || target.composition:
+				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("У %s нет доступного соседа %q. Укажите точный локальный ключ другого модуля из того же словаря modules.", c.fullName, dep.name), dep.at, c.at)
+			case c.shared && !target.shared:
+				r.issue("SHARED_TO_REGULAR", fmt.Sprintf("Общий модуль %s не может зависеть от обычного %s.", c.fullName, target.fullName), dep.at, target.at)
+			default:
+				c.grants[target] = dep.at
+			}
+		}
+		r.resolve(c)
+	}
+}

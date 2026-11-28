@@ -1,0 +1,152 @@
+package modules
+
+import (
+	"strings"
+	"testing"
+)
+
+// The fixture follows the tree in ADR-0003. Keep rule permutations in memory;
+// real JVM/Gradle coverage belongs to the single packaging smoke test.
+const shop = `basePackage: com.shop
+compositionRoot: bootstrap
+modules:
+  identifiers: {kind: shared, exports: [api]}
+  common:
+    kind: shared
+    exports: [api]
+    allowedDependencies: [identifiers]
+    compositionRoot: wiring
+    modules:
+      codec: {exports: [api], inheritParentDependencies: true}
+  catalog: {exports: [api]}
+  sales:
+    exports: [api]
+    allowedDependencies: [catalog]
+    compositionRoot: wiring
+    modules:
+      orders:
+        exports: [api]
+        allowedDependencies: [pricing]
+        inheritParentDependencies: true
+        modules:
+          internal.a: {allowedDependencies: [internal.b]}
+          internal.b: {inheritParentDependencies: true}
+      pricing: {}
+  empty: {exports: []}
+`
+
+func TestModuleAccess(t *testing.T) {
+	d, issues := parseDeclaration([]byte(shop))
+	if len(issues) > 0 {
+		t.Fatal(issues)
+	}
+	class := func(pkg string) jvmClass {
+		if pkg != "" {
+			pkg = "." + pkg
+		}
+		return d.classify("Class", "com.shop"+pkg)
+	}
+	for _, tc := range []struct{ from, to, want string }{
+		{"sales.orders", "catalog.api", ""}, {"sales.pricing", "catalog.api", "MISSING_DEPENDENCY"},
+		{"sales.orders.internal.b", "catalog.api", ""}, {"sales.orders.internal.a", "catalog.api", "MISSING_DEPENDENCY"},
+		{"sales.orders.internal.a", "sales.orders.internal.b", ""}, {"sales.orders.internal.b", "sales.orders.internal.a", "MISSING_DEPENDENCY"},
+		{"sales.orders.internal.c", "sales.pricing.rules", ""}, {"sales.orders.internal", "sales.pricing", ""},
+		{"sales.orders", "catalog.internal", "TARGET_NOT_EXPORTED"}, {"sales.orders", "empty", "TARGET_NOT_EXPORTED"},
+		{"sales.orders.internal.a", "sales.api", ""}, {"sales.pricing", "sales.api", ""},
+		{"sales.api", "sales.orders.api", "EXPORT_TO_INTERNAL"}, {"common.api", "common.internal", "EXPORT_TO_INTERNAL"},
+		{"sales.internal", "sales.api", ""}, {"sales.api", "sales.api.v2", ""},
+		{"sales.pricing", "common.api", ""}, {"common.codec", "identifiers.api", ""}, {"identifiers", "common.api", "MISSING_DEPENDENCY"},
+		{"common.codec", "catalog.api", "SHARED_TO_REGULAR"}, {"sales.pricing", "common.codec.api", "MODULE_NOT_VISIBLE"},
+		{"sales.wiring", "sales.orders.internal.b", ""}, {"sales.wiring", "catalog.api", ""}, {"sales.wiring", "catalog.internal", "TARGET_NOT_EXPORTED"},
+		{"sales.orders", "sales.wiring", "COMPOSITION_ROOT_ACCESS"}, {"sales.wiring", "common.wiring", "COMPOSITION_ROOT_ACCESS"},
+		{"common.wiring", "common.codec.internal", ""}, {"common.wiring", "identifiers.api", ""},
+		{"bootstrap", "sales.wiring", ""}, {"bootstrap", "catalog.internal", ""}, {"bootstrap", "", "STARTUP_INBOUND"},
+		{"", "common.wiring", ""}, {"", "bootstrap", ""}, {"", "common.api", "STARTUP_TARGET"},
+		{"", "legacy", "STARTUP_TARGET"}, {"legacy", "", "STARTUP_INBOUND"}, {"legacy", "sales.orders.internal.a", ""},
+		{"sales.pricing", "legacy", ""}, {"legacy", "sales.wiring", ""}, {"sales.legacy", "catalog.api", ""},
+		{"salesman", "sales.orders.internal.a", ""}, {"sales.orders.internal.ab", "sales.pricing", ""},
+	} {
+		t.Run(tc.from+"->"+tc.to, func(t *testing.T) {
+			got := d.boundary(class(tc.from), class(tc.to))
+			if got == nil && tc.want != "" || got != nil && got.RuleID != tc.want {
+				t.Fatalf("want %q, got %+v", tc.want, got)
+			}
+		})
+	}
+}
+
+func TestInvalidDeclarations(t *testing.T) {
+	for _, tc := range []struct{ yaml, rule, pointer string }{
+		{"{}", "MISSING_BASE_PACKAGE", ""},
+		{"basePackage: false", "EXPECTED_STRING", "/basePackage"},
+		{"basePackage: !!str {}", "EXPECTED_STRING", "/basePackage"},
+		{"modules: []", "EXPECTED_MAPPING", "/modules"},
+		{"kind: shared", "INVALID_FIELD", "/kind"},
+		{"modules: {a: {kind: other}}", "INVALID_KIND", "/modules/a/kind"},
+		{"modules: {a: {inheritParentDependencies: false}}", "INVALID_FIELD", "/modules/a/inheritParentDependencies"},
+		{"modules: {a: {modules: {b: {kind: shared}}}}", "INVALID_FIELD", "/modules/a/modules/b/kind"},
+		{"modules: {a: {modules: {b: {inheritParentDependencies: 'true'}}}}", "EXPECTED_BOOLEAN", "/modules/a/modules/b/inheritParentDependencies"},
+		{"modules: {a: {}, a: {}}", "DUPLICATE_KEY", "/modules/a"},
+		{"modules: {a: {exports: [api], exports: []}}", "DUPLICATE_KEY", "/modules/a/exports"},
+		{"modules: {a: {allowedDependencies: [a]}}", "INVALID_DEPENDENCY", "/modules/a/allowedDependencies/0"},
+		{"modules: {a: {allowedDependencies: [unknown]}}", "INVALID_DEPENDENCY", "/modules/a/allowedDependencies/0"},
+		{"compositionRoot: wiring\nmodules: {a: {allowedDependencies: [wiring]}}", "INVALID_DEPENDENCY", "/modules/a/allowedDependencies/0"},
+		{"modules: {a: {kind: shared, allowedDependencies: [b]}, b: {}}", "SHARED_TO_REGULAR", "/modules/a/allowedDependencies/0"},
+		{"modules: {a: {exports: [internal], modules: {internal.b: {}}}}", "EXPORT_OVERLAPS_CHILD", "/modules/a/exports/0"},
+		{"modules: {a: {exports: [wiring.api], compositionRoot: wiring}}", "EXPORT_OVERLAPS_CHILD", "/modules/a/exports/0"},
+		{"compositionRoot: a\nmodules: {a.b: {}}", "OVERLAPPING_MODULES", "/compositionRoot"},
+		{"modules: {a..b: {}}", "INVALID_PACKAGE_NAME", "/modules/a..b"},
+		{"modules: {a: &a {modules: {b: *a}}}", "RECURSIVE_MODULE", "/modules/a/modules/b"},
+		{"modules: {a: {}}\n---\n{}", "INVALID_YAML", ""},
+	} {
+		t.Run(tc.yaml, func(t *testing.T) {
+			input := tc.yaml
+			if !strings.HasPrefix(input, "basePackage") && input != "{}" {
+				input = "basePackage: com.shop\n" + input
+			}
+			_, issues := parseDeclaration([]byte(input))
+			for _, v := range issues {
+				if v.RuleID == tc.rule && v.Location.Pointer == tc.pointer && v.Location.File == "modules.yaml" {
+					return
+				}
+			}
+			t.Fatalf("want %s %s, got %+v", tc.rule, tc.pointer, issues)
+		})
+	}
+}
+
+func TestYAMLErrorLocation(t *testing.T) {
+	_, issues := parseDeclaration([]byte("basePackage: shop\nmodules: [broken,"))
+	if len(issues) != 1 || issues[0].RuleID != "INVALID_YAML" || issues[0].Location.Line != 2 {
+		t.Fatalf("missing parser error location: %+v", issues)
+	}
+}
+
+func TestFactsVerifyCompletenessAndReason(t *testing.T) {
+	d, _ := parseDeclaration([]byte(shop))
+	facts := "sdd-archunit,1\nclass,A,com.shop.sales.orders\nclass,B,com.shop.catalog.hidden\ndependency,A,B,Order.kt,17,constructor call\n"
+	for _, footer := range []string{"", "end,1,1\n", "end,2,0\n", "end,2,1\nclass,C,extra\n"} {
+		if _, _, err := d.checkFacts(strings.NewReader(facts + footer)); err == nil {
+			t.Fatalf("accepted incomplete/invalid facts with footer %q", footer)
+		}
+	}
+	issues, stats, err := d.checkFacts(strings.NewReader(facts + "end,2,1\n"))
+	if err != nil || stats != (statistics{Classes: 2, Dependencies: 1}) || len(issues) != 1 {
+		t.Fatalf("issues=%+v stats=%v err=%v", issues, stats, err)
+	}
+	v := issues[0]
+	if v.RuleID != "TARGET_NOT_EXPORTED" || v.Location.Line != 17 || v.Related[0].Pointer != "/modules/catalog/exports" ||
+		v.Related[1].Pointer != "/modules/sales/allowedDependencies/0" || !strings.Contains(v.Message, "уже разрешён") {
+		t.Fatalf("missing explanation: %+v", v)
+	}
+}
+
+func TestGradualAdoption(t *testing.T) {
+	d, _ := parseDeclaration([]byte(shop))
+	facts := "sdd-archunit,1\nclass,A,other\nclass,B,com.shop\nclass,C,com.shop.legacy\n" +
+		"dependency,A,B,Other.kt,1,call\ndependency,C,B,Legacy.kt,1,call\nend,3,2\n"
+	issues, stats, err := d.checkFacts(strings.NewReader(facts))
+	if err != nil || stats.UncoveredClasses != 2 || len(issues) != 1 || issues[0].RuleID != "STARTUP_INBOUND" || issues[0].Source != "C" {
+		t.Fatalf("issues=%+v stats=%+v err=%v", issues, stats, err)
+	}
+}
