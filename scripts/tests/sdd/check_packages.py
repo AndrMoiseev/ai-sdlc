@@ -12,6 +12,8 @@ from pathlib import Path
 import re
 import runpy
 import sys
+from io import BytesIO
+from unittest.mock import patch
 from urllib.parse import unquote, urlsplit
 
 sys.dont_write_bytecode = True
@@ -139,6 +141,30 @@ def check_spec(root):
 
 def check_setup(root):
     assets = root / "assets"
+    updater = runpy.run_path(str(assets / "update_sdd.py"))
+    release_version = updater["release_version"]
+    release = {"tag_name": "sdd-v1.2.3", "draft": False, "prerelease": False,
+               "assets": [{"name": "sdd-windows-arm64.zip", "state": "uploaded"}]}
+    assert release_version(release, "Windows", "ARM64") == "1.2.3"
+    for override in ({"draft": True}, {"prerelease": True}, {"tag_name": "sdd-v1.2.3-rc.1"}, {"assets": []}):
+        try:
+            release_version(release | override, "Windows", "ARM64")
+        except ValueError:
+            continue
+        raise AssertionError(f"Accepted unusable SDD release: {override}")
+    # Exercise the task without updating an installation or contacting GitHub.
+    with (patch.dict(updater["main"].__globals__, {"urlopen": lambda *a, **kw: BytesIO(json.dumps(release).encode())}),
+          patch("platform.system", return_value="Windows"), patch("platform.machine", return_value="ARM64"),
+          patch.object(sys, "argv", ["update_sdd.py", "packages/aisdlc-core", "--target", "codex"]),
+          patch("subprocess.run") as run, patch("subprocess.check_output", return_value="1.2.3\n") as which):
+        updater["main"]()
+        assert [call.args[0] for call in run.call_args_list] == [
+            ["apm", "install", "--trust-bin", "--force", "AndrMoiseev/ai-sdlc/packages/aisdlc-core#sdd-v1.2.3",
+             "--target", "codex"],
+            ["apm", "prune"],
+            ["mise", "use", "--pin", "github:AndrMoiseev/ai-sdlc[version_prefix=sdd-v]@1.2.3"],
+        ]
+        which.assert_called_once_with(["mise", "which", "--version", "sdd"], shell=False, text=True)
     common = yaml.safe_load(read(assets / "detekt.yml"))
     for major, unused in [(1, "UnusedImports"), (2, "UnusedImport")]:
         style = common["style"] | yaml.safe_load(read(assets / f"detekt-{major}.yml"))["style"]
