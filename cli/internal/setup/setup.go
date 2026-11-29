@@ -156,7 +156,7 @@ func parseArguments(name string, spec command, argv []string) (arguments, error)
 		flag := argv[0]
 		argv = argv[1:]
 		if name == "jvm-step" && !strings.HasPrefix(flag, "-") && !args.has("step") {
-			if !slices.Contains([]string{"jdk", "gradle", "junit5", "jacoco", "archunit"}, flag) {
+			if !slices.Contains([]string{"jdk", "gradle", "junit6", "jacoco", "archunit"}, flag) {
 				return nil, fmt.Errorf("invalid step %q", flag)
 			}
 			args["step"] = [][]string{{flag}}

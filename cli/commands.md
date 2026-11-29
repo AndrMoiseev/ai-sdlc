@@ -46,7 +46,7 @@ sdd setup audit (--jvm [JDK] | --no-jvm)
     [--build-root DIR] [--junit VERSION EVIDENCE] [--archunit VERSION EVIDENCE]
     [--jacoco-module MODULE] [--jacoco MODULE STATUS EVIDENCE] [--output FILE]
 
-sdd setup jvm-step jdk|gradle|junit5|jacoco|archunit
+sdd setup jvm-step jdk|gradle|junit6|jacoco|archunit
     [--build-root DIR] [--jdk JDK] [--observation VALUE EVIDENCE]
     [--jacoco-module MODULE] [--jacoco MODULE STATUS EVIDENCE]
 ```

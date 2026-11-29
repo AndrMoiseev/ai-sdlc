@@ -41,7 +41,7 @@ func audit(args arguments) (object, error) {
 	if jvm && !slices.ContainsFunc(requirements, func(row object) bool { return row["status"] != "satisfied" }) {
 		execute := miseReader(build, mise)
 		requirements = append(requirements, checkJava(build, project, execute, args.value("jvm")), checkGradle(build, project, execute))
-		junit, err := checkDependency("junit5", args["junit"])
+		junit, err := checkDependency("junit6", args["junit"])
 		if err != nil {
 			return nil, err
 		}
@@ -125,7 +125,7 @@ func jvmStep(args arguments) (object, error) {
 		return nil, err
 	}
 	switch step := args.value("step"); step {
-	case "junit5", "archunit":
+	case "junit6", "archunit":
 		return checkDependency(step, args["observation"])
 	case "jacoco":
 		return checkJacoco(repeated(args, "jacoco-module"), args["jacoco"])
@@ -274,11 +274,11 @@ func checkJacoco(modules []string, observations [][]string) (object, error) {
 
 const archunitMetadata = "https://repo.maven.apache.org/maven2/com/tngtech/archunit/archunit/maven-metadata.xml"
 
-var junitVersion = regexp.MustCompile(`^5\.\d+\.\d+(?:[-+][\w.-]+)?$`)
+var junitVersion = regexp.MustCompile(`^6\.\d+\.\d+(?:[-+][\w.-]+)?$`)
 var archunitVersion = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`)
 
 func checkDependency(step string, observations [][]string) (object, error) {
-	id, name, title := "junit", "JUnit", "JVM tests use JUnit Jupiter 5"
+	id, name, title := "junit", "JUnit", "JVM tests use JUnit Jupiter 6"
 	if step == "archunit" {
 		id, name, title = "archunit", "ArchUnit", "Latest stable ArchUnit test dependency"
 	}
