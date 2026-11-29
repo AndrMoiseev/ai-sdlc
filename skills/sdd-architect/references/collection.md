@@ -24,8 +24,8 @@ compiled directories, variants, test tasks and exclusions from that evidence.
 Android and Multiplatform require an explicit JVM variant/source-set choice.
 Keep test/generated code separate from the measured graph; inspect generated
 wiring when it explains behavior. Every collection route reads `modules.yaml` from the
-project root before running a command or importing reports. If it is missing, ask
-the user to create it. If invalid, report the declaration error and its location.
+project root before running a command or importing reports. If it is missing, pause
+and offer the [module declaration route](module-declaration.md). If invalid, report the declaration error and its location.
 After correction, retry with the same unstarted audit configuration.
 
 The most specific declared package owns each file. Each enclosing module includes

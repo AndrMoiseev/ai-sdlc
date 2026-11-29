@@ -1,6 +1,6 @@
 ---
 name: sdd-architect
-description: Use when explicitly invoked for Kotlin/JVM and Gradle architecture audits, project/module quality indicators, source-grounded refactoring recommendations and tech debt plans. Do NOT use for implementing refactorings.
+description: Use when explicitly invoked to map current Kotlin/JVM modules into modules.yaml, audit Gradle project architecture, assess project/module quality indicators, recommend source-grounded refactorings or maintain tech debt plans. Do NOT use for implementing refactorings.
 disable-model-invocation: true
 ---
 
@@ -11,6 +11,12 @@ Before starting, follow the [shared SDD preflight](../sdd-shared/references/runt
 Run only after an explicit `$sdd-architect`, `/sdd-architect`, or user selection
 of this skill. Follow-up messages continue the selected workflow without another invocation.
 
+When the user asks to map the current module structure or prepare the project's
+`modules.yaml`, follow [Module declaration](references/module-declaration.md).
+This standalone route completes when the confirmed declaration passes the full
+`sdd modules lint` check against the application's JVM classes. The audit instructions
+below apply when the user requests an audit.
+
 Deliver source-grounded refactoring directions within the resolved report budget for human-involved
 development through `sdd-spec`, a short investigation
 queue, and the important rejected candidates. Rank ready directions by the configured weighted
@@ -20,7 +26,7 @@ Preserve uncertainty and distinguish priority points from measured quality.
 
 Use the project's root `modules.yaml` for architectural modules, their responsibilities,
 contracts and dependency rules. Collection requires this file and measures every
-declared subtree. If it is missing, ask the user to create it. Gradle projects describe build scope.
+declared subtree. If it is missing, pause collection and offer the module declaration route. Gradle projects describe build scope.
 Describe proposed boundaries through responsibilities and dependency directions.
 Detailed package contracts and ArchUnit checks belong to subsequent `sdd-spec`
 work; creating or splitting Gradle projects is outside this method.

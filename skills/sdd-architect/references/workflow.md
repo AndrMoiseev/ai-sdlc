@@ -21,7 +21,7 @@ architecture decisions, the current tech debt plan and build/source evidence.
 
 Read the [current plan and relevant cards](tech-debt-plan.md#read-the-plan-before-investigation)
 before commissioning research. Check for `modules.yaml` in the project root before
-any collection. If it is missing, ask the user to create it. For fresh collection,
+any collection. If it is missing, pause and offer the [module declaration route](module-declaration.md). For fresh collection,
 also check the project collection settings. Missing or incomplete settings require
 user-initiated `sdd-setup`. Carry user assessments and known problems into the scope.
 
