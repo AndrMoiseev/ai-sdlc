@@ -1,0 +1,9 @@
+# Запрос explorer save-artifact
+
+Команда `sdd explorer save-artifact --request FILE` читает один JSON-объект. Поля файла приведены ниже.
+
+`directory`, свободное имя файла `name` без компонентов пути, JSON-значение `value`.
+
+Результат команды — [ссылка на сохранённый файл](../artifact-reference.md).
+
+[Все форматы SDD CLI](../../../formats.md).

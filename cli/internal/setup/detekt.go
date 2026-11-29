@@ -21,7 +21,7 @@ var detektAssets embed.FS
 const variableNameLimit = "naming.VariableMaxLength.maximumVariableNameLength"
 
 func detekt(args arguments) (object, error) {
-	root, err := filepath.EvalSymlinks(absolute(args.value("project-root")))
+	root, err := filepath.EvalSymlinks(absolute("."))
 	if err != nil {
 		return nil, fileError(err)
 	}

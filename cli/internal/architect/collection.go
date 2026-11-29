@@ -40,7 +40,7 @@ func saveJSONTo(path string, value any) error {
 	return writeText(path, data, false, true)
 }
 
-func collectCommand(args options, stdout io.Writer) error {
+func collectCommand(root string, args options, stdout io.Writer) error {
 	selected, err := resolve(args.get("output"))
 	if err != nil {
 		return err
@@ -57,10 +57,6 @@ func collectCommand(args options, stdout io.Writer) error {
 		return err
 	}
 	if err := validateConfiguration(doc.value); err != nil {
-		return err
-	}
-	root, err := resolve(args.get("repository"))
-	if err != nil {
 		return err
 	}
 	if !isDir(root) {

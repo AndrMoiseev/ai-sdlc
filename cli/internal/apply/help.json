@@ -114,7 +114,6 @@
       "operation": "initialize",
       "summary": "Validate, create execution state and render its initial dashboard.",
       "required": [
-        "project_root",
         "instruction"
       ],
       "optional": [
@@ -216,7 +215,6 @@
       "operation": "validate",
       "summary": "Validate approved documents and execution instruction; return the basis.",
       "required": [
-        "project_root",
         "instruction"
       ],
       "optional": [

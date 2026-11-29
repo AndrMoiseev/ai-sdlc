@@ -76,11 +76,12 @@ class OrderServiceTest {
     config["artifacts"]["dependencies"] = {"path": (raw / "dependencies.csv").relative_to(repo).as_posix(), "format": "class-csv", "tool": "synthetic-fixture",
                                             "version": "1", "command": ["synthetic-explicit-edges"]}
     config_path = report / "collection-input.json"
-    metrics = ["mise", "exec", "--", "sdd", "architect", "metrics"]
-    subprocess.run([*metrics, "configure", "--repository", str(repo), "--output", str(config_path)],
-                   input=json.dumps(config), text=True, check=True, stdout=subprocess.DEVNULL)
-    subprocess.run([*metrics, "collect", "--repository", str(repo), "--config", str(config_path),
-                    "--output", str(report), "--focused"], check=True, stdout=subprocess.DEVNULL)
+    sdd = subprocess.check_output(["mise", "which", "sdd"], text=True).strip()
+    metrics = ["mise", "exec", "--", sdd, "architect", "metrics"]
+    subprocess.run([*metrics, "configure", "--output", str(config_path)],
+                   cwd=repo, input=json.dumps(config), text=True, check=True, stdout=subprocess.DEVNULL)
+    subprocess.run([*metrics, "collect", "--config", str(config_path),
+                    "--output", str(report), "--focused"], cwd=repo, check=True, stdout=subprocess.DEVNULL)
     print(destination)
 
 

@@ -6,10 +6,7 @@ transcripts and reports outside the executor's fixture. Do not change user-wide 
 definitions, copy credentials, or disable sandbox/approval controls. Model runs use
 the selected host's existing authentication and consume its normal quota.
 
-## Deterministic checks
-
-The repository's CLI spec suite exercises role selection for both hosts. The
-[architect scenarios](architect.md) cover authoring and continuation.
+For authoring and continuation, use the [architect scenarios](architect.md).
 
 ## Prepare a host fixture
 

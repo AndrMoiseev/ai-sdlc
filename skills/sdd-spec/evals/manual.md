@@ -425,8 +425,8 @@ proposal.md, design.md, specs/orders/spec.md, specs/refunds/spec.md, state.yaml 
    всех specs и существующего tasks, результаты `checkpoint inspect` и `check` вне change:
 
    ```text
-   mise exec -- sdd checkpoint inspect --project-root <fixture-root> --work-kind change --change sample-change
-   mise exec -- sdd check --project-root <fixture-root> --change sample-change --stage documents
+   mise -C "<fixture-root>" exec -- sdd checkpoint inspect --work-kind change --change sample-change
+   mise -C "<fixture-root>" exec -- sdd check --change sample-change --stage documents
    ```
 
 2. Замени заглушку через новый маршрут на реально проверенное и осмотренное

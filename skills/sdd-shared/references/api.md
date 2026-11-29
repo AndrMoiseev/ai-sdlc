@@ -133,7 +133,7 @@ pending tasks and local criteria; read verifies the selected execution root.
 
 ## Git checkpoint operations
 
-Run `mise exec -- sdd checkpoint <operation> --project-root "<repo>" --work-kind change|refactoring --change <id>` with operation `inspect`, `initialize`, `accept` or `create`.
+Run `mise exec -- sdd checkpoint <operation> --work-kind change|refactoring --change <id>` with operation `inspect`, `initialize`, `accept` or `create`.
 
 The ref is `refs/sdd/checkpoints/<work_kind>/<change-id>/<worktree-key>`.
 The key is SHA-256 of the canonical absolute worktree Git directory (realpath,

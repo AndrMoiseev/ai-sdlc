@@ -1,6 +1,6 @@
 # Команды SDD CLI
 
-Запускай `mise exec -- sdd setup <command>`.
+Запускай `mise exec -- sdd setup <command>` из корня проекта.
 Ответ: `{"ok":true,"result":...}` либо `{"ok":false,"code":"sdd_setup","message":...}`
 с ненулевым exit code. JSON читается как UTF-8, включая BOM.
 
@@ -17,11 +17,11 @@
 `mise exec -- sdd setup` из условий запуска.
 
 ```text
-progress --project-root "<проект>"
-progress --project-root "<проект>" --reset ktlint detekt
-progress --project-root "<проект>" --reset all
-progress --project-root "<проект>" --applicable ktlint detekt --complete ktlint --check-exit-code 0 --project-changed
-progress --project-root "<проект>" --applicable ktlint detekt --failed ktlint
+progress
+progress --reset ktlint detekt
+progress --reset all
+progress --applicable ktlint detekt --complete ktlint --check-exit-code 0 --project-changed
+progress --applicable ktlint detekt --failed ktlint
 ```
 
 Завершённые диалоги настройки — массив ID в `.sdd/settings.json → setup.completed_steps`.
@@ -49,15 +49,15 @@ progress --project-root "<проект>" --applicable ktlint detekt --failed ktl
 ## jvm-step
 
 Проверяет только текущий шаг JVM. Применяй к каждой соответствующей сборке
-(`--build-root` относительно `--project-root`), используй те же наблюдения,
+(`--build-root` относительно корня проекта), используй те же наблюдения,
 что и для полного аудита. Примеры аргументов:
 
 ```text
-jvm-step jdk --project-root "<проект>" --jdk temurin-21
-jvm-step gradle --project-root "<проект>" --build-root backend
-jvm-step junit5 --project-root "<проект>" --observation 5.12.1 "<задача и результат>"
-jvm-step jacoco --project-root "<проект>" --jacoco-module :app --jacoco-module :core --jacoco :app satisfied "<тесты и классы приложения в XML>" --jacoco :core failed "<классы библиотеки отсутствуют в том же XML>"
-jvm-step archunit --project-root "<проект>" --observation missing "<граф тестовых зависимостей>"
+jvm-step jdk --jdk temurin-21
+jvm-step gradle --build-root backend
+jvm-step junit5 --observation 5.12.1 "<задача и результат>"
+jvm-step jacoco --jacoco-module :app --jacoco-module :core --jacoco :app satisfied "<тесты и классы приложения в XML>" --jacoco :core failed "<классы библиотеки отсутствуют в том же XML>"
+jvm-step archunit --observation missing "<граф тестовых зависимостей>"
 ```
 
 Команда возвращает строку требования со `status`. После исправления повтори
@@ -66,7 +66,7 @@ jvm-step archunit --project-root "<проект>" --observation missing "<гра
 ## audit — проверка требований к проекту
 
 ```text
-mise exec -- sdd setup audit --project-root "<project>" --jvm temurin-21 --no-ktlint --no-detekt --output "<workspace>/audit.json"
+mise exec -- sdd setup audit --jvm temurin-21 --no-ktlint --no-detekt --output "<workspace>/audit.json"
 ```
 
 Команда проверяет требования из [аудита проекта](project-audit.md) в текущей
@@ -146,7 +146,7 @@ CLI учитывает переданные наблюдения как обяз
 ## typespec — проверка после настройки mise
 
 ```text
-mise exec -- sdd setup typespec --project-root "<project>" --package-dir "api" --output "<workspace>/typespec.json"
+mise exec -- sdd setup typespec --package-dir "api" --output "<workspace>/typespec.json"
 ```
 
 По умолчанию проверяется корень проекта. Команда находит Node.js через
@@ -163,7 +163,7 @@ mise exec -- sdd setup typespec --project-root "<project>" --package-dir "api" -
 содержащий `default-detekt-config.yml`. Допустим и сам файл умолчаний.
 
 ```text
-mise exec -- sdd setup detekt --project-root "<проект>" --version 1.23.8 --defaults "<detekt-core.jar>" --config config/detekt/detekt.yml --output "<workspace>/detekt.json"
+mise exec -- sdd setup detekt --version 1.23.8 --defaults "<detekt-core.jar>" --config config/detekt/detekt.yml --output "<workspace>/detekt.json"
 ```
 
 Повтори `--config` в порядке передачи файлов задаче detekt: последнее объявление
@@ -184,7 +184,7 @@ mise exec -- sdd setup detekt --project-root "<проект>" --version 1.23.8 -
 ## inspect — чтение настроек ролей
 
 ```text
-mise exec -- sdd setup inspect --project-root "<project>" --host codex --output "<workspace>/inspection.json"
+mise exec -- sdd setup inspect --host codex --output "<workspace>/inspection.json"
 ```
 
 Для Claude Code укажи `--host claude-code --available-agents <catalog.json>`.
@@ -263,13 +263,13 @@ settings; файлы заменяются атомарно, хэши прове�
 
 ## Настроить сбор для архитектурного аудита
 
-`collection --project-root <проект> --request <внешний-запрос.json>` проверяет
+`collection --request <внешний-запрос.json>` проверяет
 команду и записывает её после успешной проверки. Формат запроса, согласование
 изменений и требования к отчётам описаны в [настройке сбора](collection.md).
 
 ## Независимая сессия Codex
 
-`mise exec -- sdd setup session --project-root <проект>` читает выбор для explorer
+`mise exec -- sdd setup session` читает выбор для explorer
 в архитектурном аудите. При выборе Herdr выполни команду с `--probe` в той же
 локальной среде. Она проверяет наличие Codex CLI, Herdr TUI и соединение с сервером.
 Уточни модель и effort (пропуск поля выбирает настройку самого Codex), затем режим
@@ -278,7 +278,7 @@ settings; файлы заменяются атомарно, хэши прове�
 в Codex. Область записи определяется поручением при открытии сессии.
 
 Покажи текущие и выбранные значения. Передай согласованное изменение через
-`mise exec -- sdd setup session --project-root <проект> --request <файл.json>`.
+`mise exec -- sdd setup session --request <файл.json>`.
 Пример первого включения:
 
 ```json

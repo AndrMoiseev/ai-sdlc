@@ -70,24 +70,19 @@ func validateCard(text string) (string, error) {
 	return title, nil
 }
 
-func rankCommand(args options, stdout io.Writer) error {
-	repository := args.get("repository")
+func rankCommand(root string, args options, stdout io.Writer) error {
 	collectionPath := filepath.Clean(args.get("collection"))
 	collection, err := readObject(collectionPath)
 	if err != nil {
 		return err
 	}
-	if _, err := reportOutput(collectionPath, repository, false); err != nil {
+	if _, err := reportOutput(collectionPath, root, false); err != nil {
 		return err
 	}
 	if collection["status"] != "complete" {
 		return fmt.Errorf("Collection has unfinished calculations; inspect its output outcomes")
 	}
 	policy, err := validatePolicy(collection["analysis_policy"], true)
-	if err != nil {
-		return err
-	}
-	root, err := resolve(repository)
 	if err != nil {
 		return err
 	}
@@ -109,7 +104,7 @@ func rankCommand(args options, stdout io.Writer) error {
 		return err
 	}
 	output := filepath.Clean(args.get("output"))
-	destination, err := reportOutput(output, repository, false)
+	destination, err := reportOutput(output, root, false)
 	if err != nil {
 		return err
 	}
@@ -117,7 +112,7 @@ func rankCommand(args options, stdout io.Writer) error {
 		return fmt.Errorf("Output already exists")
 	}
 	if args.has("markdown") {
-		path, err := reportOutput(args.get("markdown"), repository, false)
+		path, err := reportOutput(args.get("markdown"), root, false)
 		if err != nil {
 			return err
 		}
@@ -131,7 +126,7 @@ func rankCommand(args options, stdout io.Writer) error {
 			return err
 		}
 	}
-	if err := saveMetricJSON(output, repository, result); err != nil {
+	if err := saveMetricJSON(output, root, result); err != nil {
 		return err
 	}
 	return printJSON(stdout, record{"output": output, "gaps": 0}, false)

@@ -151,7 +151,7 @@ duplicates. All substantive audit work is complete before publishing project sta
 
 The orchestrator verifies that all preceding phases succeeded, saves
 `phase: publication` and its pending assignment in `state.json`, and assigns
-the final `mise exec -- sdd architect metrics status --repository <project-root> --collection <report-dir>/collection.json`
+the final `mise exec -- sdd architect metrics status --collection <report-dir>/collection.json`
 under the checks contract. The command replaces `memory/tech-debt/status.json` and
 renders `status.md` from that JSON structure. It also copies the bundled indicator
 guide beside the report for readers. Keep the guide out of every agent's context.

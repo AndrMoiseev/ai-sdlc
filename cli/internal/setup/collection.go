@@ -31,7 +31,7 @@ func collection(args arguments) (object, error) {
 		return nil, err
 	}
 	request := asObject(value)
-	project, err := projectDirectory(args.value("project-root"), "project_root must be a directory")
+	project, err := projectDirectory(".", "project_root must be a directory")
 	if err != nil {
 		return nil, err
 	}
@@ -230,7 +230,7 @@ func collectionScope(project string, value any) (object, error) {
 	allowed := []string{"source_roots", "test_roots", "exclude_paths", "statistics_exclude_paths",
 		"package_prefixes", "exclude_classes", "modules", "scope", "class_directories", "class_files", "artifacts"}
 	if unknown := unknownKeys(scope, allowed); len(unknown) != 0 {
-		return nil, fmt.Errorf("Unknown audit configuration fields: %s; pass the repository as a runtime argument", pythonList(unknown))
+		return nil, fmt.Errorf("Unknown audit configuration fields: %s", pythonList(unknown))
 	}
 	for _, field := range []string{"source_roots", "test_roots", "exclude_paths", "statistics_exclude_paths", "class_directories"} {
 		if value, present := scope[field]; present {

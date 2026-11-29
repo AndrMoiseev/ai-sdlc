@@ -47,8 +47,7 @@ If setup lacks an option, report that limitation without adding an audit workaro
    `.` denotes the root. This includes imported reports, source roots, class mappings,
    exclusions and paths inside command arguments. Absolute paths, drive-relative
    paths, file URIs and parent traversal are rejected. Stage external reports once
-   into this audit's `raw/` before referring to them. Always
-   pass the project root as a runtime argument.
+   into this audit's `raw/` before referring to them. Run the CLI from the project root.
 4. Prepare candidate JSON on stdin or in external temporary storage. Save it only
    through `mise exec -- sdd architect metrics configure` under the [runtime contract](runtime.md).
    The helper validates before writing `collection-input.json`; `collect` checks
@@ -77,8 +76,7 @@ is their ordinary repository history, not an input to this process.
 | `class_files` | Optional explicit JVM-class to repository-relative source mapping |
 | `artifacts` | Supplied report descriptors for focused import only. Omit for fresh collection. |
 
-All configuration paths are relative to the runtime `--repository`, independently
-of cwd or the configuration's directory. The configuration has no `repository` field.
+Resolve configuration paths relative to the working directory of the CLI (the project root).
 `artifacts.*.source_root` is project-relative (`.` by default); report source paths
 must already be project-relative or refer to that root in the current checkout.
 Qualify exports from another machine before import; do not save their old absolute
@@ -92,7 +90,7 @@ Full audits and focused work that needs fresh measurements read
 `architect.collection` from `.sdd/settings.json` (schema version 1). It contains
 `command`, an executable and its arguments as a JSON array, and `artifacts`,
 a map of the six named reports to project-relative paths, formats and qualifications.
-Read it with `mise exec -- sdd architect metrics collection-settings --repository <project-root>` before starting
+Read it with `mise exec -- sdd architect metrics collection-settings` before starting
 fresh collection. Only `sdd-setup` writes this setting. Missing or invalid settings stop fresh collection
 before the command starts. Direct the user to run `sdd-setup` to configure audit collection.
 
@@ -129,7 +127,7 @@ export alone cannot recover exact support; request its log only if that could
 change the decision. Missing tool or command provenance limits interpretation,
 without any comparison to a source version.
 
-With no sources, pass the destination project directory as runtime `--repository`
+With no sources, run the CLI from the destination project directory
 and use empty source/class directories. Keep configuration in `<report-dir>/collection-input.json`;
 `collection.json` is reserved for the output description. Calculations remain useful,
 but implementation readiness requires inspected current declarations and consumers.

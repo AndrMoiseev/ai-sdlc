@@ -6,13 +6,8 @@ import (
 	"path/filepath"
 )
 
-func evidenceCommand(args options, stdout io.Writer) error {
-	repository := args.get("repository")
-	basis, err := reportOutput(args.get("collection"), repository, false)
-	if err != nil {
-		return err
-	}
-	root, err := resolve(repository)
+func evidenceCommand(root string, args options, stdout io.Writer) error {
+	basis, err := reportOutput(args.get("collection"), root, false)
 	if err != nil {
 		return err
 	}
@@ -20,7 +15,7 @@ func evidenceCommand(args options, stdout io.Writer) error {
 	if filepath.Base(basis) != "collection.json" || filepath.Dir(directory) != filepath.Join(root, "memory", "tech-debt", "audits") {
 		return fmt.Errorf("Select collection.json in its audit directory")
 	}
-	output, err := reportOutput(args.get("output"), repository, false)
+	output, err := reportOutput(args.get("output"), root, false)
 	if err != nil {
 		return err
 	}
@@ -48,7 +43,7 @@ func evidenceCommand(args options, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
-	if err := saveMetricJSON(output, repository, result); err != nil {
+	if err := saveMetricJSON(output, root, result); err != nil {
 		return err
 	}
 	return printJSON(stdout, record{"output": output}, false)

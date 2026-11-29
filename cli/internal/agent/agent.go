@@ -313,7 +313,6 @@ func Resolve(project, role, host string, opts map[string]any) (map[string]any, e
 func Run(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("resolve-agent", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	project := flags.String("project-root", "", "Project directory")
 	role := flags.String("role", "", "SDD role")
 	host := flags.String("host", "", "Host")
 	opts := object{}
@@ -328,7 +327,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 		return 2
 	}
-	if flags.NArg() != 0 || *project == "" || !slices.Contains(Roles, *role) || (*host != "codex" && *host != "claude-code") || (*inherit == (opts["parent_model"] != nil)) {
+	if flags.NArg() != 0 || !slices.Contains(Roles, *role) || (*host != "codex" && *host != "claude-code") || (*inherit == (opts["parent_model"] != nil)) {
 		flags.Usage()
 		return 2
 	}
@@ -343,7 +342,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	var result object
 	if e == nil {
-		result, e = Resolve(*project, *role, *host, opts)
+		result, e = Resolve(".", *role, *host, opts)
 	}
 	enc := json.NewEncoder(stdout)
 	if e != nil {

@@ -8,11 +8,11 @@ import (
 )
 
 func configureSession(args arguments) (object, error) {
-	return configureSessionWith(args, session.Probe)
+	return configureSessionWith(".", args, session.Probe)
 }
 
-func configureSessionWith(args arguments, probe func() (map[string]string, error)) (object, error) {
-	project, err := projectDirectory(args.value("project-root"), "expected project directory")
+func configureSessionWith(root string, args arguments, probe func() (map[string]string, error)) (object, error) {
+	project, err := projectDirectory(root, "expected project directory")
 	if err != nil {
 		return nil, err
 	}
