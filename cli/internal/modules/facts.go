@@ -15,7 +15,7 @@ type statistics struct {
 
 // Read the inventory before checking any edges. Uncovered application classes
 // are deliberately in this inventory; library classes are outside the model.
-func (d *declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, error) {
+func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, error) {
 	reader := csv.NewReader(input)
 	reader.FieldsPerRecord = -1
 	header, err := reader.Read()

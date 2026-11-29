@@ -13,6 +13,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
 
 var reportFormats = map[string][]string{
@@ -33,6 +35,12 @@ func collection(args arguments) (object, error) {
 	request := asObject(value)
 	project, err := projectDirectory(".", "project_root must be a directory")
 	if err != nil {
+		return nil, err
+	}
+	if _, err := reportPath(project, "modules.yaml", "module_declaration"); err != nil {
+		return nil, err
+	}
+	if _, _, err := modules.ReadDeclaration(project); err != nil {
 		return nil, err
 	}
 	settings, artifacts, command, err := collectionSettings(project, request["collection"])
@@ -228,7 +236,7 @@ func collectionScope(project string, value any) (object, error) {
 		return nil, errors.New("Audit configuration must be an object")
 	}
 	allowed := []string{"source_roots", "test_roots", "exclude_paths", "statistics_exclude_paths",
-		"package_prefixes", "exclude_classes", "modules", "scope", "class_directories", "class_files", "artifacts"}
+		"package_prefixes", "exclude_classes", "scope", "class_directories", "class_files", "artifacts"}
 	if unknown := unknownKeys(scope, allowed); len(unknown) != 0 {
 		return nil, fmt.Errorf("Unknown audit configuration fields: %s", pythonList(unknown))
 	}
@@ -266,7 +274,7 @@ func collectionScope(project string, value any) (object, error) {
 	if err := inspectAuditValue(scope, "configuration"); err != nil {
 		return nil, err
 	}
-	if len(array(scope["source_roots"])) == 0 || len(asObject(scope["modules"])) == 0 ||
+	if len(array(scope["source_roots"])) == 0 ||
 		len(array(scope["package_prefixes"])) == 0 || (len(classFiles) == 0 && len(array(scope["class_directories"])) == 0) {
 		return nil, errors.New("Provide the production audit scope")
 	}

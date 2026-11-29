@@ -82,8 +82,8 @@ For `LongParameterList`, the adapter counts parameters in the complete declarati
 retained by the supported detekt message. It distinguishes outer separators from
 generic arguments, function-type arguments, annotations and grouped default values.
 The same analyzer threshold applies to function and constructor parameter lists.
-Selection is inclusive at the configured minimum. A detector warning below this
-minimum remains a measurement and does not seed a candidate group.
+At or above the configured minimum, the signal catalog records a shape diagnostic
+for the report. Candidate selection uses dependencies and co-change.
 
 Unsupported or ambiguous declarations retain an unknown count and a collection gap;
 they do not satisfy a numeric threshold. Obtain a supported complete declaration

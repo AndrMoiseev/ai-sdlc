@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -45,6 +47,7 @@ var moduleFlavors = []string{
 type module struct {
 	nameRef       // Local name, possibly containing multiple package segments.
 	fullName, pkg string
+	path          []string // Declared module names from the top level through this module.
 	parent        *module
 	children      []*module
 	shared        bool
@@ -56,11 +59,59 @@ type module struct {
 	grants        map[*module]location
 }
 
-type declaration struct {
+type Declaration struct {
 	base     string
 	baseAt   location
 	root     *module
 	packages map[string]*module
+}
+
+func readDeclarationFile(root string) ([]byte, error) {
+	raw, err := os.ReadFile(filepath.Join(root, "modules.yaml"))
+	if errors.Is(err, os.ErrNotExist) {
+		return nil, fmt.Errorf("Создайте файл modules.yaml в корне проекта %s и укажите в нём basePackage и дерево модулей", root)
+	}
+	return raw, err
+}
+
+// ReadDeclaration returns the validated model and the exact input used to build it.
+func ReadDeclaration(root string) (*Declaration, []byte, error) {
+	raw, err := readDeclarationFile(root)
+	if err != nil {
+		return nil, nil, err
+	}
+	model, err := ParseDeclaration(raw)
+	return model, raw, err
+}
+
+func ParseDeclaration(raw []byte) (*Declaration, error) {
+	model, issues := parseDeclaration(raw)
+	if len(issues) > 0 {
+		var errs []error
+		for _, issue := range issues {
+			errs = append(errs, fmt.Errorf("%s [%s] %s", issue.Location, issue.RuleID, issue.Message))
+		}
+		return nil, errors.Join(errs...)
+	}
+	return model, nil
+}
+
+// ModulePaths lists every declared module, including composition roots and empty modules.
+func (d *Declaration) ModulePaths() [][]string {
+	paths := make([][]string, 0, len(d.packages))
+	for _, m := range d.packages {
+		paths = append(paths, m.path)
+	}
+	slices.SortFunc(paths, slices.Compare[[]string])
+	return paths
+}
+
+// PackagePath returns the declared ancestors and direct owner, or nil for unowned code.
+func (d *Declaration) PackagePath(pkg string) []string {
+	if m := d.packageOwner(pkg); m != nil {
+		return m.path
+	}
+	return nil
 }
 
 func containsPackage(parent, pkg string) bool {
@@ -181,7 +232,7 @@ func (r *reader) invalidYAML(err error) {
 	r.issue("INVALID_YAML", "Не удалось прочитать YAML: "+message, at)
 }
 
-func parseDeclaration(raw []byte) (*declaration, []diagnostic) {
+func parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
 	dec := yaml.NewDecoder(bytes.NewReader(raw))
 	var doc, extra yaml.Node
 	r := reader{active: make(map[*yaml.Node]bool)}
@@ -197,7 +248,7 @@ func parseDeclaration(raw []byte) (*declaration, []diagnostic) {
 		return nil, r.issues
 	}
 	root := &module{nameRef: nameRef{at: yamlLocation(doc.Content[0], "")}}
-	d := &declaration{root: root, packages: make(map[string]*module)}
+	d := &Declaration{root: root, packages: make(map[string]*module)}
 	r.readModule(d, root, doc.Content[0])
 	if d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
 		r.issue("MISSING_BASE_PACKAGE", "Укажите базовый JVM-пакет приложения в basePackage.", root.at)
@@ -208,7 +259,7 @@ func parseDeclaration(raw []byte) (*declaration, []diagnostic) {
 	return d, r.issues
 }
 
-func (r *reader) readModule(d *declaration, m *module, n *yaml.Node) {
+func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 	v := value(n)
 	if r.active[v] {
 		r.issue("RECURSIVE_MODULE", "Ссылка YAML повторяет модуль из цепочки его предков.", m.at)
@@ -274,7 +325,7 @@ func (r *reader) readModule(d *declaration, m *module, n *yaml.Node) {
 	}
 }
 
-func (r *reader) addChild(d *declaration, parent *module, ref nameRef, composition bool) *module {
+func (r *reader) addChild(d *Declaration, parent *module, ref nameRef, composition bool) *module {
 	for _, other := range parent.children {
 		if overlaps(other.name, ref.name) {
 			r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Имена соседей %q и %q совпадают или одно включает другое.", ref.name, other.name), ref.at, other.at)
@@ -285,7 +336,7 @@ func (r *reader) addChild(d *declaration, parent *module, ref nameRef, compositi
 		name = parent.fullName + "." + name
 	}
 	m := &module{nameRef: ref, parent: parent, fullName: name, pkg: parent.pkg + "." + ref.name,
-		composition: composition, shared: parent.shared}
+		path: append(slices.Clone(parent.path), name), composition: composition, shared: parent.shared}
 	parent.children = append(parent.children, m)
 	d.packages[m.pkg] = m
 	return m

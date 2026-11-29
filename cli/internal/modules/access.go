@@ -11,13 +11,10 @@ type jvmClass struct {
 	exported  bool
 }
 
-func (d *declaration) classify(name, pkg string) jvmClass {
-	c := jvmClass{name: name, pkg: pkg}
+func (d *Declaration) packageOwner(pkg string) *module {
 	for p := pkg; p != ""; {
 		if m := d.packages[p]; m != nil {
-			c.owner = m
-			c.exported = m.exportsPackage(pkg)
-			break
+			return m
 		}
 		dot := strings.LastIndexByte(p, '.')
 		if dot < 0 {
@@ -25,7 +22,12 @@ func (d *declaration) classify(name, pkg string) jvmClass {
 		}
 		p = p[:dot]
 	}
-	return c
+	return nil
+}
+
+func (d *Declaration) classify(name, pkg string) jvmClass {
+	owner := d.packageOwner(pkg)
+	return jvmClass{name: name, pkg: pkg, owner: owner, exported: owner != nil && owner.exportsPackage(pkg)}
 }
 
 func (m *module) exportsPackage(pkg string) bool {
@@ -52,7 +54,7 @@ func (m *module) within(ancestor *module) bool {
 	return false
 }
 
-func (d *declaration) boundary(from, to jvmClass) *diagnostic {
+func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 	source, target := from.owner, to.owner
 	deny := func(id, message string, related ...location) *diagnostic {
 		v := &diagnostic{RuleID: id, Message: message, Source: from.name, Target: to.name, Related: related}

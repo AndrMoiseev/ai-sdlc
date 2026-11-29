@@ -20,11 +20,14 @@ paths and task scope. No phase binds the audit to a source version.
 architecture decisions, the current tech debt plan and build/source evidence.
 
 Read the [current plan and relevant cards](tech-debt-plan.md#read-the-plan-before-investigation)
-before commissioning research. For fresh collection, first check the project collection settings. Missing or incomplete settings require user-initiated `sdd-setup`. Carry user assessments and known problems into the scope.
+before commissioning research. Check for `modules.yaml` in the project root before
+any collection. If it is missing, ask the user to create it. For fresh collection,
+also check the project collection settings. Missing or incomplete settings require
+user-initiated `sdd-setup`. Carry user assessments and known problems into the scope.
 
 1. Start a fresh explorer to research production roots, Gradle projects/variants,
    compiled outputs, the configured measurement scope, exclusions and package
-   ownership. Apply [Collection](collection.md), including supplied report inputs.
+   ownership from the project's root `modules.yaml`. Apply [Collection](collection.md), including supplied report inputs.
 2. Require proposed configuration and a plan justified by source references.
    Inventory dependencies, history, scc statistics, Kotlin tokens/functions,
    complexity and coverage under [quality indicators](quality-indicators.md). Record exact
@@ -55,7 +58,8 @@ running collection. Preserve low detector thresholds used to collect observation
    all [catalog outputs](measurements.md) in dependency order and saves selections.
    It then [builds candidate groups](candidate-groups.md), attaches contained signals,
    records overlaps and prepares the budgeted investigation queue.
-   It also computes project and module aggregates in `metrics/quality-indicators.json`.
+   A full collection also computes the project and every declared module subtree
+   in `metrics/quality-indicators.json`. Each file is counted once per scope.
    Any failed required source blocks the full audit. The live status remains untouched.
 3. Return the path to `collection.json` and the counts from `collect`. Read the
    gap details or keyed JSONL records needed for the next investigation.
@@ -75,7 +79,7 @@ current source paths, limitations, existing plan tasks and known change/behavior
 1. Start a fresh architect to refine the [computed candidate groups](candidate-groups.md).
    Read selected and deferred queue entries, overlaps and limitations. Keep collection
    calculations in the CLI. Inspect sources/context to justify merges, splits,
-   additions or omissions, including known risks without hotspots. Save the final
+   additions or omissions, citing the observed dependency or co-change. Save the final
    shortlist in `diagnosis.md` with keyed origins and reasons for each adjustment.
    Match current plan tasks by mechanism and responsibility. Link adequate known
    diagnoses instead of repeating them; retain new problems in the same code area.
@@ -123,7 +127,8 @@ saved collection policy through `mise exec -- sdd architect metrics policy` and 
 `recommendations.report_limit`, their priority rationale, dependencies and effect criteria,
 the investigation queue and all `observe`/`rejected` cards. Link concrete JSONL
 files and object keys, collection description, diagnoses, cards and ranking with
-relative paths. Link each full six-section card instead of duplicating its narrative.
+relative paths. Use the collected complexity, coverage and other local diagnostics
+where they explain the inspected code. Link each full six-section card instead of duplicating its narrative.
 Zero ready recommendations is a valid result. The report supports subsequent
 discussion with a human in `sdd-spec`; it does not start that workflow.
 

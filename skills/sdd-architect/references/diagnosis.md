@@ -114,6 +114,12 @@ observation can suffice; two documents are not a universal requirement.
 
 ## Compare directions against the current system
 
+Read the module's `purpose` and its own optional `flavor` alongside the relevant
+code and consumers. For example, when a client and an adapter change together,
+check whether the external protocol changed or the domain changed how it interprets
+the response. Use DDD and ports and adapters to frame such questions. Justify a
+boundary change by showing which representative edit it would keep local.
+
 The unit of recommendation is a direction addressing one cause with enough evidence
 to decide whether to develop it in `sdd-spec`. For a significant boundary change
 compare the current system, the smallest useful direction and a broader option when meaningful.

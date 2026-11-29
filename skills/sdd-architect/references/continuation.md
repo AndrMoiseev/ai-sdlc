@@ -125,7 +125,9 @@ explicitly. Semantic questions justify further work; source identity checks do n
 A focused route requires an explicit request. Bare invocation and general audit
 follow the [full workflow](workflow.md); an existing report alone does not select
 a shorter route. Save this audit's configuration through `mise exec -- sdd architect metrics configure`
-for every route, including work without sources. Project settings remain read-only.
+for every route, including work without sources. Fresh collection and focused import
+both require the destination project's root `modules.yaml`. A later phase reading
+a completed collection can use its saved declaration. Project settings remain read-only.
 
 | Requested route | Work and result |
 | --- | --- |

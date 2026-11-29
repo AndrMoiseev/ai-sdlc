@@ -6,32 +6,9 @@ import (
 	"slices"
 	"sort"
 	"strings"
-)
 
-func moduleFor(packageName string, modules record) (string, bool, error) {
-	longest := -1
-	owners := map[string]bool{}
-	for name, prefixes := range modules {
-		for _, prefix := range stringsOf(prefixes) {
-			if packageName == prefix || strings.HasPrefix(packageName, prefix+".") {
-				if size := len([]rune(prefix)); size >= longest {
-					if size > longest {
-						clear(owners)
-						longest = size
-					}
-					owners[name] = true
-				}
-			}
-		}
-	}
-	if len(owners) > 1 {
-		return "", false, fmt.Errorf("Ambiguous module ownership for %s: %s", packageName, pythonList(keys(owners)))
-	}
-	for owner := range owners {
-		return owner, true, nil
-	}
-	return "", false, nil
-}
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
+)
 
 func aggregate(edges edgeWeights, resolve func(string) (string, bool)) edgeWeights {
 	result := edgeWeights{}
@@ -144,11 +121,8 @@ func components(forward, reverse adjacency) [][]string {
 	return result
 }
 
-func dependencyLayers(edges edgeWeights) []record {
-	remaining := map[string]bool{}
-	for pair := range edges {
-		remaining[pair.from], remaining[pair.to] = true, true
-	}
+func dependencyLayers(nodes []string, edges edgeWeights) []record {
+	remaining := pathSet(nodes)
 	result := []record{}
 	for len(remaining) > 0 {
 		current := edgeWeights{}
@@ -183,15 +157,19 @@ func ratioValue(numerator, denominator int) any {
 
 var graphNodeMetrics = []string{"fan-in", "fan-out", "incoming-weight", "outgoing-weight", "reachable-in", "reachable-out", "visibility-in", "visibility-out"}
 
-func emitGraph(analysis *measurementAnalysis, level string, edges edgeWeights) map[string]record {
-	forward, reverse := newAdjacency(nil, edges, false), newAdjacency(nil, edges, true)
+func emitGraph(analysis *measurementAnalysis, level string, edges edgeWeights, declaredNodes []string, depth int) map[string]record {
+	emit := func(metric string, row record) {
+		if depth > 0 {
+			row["depth"] = depth
+		}
+		analysis.add(metric+"/"+level, row)
+	}
+	forward, reverse := newAdjacency(declaredNodes, edges, false), newAdjacency(declaredNodes, edges, true)
 	count := len(forward)
 	nodes := map[string]record{}
-	var rows []record
 	for pair, weight := range edges {
-		rows = append(rows, record{"from": pair.from, "to": pair.to, "value": weight})
+		emit("dependencies", record{"from": pair.from, "to": pair.to, "value": weight})
 	}
-	analysis.rows["dependencies/"+level] = rows
 	propagation := 0
 	for _, node := range keys(forward) {
 		incoming, outgoing := len(reachable(reverse, node)), len(reachable(forward, node))
@@ -212,25 +190,25 @@ func emitGraph(analysis *measurementAnalysis, level string, edges edgeWeights) m
 			if strings.HasPrefix(metric, "visibility") {
 				row["numerator"], row["denominator"] = values[index-2], count
 			}
-			analysis.rows[metric+"/"+level] = append(analysis.rows[metric+"/"+level], row)
+			emit(metric, row)
 		}
 		propagation += outgoing
 	}
 	for metric, value := range map[string]int{"node-count": count, "edge-count": len(edges)} {
 		row := measurementNumber(value, "")
 		row["graph"] = level
-		analysis.rows[metric+"/"+level] = []record{row}
+		emit(metric, row)
 	}
 	status := "measured"
 	if count == 0 {
 		status = "not_applicable"
 	}
-	analysis.rows["propagation-cost/"+level] = []record{{"graph": level, "status": status, "numerator": propagation,
-		"denominator": count * count, "value": ratioValue(propagation, count*count)}}
+	emit("propagation-cost", record{"graph": level, "status": status, "numerator": propagation,
+		"denominator": count * count, "value": ratioValue(propagation, count*count)})
 	membership := map[string]int{}
 	for index, group := range components(forward, reverse) {
 		if len(group) > 1 {
-			analysis.rows["cyclic-components/"+level] = append(analysis.rows["cyclic-components/"+level], record{"members": group})
+			emit("cyclic-components", record{"members": group})
 			for _, node := range group {
 				membership[node] = index + 1
 			}
@@ -238,11 +216,63 @@ func emitGraph(analysis *measurementAnalysis, level string, edges edgeWeights) m
 	}
 	for pair, weight := range edges {
 		if membership[pair.from] != 0 && membership[pair.from] == membership[pair.to] {
-			analysis.rows["cyclic-edges/"+level] = append(analysis.rows["cyclic-edges/"+level], record{"from": pair.from, "to": pair.to, "value": weight})
+			emit("cyclic-edges", record{"from": pair.from, "to": pair.to, "value": weight})
 		}
 	}
-	analysis.rows["dependency-layers/"+level] = dependencyLayers(edges)
+	for _, row := range dependencyLayers(keys(forward), edges) {
+		emit("dependency-layers", row)
+	}
 	return nodes
+}
+
+func moduleAtDepth(path []string, depth int) string {
+	if len(path) == 0 {
+		return ""
+	}
+	return path[min(depth, len(path))-1]
+}
+
+// Each graph projects both endpoints onto the same depth. A shallower direct
+// owner's own files stay with it when its children become separate nodes.
+func emitModuleGraphs(analysis *measurementAnalysis, edges edgeWeights, declaration *modules.Declaration, packages map[string][]string, maxDepth int) {
+	paths := declaration.ModulePaths()
+	parents := map[string]bool{}
+	for _, path := range paths {
+		if len(path) > 1 {
+			parents[path[len(path)-2]] = true
+		}
+	}
+	packagePaths := map[string][]string{}
+	for pkg := range packages {
+		packagePaths[pkg] = declaration.PackagePath(pkg)
+	}
+	for pair := range analysis.classEdges {
+		for _, class := range []string{pair.from, pair.to} {
+			pkg := packageOf(class)
+			if _, known := packagePaths[pkg]; !known {
+				packagePaths[pkg] = declaration.PackagePath(pkg)
+			}
+		}
+	}
+	for depth := 1; depth <= maxDepth; depth++ {
+		nodes := map[string]bool{}
+		for _, path := range paths {
+			name := path[len(path)-1]
+			if len(path) == depth || (len(path) < depth && !parents[name]) {
+				nodes[name] = true
+			}
+		}
+		for _, path := range packagePaths {
+			if name := moduleAtDepth(path, depth); name != "" {
+				nodes[name] = true
+			}
+		}
+		projected := aggregate(edges, func(pkg string) (string, bool) {
+			name := moduleAtDepth(packagePaths[pkg], depth)
+			return name, name != ""
+		})
+		emitGraph(analysis, "module", projected, keys(nodes), depth)
+	}
 }
 
 func emitMartin(analysis *measurementAnalysis, sources map[string]record, nodes map[string]record, policy record) {
@@ -289,35 +319,35 @@ func emitMartin(analysis *measurementAnalysis, sources map[string]record, nodes 
 	}
 }
 
-func emitModuleViews(analysis *measurementAnalysis, edges edgeWeights, modules, policy record) {
+func emitModuleViews(analysis *measurementAnalysis, edges edgeWeights, declaration *modules.Declaration, policy record) {
 	internal, boundary := map[string]int{}, map[string]int{}
-	type ownership struct {
-		name  string
-		known bool
-	}
-	external := map[string]map[ownership]int{}
+	external := map[string]map[string]int{}
 	for pair, weight := range edges {
-		left, leftMapped, _ := moduleFor(pair.from, modules)
-		right, rightMapped, _ := moduleFor(pair.to, modules)
-		if leftMapped && rightMapped && left == right {
-			internal[left] += weight
+		left, right := declaration.PackagePath(pair.from), declaration.PackagePath(pair.to)
+		common := 0
+		for common < min(len(left), len(right)) && left[common] == right[common] {
+			internal[left[common]] += weight
+			common++
+		}
+		for _, name := range left[common:] {
+			boundary[name] += weight
+		}
+		for _, name := range right[common:] {
+			boundary[name] += weight
+		}
+		if common > 0 && common == len(left) && common == len(right) {
 			continue
-		}
-		if leftMapped {
-			boundary[left] += weight
-		}
-		if rightMapped {
-			boundary[right] += weight
 		}
 		for _, name := range []string{pair.from, pair.to} {
 			if external[name] == nil {
-				external[name] = map[ownership]int{}
+				external[name] = map[string]int{}
 			}
 		}
-		external[pair.from][ownership{right, rightMapped}] += weight
-		external[pair.to][ownership{left, leftMapped}] += weight
+		external[pair.from][moduleAtDepth(right, len(right))] += weight
+		external[pair.to][moduleAtDepth(left, len(left))] += weight
 	}
-	for name := range modules {
+	for _, path := range declaration.ModulePaths() {
+		name := path[len(path)-1]
 		total := internal[name] + boundary[name]
 		status := "measured"
 		if total == 0 {
@@ -331,15 +361,15 @@ func emitModuleViews(analysis *measurementAnalysis, edges edgeWeights, modules, 
 		total, declared := 0, 0
 		for owner, weight := range weights {
 			total += weight
-			if owner.known {
+			if owner != "" {
 				declared += weight
 			}
 		}
 		shares, ranked := record{}, []float64{}
 		for owner, weight := range weights {
-			if owner.known && declared > 0 {
+			if owner != "" && declared > 0 {
 				share := float64(weight) / float64(declared)
-				shares[owner.name] = share
+				shares[owner] = share
 				ranked = append(ranked, share)
 			}
 		}
