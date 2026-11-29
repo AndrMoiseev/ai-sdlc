@@ -55,7 +55,7 @@ progress --applicable ktlint detekt --failed ktlint
 ```text
 jvm-step jdk --jdk temurin-21
 jvm-step gradle --build-root backend
-jvm-step junit5 --observation 5.12.1 "<задача и результат>"
+jvm-step junit6 --observation 6.0.0 "<задача и результат>"
 jvm-step jacoco --jacoco-module :app --jacoco-module :core --jacoco :app satisfied "<тесты и классы приложения в XML>" --jacoco :core failed "<классы библиотеки отсутствуют в том же XML>"
 jvm-step archunit --observation missing "<граф тестовых зависимостей>"
 ```
@@ -115,7 +115,7 @@ CLI сверяет наблюдения с переданным перечнем
 Для зависимостей передай наблюдения из [проверки JUnit и ArchUnit](jvm-test-dependencies.md):
 
 - `--junit <версия> "<модуль, задача и результат>"` для каждого используемого JUnit.
-  Передавай точную версию Jupiter 5.x после проверки движка и тестов. Для старых
+  Передавай точную версию Jupiter 6.x после проверки движка и тестов. Для старых
   тестов передай наблюдаемую версию JUnit 4, даже если они выполняются через Vintage.
   При ошибке переноса или потере тестов передай `failed` с причиной.
 - `--archunit <версия> "<координаты, модуль и источник>"` для фактически
