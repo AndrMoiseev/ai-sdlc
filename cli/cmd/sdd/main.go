@@ -23,7 +23,7 @@ import (
 var version = "dev"
 
 func run(args []string, stdout, stderr io.Writer) int {
-	const usage = "Usage: sdd check --project-root DIR --change ID --stage documents|plan [--work-kind change|refactoring]"
+	const usage = "Usage: sdd check --change ID --stage documents|plan [--work-kind change|refactoring]"
 	const commands = "Usage: sdd <version|setup|session|modules|architect|check|explorer|resolve-agent|simplicity|checkpoint|apply> [options]"
 	if len(args) > 0 {
 		switch args[0] {
@@ -65,7 +65,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("sdd check", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() { fmt.Fprintln(flags.Output(), usage) }
-	project := flags.String("project-root", "", "Project directory")
 	change := flags.String("change", "", "Change ID")
 	stage := flags.String("stage", "", "documents or plan")
 	workKind := flags.String("work-kind", "change", "SDD work kind")
@@ -79,11 +78,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 		}
 		return 2
 	}
-	if flags.NArg() != 0 || *project == "" || *change == "" || (*stage != "documents" && *stage != "plan") {
+	if flags.NArg() != 0 || *change == "" || (*stage != "documents" && *stage != "plan") {
 		flags.Usage()
 		return 2
 	}
-	report, exitCode := check.Run(*project, *change, *stage, *workKind)
+	report, exitCode := check.Run(".", *change, *stage, *workKind)
 	encoder := json.NewEncoder(stdout)
 	encoder.SetIndent("", "  ")
 	encoder.SetEscapeHTML(false)

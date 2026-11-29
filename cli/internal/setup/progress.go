@@ -11,7 +11,7 @@ import (
 var steps = []string{"ktlint", "detekt", "roles"}
 
 func progress(args arguments) (object, error) {
-	project, err := projectDirectory(args.value("project-root"), "Expected a project directory")
+	project, err := projectDirectory(".", "Expected a project directory")
 	if err != nil {
 		return nil, err
 	}

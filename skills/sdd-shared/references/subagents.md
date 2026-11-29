@@ -53,13 +53,13 @@ omission alone is not proof. Save that capability evidence with the actual launc
 If neither source is available, record the capability gap and stop the dependent launch.
 
 ```text
-mise exec -- sdd resolve-agent --project-root "<repo>" --role sdd-spec.reviewer --host codex --parent-model "<observed-model>" --parent-effort "<observed-effort>"
+mise exec -- sdd resolve-agent --role sdd-spec.reviewer --host codex --parent-model "<observed-model>" --parent-effort "<observed-effort>"
 ```
 
 When the exact ID is unavailable but inheritance is confirmed:
 
 ```text
-mise exec -- sdd resolve-agent --project-root "<repo>" --role sdd-spec.reviewer --host codex --native-inheritance
+mise exec -- sdd resolve-agent --role sdd-spec.reviewer --host codex --native-inheritance
 ```
 
 `resolution.parent_model` remains `null` and `resolution.native_inheritance` records

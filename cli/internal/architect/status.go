@@ -10,13 +10,9 @@ import (
 	"strings"
 )
 
-func statusCommand(args options, stdout io.Writer) error {
+func statusCommand(root string, args options, stdout io.Writer) error {
 	collectionPath := filepath.Clean(args.get("collection"))
 	collection, err := readObject(collectionPath)
-	if err != nil {
-		return err
-	}
-	root, err := resolve(args.get("repository"))
 	if err != nil {
 		return err
 	}

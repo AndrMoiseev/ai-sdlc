@@ -346,13 +346,13 @@ func Inspect(project, kind, id string) map[string]any {
 func Run(args []string, stdout, stderr io.Writer) int {
 	fs := flag.NewFlagSet("checkpoint", flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	q := request{}
+	q := request{project: "."}
 	if len(args) == 0 || !slices.Contains([]string{"inspect", "initialize", "accept", "create"}, args[0]) {
 		fmt.Fprintln(stderr, "Usage: sdd checkpoint inspect|initialize|accept|create [options]")
 		return 2
 	}
 	q.op = args[0]
-	for key, target := range map[string]*string{"project-root": &q.project, "work-kind": &q.kind, "change": &q.id, "expected-head": &q.head, "expected-accepted": &q.old, "message": &q.message} {
+	for key, target := range map[string]*string{"work-kind": &q.kind, "change": &q.id, "expected-head": &q.head, "expected-accepted": &q.old, "message": &q.message} {
 		fs.StringVar(target, key, "", key)
 	}
 	fs.BoolVar(&q.review, "review-changes", false, "Capture reviewed paths and trees")
@@ -365,7 +365,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 		return 2
 	}
-	if fs.NArg() != 0 || q.project == "" || q.id == "" || !slices.Contains([]string{"change", "refactoring"}, q.kind) || (q.op != "inspect" && q.head == "") || (q.op == "initialize" && *instruction == "") || (q.op == "accept" && (q.old == "" || *decision == "")) || (q.op == "create" && (q.old == "" || *instruction == "" || *changes == "" || q.message == "")) {
+	if fs.NArg() != 0 || q.id == "" || !slices.Contains([]string{"change", "refactoring"}, q.kind) || (q.op != "inspect" && q.head == "") || (q.op == "initialize" && *instruction == "") || (q.op == "accept" && (q.old == "" || *decision == "")) || (q.op == "create" && (q.old == "" || *instruction == "" || *changes == "" || q.message == "")) {
 		fs.Usage()
 		return 2
 	}

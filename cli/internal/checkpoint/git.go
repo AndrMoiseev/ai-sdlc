@@ -95,8 +95,12 @@ func open(project, kind, id string) (repository, error) {
 	if err != nil {
 		return g, err
 	}
-	if g.root, err = g.value("rev-parse", "--show-toplevel"); err != nil {
+	prefix, err := g.value("rev-parse", "--show-prefix")
+	if err != nil {
 		return g, err
+	}
+	if prefix != "" {
+		return g, fail("not_repository", "Run checkpoint operations from the root of the Git worktree")
 	}
 	dir, err := g.value("rev-parse", "--absolute-git-dir")
 	if err != nil {

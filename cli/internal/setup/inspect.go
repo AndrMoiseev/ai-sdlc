@@ -95,7 +95,7 @@ func inspectCommand(args arguments) (object, error) {
 			return nil, err
 		}
 	}
-	return inspectProject(args.value("project-root"), args.value("host"), args.value("user-agent-dir"), available, args.values("names"))
+	return inspectProject(".", args.value("host"), args.value("user-agent-dir"), available, args.values("names"))
 }
 
 func inspectProject(root, host, userDirectory string, available any, requested []string) (object, error) {

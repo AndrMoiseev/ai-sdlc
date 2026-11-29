@@ -22,7 +22,7 @@ type report struct {
 	Diagnostics []diagnostic `json:"diagnostics"`
 }
 
-const usage = "Usage: sdd modules lint [--project-root DIR] [--model-only] [--gradle-project :path ...] [--format text|json]"
+const usage = "Usage: sdd modules lint [--model-only] [--gradle-project :path ...] [--format text|json]"
 
 func Run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
@@ -36,7 +36,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("modules lint", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() { fmt.Fprintln(flags.Output(), usage); flags.PrintDefaults() }
-	root := flags.String("project-root", ".", "application root containing modules.yaml and the Gradle Wrapper")
 	only := flags.Bool("model-only", false, "validate modules.yaml without building the application")
 	format := flags.String("format", "text", "text or json")
 	projects := []string{}
@@ -59,7 +58,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	result, code := lint(ctx, *root, *only, projects, stderr)
+	result, code := lint(ctx, ".", *only, projects, stderr)
 	if err := writeReport(stdout, *format, result); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 2

@@ -1,9 +1,9 @@
 # Команды SDD CLI
 
-Проектную версию CLI запускают через mise из корня проекта. Например, чтобы проверить план изменения `add-export`, выполните:
+Для команд, которые начинают работу с проектом, корень проекта — текущий рабочий каталог CLI. Запускайте их через mise из этого каталога. Например, чтобы проверить план изменения `add-export`, выполните:
 
 ```sh
-mise exec -- sdd check --project-root . --change add-export --stage plan
+mise exec -- sdd check --change add-export --stage plan
 ```
 
 Из другого каталога используйте `mise -C "<проект>" exec -- sdd …` и передавайте абсолютные пути. Ниже `sdd` обозначает тот же бинарник. Если проект ещё не настроен, см. [установку CLI](README.md#установка-через-mise) и [проверку среды SDD](../skills/sdd-shared/references/runtime-setup.md#базовые-проверки).
@@ -21,7 +21,7 @@ mise exec -- sdd check --project-root . --change add-export --stage plan
 | Передать поручение независимой сессии Codex через Herdr | [session](#session) |
 | Выполнять задачи утверждённого плана и читать результаты | [apply](#apply) |
 
-В синтаксисе квадратные скобки обозначают необязательные аргументы, вертикальная черта — выбор, многоточие — повторение. `ROOT` — корень проекта, `ID` — идентификатор работы. `FILE` обозначает путь к файлу. Пути с пробелами заключайте в кавычки. Список команд установленной версии выводит `sdd --help`. [Форматы входных файлов, ответов и примеры JSON](formats.md).
+В синтаксисе квадратные скобки обозначают необязательные аргументы, вертикальная черта — выбор, многоточие — повторение. `ID` — идентификатор работы. `FILE` обозначает путь к файлу. Пути с пробелами заключайте в кавычки. Список команд установленной версии выводит `sdd --help`. [Форматы входных файлов, ответов и примеры JSON](formats.md).
 
 ## version
 
@@ -35,18 +35,18 @@ mise exec -- sdd version
 
 Подкоманды проверяют проект и управляют его настройками. Код выхода 0 означает, что операция выполнена. Вывод аудита с найденными проблемами тоже даёт 0. Для оценки готовности читайте результат проверки. При ошибке операции CLI возвращает 1 и JSON с сообщением, при неверном синтаксисе — 2 и диагностику в stderr.
 
-У `audit`, `typespec`, `detekt`, `inspect` и `plan` есть общий флаг `--output FILE`. Без флага stdout содержит полный результат. С флагом CLI пишет результат в **новый файл с расширением .json** в заранее созданном каталоге вне проекта и коллекций скиллов. В stdout остаются путь, SHA-256 и сводка. При повторении укажите новое имя. [Файлы настройки](formats.md#настройка-проекта).
+У `audit`, `typespec`, `detekt`, `inspect` и `plan` есть общий флаг `--output FILE`. Без флага stdout содержит полный результат. С флагом CLI пишет результат в **новый файл с расширением .json** в заранее созданном каталоге вне проекта и коллекций скиллов. В stdout остаются путь, SHA-256 и сводка. При повторении укажите новое имя. [Формат ответа setup](formats/setup/response.md).
 
 ### audit и jvm-step
 
 ```text
-sdd setup audit --project-root ROOT (--jvm [JDK] | --no-jvm)
+sdd setup audit (--jvm [JDK] | --no-jvm)
     (--ktlint MODULE STATUS EVIDENCE | --no-ktlint)
     (--detekt BUILD STATUS EVIDENCE | --no-detekt)
     [--build-root DIR] [--junit VERSION EVIDENCE] [--archunit VERSION EVIDENCE]
     [--jacoco-module MODULE] [--jacoco MODULE STATUS EVIDENCE] [--output FILE]
 
-sdd setup jvm-step jdk|gradle|junit5|jacoco|archunit --project-root ROOT
+sdd setup jvm-step jdk|gradle|junit5|jacoco|archunit
     [--build-root DIR] [--jdk JDK] [--observation VALUE EVIDENCE]
     [--jacoco-module MODULE] [--jacoco MODULE STATUS EVIDENCE]
 ```
@@ -56,15 +56,15 @@ sdd setup jvm-step jdk|gradle|junit5|jacoco|archunit --project-root ROOT
 Повторяйте аргументы наблюдений для каждой области. У JUnit и ArchUnit передайте обнаруженную версию и основание, у ktlint, detekt и JaCoCo — область, статус и свидетельство. Например, `--ktlint :app satisfied "CI выполнил :app:ktlintCheck"`. `--jacoco-module` перечисляет модули, для которых ожидается покрытие. `jvm-step` проверяет один шаг и возвращает его `status`. Для JUnit и ArchUnit используйте `--observation`, для JDK — `--jdk`. [Требования и значения наблюдений](../skills/sdd-setup/references/api.md).
 
 ```sh
-sdd setup audit --project-root . --no-jvm --no-ktlint --no-detekt
-sdd setup jvm-step gradle --project-root . --build-root backend
+sdd setup audit --no-jvm --no-ktlint --no-detekt
+sdd setup jvm-step gradle --build-root backend
 ```
 
 ### typespec и detekt
 
 ```text
-sdd setup typespec --project-root ROOT [--package-dir DIR] [--output FILE]
-sdd setup detekt --project-root ROOT --version VERSION --defaults FILE
+sdd setup typespec [--package-dir DIR] [--output FILE]
+sdd setup detekt --version VERSION --defaults FILE
     [--config YAML] [--standalone] [--ktlint] [--accept KEY|all] [--output FILE]
 ```
 
@@ -75,7 +75,7 @@ sdd setup detekt --project-root ROOT --version VERSION --defaults FILE
 ### progress
 
 ```text
-sdd setup progress --project-root ROOT [--applicable [STEP ...]]
+sdd setup progress [--applicable [STEP ...]]
     [--reset STEP ... | --complete STEP | --failed STEP]
     [--check-exit-code N]... [--project-changed]
 ```
@@ -84,10 +84,10 @@ sdd setup progress --project-root ROOT [--applicable [STEP ...]]
 
 ### inspect, plan и apply
 
-Для изменения ролей сначала сохраните инспекцию, затем подготовьте запрос с решениями по ролям и агентам. `plan` покажет точный diff. После проверки этого diff передайте сохранённый план в `setup apply`.
+Для изменения ролей сначала сохраните [инспекцию](formats/setup/inspection.md), затем подготовьте [запрос с решениями по ролям и агентам](formats/setup/plan-request.md). `plan` покажет точный diff. После проверки этого diff передайте [сохранённый план](formats/setup/plan.md) в `setup apply`.
 
 ```text
-sdd setup inspect --project-root ROOT --host codex|claude-code
+sdd setup inspect --host codex|claude-code
     [--user-agent-dir DIR] [--available-agents FILE] [--names NAME ...] [--output FILE]
 sdd setup plan --request FILE [--output FILE]
 sdd setup apply --plan FILE
@@ -100,7 +100,7 @@ sdd setup apply --plan FILE
 Пример для существующего внешнего каталога `C:/work/requests` и подготовленного в нём `roles.json`:
 
 ```sh
-sdd setup inspect --project-root . --host codex --output C:/work/requests/inspection.json
+sdd setup inspect --host codex --output C:/work/requests/inspection.json
 sdd setup plan --request C:/work/requests/roles.json --output C:/work/requests/plan.json
 sdd setup apply --plan C:/work/requests/plan.json
 ```
@@ -108,13 +108,13 @@ sdd setup apply --plan C:/work/requests/plan.json
 ### collection и session
 
 ```text
-sdd setup collection --project-root ROOT --request FILE
-sdd setup session --project-root ROOT [--probe | --request FILE]
+sdd setup collection --request FILE
+sdd setup session [--probe | --request FILE]
 ```
 
-`collection` проверяет зависимости команды сбора в mise, **запускает проектную команду**, читает шесть отчётов и проверяет их охват. После успешной проверки сохраняет `architect.collection` в `.sdd/settings.json`. Для чтения сохранённого значения используйте `sdd architect metrics collection-settings`. [Пример запроса и отчёты](formats.md#архитектурный-аудит).
+`collection` проверяет зависимости команды сбора в mise, **запускает проектную команду**, читает шесть отчётов и проверяет их охват. После успешной проверки сохраняет `architect.collection` в `.sdd/settings.json`. Для чтения сохранённого значения используйте `sdd architect metrics collection-settings`. [Формат запроса setup collection](formats/architect/collection-request.md).
 
-`setup session` читает настройку независимого explorer. `--probe` проверяет доступность Codex CLI, Herdr TUI и соединения с сервером. `--request` записывает выбор адаптера, режима песочницы и параметров модели с проверкой предыдущего значения. Для открытия настроенной сессии используйте [session](#session).
+`setup session` читает настройку независимого explorer. `--probe` проверяет доступность Codex CLI, Herdr TUI и соединения с сервером. `--request` записывает выбор адаптера, режима песочницы и параметров модели с проверкой предыдущего значения. [Формат запроса настройки](formats/setup/session-request.md). Для открытия настроенной сессии используйте [session](#session).
 
 ## modules lint
 
@@ -129,34 +129,33 @@ CLI сначала проверяет декларацию. При коррек�
 | Аргумент | Действие |
 |---|---|
 | `--model-only` | Проверить только YAML. Можно запускать до компиляции и без установленного JDK. |
-| `--project-root DIR` | Взять `modules.yaml` и Wrapper из указанного каталога. По умолчанию используется текущий. |
 | `--gradle-project :path` | Включить `main` указанного подпроекта. Повторите флаг для всех частей приложения. По умолчанию в область входят все проекты этой сборки с JVM source set `main`. |
 | `--format json` | Выдать структурированный отчёт в stdout. Вывод Gradle идёт в stderr. Формат по умолчанию — `text`. |
 
 Для сборки с несколькими самостоятельными приложениями задайте полный список частей проверяемого приложения, например `sdd modules lint --gradle-project :shop --gradle-project :catalog`. Файл с результатом импорта Gradle хранит в `.gradle/sdd/modules/`. Правка YAML переиспользует данные о классах. Изменение байткода, области анализа или коллектора актуализирует их. Импорт ArchUnit в JVM архитектурных тестов выполняется отдельно.
 
-Коды выхода — `0` при успешной проверке, `1` при нарушениях декларации или границ, `2` при ошибке запуска либо неполных входных данных. [Формат декларации и результата](formats.md#модули-приложения)
+Коды выхода — `0` при успешной проверке, `1` при нарушениях декларации или границ, `2` при ошибке запуска либо неполных входных данных. [Декларация modules.yaml](formats/modules/declaration.md) · [Отчёт в JSON](formats/modules/report.md)
 
 ## check
 
 ```text
-sdd check --project-root ROOT --change ID --stage documents|plan [--work-kind change|refactoring]
+sdd check --change ID --stage documents|plan [--work-kind change|refactoring]
 ```
 
 `documents` проверяет структуру документов работы и связи между ними. `plan` добавляет проверку задач и зависимостей. По умолчанию CLI ищет `sdd/changes/ID/`, для `--work-kind refactoring` — `sdd/refactoring/ID/`. ID начинается со строчной латинской буквы и состоит из групп строчных букв и цифр, разделённых дефисом, до 64 символов.
 
-Код 0 означает успешную структурную проверку. Код 1 означает ошибки в проверяемых данных, код 2 — ошибку вызова, неподдерживаемый или недоступный вход. При получении отчёта читайте `errors` и `warnings`, затем `checkpoint_status`, `discussion_status`, `review_status` и `approval_status`. Для перехода к исполнению требуется отдельное поручение пользователя. [Форматы документов изменения и рефакторинга](formats.md#документы-и-контрольные-точки).
+Код 0 означает успешную структурную проверку. Код 1 означает ошибки в проверяемых данных, код 2 — ошибку вызова, неподдерживаемый или недоступный вход. При получении отчёта читайте `errors` и `warnings`, затем `checkpoint_status`, `discussion_status`, `review_status` и `approval_status`. Для перехода к исполнению требуется отдельное поручение пользователя. [Форматы документов изменения и рефакторинга](formats.md#документы-изменения-и-рефакторинга) · [Отчёт проверки](formats/documents/check-report.md).
 
 ```sh
-sdd check --project-root . --change split-storage --work-kind refactoring --stage documents
+sdd check --change split-storage --work-kind refactoring --stage documents
 ```
 
 ## checkpoint
 
-Все четыре операции требуют `--project-root ROOT --work-kind change|refactoring --change ID`. Начните с чтения фактических `head`, `accepted_commit` и `status`:
+Запускайте из корня рабочего дерева Git. Все четыре операции требуют `--work-kind change|refactoring --change ID`. Начните с чтения фактических `head`, `accepted_commit` и `status`:
 
 ```sh
-sdd checkpoint inspect --project-root . --work-kind change --change add-export
+sdd checkpoint inspect --work-kind change --change add-export
 ```
 
 | Операция | Дополнительные аргументы | Когда применять и что изменится |
@@ -166,14 +165,14 @@ sdd checkpoint inspect --project-root . --work-kind change --change add-export
 | `accept` | `--expected-head OID --expected-accepted OID\|null --decision FILE` | По явному решению пользователя принимает указанный чистый HEAD. При отсутствии ссылки передайте буквальное `null`. |
 | `create` | `--expected-head OID --expected-accepted OID --reviewed-changes FILE --instruction FILE --message TEXT` | Фиксирует проверенный набор изменений обычным Git-коммитом с hooks и обновляет принятую ссылку. При пустом наборе оставляет текущий коммит. |
 
-Для `create` проверьте полный diff и индекс. Сохраните в отдельный файл вложенный объект `reviewed_changes` из `inspect --review-changes`. HEAD должен совпадать с принятой точкой. Обновление ссылки проверяет ожидаемое старое значение. Если коммит создан, а обновление ссылки сорвалось, прочитайте `created_commit`, `ref_updated` и `diagnostics`, затем выполните новый `inspect`. [Файлы поручения и решения](formats.md#документы-и-контрольные-точки).
+Для `create` проверьте полный diff и индекс. Сохраните в отдельный файл вложенный объект `reviewed_changes` из `inspect --review-changes`. HEAD должен совпадать с принятой точкой. Обновление ссылки проверяет ожидаемое старое значение. Если коммит создан, а обновление ссылки сорвалось, прочитайте `created_commit`, `ref_updated` и `diagnostics`, затем выполните новый `inspect`. [Поручение](formats/checkpoint/instruction.md) · [Решение о принятии](formats/checkpoint/decision.md) · [Снимок проверенных изменений](formats/checkpoint/reviewed-changes.md) · [Отчёт checkpoint](formats/checkpoint/report.md).
 
 Код 0 у `inspect` означает, что наблюдение удалось, в том числе при `dirty` или `head_mismatch`. Для записи код 1 означает невыполненное условие перехода, 2 — ошибку инструмента или входа.
 
 ## resolve-agent
 
 ```text
-sdd resolve-agent --project-root ROOT --role ROLE --host codex|claude-code
+sdd resolve-agent --role ROLE --host codex|claude-code
     (--parent-model MODEL | --native-inheritance) [--parent-effort EFFORT]
     [--user-agent-dir DIR] [--available-agents FILE]
 ```
@@ -183,7 +182,7 @@ sdd resolve-agent --project-root ROOT --role ROLE --host codex|claude-code
 Для Codex CLI читает сопоставление из `.sdd/settings.json`, ищет определение сначала в `.codex/agents` проекта, затем в пользовательском каталоге. Из найденного профиля берёт модель и effort. Для Claude Code требуется JSON-массив доступных имён из каталога хоста. Если назначенный агент недоступен, CLI проверяет возможность использовать `general-purpose`. В `result` смотрите `mode`, `reason`, `launch` и `warnings`. Запуск выполняет хост. Код 1 и `subagent_configuration` указывают на ошибку конфигурации.
 
 ```sh
-sdd resolve-agent --project-root . --role sdd-spec.explorer --host codex --native-inheritance
+sdd resolve-agent --role sdd-spec.explorer --host codex --native-inheritance
 ```
 
 ## simplicity
@@ -204,34 +203,34 @@ sdd simplicity --model kimi-k3
 
 | Вызов | Результат |
 |---|---|
-| `sdd explorer create-directory --request FILE` | Создаёт каталог в системной временной области с учётом исключённых корней. Выводит абсолютный путь как JSON-строку. |
-| `sdd explorer validate --request FILE` | Проверяет поручение и наблюдения хоста. Возвращает `ready`, `required`, `unavailable`. |
-| `sdd explorer save-request --request FILE` | Проверяет возможности, выбор агента и расположение разрешённых выходов. Записывает новый `<id>.request.json`. |
-| `sdd explorer save-artifact --request FILE` | Сохраняет JSON под указанным свободным именем, например `<id>.launch.json` с фактическими данными запуска. |
-| `sdd explorer save-result --request FILE` | Сверяет результат с идентификатором, типом, областью и основанием поручения. Записывает новый `<id>.result.json`. |
-| `sdd explorer recover --request FILE` | Сверяет сохранённые ссылки, SHA-256, текущий basis и сведения о запуске. Читайте `status` и `reason` даже при коде 0. |
+| [`sdd explorer create-directory --request FILE`](formats/explorer/requests/create-directory.md) | Создаёт каталог в системной временной области с учётом исключённых корней. Выводит абсолютный путь как JSON-строку. |
+| [`sdd explorer validate --request FILE`](formats/explorer/requests/validate.md) | Проверяет поручение и наблюдения хоста. Возвращает `ready`, `required`, `unavailable`. |
+| [`sdd explorer save-request --request FILE`](formats/explorer/requests/save-request.md) | Проверяет возможности, выбор агента и расположение разрешённых выходов. Записывает новый `<id>.request.json`. |
+| [`sdd explorer save-artifact --request FILE`](formats/explorer/requests/save-artifact.md) | Сохраняет JSON под указанным свободным именем, например `<id>.launch.json` с фактическими данными запуска. |
+| [`sdd explorer save-result --request FILE`](formats/explorer/requests/save-result.md) | Сверяет результат с идентификатором, типом, областью и основанием поручения. Записывает новый `<id>.result.json`. |
+| [`sdd explorer recover --request FILE`](formats/explorer/requests/recover.md) | Сверяет сохранённые ссылки, SHA-256, текущий basis и сведения о запуске. Читайте `status` и `reason` даже при коде 0. |
 
 Три операции сохранения при успешной записи возвращают путь и хэш. Код 1 у `validate` или `save-request` означает, что хосту недостаёт возможностей, код 2 — ошибка аргументов, чтения, формата или записи. После сохранения запроса роль запускает оркестратор.
 
 ## architect
 
-Команды работают с каталогом конкретного аудита `memory/tech-debt/audits/<дата-время>/`. Ниже `AUDIT` обозначает этот путь, `COLLECTION` — его `collection.json`. Настройку проектной команды сбора выполняет `setup collection`. [Конфигурация сбора, отчёты и схемы](formats.md#архитектурный-аудит).
+Команды работают с каталогом конкретного аудита `memory/tech-debt/audits/<дата-время>/`. Ниже `AUDIT` обозначает этот путь, `COLLECTION` — его [манифест collection.json](formats/architect/collection.md). Настройку проектной команды сбора выполняет `setup collection`. [Конфигурация сбора, отчёты и схемы](formats.md#архитектурный-аудит).
 
 ### metrics
 
 ```text
-sdd architect metrics policy [--repository ROOT] [--defaults | --collection COLLECTION] [--get KEY] [--output FILE]
-sdd architect metrics collection-settings --repository ROOT
-sdd architect metrics configure --repository ROOT [--input FILE] --output AUDIT/collection-input.json
-sdd architect metrics collect --repository ROOT --config AUDIT/collection-input.json --output AUDIT [--focused] [--fresh]
-sdd architect metrics evidence --repository ROOT --collection COLLECTION --output FILE
+sdd architect metrics policy [--defaults | --collection COLLECTION] [--get KEY] [--output FILE]
+sdd architect metrics collection-settings
+sdd architect metrics configure [--input FILE] --output AUDIT/collection-input.json
+sdd architect metrics collect --config AUDIT/collection-input.json --output AUDIT [--focused] [--fresh]
+sdd architect metrics evidence --collection COLLECTION --output FILE
     (--group ID | --files PATH ... | --co-change PATH1 PATH2 | --dependencies PATH ...)
-sdd architect metrics rank --repository ROOT --collection COLLECTION --recommendations FILE --output FILE [--markdown FILE]
-sdd architect metrics status --repository ROOT --collection COLLECTION
+sdd architect metrics rank --collection COLLECTION --recommendations FILE --output FILE [--markdown FILE]
+sdd architect metrics status --collection COLLECTION
 ```
 
-1. `policy` читает пороги из настроек проекта (`--repository`), встроенных умолчаний (`--defaults`) или сохранённого сбора (`--collection`). Укажите источник. Для отдельного числового значения задайте ключ через точки. Для всего объекта нужны `--repository` и новый `--output` внутри каталога аудита. Например, `sdd architect metrics policy --defaults --get signals.cycle.minimum_members`.
-2. `collection-settings` выводит проверенные настройки проектной команды и ожидаемых отчётов. `configure` принимает конфигурацию **конкретного аудита** из файла или stdin и сохраняет её под именем `collection-input.json`. Обновление возможно до начала сбора.
+1. `policy` по умолчанию читает пороги из настроек текущего проекта. Флаг `--defaults` выбирает встроенные значения, `--collection` — политику сохранённого сбора. Для отдельного числового значения задайте ключ через точки. Для всего объекта укажите новый `--output` внутри каталога аудита. Например, `sdd architect metrics policy --defaults --get signals.cycle.minimum_members`.
+2. `collection-settings` выводит проверенные настройки проектной команды и ожидаемых отчётов. `configure` принимает конфигурацию **конкретного аудита** из файла или stdin и сохраняет её под именем [collection-input.json](formats/architect/collection-input.md). Обновление возможно до начала сбора.
 3. `collect` по умолчанию запускает полный сбор через настроенную команду. `--focused` позволяет импортировать существующие отчёты для ограниченного исследования. `--focused --fresh` запускает проектную команду для нового ограниченного сбора. CLI сохраняет исходные данные, измерения и выборки, выводит путь к `collection.json` и счётчики доступных результатов и пробелов. При повторном сборе нужен новый каталог аудита.
 4. `evidence` извлекает свидетельства из завершённого сбора в новый файл того же аудита. Выберите ровно один запрос: группу кандидатов по ID, список файлов, совместные изменения двух разных файлов или связи зависимостей для перечисленных файлов. Пути исходников задавайте от корня проекта.
 5. `rank` сопоставляет карточки рекомендаций со свидетельствами и политикой завершённого сбора. Результат записывает в новый JSON, а с `--markdown` также в отдельный новый Markdown-файл.
@@ -247,14 +246,14 @@ sdd architect audit-state check --report-dir AUDIT
 sdd architect audit-state write --report-dir AUDIT [--input FILE]
 ```
 
-`read` проверяет структуру `state.json` и печатает документ. `check` дополнительно сверяет поручения, результаты, наблюдения хоста и обязательные файлы аудита. Возвращает `valid` и `issues`, при расхождениях — код 1. `write` читает новый документ из `--input` либо stdin, проверяет его и сохраняет в `AUDIT/state.json`. Для фазы `complete` CLI также сверяет свидетельства завершения. Ошибки данных и файлов дают 1, неверный синтаксис команды — 2.
+`read` проверяет структуру [state.json](formats/architect/state.md) и печатает документ. `check` дополнительно сверяет поручения, результаты, наблюдения хоста и обязательные файлы аудита. Возвращает `valid` и `issues`, при расхождениях — код 1. `write` читает новый документ из `--input` либо stdin, проверяет его и сохраняет в `AUDIT/state.json`. Для фазы `complete` CLI также сверяет свидетельства завершения. Ошибки данных и файлов дают 1, неверный синтаксис команды — 2.
 
 ## session
 
-Команды управляют отдельным Codex CLI через локальный сервер Herdr TUI. Сначала проверьте подключение командой `sdd setup session --project-root ROOT --probe` и сохраните настройку адаптера. Подготовьте поручение в каталоге аудита и выделите новый внешний каталог с существующим родителем. [Формат поручения и пути результатов](formats.md#независимая-сессия).
+Команды управляют отдельным Codex CLI через локальный сервер Herdr TUI. Сначала проверьте подключение командой `sdd setup session --probe` и сохраните настройку адаптера. Подготовьте поручение в каталоге аудита и выделите новый внешний каталог с существующим родителем. [Поручение сессии](formats/session/request.md) · [Запуск](formats/session/launch.md) · [Результат](formats/session/result.md).
 
 ```text
-sdd session open --project-root ROOT --session-dir DIR --request FILE
+sdd session open --session-dir DIR --request FILE
 sdd session send --session-dir DIR --request FILE [--timeout DURATION]
 sdd session wait --session-dir DIR [--timeout DURATION]
 sdd session inspect --session-dir DIR
@@ -282,23 +281,23 @@ sdd apply --help-event transfer
 sdd apply --request C:/work/requests/read.json
 ```
 
-`--help-operation NAME` показывает аргументы и правила операции, `--help-event TYPE` — состав события и ограничения перехода. Чтобы прочитать уже созданное исполнение, сохраните [пример read.json](formats.md#исполнение-плана) и подставьте путь к его каталогу `execution`.
+`--help-operation NAME` показывает аргументы и правила операции, `--help-event TYPE` — состав события и ограничения перехода. Чтобы прочитать уже созданное исполнение, сохраните [пример read.json](formats/apply/operations/read.md) и подставьте путь к его каталогу `execution`.
 
 | Операция | Что делает |
 |---|---|
-| `help` | Возвращает каталог или описание одной операции либо события. |
-| `validate` | Проверяет документы, утверждение плана и поручение на исполнение. Возвращает основание для запуска. |
-| `initialize` | Повторяет проверку и создаёт состояние и панель нового исполнения. Для допуска задач нужна изоляция рабочих деревьев. Существующее исполнение продолжают через `read` и событие `resume`. |
-| `read` | По умолчанию выводит компактное состояние, включая ревизию, блокировки и статусы задач. С `view=full` возвращает манифест со ссылками на объекты. |
-| `read_object` | Читает один объект по ссылке из манифеста с проверкой его целостности. |
-| `audit` | Проверяет объекты, всю цепочку событий и индекс их идентификаторов. |
-| `available` | Перечисляет задачи, доступные по зависимостям и конфликтам. При старте действуют также условия проверок, ролей и изоляции. |
-| `resolve_agent` | Определяет параметры запуска роли в исходном проекте. Сохраните результат для события `role_register`. |
-| `explorer_basis` | Выдаёт актуальное основание поручения для исследования или проверок. Передайте его без изменений в `assignment.basis`. |
-| `event` | Применяет типизированное событие к указанной ревизии исполнения и обновляет панель. События могут выполнять проверки, создавать рабочие деревья и коммиты. |
-| `dashboard` | Заново строит представления панели из сохранённого состояния. |
-| `serve` | Запускает локальный сервер панели на `127.0.0.1`, сразу печатает адрес и остаётся работать до остановки. При `port=0` порт выбирает ОС. |
-| `stop_server` | Останавливает зарегистрированный сервер панели. Вызовите из другого процесса с тем же `directory`. |
-| `recover_lock` | Снимает блокировку состояния после подтверждения, что локальный процесс-владелец завершился. |
+| [`help`](formats/apply/operations/help.md) | Возвращает каталог или описание одной операции либо события. |
+| [`validate`](formats/apply/operations/validate.md) | Проверяет документы, утверждение плана и поручение на исполнение. Возвращает основание для запуска. |
+| [`initialize`](formats/apply/operations/initialize.md) | Повторяет проверку и создаёт состояние и панель нового исполнения. Для допуска задач нужна изоляция рабочих деревьев. Существующее исполнение продолжают через `read` и событие `resume`. |
+| [`read`](formats/apply/operations/read.md) | По умолчанию выводит компактное состояние, включая ревизию, блокировки и статусы задач. С `view=full` возвращает манифест со ссылками на объекты. |
+| [`read_object`](formats/apply/operations/read_object.md) | Читает один объект по ссылке из манифеста с проверкой его целостности. |
+| [`audit`](formats/apply/operations/audit.md) | Проверяет объекты, всю цепочку событий и индекс их идентификаторов. |
+| [`available`](formats/apply/operations/available.md) | Перечисляет задачи, доступные по зависимостям и конфликтам. При старте действуют также условия проверок, ролей и изоляции. |
+| [`resolve_agent`](formats/apply/operations/resolve_agent.md) | Определяет параметры запуска роли в исходном проекте. Сохраните результат для события `role_register`. |
+| [`explorer_basis`](formats/apply/operations/explorer_basis.md) | Выдаёт актуальное основание поручения для исследования или проверок. Передайте его без изменений в `assignment.basis`. |
+| [`event`](formats/apply/operations/event.md) | Применяет типизированное событие к указанной ревизии исполнения и обновляет панель. События могут выполнять проверки, создавать рабочие деревья и коммиты. |
+| [`dashboard`](formats/apply/operations/dashboard.md) | Заново строит представления панели из сохранённого состояния. |
+| [`serve`](formats/apply/operations/serve.md) | Запускает локальный сервер панели на `127.0.0.1`, сразу печатает адрес и остаётся работать до остановки. При `port=0` порт выбирает ОС. |
+| [`stop_server`](formats/apply/operations/stop_server.md) | Останавливает зарегистрированный сервер панели. Вызовите из другого процесса с тем же `directory`. |
+| [`recover_lock`](formats/apply/operations/recover_lock.md) | Снимает блокировку состояния после подтверждения, что локальный процесс-владелец завершился. |
 
-При успехе читайте `result`. Код 1 и поля `code`, `message` описывают отклонённый запрос или переход. Код 2 означает ошибку синтаксиса вызова или вывода. При расхождении ревизии сначала перечитайте состояние. [Аргументы операций, события и примеры запросов](formats.md#исполнение-плана).
+При успехе читайте `result`. Код 1 и поля `code`, `message` описывают отклонённый запрос или переход. Код 2 означает ошибку синтаксиса вызова или вывода. При расхождении ревизии сначала перечитайте состояние. [Формат запроса](formats/apply/request.md) · [Схема события](formats/apply/event.md) · [Поля по типу события](formats.md#события-исполнения).

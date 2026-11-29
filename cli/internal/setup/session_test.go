@@ -16,7 +16,7 @@ func TestConfigureAuditSession(t *testing.T) {
 		t.Fatal(err)
 	}
 	path := filepath.Join(t.TempDir(), "request.json")
-	args := arguments{"project-root": {{root}}, "request": {{path}}}
+	args := arguments{"request": {{path}}}
 	selected := object{"adapter": "herdr", "sandbox": "workspace-write", "model": "model-a"}
 	probe := func() (map[string]string, error) { return map[string]string{"codex": "codex", "herdr": "herdr"}, nil }
 	for _, tc := range []struct {
@@ -29,7 +29,7 @@ func TestConfigureAuditSession(t *testing.T) {
 		if err := os.WriteFile(path, []byte(jsonText(request, false, nil)), 0600); err != nil {
 			t.Fatal(err)
 		}
-		_, err := configureSessionWith(args, probe)
+		_, err := configureSessionWith(root, args, probe)
 		if (err != nil) != tc.wantError {
 			t.Fatalf("configure %v: %v", request, err)
 		}
@@ -44,7 +44,7 @@ func TestConfigureAuditSession(t *testing.T) {
 	if err := os.WriteFile(path, []byte(jsonText(object{"previous": nil, "selection": selected}, false, nil)), 0600); err != nil {
 		t.Fatal(err)
 	}
-	_, err := configureSessionWith(args, func() (map[string]string, error) { return nil, errors.New("no server") })
+	_, err := configureSessionWith(root, args, func() (map[string]string, error) { return nil, errors.New("no server") })
 	if err == nil {
 		t.Fatal("configured unreachable server")
 	}

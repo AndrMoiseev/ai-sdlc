@@ -273,7 +273,11 @@ func replacePlan(state, event mapping, directory string) (any, error) {
 		}
 	}
 	previousBasis := object(state["basis"])
-	basis, e := validate(mapping{"project_root": previousBasis["project_root"], "change": state["change_id"], "instruction": p["instruction"], "work_kind": workKind(previousBasis)})
+	project, e := fieldString(previousBasis, "project_root")
+	if e != nil {
+		return nil, e
+	}
+	basis, e := validate(project, mapping{"change": state["change_id"], "instruction": p["instruction"], "work_kind": workKind(previousBasis)})
 	if e != nil {
 		return nil, e
 	}

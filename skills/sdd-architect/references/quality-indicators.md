@@ -195,7 +195,7 @@ No collection step writes or clears the live status.
 After successful analysis, ranking, report and plan update, run the publication command:
 
 ```text
-mise exec -- sdd architect metrics status --repository "<project-root>" --collection "<report-dir>/collection.json"
+mise exec -- sdd architect metrics status --collection "<report-dir>/collection.json"
 ```
 
 The command requires a complete full collection, calculated aggregates, report and

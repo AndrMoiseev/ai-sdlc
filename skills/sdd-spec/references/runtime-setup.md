@@ -15,12 +15,12 @@ checks-пакета; основной агент сохраняет запрос
 Перед запуском проверь возможность записи внешних артефактов и выполнения
 точных команд. Недоступность explorer означает невыполненную проверку.
 
-Запускай из корня проверяемого проекта, подставляя абсолютные пути в кавычках:
+Запускай из корня проверяемого проекта:
 
 ```text
-mise exec -- sdd check --project-root "<repo>" --change <id> --stage documents
-mise exec -- sdd check --project-root "<repo>" --change <id> --stage plan
-mise exec -- sdd resolve-agent --project-root "<repo>" --role sdd-spec.reviewer --host codex --parent-model "<observed-model>"
+mise exec -- sdd check --change <id> --stage documents
+mise exec -- sdd check --change <id> --stage plan
+mise exec -- sdd resolve-agent --role sdd-spec.reviewer --host codex --parent-model "<observed-model>"
 mise exec -- sdd simplicity --model "<selected-or-observed-model>"
 ```
 

@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-const usage = "sdd session open|send|wait|inspect|interrupt|close|result --session-dir DIR [--project-root DIR] [--request FILE] [--timeout DURATION]"
+const usage = "sdd session open|send|wait|inspect|interrupt|close|result --session-dir DIR [--request FILE] [--timeout DURATION]"
 
 func Run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
@@ -26,11 +26,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("session "+op, flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	dir := flags.String("session-dir", "", "Dedicated external session directory (new for open)")
-	var project, request string
+	var request string
 	timeout := 30 * time.Second
 	switch op {
 	case "open":
-		flags.StringVar(&project, "project-root", "", "Original project root")
 		flags.StringVar(&request, "request", "", "Saved initial audit assignment")
 	case "send", "result":
 		flags.StringVar(&request, "request", "", "Saved audit assignment")
@@ -48,7 +47,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 		return 2
 	}
-	if flags.NArg() != 0 || *dir == "" || (op == "open" && project == "") || ((op == "open" || op == "send" || op == "result") && request == "") || timeout < time.Millisecond || timeout > 24*time.Hour {
+	if flags.NArg() != 0 || *dir == "" || ((op == "open" || op == "send" || op == "result") && request == "") || timeout < time.Millisecond || timeout > 24*time.Hour {
 		fmt.Fprintln(stderr, usage)
 		return 2
 	}
@@ -56,7 +55,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	var result any
 	if err == nil {
 		if op == "open" {
-			result, err = openSession(herdrAdapter{runHerdr}, project, path, request)
+			result, err = openSession(herdrAdapter{runHerdr}, ".", path, request)
 		} else {
 			result, err = operate(herdrAdapter{runHerdr}, op, path, request, timeout)
 		}

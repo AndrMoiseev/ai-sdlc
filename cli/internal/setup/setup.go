@@ -66,36 +66,36 @@ type command struct {
 
 var commands = map[string]command{
 	"session": {
-		options:  map[string]int{"project-root": 1, "request": 1, "probe": 0},
-		required: []string{"project-root"}, exclusive: [][]string{{"request", "probe"}}, run: configureSession,
+		options:   map[string]int{"request": 1, "probe": 0},
+		exclusive: [][]string{{"request", "probe"}}, run: configureSession,
 	},
 	"progress": {
-		options:  map[string]int{"project-root": 1, "applicable": all, "reset": onePlus, "complete": 1, "failed": 1, "project-changed": 0, "check-exit-code": 1},
-		required: []string{"project-root"}, exclusive: [][]string{{"reset", "complete", "failed"}}, run: progress,
+		options:   map[string]int{"applicable": all, "reset": onePlus, "complete": 1, "failed": 1, "project-changed": 0, "check-exit-code": 1},
+		exclusive: [][]string{{"reset", "complete", "failed"}}, run: progress,
 	},
 	"audit": {
-		options:  map[string]int{"project-root": 1, "build-root": 1, "jvm": optional, "no-jvm": 0, "junit": 2, "archunit": 2, "ktlint": 3, "no-ktlint": 0, "detekt": 3, "no-detekt": 0, "jacoco-module": 1, "jacoco": 3, "output": 1},
-		required: []string{"project-root"}, requiredGroups: [][]string{{"jvm", "no-jvm"}, {"ktlint", "no-ktlint"}, {"detekt", "no-detekt"}}, run: audit,
+		options:        map[string]int{"build-root": 1, "jvm": optional, "no-jvm": 0, "junit": 2, "archunit": 2, "ktlint": 3, "no-ktlint": 0, "detekt": 3, "no-detekt": 0, "jacoco-module": 1, "jacoco": 3, "output": 1},
+		requiredGroups: [][]string{{"jvm", "no-jvm"}, {"ktlint", "no-ktlint"}, {"detekt", "no-detekt"}}, run: audit,
 	},
 	"jvm-step": {
-		options:  map[string]int{"project-root": 1, "build-root": 1, "jdk": 1, "observation": 2, "jacoco-module": 1, "jacoco": 3},
-		required: []string{"project-root"}, run: jvmStep,
+		options: map[string]int{"build-root": 1, "jdk": 1, "observation": 2, "jacoco-module": 1, "jacoco": 3},
+		run:     jvmStep,
 	},
 	"typespec": {
-		options:  map[string]int{"project-root": 1, "package-dir": 1, "output": 1},
-		required: []string{"project-root"}, run: typespec,
+		options: map[string]int{"package-dir": 1, "output": 1},
+		run:     typespec,
 	},
 	"detekt": {
-		options:  map[string]int{"project-root": 1, "version": 1, "defaults": 1, "config": 1, "standalone": 0, "ktlint": 0, "accept": 1, "output": 1},
-		required: []string{"project-root", "version", "defaults"}, run: detekt,
+		options:  map[string]int{"version": 1, "defaults": 1, "config": 1, "standalone": 0, "ktlint": 0, "accept": 1, "output": 1},
+		required: []string{"version", "defaults"}, run: detekt,
 	},
 	"collection": {
-		options:  map[string]int{"project-root": 1, "request": 1},
-		required: []string{"project-root", "request"}, run: collection,
+		options:  map[string]int{"request": 1},
+		required: []string{"request"}, run: collection,
 	},
 	"inspect": {
-		options:  map[string]int{"project-root": 1, "host": 1, "user-agent-dir": 1, "available-agents": 1, "names": all, "output": 1},
-		required: []string{"project-root", "host"}, run: inspectCommand,
+		options:  map[string]int{"host": 1, "user-agent-dir": 1, "available-agents": 1, "names": all, "output": 1},
+		required: []string{"host"}, run: inspectCommand,
 	},
 	"plan": {
 		options:  map[string]int{"request": 1, "output": 1},

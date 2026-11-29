@@ -8,8 +8,6 @@
 mise exec -- uv run --python "<python>" --locked --script "<repo>/scripts/tests/sdd/check_packages.py" sdd-setup
 ```
 
-Сценарии команд настройки проверяются в `cli/tests/setup.py`.
-
 ## Поведенческие сценарии
 
 Запускай проверки с агентом только после отдельного явного согласия пользователя.

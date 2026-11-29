@@ -66,11 +66,7 @@ func discoverWork(project string, kind, change any) (string, string, error) {
 	return str(candidates[0]["work_kind"]), str(candidates[0]["change_id"]), nil
 }
 
-func validate(args mapping) (mapping, error) {
-	projectRoot, err := fieldString(args, "project_root")
-	if err != nil {
-		return nil, err
-	}
+func validate(projectRoot string, args mapping) (mapping, error) {
 	absolute, err := filepath.Abs(projectRoot)
 	if err != nil {
 		return nil, err
@@ -194,7 +190,7 @@ func newTask(plan mapping) mapping {
 }
 
 func initialize(args mapping) (any, error) {
-	basis, err := validate(args)
+	basis, err := validate(".", args)
 	if err != nil {
 		return nil, err
 	}

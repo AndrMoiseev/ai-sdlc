@@ -42,7 +42,7 @@ For every route, the orchestrator saves researched audit configuration in
 `<report-dir>/collection-input.json` through
 [audit configuration](references/collection.md#prepare-audit-configuration).
 Explorer proposes it; `mise exec -- sdd architect metrics configure` validates and saves it. All configuration
-paths are project-relative; the project root is a runtime argument.
+paths are relative to the project root. Run the CLI from that directory.
 Each new audit researches current conditions; earlier configuration is evidence to
 recheck, never an inherited authority.
 

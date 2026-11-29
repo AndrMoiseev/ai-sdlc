@@ -12,7 +12,7 @@ const typespecCompiler = "@typespec/compiler"
 
 func typespec(args arguments) (object, error) {
 	message := "Select a package directory inside the project"
-	project, err := projectDirectory(args.value("project-root"), message)
+	project, err := projectDirectory(".", message)
 	if err != nil {
 		return nil, err
 	}

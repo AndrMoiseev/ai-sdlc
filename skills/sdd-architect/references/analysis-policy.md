@@ -9,15 +9,15 @@ project overrides by hand. `collect` and `rank` use the same policy resolver.
 Follow [runtime](runtime.md#execution-environment) before executing these commands:
 
 ```text
-mise exec -- sdd architect metrics policy --repository "<project-root>" --get signals.shape.parameter_list_minimum
+mise exec -- sdd architect metrics policy --get signals.shape.parameter_list_minimum
 mise exec -- sdd architect metrics policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
-mise exec -- sdd architect metrics policy --repository "<project-root>" --output "<report-dir>/resolved-policy.json"
+mise exec -- sdd architect metrics policy --output "<report-dir>/resolved-policy.json"
 ```
 
 Use `--get` with a numeric leaf for a decision that needs one value. Use project
 values before collection and `--collection` throughout the saved audit.
 For a calculation that consumes a group or the whole policy, supply
-`--repository` and `--output` and pass the saved JSON path to the consumer.
+`--output` and pass the saved JSON path to the consumer.
 Add `--get` to save just the selected group. `--defaults` selects bundled values.
 
 ## Files and precedence

@@ -10,7 +10,7 @@ Keep the existing audit request, phase boundaries, check registry and handoff ru
    `assignments/<id>/result.json`. List only the files or dedicated directories this
    assignment may write. For a read-only session the result is its only output.
 2. Choose a new external directory for the session, with an existing parent.
-   Run `session open --project-root <root> --session-dir <dir> --request <request.json>`.
+   Run `session open --session-dir <dir> --request <request.json>`.
    The CLI starts Codex without a prompt, gives it an external working directory
    and records its identity in `<dir>/session.json`. In workspace-write mode it
    requests a Codex filesystem profile with write access to that working directory

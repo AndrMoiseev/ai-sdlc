@@ -14,13 +14,13 @@ type option struct {
 }
 
 var metricsOptions = map[string][]option{
-	"policy":              {{"repository", 1, false}, {"defaults", 0, false}, {"collection", 1, false}, {"get", 1, false}, {"output", 1, false}},
-	"collection-settings": {{"repository", 1, true}},
-	"configure":           {{"repository", 1, true}, {"input", 1, false}, {"output", 1, true}},
-	"collect":             {{"repository", 1, true}, {"config", 1, true}, {"output", 1, true}, {"fresh", 0, false}, {"focused", 0, false}},
-	"evidence":            {{"repository", 1, true}, {"collection", 1, true}, {"output", 1, true}, {"group", 1, false}, {"files", -1, false}, {"co-change", 2, false}, {"dependencies", -1, false}},
-	"status":              {{"repository", 1, true}, {"collection", 1, true}},
-	"rank":                {{"repository", 1, true}, {"collection", 1, true}, {"recommendations", 1, true}, {"output", 1, true}, {"markdown", 1, false}},
+	"policy":              {{"defaults", 0, false}, {"collection", 1, false}, {"get", 1, false}, {"output", 1, false}},
+	"collection-settings": {},
+	"configure":           {{"input", 1, false}, {"output", 1, true}},
+	"collect":             {{"config", 1, true}, {"output", 1, true}, {"fresh", 0, false}, {"focused", 0, false}},
+	"evidence":            {{"collection", 1, true}, {"output", 1, true}, {"group", 1, false}, {"files", -1, false}, {"co-change", 2, false}, {"dependencies", -1, false}},
+	"status":              {{"collection", 1, true}},
+	"rank":                {{"collection", 1, true}, {"recommendations", 1, true}, {"output", 1, true}, {"markdown", 1, false}},
 }
 
 type options map[string][]string

@@ -134,7 +134,7 @@ func dispatch(request mapping, stdout io.Writer) (any, error) {
 	case "help":
 		return describe(args)
 	case "validate":
-		return validate(args)
+		return validate(".", args)
 	case "initialize":
 		return initialize(args)
 	case "explorer_basis", "read", "audit", "read_object", "resolve_agent", "available", "event", "dashboard", "recover_lock", "serve", "stop_server":
@@ -210,8 +210,8 @@ type operationArguments struct {
 
 var argumentsByOperation = map[string]operationArguments{
 	"help":           {"describe", "", "operation event"},
-	"validate":       {"validate", "project_root", "change instruction work_kind"},
-	"initialize":     {"validate", "project_root", "change instruction work_kind isolation"},
+	"validate":       {"validate", "instruction", "change work_kind"},
+	"initialize":     {"validate", "instruction", "change work_kind isolation"},
 	"read":           {"inspect", "directory", "view"},
 	"audit":          {"audit", "directory", ""},
 	"read_object":    {"read_object", "directory reference", ""},

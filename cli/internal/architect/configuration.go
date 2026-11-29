@@ -78,7 +78,7 @@ func validateConfiguration(value any) error {
 		return fmt.Errorf("Audit configuration must be an object")
 	}
 	if unknown := unknownFields(config, configurationFields); len(unknown) > 0 {
-		return fmt.Errorf("Unknown audit configuration fields: %s; pass the repository as a runtime argument", pythonList(unknown))
+		return fmt.Errorf("Unknown audit configuration fields: %s", pythonList(unknown))
 	}
 	for _, field := range projectPathFields {
 		paths, exists := config[field]
@@ -238,10 +238,9 @@ func readProjectCollection(root string) (record, error) {
 	return collectionSettings(object(collection), root)
 }
 
-func configure(args options, stdin io.Reader, stdout io.Writer) error {
-	repository := filepath.Clean(args.get("repository"))
-	if !isDir(repository) {
-		return fmt.Errorf("Repository not found: %s", repository)
+func configure(root string, args options, stdin io.Reader, stdout io.Writer) error {
+	if !isDir(root) {
+		return fmt.Errorf("Repository not found: %s", root)
 	}
 	doc, err := inputDocument(args, stdin, "")
 	if err != nil {
@@ -251,11 +250,7 @@ func configure(args options, stdin io.Reader, stdout io.Writer) error {
 		return err
 	}
 	path := filepath.Clean(args.get("output"))
-	output, err := reportOutput(path, repository, false)
-	if err != nil {
-		return err
-	}
-	root, err := resolve(repository)
+	output, err := reportOutput(path, root, false)
 	if err != nil {
 		return err
 	}
@@ -401,17 +396,7 @@ func mergePolicy(base, overrides record) {
 	}
 }
 
-func policyCommand(args options, stdout io.Writer) error {
-	repository := args.get("repository")
-	if !args.has("repository") && !args.has("defaults") && !args.has("collection") {
-		return fmt.Errorf("Select --repository, --defaults or --collection for the policy")
-	}
-	if args.has("repository") {
-		repository = filepath.Clean(repository)
-		if !isDir(repository) {
-			return fmt.Errorf("Repository not found: %s", repository)
-		}
-	}
+func policyCommand(root string, args options, stdout io.Writer) error {
 	var policy record
 	var err error
 	if args.has("collection") {
@@ -426,7 +411,7 @@ func policyCommand(args options, stdout io.Writer) error {
 	} else if args.has("defaults") {
 		policy, err = loadPolicy("")
 	} else {
-		policy, err = loadPolicy(repository)
+		policy, err = loadPolicy(root)
 	}
 	if err != nil {
 		return err
@@ -442,17 +427,14 @@ func policyCommand(args options, stdout io.Writer) error {
 		}
 	}
 	if args.has("output") {
-		if repository == "" {
-			return fmt.Errorf("Supply --repository with --output to locate the audit directory")
-		}
 		output := filepath.Clean(args.get("output"))
-		if err := saveMetricJSON(output, repository, value); err != nil {
+		if err := saveMetricJSON(output, root, value); err != nil {
 			return err
 		}
 		return printJSON(stdout, record{"output": output}, false)
 	}
 	if object(value) != nil {
-		return fmt.Errorf("Use --get with a numeric key or save the policy with --repository and --output")
+		return fmt.Errorf("Use --get with a numeric key or save the policy with --output")
 	}
 	return printJSON(stdout, value, false)
 }

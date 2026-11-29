@@ -20,7 +20,7 @@ import (
 var requiredTools []byte
 
 func audit(args arguments) (object, error) {
-	project, err := projectDirectory(args.value("project-root"), "--project-root must be an existing directory")
+	project, err := projectDirectory(".", "Expected an existing project directory")
 	if err != nil {
 		return nil, err
 	}
@@ -116,7 +116,7 @@ func resolveBuild(project, value string) (string, error) {
 }
 
 func jvmStep(args arguments) (object, error) {
-	project, err := projectDirectory(args.value("project-root"), "--project-root must be an existing directory")
+	project, err := projectDirectory(".", "Expected an existing project directory")
 	if err != nil {
 		return nil, err
 	}

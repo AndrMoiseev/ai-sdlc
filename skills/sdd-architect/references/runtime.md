@@ -50,9 +50,7 @@ The aggregate document is separate from keyed JSONL diagnostics. Do not copy sou
 Keep each audit's input in `collection-input.json` beside its output `collection.json`,
 which records used measurement parameters and resolved [analysis policy](analysis-policy.md).
 All paths in input configuration are project-relative with `/`, including report
-paths and command arguments. Pass the project root as runtime `--repository` for
-`configure`, `collect`, `evidence`, `rank` and `status`; cwd and the input file's location do
-not define the path base.
+paths and command arguments. Run the metrics commands from the project root so these paths resolve against the selected project.
 Project numerical overrides in `.sdd/architect/analysis-policy.json` are read-only;
 changing project settings belongs to user-initiated `sdd-setup`. Copy external
 reports once into `raw/` before saving their project-relative input paths;
@@ -78,13 +76,13 @@ an output. Current inputs are described by scope and paths, without content hash
 Keep temporary inputs and workspaces outside the project and skill collections. Verify `mise exec -- sdd architect metrics policy --help` and pass absolute paths.
 
 ```text
-mise exec -- sdd architect metrics policy --repository "<project-root>" --get investigation.candidate_group_limit
-mise exec -- sdd architect metrics configure --repository "<project-root>" --input "<external-temporary-dir>/collection-candidate.json" --output "<report-dir>/collection-input.json"
-mise exec -- sdd architect metrics collect --repository "<project-root>" --config "<report-dir>/collection-input.json" --output "<report-dir>"
-mise exec -- sdd architect metrics evidence --repository "<project-root>" --collection "<report-dir>/collection.json" --group group-0001 --output "<report-dir>/diagnoses/group-0001/evidence-1.json"
+mise exec -- sdd architect metrics policy --get investigation.candidate_group_limit
+mise exec -- sdd architect metrics configure --input "<external-temporary-dir>/collection-candidate.json" --output "<report-dir>/collection-input.json"
+mise exec -- sdd architect metrics collect --config "<report-dir>/collection-input.json" --output "<report-dir>"
+mise exec -- sdd architect metrics evidence --collection "<report-dir>/collection.json" --group group-0001 --output "<report-dir>/diagnoses/group-0001/evidence-1.json"
 mise exec -- sdd architect metrics policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
-mise exec -- sdd architect metrics rank --repository "<project-root>" --collection "<report-dir>/collection.json" --recommendations "<report-dir>/cards.json" --output "<report-dir>/ranked-1.json" --markdown "<report-dir>/ranked-1.md"
-mise exec -- sdd architect metrics status --repository "<project-root>" --collection "<report-dir>/collection.json"
+mise exec -- sdd architect metrics rank --collection "<report-dir>/collection.json" --recommendations "<report-dir>/cards.json" --output "<report-dir>/ranked-1.json" --markdown "<report-dir>/ranked-1.md"
+mise exec -- sdd architect metrics status --collection "<report-dir>/collection.json"
 ```
 
 `configure` reads candidate JSON from `--input` or stdin and validates before
