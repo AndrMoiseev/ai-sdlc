@@ -3,6 +3,5 @@
   "scc": "github:boyter/scc@latest",
   "rg": "ripgrep@latest",
   "node": "node@latest",
-  "rga": "ripgrep-all@latest",
-  "apm": "apm@latest"
+  "rga": "ripgrep-all@latest"
 }
