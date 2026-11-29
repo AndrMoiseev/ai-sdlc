@@ -10,7 +10,10 @@ import (
 // Compare-and-set and preservation of other project settings exercise the same
 // locked file replacement as setup. Stub the executable/server availability probe.
 func TestConfigureAuditSession(t *testing.T) {
-	root := t.TempDir()
+	root, err := projectDirectory(t.TempDir(), "expected project directory")
+	if err != nil {
+		t.Fatal(err)
+	}
 	target := filepath.Join(root, ".sdd", "settings.json")
 	if err := replaceFile(target, []byte(`{"schema_version":1,"subagents":{"roles":{}},"other":42}`)); err != nil {
 		t.Fatal(err)
@@ -44,7 +47,7 @@ func TestConfigureAuditSession(t *testing.T) {
 	if err := os.WriteFile(path, []byte(jsonText(object{"previous": nil, "selection": selected}, false, nil)), 0600); err != nil {
 		t.Fatal(err)
 	}
-	_, err := configureSessionWith(root, args, func() (map[string]string, error) { return nil, errors.New("no server") })
+	_, err = configureSessionWith(root, args, func() (map[string]string, error) { return nil, errors.New("no server") })
 	if err == nil {
 		t.Fatal("configured unreachable server")
 	}

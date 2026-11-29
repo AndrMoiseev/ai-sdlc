@@ -1,19 +1,14 @@
 package architect
 
 import (
-	"bytes"
-	"context"
-	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
 
-	"github.com/AndrMoiseev/ai-sdlc/cli/internal/childprocess"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
 
@@ -132,17 +127,20 @@ func validateConfigPaths(config record, root string) error {
 	return nil
 }
 
+func collectionParameters(config record) record {
+	parameters := record{"scope": pickDefault(config, "scope", record{})}
+	for _, field := range []string{"source_roots", "exclude_paths", "package_prefixes", "exclude_classes", "class_directories"} {
+		parameters[field] = pickDefault(config, field, []any{})
+	}
+	parameters["module_declaration"] = moduleDeclarationSnapshot
+	return parameters
+}
+
 func collect(config, policy record, declaration *modules.Declaration, rawDeclaration []byte, output, root string, full, fresh bool) (record, error) {
 	route := "focused"
 	if full {
 		route = "full"
 	}
-	parameters := record{}
-	for _, name := range []string{"source_roots", "exclude_paths", "package_prefixes", "exclude_classes", "class_directories"} {
-		parameters[name] = pickDefault(config, name, []any{})
-	}
-	parameters["scope"] = pickDefault(config, "scope", record{})
-	parameters["module_declaration"] = moduleDeclarationSnapshot
 	artifacts, outputs, selections := record{}, record{}, record{}
 	for name, spec := range catalog {
 		outputs[name] = record{"path": spec.path, "status": "incomplete", "records": nil, "reason": "Collection has not completed this calculation"}
@@ -150,8 +148,8 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 	for _, name := range selectionNames {
 		selections[name] = record{"path": "selections/" + name + ".jsonl", "status": "incomplete", "records": nil}
 	}
-	description := record{"status": "incomplete", "route": route, "analysis_policy": policy, "parameters": parameters,
-		"artifacts": artifacts, "gaps": []record{}, "outputs": outputs, "selections": selections}
+	description := record{"status": "incomplete", "route": route, "analysis_policy": policy,
+		"parameters": collectionParameters(config), "artifacts": artifacts, "gaps": []record{}, "outputs": outputs, "selections": selections}
 	collectionPath := filepath.Join(output, "collection.json")
 	if err := saveJSONTo(collectionPath, description); err != nil {
 		return nil, err
@@ -176,25 +174,34 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 		if err != nil {
 			return block(err.Error())
 		}
-		description["command"] = settings["command"]
 		if truthy(config["artifacts"]) {
 			return block("Use audit-local artifacts only for focused import of existing reports")
 		}
-		if err := runCollectionCommand(stringsOf(settings["command"]), root, policy); err != nil {
+		for key, value := range config {
+			settings[key] = value
+		}
+		config = settings
+		description["parameters"] = collectionParameters(config)
+		specs, reports, err := collectReports(root, config, policy)
+		if err != nil {
 			return block(err.Error())
 		}
-		config["artifacts"] = settings["artifacts"]
-		settingsArtifacts := object(settings["artifacts"])
-		for _, name := range keys(settingsArtifacts) {
-			item := object(settingsArtifacts[name])
-			path, err := resolveProjectPath(item["path"], root, name)
+		for _, name := range keys(reports) {
+			spec := object(specs[name])
+			file, err := resolveProjectPath("raw/"+name+artifactExtensions[str(spec["format"])], output, name)
 			if err != nil {
 				return block(err.Error())
 			}
-			if !isFile(path) {
-				return block(fmt.Sprintf("Project command did not produce %s: %s", name, item["path"]))
+			if err := writeText(file, reports[name], true, false); err != nil {
+				return block(err.Error())
 			}
+			relative, err := filepath.Rel(root, file)
+			if err != nil {
+				return block(err.Error())
+			}
+			spec["path"] = filepath.ToSlash(relative)
 		}
+		config["artifacts"] = specs
 	}
 	sources, sourceError := inventory(config, root)
 	mappings, mappingGaps := mapClasses(config, root, sources)
@@ -368,38 +375,6 @@ func retainArtifact(name string, spec record, root, output string, retained map[
 		}
 	}
 	return metadata, text, nil
-}
-
-func runCollectionCommand(argv []string, root string, policy record) error {
-	runtimePolicy := object(policy["runtime"])
-	timeout := integer(runtimePolicy["command_timeout_seconds"])
-	ctx, cancel := context.WithTimeout(context.Background(), time.Duration(timeout)*time.Second)
-	defer cancel()
-	command := exec.CommandContext(ctx, argv[0], argv[1:]...)
-	command.Dir = root
-	command.WaitDelay = 5 * time.Second
-	childprocess.Configure(command)
-	var stdout, stderr bytes.Buffer
-	command.Stdout, command.Stderr = &stdout, &stderr
-	err := command.Run()
-	if ctx.Err() == context.DeadlineExceeded {
-		return fmt.Errorf("Command timed out after %ds: %s", timeout, argv[0])
-	}
-	if err == nil {
-		return nil
-	}
-	var exit *exec.ExitError
-	if !errors.As(err, &exit) {
-		return fileError(err)
-	}
-	limit := integer(runtimePolicy["stderr_tail_characters"])
-	detail := []rune(strings.ToValidUTF8(stderr.String(), "�"))
-	report := string(detail[max(0, len(detail)-limit):])
-	if stdout.Len() > 0 {
-		output := []rune(strings.ToValidUTF8(stdout.String(), "�"))
-		report = string(output[:min(limit, len(output))]) + "\n" + report
-	}
-	return fmt.Errorf("Command failed (%d): %s\n%s", exit.ExitCode(), pythonList(argv), report)
 }
 
 func permittedClass(name string, prefixes, excluded []string) bool {

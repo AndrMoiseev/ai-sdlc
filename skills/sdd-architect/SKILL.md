@@ -60,9 +60,9 @@ responsibility. Report unsupported setup options as limitations; do not implemen
 them in this audit or invoke setup automatically.
 
 For a full audit or a focused request needing fresh measurements, first check
-`architect.collection` in `.sdd/settings.json` under the [collection contract](references/collection.md#project-collection-command).
+`architect.collection` in `.sdd/settings.json` under the [collection contract](references/collection.md#project-collection-scope).
 If absent or incomplete, stop and ask the user to configure collection with `sdd-setup`.
-`mise exec -- sdd architect metrics collect` runs the configured project command once and imports its reports.
+`mise exec -- sdd architect metrics collect` collects the six reports directly for the selected scope.
 Focused analysis of supplied reports, saved evidence and plan edits need no collection settings.
 
 Read [tech debt plan maintenance](references/tech-debt-plan.md) before selecting

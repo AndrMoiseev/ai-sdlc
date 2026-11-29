@@ -238,7 +238,7 @@ def check_resources(name):
     if name in checks:
         checks[name](root)
     suites = {"sdd-spec": "test_package_contract.py", "sdd-apply": "test_package.py",
-              "sdd-shared": "test_contract.py", "sdd-architect": "test_detekt_plugin.py"}
+              "sdd-shared": "test_contract.py"}
     if name in suites:
         for label, test in runpy.run_path(str(root / "tests" / suites[name])).items():
             if label.startswith("test_"):

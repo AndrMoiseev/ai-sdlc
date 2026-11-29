@@ -8,13 +8,14 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from zipfile import ZipFile
 
-BIN = Path(__file__).resolve().parents[2] / "skills/sdd-architect/bin"
-METADATA = json.loads((BIN / "plugins.json").read_bytes())
+BIN = Path(__file__).resolve().parents[2] / "cli/internal/architect/assets"
+METADATA = json.loads((BIN / "detekt-plugins.json").read_bytes())
 
 
 def plugin_report(sources, root, java, jar, version):
-    # Developer ABI fixture. Production collection only invokes the project task.
+    # Developer ABI fixture. The CLI loads these adapters through the project Gradle Wrapper.
     manifest = root / "sources.txt"
     manifest.write_text("\n".join(sources), encoding="utf-8")
     output = root / "measurements.json"
@@ -37,6 +38,21 @@ def plugin_report(sources, root, java, jar, version):
 
 
 class PluginIntegrationTests(unittest.TestCase):
+    def test_packaged_plugins_are_thin_and_registered_for_their_host_api(self):
+        directory = BIN
+        metadata = METADATA
+        assert set(metadata["adapters"]) == {"1", "2"}
+        for major, adapter in metadata["adapters"].items():
+            with ZipFile(directory / adapter["jar"]) as archive:
+                names = archive.namelist()
+                assert any(name.endswith("KotlinMeasurements.class") for name in names)
+                assert not any(name.startswith(("kotlin/", "org/jetbrains/", "com/intellij/", "dev/detekt/",
+                                               "io/gitlab/")) for name in names)
+                api = "io.gitlab.arturbosch.detekt.api" if major == "1" else "dev.detekt.api"
+                for interface in ("FileProcessListener", "OutputReport"):
+                    providers = archive.read(f"META-INF/services/{api}.{interface}").decode().splitlines()
+                    assert providers and all(p.replace(".", "/") + ".class" in names for p in providers)
+
     def test_both_host_apis_complete_population_and_new_context_parameter_syntax(self):
         # Risk: only actual detekt runs detect SPI/classloader/PSI ABI failures and the original
         # context-parameter parse failure. Two hosts are necessary; rule combinations stay unit tests.

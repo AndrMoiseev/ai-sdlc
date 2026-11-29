@@ -19,12 +19,12 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
-BIN = ROOT.parents[1] / "skills/sdd-architect/bin"
+BIN = ROOT.parents[1] / "cli/internal/architect/assets"
 
 
 def build(java_home, *, distributions=None):
     started = time.monotonic()
-    metadata = json.loads((BIN / "plugins.json").read_text(encoding="utf-8"))
+    metadata = json.loads((BIN / "detekt-plugins.json").read_text(encoding="utf-8"))
     cache = Path(os.environ.get("UV_TOOL_DIR", Path(tempfile.gettempdir()) / "uv-runtime/tools")) / "detekt-measurements"
     cache.mkdir(parents=True, exist_ok=True)
     compiler = Path(java_home) / "bin" / ("javac.exe" if os.name == "nt" else "javac")

@@ -1,7 +1,7 @@
 # Runtime and storage
 
 Run SDD commands through `mise exec -- sdd` from the project root. Fresh measurements use the
-configured [project collection command](collection.md#project-collection-command).
+configured [project collection scope](collection.md#project-collection-scope).
 
 ## Report storage
 
@@ -106,9 +106,8 @@ add `--focused` to `collect`; that collection cannot publish project status.
 Register resolved commands, cwd, paths, expected outputs and limits in
 `collection-plan.md` before assigning checks. Execute only the exact assigned set.
 
-The collector launches the project's configured argument array directly in the project
-root. Its runtime policy bounds the command. Treat per-report commands only as
-provenance. Focused import of supplied reports requires no project command.
+The CLI starts Git and scc through mise and runs the Gradle Wrapper from the project root.
+The runtime policy bounds each process. Focused imports read the supplied reports.
 
 On filesystem errors, report the first failing path. Probe with the same interpreter
 and launch method, then use the host's normal permission mechanism if necessary.
@@ -145,5 +144,5 @@ Run `check` before dependent work and obtain fresh host observations on resumpti
 ## Developer validation
 
 The repository's `scripts/tests/sdd/check_packages.py sdd-architect` checks packaged
-resources and detekt service descriptors. The host ABI tests and reproducible build
+resources. The host ABI tests and reproducible build
 are maintained in `tools/detekt-measurements/`.

@@ -2,7 +2,7 @@
 
 В [конфигурации сбора](../collection-input.md) укажите `artifacts.history.format` равным `git-history` и задайте `path` к отчёту.
 
-JSON истории за окно политики до текущей даты UTC. Постройте отчёт по first-parent с учётом переименований и размера каждого набора изменений, исключая merge-коммиты. [Образец формирования отчёта](../../../../skills/sdd-setup/assets/history_report.py).
+JSON истории за окно политики до текущей даты UTC. Постройте отчёт по first-parent с учётом переименований и размера каждого набора изменений, исключая merge-коммиты. [Формирование отчёта в CLI](../../../internal/architect/git_history.go).
 
 [Правила импорта](../../../../skills/sdd-architect/references/collection.md#import-existing-reports).
 
