@@ -11,10 +11,10 @@ M/R/C effects. Recommendation priority still belongs to `rank` after diagnosis.
 
 ## Inputs and addressing
 
-The existing [signal filters](measurements.md#first-pass-filters-and-evidence-weights)
-remain the starting population. They include measured, unsuppressed parameter lists
-meeting the analyzer threshold and Martin distance meeting its configured threshold.
-Unknown parameter counts remain measurement gaps, without numeric threshold selection.
+Build candidates from direct cross-package dependency edges, dependency cycles and
+cross-package file pairs that meet the [co-change thresholds](measurements.md#first-pass-filters-and-evidence-weights).
+The signal catalog also retains local diagnostics for the final report. Only the
+dependency and co-change observations enter grouping, scoring and budget selection.
 
 Exact duplicate signals are removed. Each signal has a collection-local `signal`
 ID assigned after canonical sorting of its family, condition, keyed references,
@@ -30,16 +30,16 @@ adjustment. Fewer available groups need no artificial additions to fill the budg
 
 ## Build groups
 
-1. Recover each signal's source scope. A file or declaration finding supplies its
-   file; co-change supplies its two files. A class cycle uses explicit/JVM source
-   mapping. Package and declared-module cycles use current source membership.
+1. Recover each eligible signal's source scope. A directed package edge covers the
+   current members of its source and target packages. Co-change supplies its two files.
+   A class cycle uses explicit/JVM source mapping. A package cycle uses current source membership.
+   A module cycle uses the files represented by its members at the graph's recorded `depth`.
    Preserve all original measurement references, including graph granularity.
-2. Merge signals whose fully resolved file sets are exactly equal. This groups
-   observations for an area, not confirmed causes. Different function findings in
-   one file retain their complete declaration keys in their signal references.
+2. Merge eligible signals whose fully resolved file sets are exactly equal. Keep
+   both directions of a dependency and each co-change reference independently traceable.
 3. Keep partial mappings explicit: retain known files, unresolved objects and
    original measurement keys. An equal known subset does not merge partial groups.
-   Source-free file findings retain their paths and a missing-source limitation.
+   Co-change pairs retain their paths even when a source file is unavailable.
 4. Attach signals whose entire resolved file set is contained in a group's file
    set as additional context. Preserve the group's original `seed_signals` separately
    from all attached `signals`. Partial mappings do not participate in containment.
@@ -71,9 +71,8 @@ evidence family. Partial mappings retain only their own seed signals.
 
 | Evidence family | Related signal families |
 | --- | --- |
-| `dependency_structure` | Cycles at all granularities; Martin distance |
-| `change_patterns` | Co-change, including implicit co-change; all structural hotspots |
-| `code_risk` | Function complexity; declaration shape; low coverage with change activity; file CRAP |
+| `dependency_structure` | Direct cross-package dependencies and cycles at class, package and declared-module levels |
+| `change_patterns` | Supported co-change pairs, including implicit co-change |
 
 Each family contributes its configured `investigation.family_points.usable` when
 any signal is usable, or `limited` when only limited signals are present. An absent family contributes no points and
@@ -81,14 +80,12 @@ supplies no evidence of safety. Record only present families, with their points
 and all keyed signal references. Sum the capped contributions as
 `investigation_score`. These are investigation preference
 points; they are separate from the diagnostic evidence weights and recommendation
-effects. The conservative families keep graph derivatives together, hotspots with
-their change-history context, and CRAP with its complexity/coverage inputs.
-They do not assert independent causes or statistical independence.
+effects. A cycle and its edges contribute once, as do both views of the same
+co-change history.
 
 Order groups by descending score. Equal scores mean equal investigation priority;
 canonical scope/group ID determines only reproducible display and budget selection.
-There is no structural-before-risk rule or metric-magnitude tie-breaker. Multiple
-functions, granularities, copies or derivatives in one family cannot inflate its
+Multiple graph granularities, copies or derivatives in one family cannot inflate its
 contribution; a larger file scope gains no points merely for its size. Distinct
 families in one group raise its investigation priority without establishing a common
 cause. Overlapping groups retain their own scopes and shared evidence references.
@@ -115,15 +112,21 @@ in the collection; an interrupted grouping remains incomplete like other selecti
 Start from selected queue entries and inspect their groups, overlaps, limits and
 the deferred population. Save the final shortlist in `diagnosis.md`, linking each
 computed origin by path/key and explaining each merge, split, addition or omission.
+Use the project's root `modules.yaml` as the authority for existing module
+boundaries, exports and permitted dependencies. Compare those declarations with the
+observed edges and co-changes. The collection retains the declaration it used in
+`raw/modules.yaml`. Label uncovered code explicitly. For undeclared modules, describe a
+proposed boundary as a hypothesis.
 Compare candidates with the [current tech debt plan](tech-debt-plan.md#read-the-plan-before-investigation).
 Link matching existing tasks and reuse adequate diagnoses. Known tasks can reduce
 the substantive investigation, but do not remove files or signals from collection.
 Keep these calculations in `collect`; the architect does not reconstruct filters
 or rerank raw measurements by hand.
 
-Add critical contracts, incidents and upcoming changes from task context even when
-they have no computed signal. Inspect neighboring threshold cases when their
-scenario can change the diagnosis. Follow a cold dependency to the actual cause.
+Use critical contracts, incidents and upcoming changes to explain which dependency
+or co-change needs closer inspection. Cite that relationship for each contextual
+addition, including edges from source inspection and pairs below the automatic
+threshold. Follow a cold dependency to the actual cause.
 Expand or reduce the initial budget only with an explicit scope/cost explanation.
 The final shortlist can contain fewer groups or none; unknown history is not safety.
 

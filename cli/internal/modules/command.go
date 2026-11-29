@@ -81,7 +81,7 @@ func lint(ctx context.Context, root string, modelOnly bool, projects []string, l
 	if err != nil {
 		return incomplete("PROJECT_ROOT", err)
 	}
-	raw, err := os.ReadFile(filepath.Join(abs, "modules.yaml"))
+	raw, err := readDeclarationFile(abs)
 	if err != nil {
 		return incomplete("DECLARATION_READ", err)
 	}

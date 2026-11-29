@@ -170,7 +170,7 @@ type tokenOccurrence struct {
 	start int
 }
 
-func duplication(files map[string]record, minimum int, owners map[string]string) (map[string]record, map[string]record) {
+func repeatedTokenGroups(files map[string]record, minimum int) [][]tokenOccurrence {
 	identifiers, sequences := map[[2]string]uint64{}, map[string][]uint64{}
 	paths := keys(files)
 	for _, path := range paths {
@@ -221,31 +221,52 @@ func duplication(files map[string]record, minimum int, owners map[string]string)
 			}
 		}
 	}
-	intervals, boundary := map[string][]interval{}, map[string][]interval{}
+	var repeated [][]tokenOccurrence
 	for _, bucket := range buckets {
 		for _, occurrences := range bucket {
-			if len(occurrences) < 2 {
+			if len(occurrences) > 1 {
+				repeated = append(repeated, occurrences)
+			}
+		}
+	}
+	return repeated
+}
+
+func duplication(groups [][]tokenOccurrence, minimum int, selected map[string]record) (map[string]record, map[string]record) {
+	intervals, boundary := map[string][]interval{}, map[string][]interval{}
+	for _, occurrences := range groups {
+		var first, last tokenOccurrence
+		inside := 0
+		// Occurrences are ordered by file and then position within each file.
+		for _, occurrence := range occurrences {
+			if selected[occurrence.path] == nil {
 				continue
 			}
-			files, modules := map[string]bool{}, map[string]bool{}
-			for _, occurrence := range occurrences {
-				files[occurrence.path], modules[owners[occurrence.path]] = true, true
+			if inside == 0 {
+				first = occurrence
 			}
-			first, last := occurrences[0].start, occurrences[len(occurrences)-1].start
-			for _, occurrence := range occurrences {
-				path, start := occurrence.path, occurrence.start
-				if len(files) > 1 || max(start-first, last-start) >= minimum {
-					span := interval{start, start + minimum}
-					intervals[path] = append(intervals[path], span)
-					if len(modules) > 1 {
-						boundary[path] = append(boundary[path], span)
-					}
-				}
+			last = occurrence
+			inside++
+		}
+		if inside == 0 {
+			continue
+		}
+		for _, occurrence := range occurrences {
+			path, start := occurrence.path, occurrence.start
+			if selected[path] == nil {
+				continue
+			}
+			span := interval{start, start + minimum}
+			if first.path != last.path || max(start-first.start, last.start-start) >= minimum {
+				intervals[path] = append(intervals[path], span)
+			}
+			if inside < len(occurrences) {
+				boundary[path] = append(boundary[path], span)
 			}
 		}
 	}
 	local, crossModule := map[string]record{}, map[string]record{}
-	for _, path := range paths {
+	for path := range selected {
 		local[path], crossModule[path] = summarizeIntervals(intervals[path]), summarizeIntervals(boundary[path])
 	}
 	return local, crossModule

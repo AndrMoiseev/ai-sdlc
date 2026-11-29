@@ -47,20 +47,6 @@ func validateReports(project string, scope, policy, artifacts object, raw map[st
 	if err := validateHistory(raw["history"], int(decimal(parameters["history_days"]))); err != nil {
 		return err
 	}
-	unassigned := []string{}
-	modules := asObject(scope["modules"])
-	for _, file := range keys(kotlin) {
-		module, err := moduleFor(kotlin[file].packageName, modules)
-		if err != nil {
-			return err
-		}
-		if module == "" {
-			unassigned = append(unassigned, file)
-		}
-	}
-	if len(unassigned) > 0 {
-		return fmt.Errorf("Assign production packages to architectural modules before auditing: %s", joinComma(unassigned[:min(10, len(unassigned))]))
-	}
 	return validateSizes(raw["sizes"], root("sizes"), scope, sources)
 }
 
@@ -352,31 +338,6 @@ func validateDependencies(raw []byte, format string, scope object, mappings map[
 	return nil
 }
 
-func moduleFor(pkg string, modules object) (string, error) {
-	size := -1
-	owners := []string{}
-	for _, module := range keys(modules) {
-		for _, prefix := range stringsIn(modules[module]) {
-			if pkg != prefix && !strings.HasPrefix(pkg, prefix+".") {
-				continue
-			}
-			switch {
-			case len(prefix) > size:
-				size, owners = len(prefix), []string{module}
-			case len(prefix) == size && !slices.Contains(owners, module):
-				owners = append(owners, module)
-			}
-		}
-	}
-	if len(owners) > 1 {
-		return "", fmt.Errorf("Ambiguous module ownership for %s: %s", pkg, pythonList(owners))
-	}
-	if len(owners) == 0 {
-		return "", nil
-	}
-	return owners[0], nil
-}
-
 func validateSizes(raw []byte, root string, scope object, sources map[string]sourceFile) error {
 	value, err := decodeJSON(raw, nil)
 	if err != nil {
@@ -413,9 +374,6 @@ func validateSizes(raw []byte, root string, scope object, sources map[string]sou
 				if value, ok := jsonInteger(row[key]); !ok || value < 0 {
 					return fmt.Errorf("Invalid scc counters: %s", file)
 				}
-			}
-			if _, err := moduleFor(sources[file].packageName, asObject(scope["modules"])); err != nil {
-				return err
 			}
 			measured[file] = true
 		}

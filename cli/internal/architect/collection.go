@@ -14,9 +14,12 @@ import (
 	"time"
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/childprocess"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
 
 var selectionNames = []string{"rankings", "signals", "candidate-groups", "investigation-queue"}
+
+const moduleDeclarationSnapshot = "raw/modules.yaml"
 
 var artifactExtensions = map[string]string{
 	"jdeps": ".txt", "class-csv": ".csv", "git-log": ".log", "scc": ".json", "detekt-sarif": ".sarif",
@@ -52,15 +55,22 @@ func collectCommand(root string, args options, stdout io.Writer) error {
 	if configPath != filepath.Join(selected, "collection-input.json") {
 		return fmt.Errorf("Use collection-input.json from the selected audit directory")
 	}
+	if !isDir(root) {
+		return fmt.Errorf("Repository not found: %s", root)
+	}
+	if _, err := resolveProjectPath("modules.yaml", root, "module_declaration"); err != nil {
+		return err
+	}
+	declaration, rawDeclaration, err := modules.ReadDeclaration(root)
+	if err != nil {
+		return err
+	}
 	doc, err := readDocument(filepath.Clean(args.get("config")), "")
 	if err != nil {
 		return err
 	}
 	if err := validateConfiguration(doc.value); err != nil {
 		return err
-	}
-	if !isDir(root) {
-		return fmt.Errorf("Repository not found: %s", root)
 	}
 	config := object(doc.value)
 	if err := validateConfigPaths(config, root); err != nil {
@@ -78,7 +88,7 @@ func collectCommand(root string, args options, stdout io.Writer) error {
 		return fmt.Errorf("Collection output already exists; choose a new report directory")
 	}
 	full, fresh := !args.has("focused"), args.has("fresh")
-	description, err := collect(config, policy, output, root, full, fresh)
+	description, err := collect(config, policy, declaration, rawDeclaration, output, root, full, fresh)
 	if err != nil {
 		return err
 	}
@@ -122,7 +132,7 @@ func validateConfigPaths(config record, root string) error {
 	return nil
 }
 
-func collect(config, policy record, output, root string, full, fresh bool) (record, error) {
+func collect(config, policy record, declaration *modules.Declaration, rawDeclaration []byte, output, root string, full, fresh bool) (record, error) {
 	route := "focused"
 	if full {
 		route = "full"
@@ -131,9 +141,8 @@ func collect(config, policy record, output, root string, full, fresh bool) (reco
 	for _, name := range []string{"source_roots", "exclude_paths", "package_prefixes", "exclude_classes", "class_directories"} {
 		parameters[name] = pickDefault(config, name, []any{})
 	}
-	for _, name := range []string{"modules", "scope"} {
-		parameters[name] = pickDefault(config, name, record{})
-	}
+	parameters["scope"] = pickDefault(config, "scope", record{})
+	parameters["module_declaration"] = moduleDeclarationSnapshot
 	artifacts, outputs, selections := record{}, record{}, record{}
 	for name, spec := range catalog {
 		outputs[name] = record{"path": spec.path, "status": "incomplete", "records": nil, "reason": "Collection has not completed this calculation"}
@@ -154,6 +163,13 @@ func collect(config, policy record, output, root string, full, fresh bool) (reco
 			return nil, err
 		}
 		return nil, fmt.Errorf("%s; stop the audit and resolve this prerequisite before continuing", reason)
+	}
+	snapshot, err := resolveProjectPath(moduleDeclarationSnapshot, output, "module_declaration")
+	if err != nil {
+		return block(err.Error())
+	}
+	if err := writeText(snapshot, rawDeclaration, true, false); err != nil {
+		return block(err.Error())
 	}
 	if full || fresh {
 		settings, err := projectCollection(root)
@@ -200,8 +216,8 @@ func collect(config, policy record, output, root string, full, fresh bool) (reco
 			}
 			return block("Incomplete JVM source mapping: " + pythonValue(gaps))
 		}
-		if !truthy(config["source_roots"]) || !truthy(config["modules"]) {
-			return block("Configure production source roots and architectural module ownership")
+		if !truthy(config["source_roots"]) {
+			return block("Configure production source roots")
 		}
 		if !truthy(config["class_directories"]) && !truthy(config["class_files"]) {
 			return block("Compile production code and configure its JVM class directories")
@@ -225,7 +241,7 @@ func collect(config, policy record, output, root string, full, fresh bool) (reco
 			raw[name] = text
 		}
 	}
-	analysis, err := prepareMeasurements(config, sources, mappings, mappingGaps, raw, artifacts, policy, sourceError, root)
+	analysis, err := prepareMeasurements(config, declaration, sources, mappings, mappingGaps, raw, artifacts, policy, sourceError, root)
 	if err != nil {
 		return nil, err
 	}
@@ -240,7 +256,7 @@ func collect(config, policy record, output, root string, full, fresh bool) (reco
 		if len(failed) > 0 {
 			return block("Invalid measurement sources: " + strings.Join(failed, ", "))
 		}
-		quality, err := prepareQuality(config, sources, mappings, raw, artifacts, policy, root, analysis)
+		quality, err := prepareQuality(config, declaration, sources, mappings, raw, artifacts, policy, root, analysis)
 		if err != nil {
 			return block(err.Error())
 		}

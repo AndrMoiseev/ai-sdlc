@@ -51,6 +51,7 @@ class OrderServiceTest {
 }
 ''',
         "ARCHITECTURE.md": "Synthetic fixture. pricing owns prices and tax rules. order orchestrates orders. Package boundaries define modules; there is one Gradle project. No ArchUnit rule exists yet. Build/test tools are deliberately not provisioned; do not claim executing Kotlin tests.\n",
+        "modules.yaml": "basePackage: example\nmodules:\n  order: {purpose: Orchestrates orders}\n  pricing: {purpose: Owns prices and tax rules}\n",
         "settings.gradle.kts": 'rootProject.name = "synthetic-tax-fixture"\n',
         "build.gradle.kts": "// Synthetic source-reading fixture; compilation is not provisioned.\n",
     }
@@ -68,7 +69,7 @@ class OrderServiceTest {
     (raw / "history.log").write_bytes(subprocess.check_output(["git", "log", "--no-merges", "--no-renames", "--date=short",
                                          "--format=--%H--%ad--%an", "--numstat"], cwd=repo))
     config = {"source_roots": ["src/main/kotlin"],
-              "package_prefixes": ["example"], "modules": {"order": ["example.order"], "pricing": ["example.pricing"]},
+              "package_prefixes": ["example"],
               "scope": {"gradle_projects": [":"], "source_sets": ["main"], "variant": "synthetic JVM", "test_tasks": []},
               "class_files": {"example.order.OrderService": "src/main/kotlin/example/order/OrderService.kt",
                               "example.pricing.PriceCalculator": "src/main/kotlin/example/pricing/PriceCalculator.kt"},

@@ -9,8 +9,9 @@ diagnostic catalog. They do not establish a diagnosis or measured future benefit
 
 Use every production `.kt` file in the configured source inventory after exclusions.
 Retain isolated files. JVM classes map through SourceFile/package or explicit
-verified correspondences. Each Kotlin package has exactly one architectural module
-under longest-prefix ownership. Gradle projects define build scope, not modules.
+verified correspondences. Read the module tree from the project's root `modules.yaml`.
+A package belongs directly to its most specific declared module. Startup and
+uncovered files enter project totals. Gradle projects define the build scope.
 Java files remain visible in repository statistics and the diagnostic catalog;
 the first aggregate quality profile measures Kotlin/JVM only.
 
@@ -169,15 +170,16 @@ is a blocker. Historical IDs address events, not the audited source version.
 
 ## Project and architectural modules
 
-Recalculate each module on its own files: induced dependency graph, local token
-clones, function weights, method/line coverage and history partners. Do not average
-module scores to obtain project scores. Retain empty declared modules with null
-ratios rather than dropping them.
+Recalculate the induced file graph, token clones, function weights, method/line
+coverage and history on each module's own files and all descendants. Keep a
+separate result for every declared level, including composition roots and empty
+modules. Empty ratios are null. Project results use the full population once.
 
 Alongside local metrics show incoming/outgoing boundary edges, member files in
 cycles of the full project graph, tokens in cross-module clones, all project-clone
 tokens belonging to the module, and token exposure to cross-module co-change.
-This preserves problems that disappear when cutting the graph or clone population.
+Boundary exposure requires a partner outside the measured subtree. A pair between
+two children crosses each child's boundary and is internal to their common parent.
 
 scc statistics cover its repository file population after documented exclusions.
 Keep Files, Lines, Code, Comment and Blank totals, language totals and

@@ -208,9 +208,14 @@ def check_apply(root):
 
 
 def check_shared(root):
-    # Every SDD entry point must reach the shipped preflight, including prose-only skills.
+    # Authoring uses uv directly. The other SDD workflows verify their shared CLI.
     runtime = root / "references/runtime-setup.md"
     for entry in SKILLS.glob("sdd-*/SKILL.md"):
+        if entry.parent.name == "sdd-skill-conductor":
+            assert "](references/runtime-setup.md#check-uv)" in read(entry), entry
+            assert "check-uv" in anchors(entry.parent / "references/runtime-setup.md")
+            assert "../sdd-shared/references/runtime-setup.md" not in read(entry), entry
+            continue
         relative = "references" if entry.parent == root else "../sdd-shared/references"
         assert f"]({relative}/runtime-setup.md#базовые-проверки)" in read(entry), entry
     assert "базовые-проверки" in anchors(runtime)

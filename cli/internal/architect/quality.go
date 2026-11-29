@@ -9,9 +9,11 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
 
-func prepareQuality(config record, sources map[string]record, mappings map[string]string, raw map[string]string, artifacts, policy record, root string, analysis *measurementAnalysis) (record, error) {
+func prepareQuality(config record, declaration *modules.Declaration, sources map[string]record, mappings map[string]string, raw map[string]string, artifacts, policy record, root string, analysis *measurementAnalysis) (record, error) {
 	var kotlin record
 	if parsed, err := parseJSONValue([]byte(raw["kotlin"])); err == nil {
 		kotlin = object(parsed)
@@ -70,12 +72,11 @@ func prepareQuality(config record, sources map[string]record, mappings map[strin
 	if since.After(cutoff) || until.Before(asOf) {
 		return nil, fmt.Errorf("History does not cover the configured observation window; collect the required history")
 	}
-	modules := object(config["modules"])
-	project, moduleResults, err := qualityIndicators(files, fileEdges, modules, methods, lines, analysis.commits, parameters, asOf)
+	project, moduleResults, err := qualityIndicators(files, fileEdges, declaration, methods, lines, analysis.commits, parameters, asOf)
 	if err != nil {
 		return nil, err
 	}
-	stats, moduleStats, exclusions, err := projectStatistics(raw["sizes"], config, sources, root, str(object(artifacts["sizes"])["source_root"]))
+	stats, moduleStats, exclusions, err := projectStatistics(raw["sizes"], config, declaration, sources, root, str(object(artifacts["sizes"])["source_root"]))
 	if err != nil {
 		return nil, err
 	}
@@ -105,9 +106,9 @@ func prepareQuality(config record, sources map[string]record, mappings map[strin
 	}
 	return record{"schema_version": 1, "collected_at": isoNow(), "project": project, "modules": moduleResults, "tools": tools,
 		"profile": record{"name": "kotlin-jvm-jdeps-archdrh-re-1", "parameters": parameters,
-			"dependencies": "jdeps class dependencies projected onto source files", "module_scope": "induced file graph; local clones; separate boundary exposure",
+			"dependencies": "jdeps class dependencies projected onto source files", "module_scope": "own files and all descendants, with an induced file graph, local clones and exposure outside the subtree",
 			"kotlin_metric_tool": kotlin["tool_version"]},
-		"scope": record{"source_roots": config["source_roots"], "test_roots": pickDefault(config, "test_roots", []any{}), "modules": modules,
+		"scope": record{"source_roots": config["source_roots"], "test_roots": pickDefault(config, "test_roots", []any{}), "module_declaration": moduleDeclarationSnapshot,
 			"statistics_exclusions": exclusions, "exclude_paths": pickDefault(config, "exclude_paths", []any{}),
 			"exclude_classes": pickDefault(config, "exclude_classes", []any{}), "class_directories": pickDefault(config, "class_directories", []any{}),
 			"build": pickDefault(config, "scope", record{}), "incoming_non_kotlin_edges": incoming, "outgoing_non_kotlin_edges": outgoing,
@@ -383,12 +384,12 @@ func qualityReportRange(row record) (bool, error) {
 	return a < b, nil
 }
 
-func projectStatistics(text string, config record, sources map[string]record, root, sourceRoot string) (record, record, []string, error) {
+func projectStatistics(text string, config record, declaration *modules.Declaration, sources map[string]record, root, sourceRoot string) (record, record, []string, error) {
 	newCounts := func() record { return record{"Files": 0, "Lines": 0, "Code": 0, "Comment": 0, "Blank": 0} }
 	newGroup := func() record { return record{"total": newCounts(), "by_language": record{}, "by_category": record{}} }
 	project, modules := newGroup(), record{}
-	for module := range object(config["modules"]) {
-		modules[module] = newGroup()
+	for _, path := range declaration.ModulePaths() {
+		modules[path[len(path)-1]] = newGroup()
 	}
 	exclusions := append([]string{}, stringsOf(config["exclude_paths"])...)
 	exclusions = append(exclusions, stringsOf(config["statistics_exclude_paths"])...)
@@ -441,12 +442,8 @@ func projectStatistics(text string, config record, sources map[string]record, ro
 			}
 			targets := []record{project}
 			if source != nil {
-				owner, mapped, err := moduleFor(str(source["package"]), object(config["modules"]))
-				if err != nil {
-					return nil, nil, nil, err
-				}
-				if mapped && owner != "" {
-					targets = append(targets, object(modules[owner]))
+				for _, name := range declaration.PackagePath(str(source["package"])) {
+					targets = append(targets, object(modules[name]))
 				}
 			}
 			for _, target := range targets {
@@ -483,18 +480,19 @@ func qualityFraction(numerator, denominator int) record {
 
 func qualityScore(excess float64) float64 { return 100 / (1 + excess) }
 
-func qualityIndicators(files map[string]record, edges edgeWeights, modules record, methods []record, lines map[sourceLine]bool, commits []record, parameters record, asOf time.Time) (record, record, error) {
-	owners, err := sourceOwners(files, modules, nil)
-	if err != nil {
-		return nil, nil, err
+func qualityIndicators(files map[string]record, edges edgeWeights, declaration *modules.Declaration, methods []record, lines map[sourceLine]bool, commits []record, parameters record, asOf time.Time) (record, record, error) {
+	moduleFiles := map[string]map[string]record{}
+	for _, path := range declaration.ModulePaths() {
+		moduleFiles[path[len(path)-1]] = map[string]record{}
 	}
-	if unassigned := keyDiff(files, owners); len(unassigned) > 0 {
-		return nil, nil, fmt.Errorf("Assign production packages to architectural modules before auditing: %s", strings.Join(unassigned[:min(10, len(unassigned))], ", "))
+	for file, row := range files {
+		for _, name := range declaration.PackagePath(str(row["package"])) {
+			moduleFiles[name][file] = row
+		}
 	}
-	if len(modules) == 0 {
-		return nil, nil, fmt.Errorf("Declare architectural modules before auditing")
-	}
-	projectDuplicates, boundaryDuplicates := duplication(files, integer(parameters["clone_tokens"]), owners)
+	cloneLength := integer(parameters["clone_tokens"])
+	clones := repeatedTokenGroups(files, cloneLength)
+	projectDuplicates, _ := duplication(clones, cloneLength, files)
 	calculate := func(selected map[string]record, duplicates map[string]record) (record, error) {
 		paths := keys(selected)
 		local := maintainability(selected, parameters)
@@ -531,22 +529,16 @@ func qualityIndicators(files map[string]record, edges edgeWeights, modules recor
 			projectCyclic[path] = true
 		}
 	}
-	crossCoupled := map[string]bool{}
-	for _, pair := range object(project["history"])["pairs"].([]record) {
-		left, right := str(pair["left"]), str(pair["right"])
-		if owners[left] != owners[right] {
-			crossCoupled[left], crossCoupled[right] = true, true
-		}
-	}
 	moduleResults := record{}
-	for _, module := range keys(modules) {
-		selected := map[string]record{}
-		for path, owner := range owners {
-			if owner == module {
-				selected[path] = files[path]
+	for module, selected := range moduleFiles {
+		crossCoupled := map[string]bool{}
+		for _, pair := range object(project["history"])["pairs"].([]record) {
+			left, right := str(pair["left"]), str(pair["right"])
+			if (selected[left] == nil) != (selected[right] == nil) {
+				crossCoupled[left], crossCoupled[right] = true, true
 			}
 		}
-		duplicates, _ := duplication(selected, integer(parameters["clone_tokens"]), owners)
+		duplicates, boundaryDuplicates := duplication(clones, cloneLength, selected)
 		value, err := calculate(selected, duplicates)
 		if err != nil {
 			return nil, nil, err

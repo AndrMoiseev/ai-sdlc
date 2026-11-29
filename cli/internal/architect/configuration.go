@@ -12,7 +12,7 @@ import (
 )
 
 var projectPathFields = []string{"source_roots", "test_roots", "exclude_paths", "statistics_exclude_paths", "class_directories"}
-var configurationFields = append(append([]string{}, projectPathFields...), "package_prefixes", "exclude_classes", "modules", "scope", "class_files", "artifacts")
+var configurationFields = append(append([]string{}, projectPathFields...), "package_prefixes", "exclude_classes", "scope", "class_files", "artifacts")
 var artifactFields = []string{"path", "format", "tool", "version", "parser_version", "command", "source_root", "complete_mcc", "complete", "test_result", "limitations", "since", "until"}
 
 var fullFormats = map[string][]string{

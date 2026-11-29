@@ -1,6 +1,10 @@
 # Runtime setup (pre-flight)
 
-Read before running scripts or evaluations. Resolve `<skill-root>` from the loaded SKILL.md. Use absolute script, fixture and output paths when working outside their directories. The consuming project needs no Python manifest, lockfile or environment.
+## Check uv
+
+From the project root, use `mise which uv` to locate the managed tool and `mise exec -- uv --version` to verify it runs. If uv is missing, the project can install and pin it with `mise use --pin uv@latest`. This completes the base preflight. Check the prerequisites below for the operation you are about to run.
+
+Resolve `<skill-root>` from the loaded SKILL.md. Use absolute script, fixture and output paths when working outside their directories. The consuming project needs no Python manifest, lockfile or environment.
 
 ## Choose the execution path
 

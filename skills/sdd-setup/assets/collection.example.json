@@ -76,14 +76,6 @@
     "exclude_classes": [
       "example.generated.*"
     ],
-    "modules": {
-      "orders": [
-        "example.orders"
-      ],
-      "pricing": [
-        "example.pricing"
-      ]
-    },
     "class_directories": [
       "app/build/classes/kotlin/main",
       "app/build/classes/java/main"

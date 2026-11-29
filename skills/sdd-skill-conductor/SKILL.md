@@ -13,14 +13,13 @@ description: >
 
 # SDD Skill Conductor
 
-Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
-
 Full lifecycle management for agent skills: **draft → test → review → improve → repeat**.
 
 One skill to rule them all — from architecture to packaging. The core loop is always the same: write something, test it, see what fails, fix it, test again.
 
 ## Runtime requirements (pre-flight)
 
+Start with the [uv preflight](references/runtime-setup.md#check-uv). The only base tool dependency is uv, managed by mise.
 Launch Python scripts through `uv` using their bundled dependency metadata and lockfiles. Apply this
 rule to this skill's scripts and to script commands you author for other skills.
 Before execution, follow [runtime-setup.md](references/runtime-setup.md) for the

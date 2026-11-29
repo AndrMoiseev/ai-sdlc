@@ -23,13 +23,16 @@ own file. `G` expands to `class`, `package`, `module`; `S` to `file`, `package`,
 `module`. Keys are complete JSON objects containing the listed fields. Rows sort
 ascending by the canonical JSON of their key (keys sorted, Unicode preserved).
 Member arrays sort lexically; dependency-layer `position` preserves peeling order.
+Module graph keys also include the integer `depth`, starting at 1 for top-level modules.
+This applies to dependencies, node and edge counts, node metrics, propagation cost,
+cycles and dependency layers. Cohesion and file-based module aggregates use the module name.
 A compound key retains the whole region and declaration, not a line number in a
 JSONL file. `declaration` means the declaration reported by the instrument, which
 can be a class, object, file or another scope; do not relabel it as a function.
 
 | Primary name | Level | Key | Source, unit and measured population |
 | --- | --- | --- | --- |
-| `source-files` | file | file | Selected current Kotlin/Java files; package/language reference only |
+| `source-files` | file | file | Selected Kotlin/Java files, package, language and `module_path` from top-level module to direct owner (null outside declared modules) |
 | `class-files` | class | class | JVM SourceFile plus package or explicit override; file correspondence |
 | `type-count`, `abstract-type-count` | file | file | Counts from the Kotlin declaration heuristic; Java values unknown; explicit abstract classes/interfaces only for the second count |
 | `dependencies` | class | from, to | Unique directed admitted class pairs, value 1; nested classes retained |
@@ -67,6 +70,7 @@ MCC and no unknown or suppressed MCC findings for that file.
 | `added-lines`, `deleted-lines`, `churn` | S | level name | History: additions, deletions, sum of both; groups sum current members; binary count retained |
 | `activity`, `recent-activity` | package, module | level name | History and current membership; distinct commits for entire window / configured recent-day window, inclusive |
 | `coupling` | file-pair | left, right | History; floor(200×shared/(rA+rB)), percent; configured changeset-size filter before both frequencies and shared support; all observed pairs retained |
+| `coupling` | module-pair | depth, left, right | Same formula and filter. At each depth a commit contributes once per touched module and once per distinct module pair. Current source ownership determines membership. |
 | `implicit-coupling` | file-pair | left, right | Co-change, static edges and mapping; live Kotlin files in different packages without an observed direct edge; incomplete mapping limits the claim |
 | `cyclomatic-complexity` | file | file | Sum observed unsuppressed function MCC, complexity; observed count and population completeness retained |
 | `line-coverage`, `branch-coverage` | package, module | level name | Current membership and file coverage; sum covered/sum total, fraction; included/omitted/not-applicable files retained |
@@ -79,8 +83,9 @@ For scalar file outputs, the row universe is the union of current sources, admit
 report paths and paths observed in history. Missing observations get `value: null`
 and `status: unknown` with a reason. Historical-only paths carry `live_production`
 in frequency/churn rows and do not enter current package/module aggregates.
-Group members come from current source packages and declared module ownership;
-empty declared modules are retained. Full changesets remain in `changes/commit`
+Module aggregates include direct files and every descendant in the declared tree.
+A commit touching several descendants contributes one observation to the parent's
+activity. Empty declared modules are retained. Full changesets remain in `changes/commit`
 so filtering history cannot silently change coupling denominators.
 
 ### Outcomes, empty sets and references
@@ -106,10 +111,11 @@ Cite a metric using its path and full key, for example:
 
 `selections/rankings.jsonl` retains path, key, position and sorting condition for
 non-null numeric unsuppressed observations. Ties sort by object key.
-`selections/signals.jsonl` retains conditions and keyed references for cycles,
-complexity/shape thresholds, supported co-change, hotspots, coverage and CRAP.
-It records suitability and ordinal weights without copying metric values. Signals
-have collection-local IDs and feed deterministic [candidate groups and the investigation queue](candidate-groups.md).
+`selections/signals.jsonl` retains conditions and keyed references for direct
+cross-package dependencies, cycles, supported co-change and report diagnostics.
+Each signal has a collection-local ID, suitability and ordinal weights. The
+[candidate groups and investigation queue](candidate-groups.md) use dependency
+edges, cycles and co-change pairs only.
 Selections do not establish a diagnosis. The `rank` command validates authored
 recommendations after source analysis and resolves only the cited metric files.
 
@@ -130,9 +136,14 @@ contract and does not replace these keyed diagnostic records.
 `a → b` means a depends on b. Class edges are unique. Package/module edge weight
 counts unique class pairs crossing that boundary, not calls or runtime frequency.
 The class, package and declared-module graphs are different populations.
-In these catalog graphs, nodes are edge endpoints; isolated declarations and internal edges discarded by
-aggregation do not enter the corresponding denominator. Retain that scope when
-comparing measurements. JVM nested classes are preserved in this implementation;
+Class and package graph nodes are edge endpoints. Build a separate module graph
+at every declared depth. At depth 1 each node represents one top-level subtree.
+At depth 2 each branch expands to its children, and so on. Shallower leaves stay
+visible. A parent with directly owned code keeps a node for that code when its
+children expand. Each package has at most one representative at each depth.
+Aggregate each edge once and discard self-edges after projection. Include
+isolated declared nodes when calculating reachability and its denominator.
+JVM nested classes are preserved in this implementation;
 the pilot collapsed them, so those graph series are not directly comparable.
 The aggregate D/PC profile instead uses the complete Kotlin file inventory,
 including isolated files; never reuse the catalog denominator for that profile.
@@ -144,7 +155,7 @@ including isolated files; never reuse the catalog denominator for that profile.
 | Visibility in / out | Reachable consumers / suppliers, including the node itself, divided by N. |
 | Propagation cost | Reachable ordered pairs including the diagonal / N²; undefined for N=0. It measures neither regression probability nor the work or tokens needed for a change. |
 | Layers | Peel nodes without suppliers; if none, without consumers; otherwise the largest SCC. Layer count has no better/worse direction. |
-| Cohesion | Internal inter-package edge weight / (internal + incoming and outgoing boundary weight). Internal edges count once. Same-package class edges are absent. |
+| Cohesion | Internal inter-package edge weight / (internal + incoming and outgoing boundary weight). Both endpoints in the subtree count once as internal. Exactly one endpoint inside gives boundary weight. Same-package class edges are absent. |
 | External affinity | Package's incoming+outgoing weight to each other declared module / weight to all other declared modules. Own-module links are excluded. |
 | I / A / D | `I=Ce/(Ca+Ce)`, `A=explicit abstract or interface declarations / type declarations`, `D=abs(A+I-1)`. Ca/Ce count weighted class pairs; require `measurements.martin.minimum_types` and Ca+Ce>0. Type counts are a source heuristic, not Kotlin semantic analysis. |
 
@@ -179,7 +190,9 @@ aggregates are excluded from the measurement catalog.
 
 For coupling, filter changesets larger than
 `measurements.history.maximum_changeset_size` **before** computing both individual
-frequencies and shared support. Retain every observed pair in JSONL. Selection
+frequencies and shared support. Retain every observed pair in JSONL. Module pairs
+use the same depth projection as the dependency graph. Use these pairs to inspect
+how often changes cross a declared boundary. Automatic selection of file pairs
 requires the minimum average frequency, shared commits and degree from
 `signals.coupling`. Preserve rA, rB and shared;
 `ceil((rA+rB)/2)` is the export's average-revs, not shared support. A 50% pair
@@ -244,6 +257,7 @@ explicitly strict hotspot score and CRAP comparisons; coverage's maximum is stri
 | Signal | Filter | Weight key under `evidence.weights` |
 | --- | --- | --- |
 | Cycle | SCC members ≥ `cycle.minimum_members` | `cycle` |
+| Direct dependency | Observed directed edge between distinct packages | `boundary` |
 | Complexity | MCC ≥ `complexity.cyclomatic_minimum` or cognitive complexity ≥ `complexity.cognitive_minimum` | `complexity` |
 | Shape | Lines ≥ `shape.method_length_minimum`, functions ≥ `shape.function_count_minimum`, or parameters ≥ `shape.parameter_list_minimum` | `shape` |
 | Boundary | Martin D ≥ `boundary.distance_minimum` | `boundary` |

@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
 
 type measurementAnalysis struct {
@@ -72,7 +74,7 @@ func (analysis *measurementAnalysis) prepareOutcomes(inputs record) {
 	}
 }
 
-func prepareMeasurements(config record, sources map[string]record, mappings map[string]string, mappingGaps []record, raw map[string]string, artifacts, policy record, sourceError error, root string) (*measurementAnalysis, error) {
+func prepareMeasurements(config record, declaration *modules.Declaration, sources map[string]record, mappings map[string]string, mappingGaps []record, raw map[string]string, artifacts, policy record, sourceError error, root string) (*measurementAnalysis, error) {
 	analysis := &measurementAnalysis{rows: map[string][]record{}, outcomes: map[string]record{}, gaps: []record{}}
 	for _, gap := range mappingGaps {
 		analysis.gaps = append(analysis.gaps, mergeRecords(record{"artifact": "mapping"}, gap))
@@ -137,8 +139,24 @@ func prepareMeasurements(config record, sources map[string]record, mappings map[
 		mappingOutcomes = record{"status": "error", "reason": "JVM-to-source mapping could not be resolved"}
 	}
 	analysis.prepareOutcomes(mergeRecords(artifacts, record{"sources": sourceOutcomes, "mapping": mappingOutcomes}))
-	for file, source := range sources {
-		analysis.add("source-files/file", mergeRecords(record{"file": file}, pick(source, []string{"package", "language"})))
+	groups := map[string]map[string][]string{"package": {}, "module": {}}
+	declaredPaths := declaration.ModulePaths()
+	maxDepth := 0
+	for _, path := range declaredPaths {
+		maxDepth = max(maxDepth, len(path))
+		groups["module"][path[len(path)-1]] = []string{}
+	}
+	fileModules := map[string][]string{}
+	for _, file := range keys(sources) {
+		source := sources[file]
+		pkg := str(source["package"])
+		modulePath := declaration.PackagePath(pkg)
+		fileModules[file] = modulePath
+		groups["package"][pkg] = append(groups["package"][pkg], file)
+		for _, name := range modulePath {
+			groups["module"][name] = append(groups["module"][name], file)
+		}
+		analysis.add("source-files/file", record{"file": file, "package": pkg, "language": source["language"], "module_path": modulePath})
 		for _, metric := range []struct{ name, field string }{{"type-count", "types"}, {"abstract-type-count", "abstract"}} {
 			analysis.add(metric.name+"/file", mergeRecords(record{"file": file}, measurementNumber(source[metric.field], "Declaration extraction is unavailable for this language")))
 		}
@@ -178,38 +196,14 @@ func prepareMeasurements(config record, sources map[string]record, mappings map[
 			analysis.addGap("", "Report paths outside production source population", record{"files": keys(extra)})
 		}
 	}
-	modules := object(config["modules"])
-	owners, moduleError := sourceOwners(sources, modules, analysis.classEdges)
-	if moduleError != nil {
-		analysis.addGap("modules", moduleError.Error(), nil)
-	}
-	groups := map[string]map[string][]string{"package": {}, "module": {}}
-	for _, path := range keys(sources) {
-		packageName := str(sources[path]["package"])
-		groups["package"][packageName] = append(groups["package"][packageName], path)
-		if owner, mapped := owners[path]; mapped && moduleError == nil {
-			groups["module"][owner] = append(groups["module"][owner], path)
-		}
-	}
-	for module := range modules {
-		if _, found := groups["module"][module]; !found {
-			groups["module"][module] = []string{}
-		}
-	}
 	var graphNodes map[string]record
 	if analysis.classEdges != nil {
 		packageEdges := aggregate(analysis.classEdges, func(name string) (string, bool) { return packageOf(name), true })
-		graphNodes = emitGraph(analysis, "class", analysis.classEdges)
-		packageNodes := emitGraph(analysis, "package", packageEdges)
+		graphNodes = emitGraph(analysis, "class", analysis.classEdges, nil, 0)
+		packageNodes := emitGraph(analysis, "package", packageEdges, nil, 0)
 		emitMartin(analysis, sources, packageNodes, policy)
-		if moduleError == nil {
-			moduleEdges := aggregate(packageEdges, func(name string) (string, bool) {
-				owner, found, _ := moduleFor(name, modules)
-				return owner, found
-			})
-			emitGraph(analysis, "module", moduleEdges)
-			emitModuleViews(analysis, packageEdges, modules, policy)
-		}
+		emitModuleGraphs(analysis, packageEdges, declaration, groups["package"], maxDepth)
+		emitModuleViews(analysis, packageEdges, declaration, policy)
 	}
 	byFile := analysis.emitComplexity(findings)
 	paths := map[string]bool{}
@@ -249,42 +243,16 @@ func prepareMeasurements(config record, sources map[string]record, mappings map[
 		}
 	}
 	if history != nil {
-		analysis.emitHistory(history, sources, mappings, owners, mappingComplete, moduleError != nil)
+		analysis.emitHistory(history, sources, mappings, fileModules, mappingComplete)
+		analysis.emitModuleCoupling(fileModules, maxDepth, integer(object(measurementsPolicy["history"])["maximum_changeset_size"]))
 	}
 	for identifier := range catalog {
-		if moduleError != nil && (strings.HasSuffix(identifier, "/module") || identifier == "external-affinity/package") {
-			analysis.rows[identifier] = nil
-			analysis.outcomes[identifier] = record{"status": "error", "reason": moduleError.Error()}
-		}
 		if err := sortedMeasurementRows(identifier, analysis.rows[identifier]); err != nil {
 			return nil, err
 		}
 	}
-	analysis.selections = prepareSelections(analysis, config, artifacts, policy)
+	analysis.selections = prepareSelections(analysis, artifacts, policy)
 	return analysis, nil
-}
-
-func sourceOwners(sources map[string]record, modules record, edges edgeWeights) (map[string]string, error) {
-	owners := map[string]string{}
-	for _, path := range keys(sources) {
-		name, found, err := moduleFor(str(sources[path]["package"]), modules)
-		if err != nil {
-			return nil, err
-		}
-		if found {
-			owners[path] = name
-		}
-	}
-	nodes := map[string]bool{}
-	for pair := range edges {
-		nodes[pair.from], nodes[pair.to] = true, true
-	}
-	for _, name := range keys(nodes) {
-		if _, _, err := moduleFor(packageOf(name), modules); err != nil {
-			return owners, err
-		}
-	}
-	return owners, nil
 }
 
 func (analysis *measurementAnalysis) emitComplexity(findings []record) map[string][]record {
@@ -516,7 +484,7 @@ func measureHistory(commits []record, policy record) *historyMeasurements {
 		}
 		changes := object(commit["changes"])
 		paths := keys(changes)
-		for index, path := range paths {
+		for _, path := range paths {
 			change := object(changes[path])
 			churn := result.churn[path]
 			churn.frequency++
@@ -526,12 +494,9 @@ func measureHistory(commits []record, policy record) *historyMeasurements {
 				churn.binary++
 			}
 			result.churn[path] = churn
-			if len(paths) <= limit {
-				result.filtered[path]++
-				for _, other := range paths[index+1:] {
-					result.shared[edge{path, other}]++
-				}
-			}
+		}
+		if len(paths) <= limit {
+			countCoChanges(paths, result.filtered, result.shared)
 		}
 	}
 	return result
@@ -542,10 +507,10 @@ func groupActivity(commits []record, groups map[string][]string, policy record) 
 	if len(commits) == 0 {
 		return result
 	}
-	owners := map[string]string{}
+	memberships := map[string][]string{}
 	for name, paths := range groups {
 		for _, path := range paths {
-			owners[path] = name
+			memberships[path] = append(memberships[path], name)
 		}
 	}
 	latest := ""
@@ -558,20 +523,63 @@ func groupActivity(commits []record, groups map[string][]string, policy record) 
 		seen := map[string]bool{}
 		withDate, _ := isotime(str(commit["date"]))
 		for path := range object(commit["changes"]) {
-			if owner, ok := owners[path]; ok && !seen[owner] {
-				count := result[owner]
-				count[0]++
-				if !withDate.Before(cutoff) {
-					count[1]++
-				}
-				result[owner], seen[owner] = count, true
+			for _, name := range memberships[path] {
+				seen[name] = true
 			}
+		}
+		for name := range seen {
+			count := result[name]
+			count[0]++
+			if !withDate.Before(cutoff) {
+				count[1]++
+			}
+			result[name] = count
 		}
 	}
 	return result
 }
 
-func (analysis *measurementAnalysis) emitHistory(history *historyMeasurements, sources map[string]record, mappings, owners map[string]string, mappingComplete, moduleError bool) {
+// Members are distinct and sorted so an unordered pair has one key.
+func countCoChanges(members []string, frequencies map[string]int, shared edgeWeights) {
+	for index, left := range members {
+		frequencies[left]++
+		for _, right := range members[index+1:] {
+			shared[edge{left, right}]++
+		}
+	}
+}
+
+func couplingRow(pair edge, support int, frequencies map[string]int) record {
+	left, right := frequencies[pair.from], frequencies[pair.to]
+	return record{"left": pair.from, "right": pair.to, "left_frequency": left, "right_frequency": right,
+		"shared": support, "average_frequency": float64(left+right) / 2, "value": 200 * support / (left + right), "status": "measured"}
+}
+
+func (analysis *measurementAnalysis) emitModuleCoupling(fileModules map[string][]string, maxDepth, limit int) {
+	for depth := 1; depth <= maxDepth; depth++ {
+		frequencies, shared := map[string]int{}, edgeWeights{}
+		for _, commit := range analysis.commits {
+			changes := object(commit["changes"])
+			if len(changes) > limit {
+				continue
+			}
+			touched := map[string]bool{}
+			for file := range changes {
+				if name := moduleAtDepth(fileModules[file], depth); name != "" {
+					touched[name] = true
+				}
+			}
+			countCoChanges(keys(touched), frequencies, shared)
+		}
+		for pair, support := range shared {
+			row := couplingRow(pair, support, frequencies)
+			row["depth"] = depth
+			analysis.add("coupling/module-pair", row)
+		}
+	}
+}
+
+func (analysis *measurementAnalysis) emitHistory(history *historyMeasurements, sources map[string]record, mappings map[string]string, fileModules map[string][]string, mappingComplete bool) {
 	for _, commit := range analysis.commits {
 		changes, rows := object(commit["changes"]), []record{}
 		for _, file := range keys(changes) {
@@ -588,18 +596,15 @@ func (analysis *measurementAnalysis) emitHistory(history *historyMeasurements, s
 	}
 	for pair, support := range history.shared {
 		left, right := pair.from, pair.to
-		leftFrequency, rightFrequency := history.filtered[left], history.filtered[right]
 		live := sources[left] != nil && sources[right] != nil
 		crossPackage := live && sources[left]["package"] != sources[right]["package"]
 		var crossModule any
-		if leftOwner, known := owners[left]; known && !moduleError {
-			if rightOwner, known := owners[right]; known {
-				crossModule = leftOwner != rightOwner
-			}
+		leftPath, rightPath := fileModules[left], fileModules[right]
+		if len(leftPath) > 0 && len(rightPath) > 0 {
+			crossModule = leftPath[len(leftPath)-1] != rightPath[len(rightPath)-1]
 		}
-		row := record{"left": left, "right": right, "left_frequency": leftFrequency, "right_frequency": rightFrequency,
-			"shared": support, "average_frequency": float64(leftFrequency+rightFrequency) / 2, "value": 200 * support / (leftFrequency + rightFrequency),
-			"status": "measured", "live_production": live, "cross_package": crossPackage, "cross_module": crossModule}
+		row := couplingRow(pair, support, history.filtered)
+		row["live_production"], row["cross_package"], row["cross_module"] = live, crossPackage, crossModule
 		analysis.add("coupling/file-pair", row)
 		if crossPackage && strings.HasSuffix(left, ".kt") && strings.HasSuffix(right, ".kt") && analysis.classEdges != nil && !fileEdges[pair] && !fileEdges[edge{right, left}] {
 			implicit := mergeRecords(row, record{"mapping_complete": mappingComplete && len(mappings) > 0})

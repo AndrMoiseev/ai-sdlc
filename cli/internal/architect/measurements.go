@@ -36,10 +36,14 @@ func measurementCatalog() map[string]measurement {
 	}
 	define("source-files type-count abstract-type-count", "file", "", "sources")
 	define("class-files", "class", "", "mapping")
-	define("dependencies cyclic-edges", "class package module", "from to", "dependencies")
-	define("node-count edge-count propagation-cost", "class package module", "graph", "dependencies")
-	define("fan-in fan-out incoming-weight outgoing-weight reachable-in reachable-out visibility-in visibility-out", "class package module", "node", "dependencies")
-	define("cyclic-components dependency-layers", "class package module", "members", "dependencies")
+	graph := func(names, key string) {
+		define(names, "class package", key, "dependencies")
+		define(names, "module", "depth "+key, "dependencies")
+	}
+	graph("dependencies cyclic-edges", "from to")
+	graph("node-count edge-count propagation-cost", "graph")
+	graph("fan-in fan-out incoming-weight outgoing-weight reachable-in reachable-out visibility-in visibility-out", "node")
+	graph("cyclic-components dependency-layers", "members")
 	define("cohesion", "module", "", "dependencies")
 	define("external-affinity", "package", "", "dependencies")
 	define("ca ce instability abstractness distance", "package", "", "sources dependencies")
@@ -48,6 +52,7 @@ func measurementCatalog() map[string]measurement {
 	define("change-frequency added-lines deleted-lines churn", "package module", "", "history sources")
 	define("activity recent-activity", "package module", "", "sources history")
 	define("coupling", "file-pair", "left right", "history")
+	define("coupling", "module-pair", "depth left right", "history sources")
 	define("implicit-coupling", "file-pair", "left right", "history dependencies sources")
 	define("code-lines total-lines", "file", "", "sizes")
 	define("cyclomatic-complexity cognitive-complexity method-length", "function", "file region declaration", "complexity")

@@ -77,7 +77,8 @@ flowchart LR
 [Контракт запуска](../skills/sdd-architect/references/agent-session.md).
 
 `sdd-shared` обслуживает настройку, аудит и SDD-процессы общими контрактами.
-Все SDD-скиллы используют его [базовые проверки среды](../skills/sdd-shared/references/runtime-setup.md#базовые-проверки).
+Скиллы SDD-процесса используют его [базовые проверки среды](../skills/sdd-shared/references/runtime-setup.md#базовые-проверки).
+`sdd-skill-conductor` отдельно [проверяет uv через mise](../skills/sdd-skill-conductor/references/runtime-setup.md#check-uv).
 `sdd-setup` готовит проект к их использованию и единолично меняет проектные
 настройки. Он проверяет mise, настраивает роли, модели и effort, а для Kotlin/JVM
 на Gradle регистрирует проверенную команду сбора первичных данных.
@@ -137,7 +138,8 @@ flowchart LR
   и упорядочить рекомендации по эффекту.
 - **Вход и результат:** проект, область аудита и его политика; результат — отчёт
   аудита, карточки рекомендаций, очередь дальнейшего исследования и обновлённый
-  план техдолга. Полный успешный аудит также публикует показатели проекта и модулей.
+  план техдолга. Сборщик читает дерево из корневого `modules.yaml`. Полный успешный
+  аудит публикует показатели проекта и каждого объявленного поддерева.
   Материалы хранятся в `memory/tech-debt/` целевого проекта.
 - **Когда использовать:** по явному вызову для полного аудита; по отдельному
   указанию — для анализа представленных отчётов, сравнения предложений, ревью diff
@@ -373,7 +375,7 @@ flowchart LR
   `sdd-architect`, `sdd-spec`, `sdd-apply`, `sdd-code-design`,
   `ubiquitous-language`, `fpf-problem-solving` и `common-dependencies`.
 - [aisdlc-skills](../packages/aisdlc-skills/apm.yml): `sdd-skill-conductor`,
-  `sdd-shared` для общих проверок среды, `sdd-setup` для настройки и `common-dependencies`.
+  `sdd-shared`, `sdd-setup` и `common-dependencies`.
 - [common-dependencies](../packages/common-dependencies/apm.yml): `humanizer-ru`
   и `archify`.
 - [aisdlc-experimental](../packages/aisdlc-experimental/apm.yml): зависимостей нет.

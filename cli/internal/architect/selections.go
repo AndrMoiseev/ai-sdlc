@@ -6,9 +6,13 @@ import (
 	"strings"
 )
 
-var evidenceFamilies = map[string]string{
-	"cycle": "dependency_structure", "boundary": "dependency_structure", "coupling": "change_patterns", "hotspot": "change_patterns",
-	"complexity": "code_risk", "coverage": "code_risk", "crap": "code_risk", "shape": "code_risk",
+var investigationFamilies = map[string]string{
+	measurementPath("dependencies/package"):        "dependency_structure",
+	measurementPath("cyclic-components/class"):     "dependency_structure",
+	measurementPath("cyclic-components/package"):   "dependency_structure",
+	measurementPath("cyclic-components/module"):    "dependency_structure",
+	measurementPath("coupling/file-pair"):          "change_patterns",
+	measurementPath("implicit-coupling/file-pair"): "change_patterns",
 }
 
 type measuredRow struct {
@@ -16,7 +20,7 @@ type measuredRow struct {
 	row        record
 }
 
-func prepareSelections(analysis *measurementAnalysis, config, artifacts, policy record) map[string][]record {
+func prepareSelections(analysis *measurementAnalysis, artifacts, policy record) map[string][]record {
 	rankings, signals := []record{}, []record{}
 	filters, evidencePolicy := object(policy["signals"]), object(policy["evidence"])
 	filter := func(section, key string) any { return object(filters[section])[key] }
@@ -67,6 +71,11 @@ func prepareSelections(analysis *measurementAnalysis, config, artifacts, policy 
 		sort.SliceStable(ordered, func(i, j int) bool { return numeric(ordered[i]["value"]) > numeric(ordered[j]["value"]) })
 		for index, row := range ordered {
 			rankings = append(rankings, mergeRecords(reference(identifier, row), record{"condition": "value descending; ties by record key", "position": index + 1}))
+		}
+		if identifier == "dependencies/package" {
+			for _, row := range measured {
+				signal("boundary", "direct cross-package dependency", measuredRow{identifier, row})
+			}
 		}
 		if strings.HasPrefix(identifier, "cyclic-components/") {
 			minimum := integer(filter("cycle", "minimum_members"))
@@ -129,7 +138,7 @@ func prepareSelections(analysis *measurementAnalysis, config, artifacts, policy 
 			}
 		}
 	}
-	return prepareCandidateGroups(analysis, config, policy, signals, rankings)
+	return prepareCandidateGroups(analysis, policy, signals, rankings)
 }
 
 type candidateGroup struct {
@@ -143,7 +152,7 @@ type candidateGroup struct {
 	result   record
 }
 
-func prepareCandidateGroups(analysis *measurementAnalysis, config, policy record, rawSignals, rankings []record) map[string][]record {
+func prepareCandidateGroups(analysis *measurementAnalysis, policy record, rawSignals, rankings []record) map[string][]record {
 	unique := map[string]record{}
 	for _, signal := range rawSignals {
 		refs := signal["references"].([]record)
@@ -160,51 +169,54 @@ func prepareCandidateGroups(analysis *measurementAnalysis, config, policy record
 	}
 	measurements := map[[2]string]measuredRow{}
 	for identifier, spec := range catalog {
-		if analysis.outcomes[identifier]["status"] == "complete" {
+		if investigationFamilies[spec.path] != "" && analysis.outcomes[identifier]["status"] == "complete" {
 			for _, row := range analysis.rows[identifier] {
 				measurements[[2]string{spec.path, keyText(pick(row, spec.key))}] = measuredRow{identifier, row}
 			}
 		}
 	}
-	sources, classes, packages, modules := map[string]bool{}, map[string]string{}, map[string][]string{}, map[string][]string{}
-	moduleError := false
+	sources, classes, packages := map[string]bool{}, map[string]string{}, map[string][]string{}
+	filesByDepth := map[int]map[string][]string{}
+	for _, cycle := range analysis.rows["cyclic-components/module"] {
+		filesByDepth[integer(cycle["depth"])] = map[string][]string{}
+	}
 	for _, row := range analysis.rows["source-files/file"] {
 		file, packageName := str(row["file"]), str(row["package"])
 		sources[file] = true
 		packages[packageName] = append(packages[packageName], file)
-		owner, known, err := moduleFor(packageName, object(config["modules"]))
-		if err != nil {
-			moduleError = true
-		} else if known {
-			modules[owner] = append(modules[owner], file)
+		for depth, files := range filesByDepth {
+			if name := moduleAtDepth(stringsOf(row["module_path"]), depth); name != "" {
+				files[name] = append(files[name], file)
+			}
 		}
-	}
-	if moduleError {
-		clear(modules)
 	}
 	for _, row := range analysis.rows["class-files/class"] {
 		classes[str(row["class"])] = str(row["file"])
 	}
 	provisional, scopes := map[string]*candidateGroup{}, map[string]record{}
+	familyBySignal := map[string]string{}
 	for _, signal := range signals {
 		identity := str(signal["signal"])
 		refs := signal["references"].([]record)
+		if len(refs) != 1 {
+			continue
+		}
+		ref := refs[0]
+		path := str(ref["path"])
+		observation, eligible := measurements[[2]string{path, keyText(ref["key"])}]
+		if !eligible {
+			continue
+		}
+		familyBySignal[identity] = investigationFamilies[path]
 		files, unresolved := map[string]bool{}, map[string]record{}
-		for _, ref := range refs {
-			observation := measurements[[2]string{str(ref["path"]), keyText(ref["key"])}]
-			level := strings.SplitN(observation.identifier, "/", 2)[1]
-			row := observation.row
-			if file, found := row["file"]; found {
-				files[str(file)] = true
-				continue
-			}
-			if level == "file-pair" {
-				files[str(row["left"])], files[str(row["right"])] = true, true
-				continue
-			}
+		level := strings.SplitN(observation.identifier, "/", 2)[1]
+		row := observation.row
+		if level == "file-pair" {
+			files[str(row["left"])], files[str(row["right"])] = true, true
+		} else {
 			members := row["members"]
-			if members == nil {
-				members = []any{pickDefault(row, "node", row[level])}
+			if observation.identifier == "dependencies/package" {
+				members = []any{row["from"], row["to"]}
 			}
 			for _, member := range stringsOf(members) {
 				var known []string
@@ -216,7 +228,7 @@ func prepareCandidateGroups(analysis *measurementAnalysis, config, policy record
 				case "package":
 					known = packages[member]
 				default:
-					known = modules[member]
+					known = filesByDepth[integer(row["depth"])][member]
 				}
 				if len(known) == 0 {
 					missing := record{"level": level, "object": member}
@@ -292,7 +304,7 @@ func prepareCandidateGroups(analysis *measurementAnalysis, config, policy record
 	}
 	investigation := object(policy["investigation"])
 	for _, group := range groups {
-		group.evaluate(bySignal, sources, object(investigation["family_points"]))
+		group.evaluate(bySignal, familyBySignal, sources, object(investigation["family_points"]))
 	}
 	queue := investigationQueue(groups, integer(investigation["candidate_group_limit"]))
 	candidates := []record{}
@@ -310,12 +322,12 @@ func signalReferences(identities []string) []record {
 	return refs
 }
 
-func (group *candidateGroup) evaluate(signals map[string]record, sources map[string]bool, points record) {
+func (group *candidateGroup) evaluate(signals map[string]record, familyBySignal map[string]string, sources map[string]bool, points record) {
 	attached := keys(group.attached)
 	limited := []string{}
 	for _, identity := range attached {
 		signal := signals[identity]
-		name := evidenceFamilies[str(signal["family"])]
+		name := familyBySignal[identity]
 		family := object(group.families[name])
 		if family == nil {
 			family = record{"points": 0, "signals": []record{}}

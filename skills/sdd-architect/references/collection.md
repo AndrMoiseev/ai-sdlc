@@ -23,9 +23,14 @@ ArchUnit checks and vocabulary. Choose production Kotlin/Java source roots,
 compiled directories, variants, test tasks and exclusions from that evidence.
 Android and Multiplatform require an explicit JVM variant/source-set choice.
 Keep test/generated code separate from the measured graph; inspect generated
-wiring when it explains behavior. Assign every measured Kotlin package to a declared
-architectural module before a full audit; ambiguous or missing ownership blocks it.
-Gradle layout establishes build scope, not architectural responsibility.
+wiring when it explains behavior. Every collection route reads `modules.yaml` from the
+project root before running a command or importing reports. If it is missing, ask
+the user to create it. If invalid, report the declaration error and its location.
+After correction, retry with the same unstarted audit configuration.
+
+The most specific declared package owns each file. Each enclosing module includes
+the whole subtree, including composition roots. Startup and uncovered packages
+contribute to project totals and remain identifiable in the source inventory.
 
 ## Prepare audit configuration
 
@@ -40,7 +45,7 @@ If setup lacks an option, report that limitation without adding an audit workaro
    In a new audit, treat prior configurations as research leads and check every
    reused choice against current project evidence and the current request.
    Distinguish user constraints from an earlier researcher's choices.
-2. Establish source roots, compiled directories, package prefixes, module ownership,
+2. Establish source roots, compiled directories, package prefixes,
    exclusions, build scope and test tasks. The full-audit history window comes
    from the resolved quality-indicator policy. Focused analysis may retain its own window.
 3. Express every configuration path relative to the project root using `/`;
@@ -70,7 +75,6 @@ is their ordinary repository history, not an input to this process.
 | `source_roots`, `exclude_paths` | Project-relative production population; exclusions are case-sensitive glob patterns |
 | `test_roots`, `statistics_exclude_paths` | Test classification and additional exclusions for repository-wide scc statistics |
 | `package_prefixes`, `exclude_classes` | Internal graph namespace and class exclusions; nested JVM names stay distinct |
-| `modules` | Architectural module names mapped to package prefixes; complete ownership is mandatory in full audits |
 | `scope` | Gradle projects, source sets, variant and test tasks |
 | `class_directories` | Compiled directories for jdeps and JVM SourceFile mapping |
 | `class_files` | Optional explicit JVM-class to repository-relative source mapping |
@@ -81,8 +85,8 @@ Resolve configuration paths relative to the working directory of the CLI (the pr
 must already be project-relative or refer to that root in the current checkout.
 Qualify exports from another machine before import; do not save their old absolute
 root in configuration. Source paths in JSONL use repository-relative `/` paths.
-Module prefixes match package segments; the longest prefix wins. Equal longest
-prefixes assigned to different modules block a full audit.
+The collection saves the validated declaration in `raw/modules.yaml` alongside
+the reports. Its audit-relative path is in `collection.json.parameters.module_declaration`.
 
 ## Project collection command
 

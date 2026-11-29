@@ -1,6 +1,6 @@
 # Область измерений — `collection-input.json`
 
-Корни исходников и классов, правила исключения, пакеты, соответствие модулей пакетам и область Gradle. Для ограниченного импорта также задают `artifacts`. [Пример конфигурации одного аудита](../../../skills/sdd-architect/assets/collection.example.json) · [Поля конфигурации](../../../skills/sdd-architect/references/collection.md)
+Здесь задают корни исходников и классов, правила исключения, пакеты и область Gradle. Для ограниченного импорта также указывают `artifacts`. Иерархию модулей сборщик читает из `modules.yaml` в корне проекта. [Декларация модулей](../modules/declaration.md) · [Пример конфигурации аудита](../../../skills/sdd-architect/assets/collection.example.json) · [Поля конфигурации](../../../skills/sdd-architect/references/collection.md)
 
 Укажите пути от корня проекта через `/`. Файл относится к одному аудиту и задаёт вход для `collect`.
 

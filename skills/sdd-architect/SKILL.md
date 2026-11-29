@@ -18,8 +18,9 @@ sum of **modularity, regression risk reduction and change cost reduction**, usin
 the [effect and scoring contract](references/decision-output.md#judge-effects-and-readiness).
 Preserve uncertainty and distinguish priority points from measured quality.
 
-An architectural module is a declared group of packages with a responsibility,
-public contract and dependency rules. Gradle projects describe collection scope.
+Use the project's root `modules.yaml` for architectural modules, their responsibilities,
+contracts and dependency rules. Collection requires this file and measures every
+declared subtree. If it is missing, ask the user to create it. Gradle projects describe build scope.
 Describe proposed boundaries through responsibilities and dependency directions.
 Detailed package contracts and ArchUnit checks belong to subsequent `sdd-spec`
 work; creating or splitting Gradle projects is outside this method.
@@ -159,8 +160,8 @@ a finished design or implementation plan and never follows from a metric thresho
 
 - End this task with directions and evidence. Start detailed design or implementation only under a separate instruction.
 - Preserve required product behavior. Add compatibility work only when explicitly required.
-- Treat SCC, PC and visibility as related observations of one graph; treat MCC,
-  coverage and file CRAP as related inputs. Cap related investigation signals by
+- Select investigation candidates from static dependencies and co-change. Use local
+  complexity, coverage and CRAP to describe inspected code in the final report. Cap related investigation signals by
   evidence family; sum only distinct recommendation effects under the scoring contract.
 - Keep zero, unknown and not-applicable distinct. Keep source locations and declarations;
   resolve overload signatures from code before publishing a card.
