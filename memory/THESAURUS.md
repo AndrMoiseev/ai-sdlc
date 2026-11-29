@@ -137,6 +137,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Требование** `Requirement` kind:entity
 - **Требование к проекту** `ProjectRequirement` kind:policy
 - **Утверждение комплекта** `DocumentApproval` kind:value
+- **Флейвор модуля** `ModuleFlavor` kind:value
 - **Эвристика** `Heuristic` kind:concept
 
 - **Сбор измерений** `Collection` kind:process
@@ -1072,6 +1073,12 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: Решение пользователя `kind: document_approval`, утверждающее текущий комплект SDD-документов вместе с планом после разрешения открытых вопросов.
 - **NOT**: Разрешение на выполнение: оно должно иметь собственное поручение, даже если оба решения сообщены вместе.
 - **Source**: [document_approval и готовность](../skills/sdd-shared/references/document-format-review.md), [проверка входа в sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/inputs.py).
+
+### Флейвор модуля
+
+- **Definition**: Необязательная семантическая пометка, которая указывает, ради какой ответственности выделен архитектурный модуль.
+- **Usage**: Поле `flavor` в собственной декларации модуля. Флейвор помогает выбирать вопросы для архитектурного ревью.
+- **Source**: [значения и примеры в ADR-0003](../docs/decisions/adr/0003-declarative-module-boundaries.md#флейвор-модуля).
 
 ### Эвристика
 

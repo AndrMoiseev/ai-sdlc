@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -34,6 +35,11 @@ type diagnostic struct {
 type nameRef struct {
 	name string
 	at   location
+}
+
+var moduleFlavors = []string{
+	"domainComponent", "technicalComponent", "domainModel", "applicationLogic", "businessProcess",
+	"client", "adapter", "persistence", "port", "presentation",
 }
 
 type module struct {
@@ -226,6 +232,10 @@ func (r *reader) readModule(d *declaration, m *module, n *yaml.Node) {
 			}
 		case f.key == "purpose" && !isRoot:
 			r.stringValue(f.node, f.at.Pointer, false)
+		case f.key == "flavor" && !isRoot:
+			if flavor, ok := r.stringValue(f.node, f.at.Pointer, false); ok && !slices.Contains(moduleFlavors, flavor) {
+				r.issue("INVALID_FLAVOR", fmt.Sprintf("Неизвестный флейвор %q. Допустимые значения — %s.", flavor, strings.Join(moduleFlavors, ", ")), yamlLocation(f.node, f.at.Pointer))
+			}
 		case f.key == "kind" && m.parent == d.root:
 			if kind, ok := r.stringValue(f.node, f.at.Pointer, false); ok {
 				if kind != "regular" && kind != "shared" {
