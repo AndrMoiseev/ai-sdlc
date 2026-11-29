@@ -13,6 +13,7 @@ modules:
   identifiers: {kind: shared, exports: [api]}
   common:
     kind: shared
+    flavor: technicalComponent
     exports: [api]
     allowedDependencies: [identifiers]
     compositionRoot: wiring
@@ -20,6 +21,7 @@ modules:
       codec: {exports: [api], inheritParentDependencies: true}
   catalog: {exports: [api]}
   sales:
+    flavor: domainComponent
     exports: [api]
     allowedDependencies: [catalog]
     compositionRoot: wiring
@@ -31,7 +33,7 @@ modules:
         modules:
           internal.a: {allowedDependencies: [internal.b]}
           internal.b: {inheritParentDependencies: true}
-      pricing: {}
+      pricing: {flavor: domainModel}
   empty: {exports: []}
 `
 
@@ -75,6 +77,18 @@ func TestModuleAccess(t *testing.T) {
 	}
 }
 
+func TestModuleFlavorValues(t *testing.T) {
+	for _, flavor := range []string{
+		"domainComponent", "technicalComponent", "domainModel", "applicationLogic", "businessProcess",
+		"client", "adapter", "persistence", "port", "presentation",
+	} {
+		input := "basePackage: shop\nmodules: {sales: {flavor: " + flavor + "}}"
+		if _, issues := parseDeclaration([]byte(input)); len(issues) != 0 {
+			t.Errorf("flavor %q: %+v", flavor, issues)
+		}
+	}
+}
+
 func TestInvalidDeclarations(t *testing.T) {
 	for _, tc := range []struct{ yaml, rule, pointer string }{
 		{"{}", "MISSING_BASE_PACKAGE", ""},
@@ -82,6 +96,10 @@ func TestInvalidDeclarations(t *testing.T) {
 		{"basePackage: !!str {}", "EXPECTED_STRING", "/basePackage"},
 		{"modules: []", "EXPECTED_MAPPING", "/modules"},
 		{"kind: shared", "INVALID_FIELD", "/kind"},
+		{"flavor: client", "INVALID_FIELD", "/flavor"},
+		{"modules: {a: {flavor: projection}}", "INVALID_FLAVOR", "/modules/a/flavor"},
+		{"modules: {a: {flavor: DomainModel}}", "INVALID_FLAVOR", "/modules/a/flavor"},
+		{"modules: {a: {flavor: [client, adapter]}}", "EXPECTED_STRING", "/modules/a/flavor"},
 		{"modules: {a: {kind: other}}", "INVALID_KIND", "/modules/a/kind"},
 		{"modules: {a: {inheritParentDependencies: false}}", "INVALID_FIELD", "/modules/a/inheritParentDependencies"},
 		{"modules: {a: {modules: {b: {kind: shared}}}}", "INVALID_FIELD", "/modules/a/modules/b/kind"},
