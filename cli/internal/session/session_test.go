@@ -50,7 +50,10 @@ func put(t *testing.T, path string, value any) {
 // and publishing without overwriting an existing file are the behavior under test.
 // All Herdr traffic is simulated; no model or terminal process is launched.
 func TestExplorerSession(t *testing.T) {
-	base := t.TempDir()
+	base, err := canonical(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	root := filepath.Join(base, "repo")
 	dir := filepath.Join(base, "run")
 	put(t, filepath.Join(root, ".sdd", "settings.json"), map[string]any{"schema_version": 1, "agent_session": map[string]string{"adapter": "herdr", "sandbox": "workspace-write"}})

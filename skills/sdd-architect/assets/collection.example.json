@@ -5,6 +5,6 @@
   "exclude_paths": ["**/generated/**"],
   "package_prefixes": ["example"],
   "exclude_classes": ["example.generated.*"],
-  "class_directories": ["app/build/classes/kotlin/main", "app/build/classes/java/main"],
+  "class_directories": ["app/build/classes/kotlin/main"],
   "scope": {"gradle_projects": [":app"], "source_sets": ["main"], "variant": "JVM", "test_tasks": [":app:test"]}
 }

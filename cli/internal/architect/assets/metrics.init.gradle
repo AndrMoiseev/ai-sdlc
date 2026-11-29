@@ -1,0 +1,107 @@
+import groovy.json.JsonSlurper
+import org.gradle.api.tasks.testing.Test
+import org.gradle.testing.jacoco.tasks.JacocoReport
+
+gradle.projectsEvaluated { build ->
+    def root = build.rootProject
+    if (root.projectDir.canonicalFile != new File(System.getenv('SDD_METRICS_ROOT')).canonicalFile) return
+
+    def work = new File(System.getenv('SDD_METRICS_DIR'))
+    def json = new JsonSlurper()
+    def config = json.parse(new File(work, 'scope.json'))
+    def scope = config.scope
+    def projects = scope.gradle_projects.collect { root.project(it) }
+    def tests = scope.test_tasks.collect { path ->
+        def split = path.lastIndexOf(':')
+        def owner = root.project(path.substring(0, split) ?: ':')
+        owner.pluginManager.apply('jacoco')
+        def test = owner.tasks.named(path.substring(split + 1), Test).get()
+        test.ignoreFailures = false
+        test.jacoco.enabled = true
+        // A skipped task or stale data from an earlier invocation cannot certify coverage.
+        test.jacoco.destinationFile = new File(work, "test-${scope.test_tasks.indexOf(path)}.exec")
+        test.outputs.upToDateWhen { false }
+        test.outputs.doNotCacheIf('fresh audit coverage') { true }
+        test
+    }
+    def classes = projects.collectMany { project ->
+        (scope.source_sets ?: ['main']).collect { name ->
+            project.tasks.named(project.sourceSets.getByName(name).classesTaskName)
+        }
+    }
+    def classDirs = config.class_directories.collect { root.file(it) }
+    def coverage = tests.first().project.tasks.register('sddMetricsCoverage', JacocoReport) { report ->
+        report.dependsOn(tests, classes)
+        report.executionData.from(tests.collect { it.jacoco.destinationFile })
+        report.classDirectories.from(classDirs)
+        report.sourceDirectories.from(config.source_roots.collect { root.file(it) })
+        report.reports.xml.required.set(true)
+        report.reports.xml.outputLocation.set(new File(work, 'coverage.xml'))
+        report.reports.html.required.set(false)
+        report.reports.csv.required.set(false)
+    }
+    def dependencies = root.tasks.register('sddMetricsDependencies', JavaExec) { task ->
+        task.dependsOn(classes)
+        task.classpath(root.files(System.getenv('SDD_METRICS_COLLECTOR')))
+        task.mainClass.set('dev.aisdlc.modules.CollectDependencies')
+        task.args([new File(work, 'dependencies.csv').absolutePath] + classDirs*.absolutePath)
+    }
+    // Use the analysis runtime and rules resolved by the selected project's Gradle build.
+    def hosts = (projects + [root]).unique().findAll { it.configurations.findByName('detekt') != null }
+    def host = scope.detekt_project ? root.project(scope.detekt_project) : hosts.find()
+    if (!host) throw new GradleException('Configure Detekt in the project before collecting metrics')
+    if (!scope.detekt_project && hosts.size() > 1) {
+        throw new GradleException('Select scope.detekt_project to supply the shared Detekt runtime and rules')
+    }
+    def detekt = root.tasks.register('sddMetricsDetekt', Exec) { task ->
+        task.workingDir(root.projectDir)
+        task.ignoreExitValue = true
+        task.doFirst {
+            def runtime = host.configurations.getByName('detekt')
+            def cli = runtime.resolvedConfiguration.resolvedArtifacts.find {
+                it.name == 'detekt-cli' && it.moduleVersion.id.group in ['dev.detekt', 'io.gitlab.arturbosch.detekt']
+            }
+            if (!cli) throw new GradleException("No Detekt CLI in ${host.path} detekt configuration")
+            def version = cli.moduleVersion.id.version
+            def major = version.tokenize('.')[0]
+            def adapter = json.parse(new File(work, 'detekt-plugins.json')).adapters[major]
+            if (!adapter) throw new GradleException("Unsupported Detekt version: $version")
+            def separator = major == '1' ? ',' : File.pathSeparator
+            def manifest = new File(work, 'sources.txt')
+            def paths = manifest.readLines('UTF-8').collect { root.file(it).absolutePath }
+            def plugins = (host.configurations.findByName('detektPlugins')?.files ?: []) + [new File(work, adapter.jar)]
+            def args = [
+                "-Dsdd.architect.repository=${root.projectDir}", "-Dsdd.architect.sourceManifest=$manifest",
+                "-Dsdd.architect.detekt.version=$version", '-cp', runtime.asPath, adapter.main_class,
+                '--input', paths.join(separator), '--plugins', plugins*.absolutePath.join(separator),
+                '--base-path', root.projectDir.absolutePath,
+                '--report', "sarif:${new File(work, 'complexity.sarif')}",
+                '--report', "sdd-architect-measurements:${new File(work, 'kotlin.json')}"
+            ]
+            def extension = host.extensions.findByName('detekt')
+            def configs = extension?.config?.files
+            if (configs) args += ['--config', configs*.absolutePath.join(separator)]
+            def defaults = extension?.buildUponDefaultConfig
+            if (defaults instanceof Provider ? defaults.getOrElse(false) : defaults) args += '--build-upon-default-config'
+            // Java's argument file keeps large classpaths and source inventories off the OS command line.
+            def argFile = new File(work, 'detekt.args')
+            argFile.setText(args.collect { '"' + it.toString().replace('\\', '\\\\').replace('"', '\\"') + '"' }.join('\n'), 'UTF-8')
+            def java = new File(System.getenv('JAVA_HOME'), File.separator == '\\' ? 'bin/java.exe' : 'bin/java')
+            task.commandLine(java, '@' + argFile.absolutePath)
+        }
+        task.doLast {
+            def code = task.executionResult.get().exitValue
+            if (!(code in [0, 2])) throw new GradleException("Detekt failed with exit code $code")
+        }
+    }
+    root.tasks.register('sddCollectMetrics') {
+        dependsOn(coverage, dependencies, detekt)
+        doLast {
+            tests.each { test ->
+                if (!test.state.didWork || !test.jacoco.destinationFile.isFile()) {
+                    throw new GradleException("Missing fresh test coverage from ${test.path}")
+                }
+            }
+        }
+    }
+}

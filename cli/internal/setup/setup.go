@@ -25,7 +25,7 @@ positional arguments:
                         project audit
     typespec            Inspect local TypeSpec after mise tool setup
     detekt              Compare recommended settings for one detekt task
-    collection          Verify and save the project audit command
+    collection          Validate and save the project audit scope without collecting reports
     session             Inspect or configure independent audit explorer sessions
 
 options:

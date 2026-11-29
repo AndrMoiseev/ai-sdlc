@@ -76,7 +76,7 @@ is their ordinary repository history, not an input to this process.
 | `test_roots`, `statistics_exclude_paths` | Test classification and additional exclusions for repository-wide scc statistics |
 | `package_prefixes`, `exclude_classes` | Internal graph namespace and class exclusions; nested JVM names stay distinct |
 | `scope` | Gradle projects, source sets, variant and test tasks |
-| `class_directories` | Compiled directories for jdeps and JVM SourceFile mapping |
+| `class_directories` | Production JVM class directories for ArchUnit, JaCoCo and SourceFile mapping |
 | `class_files` | Optional explicit JVM-class to repository-relative source mapping |
 | `artifacts` | Supplied report descriptors for focused import only. Omit for fresh collection. |
 
@@ -88,22 +88,14 @@ root in configuration. Source paths in JSONL use repository-relative `/` paths.
 The collection saves the validated declaration in `raw/modules.yaml` alongside
 the reports. Its audit-relative path is in `collection.json.parameters.module_declaration`.
 
-## Project collection command
+## Project collection scope
 
-Full audits and focused work that needs fresh measurements read
-`architect.collection` from `.sdd/settings.json` (schema version 1). It contains
-`command`, an executable and its arguments as a JSON array, and `artifacts`,
-a map of the six named reports to project-relative paths, formats and qualifications.
-Read it with `mise exec -- sdd architect metrics collection-settings` before starting
-fresh collection. Only `sdd-setup` writes this setting. Missing or invalid settings stop fresh collection
-before the command starts. Direct the user to run `sdd-setup` to configure audit collection.
-
-Save only the researched scope in the audit configuration for fresh collection.
-Register `mise exec -- sdd architect metrics collect` as one check. It invokes the saved argument array
-once from the project root, then imports the six reports. Do not separately invoke
-the command, a build task, a report producer or a per-source fallback. Record the
-actual failure if the command exits unsuccessfully. A missing output identifies
-the report name and path to fix. Preserve the previous published status.
+Read the default scope with `mise exec -- sdd architect metrics collection-settings`.
+Only `sdd-setup` writes `architect.collection`. Audit-local fields override the corresponding default fields.
+Register `mise exec -- sdd architect metrics collect` as the fresh collection check.
+The CLI invokes Git and scc through project mise, then the project Gradle Wrapper with embedded collectors.
+Select the Gradle projects, source sets and test tasks that cover the audit. When several projects supply Detekt,
+select the shared runtime and rules with `scope.detekt_project`. Record provider failures before resuming.
 
 Use `collect --focused --fresh` when focused work actually needs new measurements.
 Use `collect --focused` with audit-local `artifacts` for supplied reports. Reading
@@ -119,7 +111,7 @@ full audit with every required source. Never choose focused mode to bypass a blo
 | Input | Accepted format |
 | --- | --- |
 | Dependencies | `class-csv` with `from,to`, or `jdeps` text |
-| History | Full audit: `git-history` JSON produced by the project command, covering the policy window; focused work also accepts `git-log` |
+| History | Full audit: `git-history` JSON produced by the CLI, covering the policy window; focused work also accepts `git-log` |
 | Size | `scc` per-file JSON |
 | Complexity | `detekt-sarif` |
 | Kotlin | Complete `kotlin-measurements` JSON, schema 2 and the declared measurement profile, from the project detekt measurement report |

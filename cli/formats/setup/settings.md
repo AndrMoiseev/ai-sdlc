@@ -1,6 +1,6 @@
 # Настройки проекта — `.sdd/settings.json`
 
-`.sdd/settings.json` хранит проектные назначения ролей и настройки архитектурного аудита. Поле `schema_version` равно `1`. Роли обновляются через [план записи настроек](plan.md). Для команды сбора и независимой сессии используются `sdd setup collection` и `sdd setup session`.
+`.sdd/settings.json` хранит проектные назначения ролей и настройки архитектурного аудита. Поле `schema_version` равно `1`. Роли обновляются через [план записи настроек](plan.md). `sdd setup collection` сохраняет в `architect.collection` содержимое поля `scope` из проверенного запроса. Независимую сессию настраивает `sdd setup session`.
 
 [JSON Schema настроек](../../../skills/sdd-shared/schemas/settings.schema.json) · [Контракт настройки проекта](../../../skills/sdd-setup/references/api.md).
 

@@ -14,6 +14,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/gradle"
 )
 
 // The JAR can be rebuilt from collector/build.gradle. It includes ArchUnit and
@@ -62,40 +64,34 @@ func installAsset(dir, name string, data []byte) (string, error) {
 	return path, nil
 }
 
-// Gradle streams its full log to stderr. Keep its failure message for JSON consumers too.
-type gradleLogTail []byte
-
-func (tail *gradleLogTail) Write(p []byte) (int, error) {
-	const limit = 8192
-	n := len(p)
-	if n >= limit {
-		*tail = append((*tail)[:0], p[n-limit:]...)
-	} else {
-		keep := min(len(*tail), limit-n)
-		*tail = append((*tail)[len(*tail)-keep:], p...)
-	}
-	return n, nil
-}
-
-func (tail gradleLogTail) problem() string {
-	log := strings.ReplaceAll(string(tail), "\r\n", "\n")
+func gradleProblem(log string) string {
+	log = strings.ReplaceAll(log, "\r\n", "\n")
 	if _, reason, ok := strings.Cut(log, "* What went wrong:\n"); ok {
 		log, _, _ = strings.Cut(reason, "\n\n")
 	}
 	return strings.TrimSpace(log)
 }
 
+// CollectorPath installs the embedded ArchUnit collector for Gradle-based CLI commands.
+func CollectorPath() (string, error) {
+	cache, err := os.UserCacheDir()
+	if err != nil {
+		return "", err
+	}
+	return installAsset(filepath.Join(cache, "sdd", "modules"), "archunit-collector.jar", collectorJar)
+}
+
 func collect(ctx context.Context, root string, projects []string, logs io.Writer) (*os.File, error) {
-	wrapper := filepath.Join(root, launcher)
+	wrapper := filepath.Join(root, gradle.Wrapper)
 	if st, err := os.Stat(wrapper); err != nil || !st.Mode().IsRegular() {
-		return nil, fmt.Errorf("Gradle Wrapper %s отсутствует в %s", launcher, root)
+		return nil, fmt.Errorf("Gradle Wrapper %s отсутствует в %s", gradle.Wrapper, root)
 	}
 	cache, err := os.UserCacheDir()
 	if err != nil {
 		return nil, err
 	}
 	assets := filepath.Join(cache, "sdd", "modules")
-	jar, err := installAsset(assets, "archunit-collector.jar", collectorJar)
+	jar, err := CollectorPath()
 	if err != nil {
 		return nil, err
 	}
@@ -111,16 +107,16 @@ func collect(ctx context.Context, root string, projects []string, logs io.Writer
 	// Isolate simultaneous runs of different collectors or scopes in the same checkout.
 	key := strings.Join([]string{filepath.Base(filepath.Dir(jar)), filepath.Base(filepath.Dir(script)), string(scope)}, "\n")
 	facts := filepath.Join(root, ".gradle", "sdd", "modules", digest([]byte(key)), "dependencies.csv")
-	cmd := gradleCommand(ctx, wrapper, script)
+	cmd := gradle.Command(ctx, root, script, ":sddCollectModuleDependencies")
 	cmd.Dir = root
 	cmd.Env = append(cmd.Environ(), "SDD_MODULES_ROOT="+root, "SDD_MODULES_INIT="+script,
 		"SDD_MODULES_COLLECTOR="+jar, "SDD_MODULES_FACTS="+facts, "SDD_MODULES_PROJECTS="+string(scope))
 	cmd.WaitDelay = 2 * time.Second
-	var tail gradleLogTail
+	tail := gradle.LogTail{Limit: 8192}
 	stream := io.MultiWriter(logs, &tail)
 	cmd.Stdout, cmd.Stderr = stream, stream
 	if err := cmd.Run(); err != nil {
-		if reason := tail.problem(); reason != "" {
+		if reason := gradleProblem(tail.String()); reason != "" {
 			return nil, fmt.Errorf("Gradle не завершил сбор JVM-зависимостей (%w).\n%s", err, reason)
 		}
 		return nil, fmt.Errorf("Gradle не завершил сбор JVM-зависимостей: %w", err)

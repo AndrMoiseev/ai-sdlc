@@ -17,9 +17,9 @@ import (
 // reusing stale edges after a body-only edit. Exercise the packaged CLI and
 // the same unmodified wrapper in two independent builds for these risks.
 func TestGradleModuleLint(t *testing.T) {
-	binary := os.Getenv("SDD_MODULE_LINT_BINARY")
+	binary := os.Getenv("SDD_INTEGRATION_BINARY")
 	if !filepath.IsAbs(binary) {
-		t.Fatal("set SDD_MODULE_LINT_BINARY to the absolute path of the built sdd executable")
+		t.Fatal("set SDD_INTEGRATION_BINARY to the absolute path of the built sdd executable")
 	}
 	write := func(name, content string) {
 		t.Helper()

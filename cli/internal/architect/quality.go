@@ -170,7 +170,7 @@ func qualifiedKotlin(value record, sources map[string]record) (map[string]record
 	toolVersion, hasVersion := value["tool_version"].(string)
 	if value["format"] != "kotlin-measurements" || numeric(value["version"]) != numeric(metadata["schema_version"]) ||
 		value["complete"] != true || value["measurement_profile"] != metadata["measurement_profile"] || !hasVersion {
-		return nil, fmt.Errorf("Kotlin measurements are missing or incomplete; check the project collection task and its Kotlin report")
+		return nil, fmt.Errorf("Kotlin measurements are missing or incomplete; check the Detekt measurement report")
 	}
 	version := detektVersion.FindStringSubmatch(toolVersion)
 	if version == nil {

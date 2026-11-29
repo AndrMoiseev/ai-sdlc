@@ -2,7 +2,7 @@
 
 This module supplies complete Kotlin measurements to `sdd-architect` through the
 detekt runtime already selected by the consuming project. It produces two thin
-JARs in [`skills/sdd-architect/bin`](../../skills/sdd-architect/bin/).
+JARs in [`cli/internal/architect/assets`](../../cli/internal/architect/assets/).
 
 `common/src` collects tokens, named functions, cognitive complexity and containers
 from files parsed by detekt. `detekt1` and `detekt2` adapt `FileProcessListener`,
@@ -18,7 +18,7 @@ are bundled. The plugin neither creates a parser nor discovers source files.
 | 1.x | 1.23.8 | `detekt-measurements-1.jar` |
 | 2.x | 2.0.0-alpha.6 | `detekt-measurements-2.jar` |
 
-[`plugins.json`](../../skills/sdd-architect/bin/plugins.json) owns minimum versions,
+[`detekt-plugins.json`](../../cli/internal/architect/assets/detekt-plugins.json) owns minimum versions,
 artifact names, schema/profile and plugin version. Build dependencies use those
 minimum versions to establish the API baseline. Runtime selection permits later
 versions within the corresponding major; it does not pin an exact release or
@@ -42,14 +42,14 @@ The builder obtains baseline detekt CLI distributions from Maven Central under
 pass `--detekt1-jar <all.jar>` and `--detekt2-jar <all.jar>` for the listed minima.
 These are build inputs only; audit execution downloads no detekt distribution.
 The builder compiles with `--release 17`, generates report metadata from
-`plugins.json`, and packages classes and service descriptors with stable timestamps.
+`detekt-plugins.json`, and packages classes and service descriptors with stable timestamps.
 Compiler output and temporary files stay outside the repository. Both adapters
 must compile before either delivered JAR is replaced. Rebuild both after source
-or metadata changes. Installation of skills is a separate operation.
+or metadata changes. Rebuild the CLI to embed the updated adapters.
 
 ## Invocation and report
 
-The project task configures the measurement plugin and requests both SARIF and
+The CLI supplies its embedded adapter to the Gradle audit task, which requests both SARIF and
 `sdd-architect-measurements` from its detekt. See the
 [setup contract](../../skills/sdd-setup/references/collection.md). Supply these
 properties to the JVM that executes detekt.

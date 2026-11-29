@@ -80,7 +80,7 @@
 
 ## Архитектурный аудит
 
-- [Запрос настройки команды сбора](formats/architect/collection-request.md)
+- [Запрос настройки области сбора](formats/architect/collection-request.md)
 - [Область измерений — `collection-input.json`](formats/architect/collection-input.md)
 - [Политика анализа — `analysis_policy`](formats/architect/analysis-policy.md)
 - [Манифест сбора — `collection.json`](formats/architect/collection.md)

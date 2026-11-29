@@ -31,7 +31,7 @@ user-initiated `sdd-setup`. Carry user assessments and known problems into the s
 2. Require proposed configuration and a plan justified by source references.
    Inventory dependencies, history, scc statistics, Kotlin tokens/functions,
    complexity and coverage under [quality indicators](quality-indicators.md). Record exact
-   configured command and report paths and known limitations; unknown ownership stays explicit.
+   configured scope and test tasks and known limitations; unknown ownership stays explicit.
 3. The orchestrator uses `mise exec -- sdd architect metrics configure` to save project-relative
    `<report-dir>/collection-input.json`, then writes `collection-plan.md` beside it.
    Register executable commands with dependencies, destinations and limits under
@@ -40,7 +40,7 @@ user-initiated `sdd-setup`. Carry user assessments and known problems into the s
    changes project settings or treats prior inferred boundaries as user constraints.
 
 **Exit:** saved scope, population, exclusions and module ownership are justified;
-the configured project command accounts for every required source. Missing coverage, tools or other prerequisites block the full audit.
+the configured scope covers every required source. Missing coverage, tools or other prerequisites block the full audit.
 Explain the concrete problem and propose resolving it before restarting; do not
 silently configure the project's tests or continue with missing sources.
 
@@ -52,7 +52,7 @@ Resolve the project [analysis policy](analysis-policy.md) through `mise exec -- 
 running collection. Preserve low detector thresholds used to collect observations.
 
 1. Start a fresh explorer with a checks assignment containing the registered IDs,
-   stage and command-registry revision. Execute `collect` once. It runs the project command and imports the outputs.
+   stage and command-registry revision. Execute `collect` once. It generates the six reports and imports the outputs.
    Recollection uses a new audit directory with its own configuration.
 2. `collect` retains each raw report once, normalizes available inputs, calculates
    all [catalog outputs](measurements.md) in dependency order and saves selections.

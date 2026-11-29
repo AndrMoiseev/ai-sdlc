@@ -15,7 +15,7 @@ uncovered files enter project totals. Gradle projects define the build scope.
 Java files remain visible in repository statistics and the diagnostic catalog;
 the first aggregate quality profile measures Kotlin/JVM only.
 
-Full collection requires all six sources: jdeps dependencies, complete rename-aware
+Full collection requires all six sources: class dependencies, complete rename-aware
 Git history for the policy window, repository-wide scc per-file data, complete
 Kotlin token/function measurements, detekt SARIF and merged JaCoCo XML from passed
 selected tests. Failure, unconfigured coverage, unresolved mapping or missing
@@ -24,11 +24,10 @@ Keep missing inputs explicit. Calculate Q only with all its required components.
 An actually empty denominator is `not_applicable`, encoded as null with its counters.
 
 Kotlin measurements use the existing detekt runtime's lexer, PSI and cognitive
-complexity through the bundled plugin. The JSON schema and measurement profile
-are declared in [plugins.json](../bin/plugins.json), separately from the runtime.
+complexity through the adapter embedded in the CLI.
 Retain actual detekt, Kotlin parser and plugin versions: changing the host can
 change tokenization or complexity results, so inspect those versions when comparing
-audits. The project task supplies the report from its configured adapter.
+audits. The CLI selects the adapter for the project Detekt version.
 The plugin rejects syntax errors. It does not infer dependencies from imports
 or substitute its parser for jdeps. Syntax compatibility must hold for the actual
 project; a construct unsupported by that project's detekt is a prerequisite failure.

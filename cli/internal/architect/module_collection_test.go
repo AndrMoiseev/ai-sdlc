@@ -28,7 +28,10 @@ modules:
 func TestCollectRequiresProjectDeclaration(t *testing.T) {
 	// Only the real collection entry point verifies the root path, that failure
 	// precedes the build/import and that the same audit can be retried after repair.
-	root := t.TempDir()
+	root, err := resolve(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	output := filepath.Join(root, "memory", "tech-debt", "audits", "2026-11-29T12-00-00Z")
 	config := filepath.Join(output, "collection-input.json")
 	if err := saveJSONTo(config, record{"modules": record{}}); err != nil {

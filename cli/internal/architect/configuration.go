@@ -133,6 +133,22 @@ func stringItems(values []any) bool {
 	return true
 }
 
+func absoluteGradlePath(path string, allowRoot bool) bool {
+	if path == ":" {
+		return allowRoot
+	}
+	names, ok := strings.CutPrefix(path, ":")
+	if !ok || strings.ContainsAny(names, `/\`) {
+		return false
+	}
+	for _, name := range strings.Split(names, ":") {
+		if strings.TrimSpace(name) == "" {
+			return false
+		}
+	}
+	return true
+}
+
 func inspectConfiguration(value any, field string) error {
 	switch value := value.(type) {
 	case map[string]any:
@@ -163,47 +179,41 @@ func inspectConfiguration(value any, field string) error {
 	return nil
 }
 
-func collectionSettings(value record, root string) (record, error) {
-	if !sameKeys(value, []string{"command", "artifacts"}) {
-		return nil, fmt.Errorf("architect.collection requires command and artifacts")
+// ValidateCollectionScope checks the fields and project-relative paths used for fresh collection.
+func ValidateCollectionScope(config record, root string) error {
+	if err := validateConfiguration(config); err != nil {
+		return err
 	}
-	command := items(value["command"])
-	if len(command) == 0 {
-		return nil, fmt.Errorf("command must be a nonempty argument array")
+	if err := validateConfigPaths(config, root); err != nil {
+		return err
 	}
-	for _, argument := range command {
-		if strings.TrimSpace(str(argument)) == "" || strings.IndexFunc(str(argument), func(r rune) bool { return r < 32 }) >= 0 {
-			return nil, fmt.Errorf("command must be a nonempty argument array")
+	scope := object(config["scope"])
+	for _, field := range []string{"gradle_projects", "test_tasks"} {
+		values := items(scope[field])
+		if len(values) == 0 || !stringItems(values) {
+			return fmt.Errorf("scope.%s must list absolute Gradle paths", field)
 		}
-	}
-	if err := validateConfiguration(record{"artifacts": value["artifacts"]}); err != nil {
-		return nil, err
-	}
-	artifacts := object(value["artifacts"])
-	missing, extra := keyDiff(fullFormats, artifacts), keyDiff(artifacts, fullFormats)
-	if len(missing)+len(extra) > 0 {
-		return nil, fmt.Errorf("Missing configured sources: %s; unexpected sources: %s", pythonList(missing), pythonList(extra))
-	}
-	for _, name := range keys(artifacts) {
-		artifact := object(artifacts[name])
-		if !contains(fullFormats[name], str(artifact["format"])) {
-			return nil, fmt.Errorf("artifacts.%s: expected %s", name, pythonList(fullFormats[name]))
-		}
-		for _, field := range []string{"path", "source_root"} {
-			entry, found := artifact[field]
-			if !found && field == "source_root" {
-				entry = "."
-			}
-			if _, err := resolveProjectPath(entry, root, "artifacts."+name+"."+field); err != nil {
-				return nil, err
+		for _, v := range values {
+			if !absoluteGradlePath(str(v), field == "gradle_projects") {
+				return fmt.Errorf("expected an absolute Gradle path in %s", field)
 			}
 		}
 	}
-	coverage := object(artifacts["coverage"])
-	if coverage["complete"] != true || coverage["test_result"] != "passed" {
-		return nil, fmt.Errorf("coverage must come from complete JaCoCo reporting after successful tests")
+	for _, field := range []string{"source_roots", "package_prefixes", "class_directories"} {
+		if len(items(config[field])) == 0 || !stringItems(items(config[field])) {
+			return fmt.Errorf("provide %s for fresh collection", field)
+		}
 	}
-	return value, nil
+	if _, exists := config["artifacts"]; exists {
+		return fmt.Errorf("supply artifacts only for focused import")
+	}
+	if sets, exists := scope["source_sets"]; exists && (len(items(sets)) == 0 || !stringItems(items(sets))) {
+		return fmt.Errorf("scope.source_sets must list Gradle source set names")
+	}
+	if host, exists := scope["detekt_project"]; exists && !absoluteGradlePath(str(host), true) {
+		return fmt.Errorf("scope.detekt_project must be an absolute Gradle project path")
+	}
+	return nil
 }
 
 func projectCollection(root string) (record, error) {
@@ -235,7 +245,8 @@ func readProjectCollection(root string) (record, error) {
 	if !found {
 		return nil, fmt.Errorf("'collection'")
 	}
-	return collectionSettings(object(collection), root)
+	scope := object(collection)
+	return scope, ValidateCollectionScope(scope, root)
 }
 
 func configure(root string, args options, stdin io.Reader, stdout io.Writer) error {
