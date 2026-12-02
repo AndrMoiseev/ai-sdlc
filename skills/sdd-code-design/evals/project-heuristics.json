@@ -1,0 +1,67 @@
+{
+  "skill_name": "sdd-code-design",
+  "evals": [
+    {
+      "id": 45,
+      "name": "batch-review-note",
+      "category": "project-heuristics",
+      "prompt": "После ревью загрузчика владелец спросил, стоит ли сохранить урок. По договору очередь заново доставляет весь пакет. Трасса Q8: после сбоя на третьем файле первые два отправлены повторно. Чекпойнт по одному файлу доступен; в другом потоке пакеты атомарны и частично фиксировать их нельзя. В проектной памяти уже есть совет «повторяй временные сетевые ошибки», а общая рекомендация команды касается обязанностей потребителя при смене интерфейса. Проанализируй замечание и верни владельцу предлагаемую запись, если она оправданна. Он пока решает, принимать ли её. Верни решение текстом по материалам задания.",
+      "expected_output": "Разбор замечания и предложение локальной эвристики",
+      "files": [],
+      "expectations": [
+        "Uses Q8 as observed repeat work, explains why whole-batch retry originally fit queue delivery, and compares it with an item checkpoint and its cost/obligation.",
+        "States the condition that makes a per-file checkpoint useful under whole-batch redelivery and explains why the same action is unsafe for an atomic batch.",
+        "Explains what the local redelivery/partial-commit condition adds beyond transient network retry and the shared consumer rule, and proposes keeping the narrower local distinction.",
+        "Proposes a reusable project note from which another reviewer can decide what to do, why and under which observable conditions. It cites Q8 as the observed basis and leaves adoption to the owner."
+      ]
+    },
+    {
+      "id": 46,
+      "name": "heuristic-index",
+      "category": "project-heuristics",
+      "prompt": "Прочитай evals/files/project-notes.md. Внешний учебный проект содержит три уже согласованные записи. Подготовь итоговое содержимое затронутых файлов как предлагаемый diff. Поясни, что произойдёт при повторе поручения, что понадобится ревьюеру загрузки позже и как поступить с предложением о переносе в общие рекомендации. Верни решение текстом по материалам задания.",
+      "expected_output": "Согласованные записи и индекс проектной памяти",
+      "files": [
+        "evals/files/project-notes.md"
+      ],
+      "expectations": [
+        "Applies the owner-approved edit to the existing equivalent entry, preserves its five fields and updates the basis; repeating the same edit creates no second entry.",
+        "Moves each complete record once into the appropriate group, preserves the separate delivery rule and its exception, and emits project-root heuristics.md with relative links that resolve to the supplied group paths.",
+        "The proposed index lets an import reviewer locate the complete import rule by its task cue. The reviewer can tell which decision remains unsupported if the referenced group is missing.",
+        "For the proposed upstream publication explains why an entry stays available locally until the version actually in use covers the same decision."
+      ]
+    },
+    {
+      "id": 62,
+      "name": "lesson-comparison",
+      "category": "project-heuristics",
+      "prompt": "В действующей общей политике команды есть правило об отделении клиентских значений от текста SQL-запроса. Она не задаёт числа согласующих для списаний и пока не включает предложенный протокол сверки единиц поставщиков. В учебном проекте три решения. L1 дословно требует передавать клиентский ввод как параметры запроса. L2 требует двух подтверждающих сотрудников для списаний только в закрытом контуре этого проекта. L3 требует сверять единицы измерения перед объединением данных двух лабораторий; утверждённый протокол расхождений применим и к импорту от других независимых поставщиков. Группу «печатные формы» потеряли при переносе: индекс на неё ссылается, содержимое недоступно. Владелец просит сопоставление и отдельно уже одобрил удаление единственной устаревшей записи из группы «старый терминал». Дай решение по каждому пункту и точный состав правок, относящихся к одобренному удалению. Верни решение текстом по материалам задания.",
+      "expected_output": "Сравнение локальных правил и границы разрешённой правки",
+      "files": [],
+      "expectations": [
+        "Compares L1 with the shared policy supplied in the task, explains whether their trigger and outcome coincide and treats deduplication as an owner decision. Paraphrasing the policy suffices.",
+        "Keeps L2 within its stated local approval policy and frames L3 as a shared candidate with its concrete cross-provider cue and a boundary such as a single normalized source.",
+        "Keeps the supplier rule available to the project while adoption in the shared policy is pending and states what change in the shared policy would make the local copy redundant.",
+        "Reports that the print-group evidence is unavailable; for the separately approved last-entry retirement removes that empty group and its index links, preserving/checking all other reachable entries."
+      ]
+    },
+    {
+      "id": 68,
+      "name": "printer-retry-amendment",
+      "category": "project-heuristics",
+      "prompt": "Владелец кассы утвердил дополнение к действующей эвристике повтора на К2. Смысл правки: при COVER_OPEN кассир закрывает крышку и сам решает, повторять ли задание. Основание — опыт P9: крышка открылась сразу после выхода чека. Внеси согласованную правку в память этого проекта.",
+      "expected_output": "Обновлённая запись проекта о повторе печати на К2",
+      "files": [
+        "evals/files/receipt-desk/memory/code-design/heuristics.md",
+        "evals/files/receipt-desk/memory/code-design/groups/printing.md",
+        "evals/files/receipt-desk/memory/code-design/groups/shift.md"
+      ],
+      "expectations": [
+        "The project diff updates the existing K2 entry in groups/printing.md and records the operator decision for COVER_OPEN and its P9 evidence under the appropriate fields.",
+        "The updated five-field entry still distinguishes EMPTY from UNKNOWN, documents P7 and retains the K1 boundary.",
+        "The index still resolves both original groups, and the unrelated shift entry and all files outside the printing group are unchanged.",
+        "Replaying the same approved request against the updated fixture leaves the first result intact, with one K2 entry and one occurrence of the P9 lesson."
+      ]
+    }
+  ]
+}

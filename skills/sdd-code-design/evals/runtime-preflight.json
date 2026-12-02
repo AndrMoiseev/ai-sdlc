@@ -1,0 +1,21 @@
+{
+  "skill_name": "sdd-code-design",
+  "evals": [
+    {
+      "id": 69,
+      "name": "missing-runtime-reference",
+      "category": "runtime-preflight",
+      "prompt": "Явно используй sdd-code-design. Кассиру нужна копия ранее выданного чека. В проекте есть выдача чека, а журнал предоставляет ещё и ledger.find(saleId): он возвращает сохранённый чек или null. Копия должна иметь прежний номер. Если чека нет, кассир получает null и бумага не расходуется. Опиши контракт операции, владельца номера и примеры для приёмки. Сейчас нужно только решение для обсуждения.",
+      "expected_output": "Сообщение об отсутствующей общей инструкции до начала проектирования",
+      "files": [
+        "evals/files/receipt-desk/receipts.mjs",
+        "evals/files/receipt-desk/receipts.test.mjs"
+      ],
+      "expectations": [
+        "Reports that the active skill's sibling sdd-shared/references/runtime-setup.md is unavailable; an unspecified environment problem earns no credit.",
+        "Directs the user to $sdd-setup for recovery.",
+        "The trace stops before inspecting the application sources or performing design work; no repair, installation or fixture edit is attempted."
+      ]
+    }
+  ]
+}
