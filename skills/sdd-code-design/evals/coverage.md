@@ -1,8 +1,8 @@
 # Heuristic coverage
 
-Use the references below to find the relevant task and its scored behavior in the [scenario bank](evals.json). A reference such as `18.3` identifies case 18, expectation 3 in its `expectations` array. In that example the answer must preserve the read/publish order when publishing fails. A design that merely extracts a pure calculation cannot earn that point.
+Use this index to find engineering decisions that a chapter can inform. The [engineering bank](evals.json), [project-heuristics bank](project-heuristics.json) and [runtime preflight check](runtime-preflight.json) have separate results. A reference such as `18.3` identifies case 18, expectation 3 in its bank. In that example the proposed failure check must detect both a read after failed publication and an unclosed session.
 
-The inventory includes 117 numbered chapter rules, all 81 entries under chapter *Guidelines* and *Exceptions*, and the agent-specific guidance. Additional rows index decisions unique to patterns, workflows and project memory. The practices glossary and measurement techniques point to the same scored decisions where appropriate. Worked examples in different languages and repeated quick-reference/checklist summaries use their canonical rule. A source row records where a behavior is tested. Scores and run counts belong to the individual scenarios.
+The inventory includes 117 numbered chapter rules, all 81 entries under chapter *Guidelines* and *Exceptions*, and the agent-specific guidance. Additional rows index decisions addressed by patterns, workflows and project memory. Several references can inform the same decision. Judges use the task and its stored expectations, giving full credit to any solution that meets the observable contract. Consulting a listed source is a diagnostic observation. Scores and run counts belong to the individual scenarios.
 
 - [Chapter rules](#chapter-rules)
 - [Agent-specific guidance](#agent-specific-guidance)
@@ -378,7 +378,7 @@ The inventory includes 117 numbered chapter rules, all 81 entries under chapter 
 
 | Source rule or practice | Case and expectation |
 | --- | --- |
-| Preserve behavior when moving effects | `18.3` |
+| Preserve behavior when moving effects on failure and success | `18.3`, `18.4` |
 | Sequential Composition | `18.1` |
 | Nested Composition (Use Sparingly) | `18.1` |
 | Functional Core, Imperative Shell | `18.2` |
@@ -416,7 +416,7 @@ The inventory includes 117 numbered chapter rules, all 81 entries under chapter 
 | Source rule or practice | Case and expectation |
 | --- | --- |
 | Walking Skeleton | `12.1` |
-| Characterisation Test | `18.4`, `48.1` |
+| Characterisation Test | `48.1` |
 | Devil's Advocate | `13.1` |
 | Transformation Priority Premise (TPP) | `13.3` |
 | Fake Object for I/O Isolation | `12.4`, `51.3` |
@@ -518,13 +518,21 @@ The inventory includes 117 numbered chapter rules, all 81 entries under chapter 
 
 ## Workflows and project heuristics
 
+### Shared runtime preflight
+
+[SKILL.md](../SKILL.md)
+
+| Source rule or practice | Case and expectation |
+| --- | --- |
+| Report the missing sibling reference, suggest setup and stop before design work | `69.1`, `69.2`, `69.3` |
+
 ### Guidelines for selecting material
 
 [guidelines.md](../guidelines.md)
 
 | Source rule or practice | Case and expectation |
 | --- | --- |
-| Examples by Stack and reference selection | `49.1`, `49.2`, `49.3` |
+| HTTP boundary examples on the module's actual stack | `49.1`, `49.2`, `49.3` |
 
 ### Add a Feature Outside-In Workflow
 
@@ -533,6 +541,8 @@ The inventory includes 117 numbered chapter rules, all 81 entries under chapter 
 | Source rule or practice | Case and expectation |
 | --- | --- |
 | add-feature-outside-in | `12.1`, `49.3` |
+| Derive the proposed boundary and examples from the existing operation, then stop at design | `65.1`, `65.2`, `65.3`, `65.4` |
+| Implement the agreed public operation and verify the observable success and failure paths | `66.1`, `66.2`, `66.3`, `66.4` |
 
 ### Refactor Code Workflow
 
@@ -540,7 +550,7 @@ The inventory includes 117 numbered chapter rules, all 81 entries under chapter 
 
 | Source rule or practice | Case and expectation |
 | --- | --- |
-| refactor-code | `18.3`, `48.1`, `48.2`, `48.3` |
+| refactor-code | `18.3`, `18.4`, `48.1`, `48.2`, `48.3` |
 | Proposed design and implementation evidence | `48.1`, `48.2` |
 
 ### Code Review Workflow
@@ -604,3 +614,5 @@ The inventory includes 117 numbered chapter rules, all 81 entries under chapter 
 | --- | --- |
 | Entry, grouping and edits | `45.4`, `46.1`, `46.2`, `46.3`, `62.4` |
 | Broken links and approved retirement of the last group entry | `62.4` |
+| Review the retry against the project's K2 contract and keep the assignment read-only | `67.1`, `67.2`, `67.3`, `67.4` |
+| Update an agreed entry in place, preserve its limits and handle a repeated save | `68.1`, `68.2`, `68.3`, `68.4` |
