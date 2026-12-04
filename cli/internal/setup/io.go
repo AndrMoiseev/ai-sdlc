@@ -425,7 +425,7 @@ func settingsFile(project string) (string, []byte, object, fieldOrder, error) {
 func saveResult(result object, output, command string) (object, error) {
 	summary := result
 	switch command {
-	case "inspect":
+	case "inspect-roles":
 		agents := object{}
 		for name, raw := range asObject(result["agents"]) {
 			entry := mapCopy(asObject(raw))
@@ -433,9 +433,9 @@ func saveResult(result object, output, command string) (object, error) {
 			agents[name] = entry
 		}
 		summary = object{"project_root": result["project_root"], "host": result["host"], "snapshot": result["snapshot"], "roles": result["roles"], "agents": agents}
-	case "plan":
+	case "plan-roles":
 		summary = planSummary(result)
-	case "detekt":
+	case "check-detekt":
 		summary = object{"project_root": result["project_root"], "version": result["version"], "explicit_matches": result["explicit_matches"],
 			"pin": len(asObject(result["pin"])), "differences": len(asObject(result["differences"]))}
 	}

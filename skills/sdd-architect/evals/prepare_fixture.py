@@ -78,10 +78,10 @@ class OrderServiceTest {
                                             "version": "1", "command": ["synthetic-explicit-edges"]}
     config_path = report / "collection-input.json"
     sdd = subprocess.check_output(["mise", "which", "sdd"], text=True).strip()
-    metrics = ["mise", "exec", "--", sdd, "architect", "metrics"]
-    subprocess.run([*metrics, "configure", "--output", str(config_path)],
+    architect = ["mise", "exec", "--", sdd, "skill", "architect"]
+    subprocess.run([*architect, "configure-collection", "--output", str(config_path)],
                    cwd=repo, input=json.dumps(config), text=True, check=True, stdout=subprocess.DEVNULL)
-    subprocess.run([*metrics, "collect", "--config", str(config_path),
+    subprocess.run([*architect, "collect-metrics", "--config", str(config_path),
                     "--output", str(report), "--focused"], cwd=repo, check=True, stdout=subprocess.DEVNULL)
     print(destination)
 

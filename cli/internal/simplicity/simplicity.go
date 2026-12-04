@@ -41,8 +41,8 @@ func profileFor(model string) string {
 	return ""
 }
 
-func Run(args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("simplicity", flag.ContinueOnError)
+func Run(_ string, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("sdd skill spec render-simplicity-instructions", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	var model any
 	flags.Func("model", "Selected model ID", func(value string) error { model = value; return nil })

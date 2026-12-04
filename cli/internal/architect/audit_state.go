@@ -219,11 +219,11 @@ func runAuditState(command string, args options, stdin io.Reader, stdout io.Writ
 	}
 	target := filepath.Join(directory, "state.json")
 	var doc jsonDocument
-	if command == "write" {
+	if command == "write-audit-state" {
 		doc, err = inputDocument(args, stdin, "Duplicate JSON key")
 	} else {
 		if args.has("input") {
-			return 1, fmt.Errorf("--input belongs to write")
+			return 1, fmt.Errorf("--input belongs to write-audit-state")
 		}
 		if err := checkStatePath(target, directory); err != nil {
 			return 1, err
@@ -238,16 +238,16 @@ func runAuditState(command string, args options, stdin io.Reader, stdout io.Writ
 		return 1, err
 	}
 	state := object(doc.value)
-	if command == "read" {
+	if command == "read-audit-state" {
 		_, err := stdout.Write(doc.text)
 		return 0, err
 	}
-	if command == "check" || state["phase"] == "complete" {
+	if command == "check-audit-state" || state["phase"] == "complete" {
 		issues, err := inspectAuditState(directory, state, assignments)
 		if err != nil {
 			return 1, err
 		}
-		if command == "check" {
+		if command == "check-audit-state" {
 			code := 0
 			if len(issues) > 0 {
 				code = 1

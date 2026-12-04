@@ -10,7 +10,7 @@ sdd-spec.reviewer. Контексты отдельных линз независ
 После выбора подготовь текст для simplicity через установленный пакет:
 
 ```text
-mise exec -- sdd simplicity --model "<model-id>"
+mise exec -- sdd skill spec render-simplicity-instructions --model "<model-id>"
 ```
 
 Применяй [runtime](runtime-setup.md). Передавай достоверный ID из наблюдения хоста

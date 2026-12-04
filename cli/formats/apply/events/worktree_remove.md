@@ -6,6 +6,6 @@
 
 Передайте пустой объект `payload: {}`.
 
-Условия перехода показывает `sdd apply --help-event worktree_remove`.
+Условия перехода показывает `sdd skill apply help --event worktree_remove`.
 
 [Все форматы SDD CLI](../../../formats.md).

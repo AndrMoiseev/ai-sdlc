@@ -8,6 +8,6 @@
 
 Поле `stage` принимает `baseline`, `self`, `independent`, `integration`.
 
-Условия перехода показывает `sdd apply --help-event procedure_begin`.
+Условия перехода показывает `sdd skill apply help --event procedure_begin`.
 
 [Все форматы SDD CLI](../../../formats.md).

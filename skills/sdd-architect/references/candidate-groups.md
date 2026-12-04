@@ -1,13 +1,13 @@
 # Preliminary candidate groups and investigation queue
 
-`collect` prepares these selections after measurements and signal filters, using the resolved collection policy. The calculation is pure:
+`collect-metrics` prepares these selections after measurements and signal filters, using the resolved collection policy. The calculation is pure:
 it reads normalized rows and declared package ownership, with no additional tools,
 source copies or source-version checks. Equal inputs and parameters produce equal
 groups and ordering regardless of input iteration order.
 
 Read these outputs before the first architect shortlist. They bound the initial
 source investigation; they do not establish a common cause, readiness or expected
-M/R/C effects. Recommendation priority still belongs to `rank` after diagnosis.
+M/R/C effects. Recommendation priority still belongs to `rank-recommendations` after diagnosis.
 
 ## Inputs and addressing
 
@@ -23,7 +23,7 @@ suitability and ordinal weights. It is addressed by
 These IDs address retained records only; they are not durable source identities.
 
 `investigation.candidate_group_limit` in the [analysis policy](analysis-policy.md)
-sets the automatic budget. Obtain its actual value through `mise exec -- sdd architect metrics policy`.
+sets the automatic budget. Obtain its actual value through `mise exec -- sdd skill architect read-policy`.
 The resolved value is retained in `collection.json.analysis_policy`. It limits
 automatic selection, not the number of groups retained or an architect's justified
 adjustment. Fewer available groups need no artificial additions to fill the budget.
@@ -120,7 +120,7 @@ proposed boundary as a hypothesis.
 Compare candidates with the [current tech debt plan](tech-debt-plan.md#read-the-plan-before-investigation).
 Link matching existing tasks and reuse adequate diagnoses. Known tasks can reduce
 the substantive investigation, but do not remove files or signals from collection.
-Keep these calculations in `collect`; the architect does not reconstruct filters
+Keep these calculations in `collect-metrics`; the architect does not reconstruct filters
 or rerank raw measurements by hand.
 
 Use critical contracts, incidents and upcoming changes to explain which dependency

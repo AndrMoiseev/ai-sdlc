@@ -1,8 +1,8 @@
-# Запрос apply recover_lock
+# Запрос skill apply recover-lock
 
 Снимает блокировку состояния после подтверждения, что локальный процесс-владелец завершился.
 
-В [файле запроса](../request.md) укажите `operation: "recover_lock"`. Содержимое `args` описано ниже.
+Вызовите `sdd skill apply recover-lock --request FILE`. Передайте в [файле запроса](../request.md) следующие аргументы.
 
 Только `directory`.
 

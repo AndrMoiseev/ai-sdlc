@@ -6,7 +6,7 @@ incomplete or incompatible packages before operating on project data.
 This is an internal contract of aisdlc-core, not a per-skill dependency declaration.
 Install and update the entire bundle; its skill folders use the shared sibling.
 
-Use `mise exec -- sdd check` for document diagnostics, `mise exec -- sdd checkpoint inspect|initialize|accept|create` for Git checkpoints, `mise exec -- sdd resolve-agent` for role selection and `mise exec -- sdd explorer validate --request FILE` for saved assignments and capability observations. Run each command with absolute paths. See [runtime setup](runtime-setup.md) and the [assignment contract](explorer.md).
+Use `mise exec -- sdd skill shared check-documents` and `mise exec -- sdd skill shared check-plan` for document and plan diagnostics, `mise exec -- sdd skill shared inspect-checkpoint|initialize-checkpoint|accept-checkpoint|create-checkpoint` for Git checkpoints, `mise exec -- sdd skill shared resolve-agent` for role selection and `mise exec -- sdd skill shared validate-explorer-assignment --request FILE` for saved assignments and capability observations. Run each command with absolute paths. See [runtime setup](runtime-setup.md) and the [assignment contract](explorer.md).
 
 The normative data formats are [document formats](document-format.md) and
 [settings](subagents.md). `schemas/settings.schema.json` describes settings v1;
@@ -133,7 +133,7 @@ pending tasks and local criteria; read verifies the selected execution root.
 
 ## Git checkpoint operations
 
-Run `mise exec -- sdd checkpoint <operation> --work-kind change|refactoring --change <id>` with operation `inspect`, `initialize`, `accept` or `create`.
+Run `mise exec -- sdd skill shared <operation> --work-kind change|refactoring --change <id>` with operation `inspect-checkpoint`, `initialize-checkpoint`, `accept-checkpoint` or `create-checkpoint`.
 
 The ref is `refs/sdd/checkpoints/<work_kind>/<change-id>/<worktree-key>`.
 The key is SHA-256 of the canonical absolute worktree Git directory (realpath,
@@ -143,14 +143,14 @@ Clone/push do not automatically transfer this ref. A missing ref for existing wo
 requires explicit acceptance; a symbolic ref or a non-commit target is an error.
 
 Initialization establishes the starting point of an explicitly requested new work.
-With a clean HEAD and no current ref, `inspect` returns `initialization_required`
+With a clean HEAD and no current ref, `inspect-checkpoint` returns `initialization_required`
 only if the work path (`sdd/changes/<id>` or `sdd/refactoring/<id>`) does not exist
 and no ref under `refs/sdd/checkpoints/<work_kind>/<id>/` exists in any worktree.
 An empty/ignored directory or dangling symlink occupies the ID too. Existing work
 without its current ref returns `acceptance_required`; missing artifacts alone do
 not authorize a new work. The calling workflow determines new versus resume intent.
 
-`initialize` requires --expected-head OID and --instruction JSON_FILE with text/source
+`initialize-checkpoint` requires --expected-head OID and --instruction JSON_FILE with text/source
 of the request to start the new work. It rechecks the unused identity and clean HEAD,
 then creates the ref with compare-and-swap expecting no previous ref and the same HEAD.
 It returns `initialized`, writes no working files and creates no commit. Run it before
@@ -158,12 +158,12 @@ creating the work directory. Keep the starting HEAD and instruction source in th
 first state.md; initialization does not invent a USER state_acceptance decision.
 A repeated initialization is not recovery: inspect and resume the now existing work.
 
-`inspect --review-changes` adds reviewed_changes with paths, tree and index_tree.
+`inspect-checkpoint --review-changes` adds reviewed_changes with paths, tree and index_tree.
 Review the complete repository diff and staged index before using that observation.
-`accept` requires --expected-head OID, --expected-accepted OID|null and
+`accept-checkpoint` requires --expected-head OID, --expected-accepted OID|null and
 --decision JSON_FILE with id, response, source, date, accepted_commit.
 It accepts only clean, unchanged HEAD and writes no working files.
-`create` takes the same expected flags plus --reviewed-changes JSON_FILE
+`create-checkpoint` takes the same expected flags plus --reviewed-changes JSON_FILE
 (the nested observation only), --instruction JSON_FILE with text/source and available
 USER IDs, and --message TEXT. Keep temporary JSON inputs outside project and skills.
 The main agent attests actual user authority and reviewed content; scripts cannot

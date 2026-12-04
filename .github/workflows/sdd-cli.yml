@@ -154,7 +154,7 @@ jobs:
           if ($actualVersion -isnot [string] -or $actualVersion -cne $version) {
             throw "Packaged CLI reported '$actualVersion', expected '$version'"
           }
-          $inspection = mise -C $project exec $tool -- sdd setup inspect --host codex --user-agent-dir $project
+          $inspection = mise -C $project exec $tool -- sdd skill setup inspect-roles --host codex --user-agent-dir $project
           $result = $inspection | ConvertFrom-Json
           if (!$result.ok -or !$result.result.roles.Count -or $result.result.evidence.role_contract_version -lt 1) {
             throw 'Packaged CLI could not inspect project roles'

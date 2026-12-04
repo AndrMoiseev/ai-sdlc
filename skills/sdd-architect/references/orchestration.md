@@ -11,7 +11,7 @@ workers request additional research, checks or decisions through it.
 Project settings remain read-only for the orchestrator and all workers.
 Their modification belongs to user-initiated `sdd-setup`, never to audit-time approval.
 Before assigning work that depends on thresholds, weights or budgets, obtain the
-[analysis policy](analysis-policy.md) through `mise exec -- sdd architect metrics policy`. Pass the
+[analysis policy](analysis-policy.md) through `mise exec -- sdd skill architect read-policy`. Pass the
 required values or saved file path to the worker. Use the collection as the
 policy source after collection.
 Workers must not read defaults or merge project overrides to obtain actual values.
@@ -92,9 +92,9 @@ required environment and tools, input basis, dependency IDs, output/log paths,
 timeout and applicable whole-suite deadline. Resolve placeholders before assigning
 checks. Retain the version used by each request when the plan changes.
 
-Use `stage: evidence` for `collect`, which owns the six report producers,
-`stage: analysis` for `evidence` queries on retained records,
-`stage: ranking` for `rank`, and `stage: publication` for the final `status`
+Use `stage: evidence` for `collect-metrics`, which owns the six report producers,
+`stage: analysis` for `read-evidence` queries on retained records,
+`stage: ranking` for `rank-recommendations`, and `stage: publication` for the final `show-project-status`
 command after report and plan completion. Add another explicit stage only for an
 authorized focused check. Resolve each requested ID against the saved revision;
 all IDs belong to the assigned stage. Execute them in dependency order, requiring
@@ -110,7 +110,7 @@ cannot continue, return its partial result; the orchestrator assigns the remaini
 independent checks under a current request without repeating verified successful
 commands. Do not switch a blocked full audit to focused mode without a user request.
 
-Research may inspect the configured scope. Collect fresh measurements through `collect`. Register subsequent calculations on retained evidence separately.
+Research may inspect the configured scope. Collect fresh measurements through `collect-metrics`. Register subsequent calculations on retained evidence separately.
 The orchestrator registers a proposed follow-up before dispatching it. Preserve
 existing permission and time limits across retries or replacement workers.
 
@@ -123,7 +123,7 @@ the checks result links them instead of returning full logs in chat.
 
 ## Choose the context boundary
 
-Read the project selection with `mise exec -- sdd setup session`.
+Read the project selection with `mise exec -- sdd skill setup configure-session`.
 When `result.agent_session` contains a profile, use the [independent Codex session](agent-session.md)
 for every explorer launch and continuation in this audit. A read or launch error
 blocks that assignment. The architect uses the shared native resolver.

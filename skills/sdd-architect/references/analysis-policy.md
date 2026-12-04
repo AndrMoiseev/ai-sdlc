@@ -1,17 +1,17 @@
-# Resolve the analysis policy through `mise exec -- sdd architect metrics policy`
+# Resolve the analysis policy through `mise exec -- sdd skill architect read-policy`
 
 Before using a threshold, weight, budget, formula parameter or command limit, obtain
-the effective policy through `mise exec -- sdd architect metrics policy`. Use its output in assignments and
+the effective policy through `mise exec -- sdd skill architect read-policy`. Use its output in assignments and
 decisions. Project policy files remain read-only throughout this workflow; do not infer
 effective values by reading defaults, copying a documentation example or merging
-project overrides by hand. `collect` and `rank` use the same policy resolver.
+project overrides by hand. `collect-metrics` and `rank-recommendations` use the same policy resolver.
 
 Follow [runtime](runtime.md#execution-environment) before executing these commands:
 
 ```text
-mise exec -- sdd architect metrics policy --get signals.shape.parameter_list_minimum
-mise exec -- sdd architect metrics policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
-mise exec -- sdd architect metrics policy --output "<report-dir>/resolved-policy.json"
+mise exec -- sdd skill architect read-policy --get signals.shape.parameter_list_minimum
+mise exec -- sdd skill architect read-policy --collection "<report-dir>/collection.json" --get recommendations.report_limit
+mise exec -- sdd skill architect read-policy --output "<report-dir>/resolved-policy.json"
 ```
 
 Use `--get` with a numeric leaf for a decision that needs one value. Use project
@@ -44,8 +44,8 @@ approval within the audit does not authorize this workflow to edit it. Do not
 invoke setup automatically or work around an option it does not yet support.
 No project override file is needed to run with defaults.
 
-`collect` resolves policy before writing results and saves it with the collection.
-`rank` validates and uses that saved policy even if project settings have since
+`collect-metrics` resolves policy before writing results and saves it with the collection.
+`rank-recommendations` validates and uses that saved policy even if project settings have since
 changed. To apply a changed policy to measurements and selections, create a new
 collection and link the earlier audit. Retain the policy of earlier materials;
 policy changes alone do not establish a code improvement.

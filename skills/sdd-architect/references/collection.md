@@ -5,7 +5,7 @@
 Use this reference during configuration and collection in the [workflow](workflow.md).
 Explorer researches the current checkout; the orchestrator saves this audit's configuration
 and registers the collection check. A fresh explorer executes the assigned
-checks. `collect` then retains raw reports, normalizes each source once, computes
+checks. `collect-metrics` then retains raw reports, normalizes each source once, computes
 all derived measurements and prepares keyed selections, preliminary candidate groups
 and their investigation queue before architects begin
 substantive analysis. Read individual JSONL files through `collection.json`.
@@ -54,8 +54,8 @@ If setup lacks an option, report that limitation without adding an audit workaro
    paths, file URIs and parent traversal are rejected. Stage external reports once
    into this audit's `raw/` before referring to them. Run the CLI from the project root.
 4. Prepare candidate JSON on stdin or in external temporary storage. Save it only
-   through `mise exec -- sdd architect metrics configure` under the [runtime contract](runtime.md).
-   The helper validates before writing `collection-input.json`; `collect` checks
+   through `mise exec -- sdd skill architect configure-collection` under the [runtime contract](runtime.md).
+   The helper validates before writing `collection-input.json`; `collect-metrics` checks
    it again before measurements. Save `collection-plan.md` beside it.
    The helper allows updates before collection and preserves configuration once
    collection has started. Recollection uses a new audit directory.
@@ -90,22 +90,22 @@ the reports. Its audit-relative path is in `collection.json.parameters.module_de
 
 ## Project collection scope
 
-Read the default scope with `mise exec -- sdd architect metrics collection-settings`.
+Read the default scope with `mise exec -- sdd skill architect read-collection-settings`.
 Only `sdd-setup` writes `architect.collection`. Audit-local fields override the corresponding default fields.
-Register `mise exec -- sdd architect metrics collect` as the fresh collection check.
+Register `mise exec -- sdd skill architect collect-metrics` as the fresh collection check.
 The CLI invokes Git and scc through project mise, then the project Gradle Wrapper with embedded collectors.
 Select the Gradle projects, source sets and test tasks that cover the audit. When several projects supply Detekt,
 select the shared runtime and rules with `scope.detekt_project`. Record provider failures before resuming.
 
-Use `collect --focused --fresh` when focused work actually needs new measurements.
-Use `collect --focused` with audit-local `artifacts` for supplied reports. Reading
+Use `collect-metrics --focused --fresh` when focused work actually needs new measurements.
+Use `collect-metrics --focused` with audit-local `artifacts` for supplied reports. Reading
 retained evidence and resuming later phases do not rerun the command.
 
 ## Import existing reports
 
 For reused reports or an explicitly [focused route](continuation.md#explicit-focused-routes),
 qualify populations, tool definitions, exclusions, source paths and mapping. Assign
-`collect --focused` for an explicitly focused route; use plain `collect` for a
+`collect-metrics --focused` for an explicitly focused route; use plain `collect-metrics` for a
 full audit with every required source. Never choose focused mode to bypass a blocker.
 
 | Input | Accepted format |

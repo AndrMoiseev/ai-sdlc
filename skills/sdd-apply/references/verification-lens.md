@@ -16,7 +16,7 @@ Reused evidence retains its original role, run and registry identity; assess it
 against the current criteria without relabeling the original execution.
 Inspect assertions, negative cases, skip/xfail/only, fixtures and narrowed commands.
 An empty suite or exit zero from an unrelated command does not prove a criterion.
-Read required raw objects through `read_object`; do not rerun checks.
+Read required raw objects through `read-object`; do not rerun checks.
 
 For refactoring, compare the baseline and `test_evolution` with actual test changes.
 Own preserved behavioral guarantees and their replacement assertions, including

@@ -9,29 +9,6 @@ import (
 	"strings"
 )
 
-const help = `usage: sdd setup [-h]
-                 {progress,audit,jvm-step,typespec,detekt,collection,inspect,plan,apply,session}
-                 ...
-
-Audit project requirements; inspect, plan and apply SDD role settings. JSON in;
-JSON out.
-
-positional arguments:
-  {progress,audit,jvm-step,typespec,detekt,collection,inspect,plan,apply,session}
-    progress            Read, reset, or record successfully verified setup
-                        steps
-    audit               Read-only project requirements audit
-    jvm-step            Check one JVM setup step without repeating a full
-                        project audit
-    typespec            Inspect local TypeSpec after mise tool setup
-    detekt              Compare recommended settings for one detekt task
-    collection          Validate and save the project audit scope without collecting reports
-    session             Inspect or configure independent audit explorer sessions
-
-options:
-  -h, --help            show this help message and exit
-`
-
 type arguments map[string][][]string
 
 func (args arguments) has(name string) bool { return len(args[name]) != 0 }
@@ -65,7 +42,7 @@ type command struct {
 }
 
 var commands = map[string]command{
-	"session": {
+	"configure-session": {
 		options:   map[string]int{"request": 1, "probe": 0},
 		exclusive: [][]string{{"request", "probe"}}, run: configureSession,
 	},
@@ -73,72 +50,63 @@ var commands = map[string]command{
 		options:   map[string]int{"applicable": all, "reset": onePlus, "complete": 1, "failed": 1, "project-changed": 0, "check-exit-code": 1},
 		exclusive: [][]string{{"reset", "complete", "failed"}}, run: progress,
 	},
-	"audit": {
+	"audit-project": {
 		options:        map[string]int{"build-root": 1, "jvm": optional, "no-jvm": 0, "junit": 2, "archunit": 2, "ktlint": 3, "no-ktlint": 0, "detekt": 3, "no-detekt": 0, "jacoco-module": 1, "jacoco": 3, "output": 1},
 		requiredGroups: [][]string{{"jvm", "no-jvm"}, {"ktlint", "no-ktlint"}, {"detekt", "no-detekt"}}, run: audit,
 	},
-	"jvm-step": {
+	"check-jvm-step": {
 		options: map[string]int{"build-root": 1, "jdk": 1, "observation": 2, "jacoco-module": 1, "jacoco": 3},
 		run:     jvmStep,
 	},
-	"typespec": {
+	"inspect-typespec": {
 		options: map[string]int{"package-dir": 1, "output": 1},
 		run:     typespec,
 	},
-	"detekt": {
+	"check-detekt": {
 		options:  map[string]int{"version": 1, "defaults": 1, "config": 1, "standalone": 0, "ktlint": 0, "accept": 1, "output": 1},
 		required: []string{"version", "defaults"}, run: detekt,
 	},
-	"collection": {
+	"set-collection-scope": {
 		options:  map[string]int{"request": 1},
 		required: []string{"request"}, run: collection,
 	},
-	"inspect": {
+	"inspect-roles": {
 		options:  map[string]int{"host": 1, "user-agent-dir": 1, "available-agents": 1, "names": all, "output": 1},
 		required: []string{"host"}, run: inspectCommand,
 	},
-	"plan": {
+	"plan-roles": {
 		options:  map[string]int{"request": 1, "output": 1},
 		required: []string{"request"}, run: planCommand,
 	},
-	"apply": {
+	"apply-roles": {
 		options:  map[string]int{"plan": 1},
 		required: []string{"plan"}, run: applyCommand,
 	},
 }
 
 // Run executes one setup command. Requests and plans are read from named files.
-func Run(argv []string, _ io.Reader, stdout, stderr io.Writer) int {
-	if len(argv) > 0 && isHelp(argv[0]) {
-		fmt.Fprint(stdout, help)
-		return 0
-	}
-	if len(argv) == 0 {
-		fmt.Fprintln(stderr, "sdd setup: a subcommand is required")
-		return 2
-	}
-	name := argv[0]
+func Run(name string, args []string, stdout, stderr io.Writer) int {
 	spec, found := commands[name]
 	if !found {
-		fmt.Fprintf(stderr, "sdd setup: unknown subcommand %q\n", name)
+		fmt.Fprintf(stderr, "sdd skill setup: unknown subcommand %q\n", name)
 		return 2
 	}
-	if slices.ContainsFunc(argv[1:], isHelp) {
+	if slices.ContainsFunc(args, isHelp) {
 		flags := keys(spec.options)
 		for i := range flags {
 			flags[i] = "--" + flags[i]
 		}
-		fmt.Fprintf(stdout, "usage: sdd setup %s %s\n", name, strings.Join(flags, " "))
+		fmt.Fprintf(stdout, "usage: sdd skill setup %s %s\n", name, strings.Join(flags, " "))
 		return 0
 	}
-	args, err := parseArguments(name, spec, argv[1:])
+	parsed, err := parseArguments(name, spec, args)
 	if err != nil {
-		fmt.Fprintf(stderr, "sdd setup %s: %s\n", name, err)
+		fmt.Fprintf(stderr, "sdd skill setup %s: %s\n", name, err)
 		return 2
 	}
-	result, err := spec.run(args)
-	if err == nil && args.has("output") {
-		result, err = saveResult(result, args.value("output"), name)
+	result, err := spec.run(parsed)
+	if err == nil && parsed.has("output") {
+		result, err = saveResult(result, parsed.value("output"), name)
 	}
 	if err != nil {
 		fmt.Fprintln(stdout, jsonText(object{"ok": false, "code": "sdd_setup", "message": err.Error()}, false, nil))
@@ -155,7 +123,7 @@ func parseArguments(name string, spec command, argv []string) (arguments, error)
 	for len(argv) > 0 {
 		flag := argv[0]
 		argv = argv[1:]
-		if name == "jvm-step" && !strings.HasPrefix(flag, "-") && !args.has("step") {
+		if name == "check-jvm-step" && !strings.HasPrefix(flag, "-") && !args.has("step") {
 			if !slices.Contains([]string{"jdk", "gradle", "junit6", "jacoco", "archunit"}, flag) {
 				return nil, fmt.Errorf("invalid step %q", flag)
 			}
@@ -185,7 +153,7 @@ func parseArguments(name string, spec command, argv []string) (arguments, error)
 		args[option] = append(args[option], values)
 	}
 	required := spec.required
-	if name == "jvm-step" {
+	if name == "check-jvm-step" {
 		required = append(slices.Clone(required), "step")
 	}
 	for _, option := range required {

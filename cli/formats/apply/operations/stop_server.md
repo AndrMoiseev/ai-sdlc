@@ -1,8 +1,8 @@
-# Запрос apply stop_server
+# Запрос skill apply stop-dashboard
 
 Останавливает зарегистрированный сервер панели. Вызовите из другого процесса с тем же `directory`.
 
-В [файле запроса](../request.md) укажите `operation: "stop_server"`. Содержимое `args` описано ниже.
+Вызовите `sdd skill apply stop-dashboard --request FILE`. Передайте в [файле запроса](../request.md) следующие аргументы.
 
 Только `directory`.
 

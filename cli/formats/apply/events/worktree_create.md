@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `workspace`. Дополнительно можно передать `resources`.
 
-Условия перехода показывает `sdd apply --help-event worktree_create`.
+Условия перехода показывает `sdd skill apply help --event worktree_create`.
 
 [Все форматы SDD CLI](../../../formats.md).

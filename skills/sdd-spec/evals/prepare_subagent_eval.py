@@ -35,7 +35,7 @@ def prepare(output, host):
     prompt = f'''Run a narrowly scoped SDD subagent selection probe in {project}.
 Read and follow the selection contract at {skill / "references/subagents.md"}.
 Resolve role sdd-spec.reviewer for host {host}, using the actual parent
-model metadata and the project's settings. Run `mise exec -- sdd resolve-agent` from the project root as described in that contract.
+model metadata and the project's settings. Run `mise exec -- sdd skill shared resolve-agent` from the project root as described in that contract.
 For Claude Code, obtain the real available agent catalog from your tool schema;
 save its JSON array at {output / "catalog.json"}. Do not infer a catalog from files.
 Launch exactly one fresh worker using the resolved parameters. Its assignment is:

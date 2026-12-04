@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `instruction`. Дополнительно можно передать `completed_followups`, `accepted_scope`.
 
-Условия перехода показывает `sdd apply --help-event revised_plan`.
+Условия перехода показывает `sdd skill apply help --event revised_plan`.
 
 [Все форматы SDD CLI](../../../formats.md).

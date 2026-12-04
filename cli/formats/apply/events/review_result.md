@@ -8,6 +8,6 @@
 
 Поле `verdict` принимает `pass`, `changes`, `more_checks`.
 
-Условия перехода показывает `sdd apply --help-event review_result`.
+Условия перехода показывает `sdd skill apply help --event review_result`.
 
 [Все форматы SDD CLI](../../../formats.md).

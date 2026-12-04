@@ -1,6 +1,6 @@
 # Декларация модулей — `modules.yaml`
 
-`sdd modules lint` читает один `modules.yaml` из корня приложения. Например, продажи могут зависеть от публичного API каталога.
+`sdd lint kotlin-modules` читает один `modules.yaml` из корня приложения. Например, продажи могут зависеть от публичного API каталога.
 
 ```yaml
 basePackage: com.acme.shop

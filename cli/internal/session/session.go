@@ -66,7 +66,7 @@ func openSession(host sessionAdapter, project, dir, request string) (*AgentSessi
 		return nil, err
 	}
 	if profile == nil {
-		return nil, errors.New("configure the audit explorer with sdd setup session first")
+		return nil, errors.New("configure the audit explorer with sdd skill setup configure-session first")
 	}
 	parent, err := canonical(filepath.Dir(dir))
 	if err != nil {

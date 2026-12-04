@@ -32,7 +32,7 @@ user-initiated `sdd-setup`. Carry user assessments and known problems into the s
    Inventory dependencies, history, scc statistics, Kotlin tokens/functions,
    complexity and coverage under [quality indicators](quality-indicators.md). Record exact
    configured scope and test tasks and known limitations; unknown ownership stays explicit.
-3. The orchestrator uses `mise exec -- sdd architect metrics configure` to save project-relative
+3. The orchestrator uses `mise exec -- sdd skill architect configure-collection` to save project-relative
    `<report-dir>/collection-input.json`, then writes `collection-plan.md` beside it.
    Register executable commands with dependencies, destinations and limits under
    the [checks contract](orchestration.md#register-checks-in-the-collection-plan).
@@ -48,20 +48,20 @@ silently configure the project's tests or continue with missing sources.
 
 **Input:** saved configuration, exact registered commands and output destinations.
 
-Resolve the project [analysis policy](analysis-policy.md) through `mise exec -- sdd architect metrics policy` before
+Resolve the project [analysis policy](analysis-policy.md) through `mise exec -- sdd skill architect read-policy` before
 running collection. Preserve low detector thresholds used to collect observations.
 
 1. Start a fresh explorer with a checks assignment containing the registered IDs,
-   stage and command-registry revision. Execute `collect` once. It generates the six reports and imports the outputs.
+   stage and command-registry revision. Execute `collect-metrics` once. It generates the six reports and imports the outputs.
    Recollection uses a new audit directory with its own configuration.
-2. `collect` retains each raw report once, normalizes available inputs, calculates
+2. `collect-metrics` retains each raw report once, normalizes available inputs, calculates
    all [catalog outputs](measurements.md) in dependency order and saves selections.
    It then [builds candidate groups](candidate-groups.md), attaches contained signals,
    records overlaps and prepares the budgeted investigation queue.
    A full collection also computes the project and every declared module subtree
    in `metrics/quality-indicators.json`. Each file is counted once per scope.
    Any failed required source blocks the full audit. The live status remains untouched.
-3. Return the path to `collection.json` and the counts from `collect`. Read the
+3. Return the path to `collection.json` and the counts from `collect-metrics`. Read the
    gap details or keyed JSONL records needed for the next investigation.
 
 **Exit:** every required source and aggregate calculation is complete. A valid
@@ -109,7 +109,7 @@ A proposed check is not an executed check. Thresholds alone do not establish rea
 
 **Input:** authored cards, collection description and current sources.
 
-Assign `rank` to a separate explorer checks assignment. It validates compact metadata,
+Assign `rank-recommendations` to a separate explorer checks assignment. It validates compact metadata,
 the six-section Markdown structure, current source paths, keyed metric references
 and effects. Save `ranked-<n>.json` and optional rendered Markdown separately from
 `report.md`. Return validation failures to the card author, then rerun ranking on
@@ -123,7 +123,7 @@ result does not establish the truth of the diagnosis; that belongs to phase 3.
 **Input:** shortlist, diagnoses, current cards, validated ordering and scope/gaps.
 
 Start a fresh architect to author `report.md` from primary evidence. Obtain the
-saved collection policy through `mise exec -- sdd architect metrics policy` and show ready directions within
+saved collection policy through `mise exec -- sdd skill architect read-policy` and show ready directions within
 `recommendations.report_limit`, their priority rationale, dependencies and effect criteria,
 the investigation queue and all `observe`/`rejected` cards. Link concrete JSONL
 files and object keys, collection description, diagnoses, cards and ranking with
@@ -156,7 +156,7 @@ duplicates. All substantive audit work is complete before publishing project sta
 
 The orchestrator verifies that all preceding phases succeeded, saves
 `phase: publication` and its pending assignment in `state.json`, and assigns
-the final `mise exec -- sdd architect metrics status --collection <report-dir>/collection.json`
+the final `mise exec -- sdd skill architect show-project-status --collection <report-dir>/collection.json`
 under the checks contract. The command replaces `memory/tech-debt/status.json` and
 renders `status.md` from that JSON structure. It also copies the bundled indicator
 guide beside the report for readers. Keep the guide out of every agent's context.

@@ -8,6 +8,6 @@
 
 Поле `kind` принимает `executor`, `reviewer`, `explorer`. Поле `host` принимает `codex`, `claude-code`. Поле `lens_id` принимает `verification`, `code`.
 
-Условия перехода показывает `sdd apply --help-event role_register`.
+Условия перехода показывает `sdd skill apply help --event role_register`.
 
 [Все форматы SDD CLI](../../../formats.md).

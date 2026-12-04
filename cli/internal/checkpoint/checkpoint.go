@@ -343,15 +343,10 @@ func Inspect(project, kind, id string) map[string]any {
 	return execute(request{op: "inspect", project: project, kind: kind, id: id})
 }
 
-func Run(args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("checkpoint", flag.ContinueOnError)
+func Run(name string, args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("sdd skill shared "+name, flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	q := request{project: "."}
-	if len(args) == 0 || !slices.Contains([]string{"inspect", "initialize", "accept", "create"}, args[0]) {
-		fmt.Fprintln(stderr, "Usage: sdd checkpoint inspect|initialize|accept|create [options]")
-		return 2
-	}
-	q.op = args[0]
+	q := request{project: ".", op: strings.TrimSuffix(name, "-checkpoint")}
 	for key, target := range map[string]*string{"work-kind": &q.kind, "change": &q.id, "expected-head": &q.head, "expected-accepted": &q.old, "message": &q.message} {
 		fs.StringVar(target, key, "", key)
 	}
@@ -359,7 +354,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	decision := fs.String("decision", "", "Decision JSON")
 	instruction := fs.String("instruction", "", "Instruction JSON")
 	changes := fs.String("reviewed-changes", "", "Review JSON")
-	if e := fs.Parse(args[1:]); e != nil {
+	if e := fs.Parse(args); e != nil {
 		if e == flag.ErrHelp {
 			return 0
 		}

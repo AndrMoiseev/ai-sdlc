@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `additional`. Дополнительно можно передать `verification_result`, `review_round`.
 
-Условия перехода показывает `sdd apply --help-event checks_extend`.
+Условия перехода показывает `sdd skill apply help --event checks_extend`.
 
 [Все форматы SDD CLI](../../../formats.md).

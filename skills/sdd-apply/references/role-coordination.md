@@ -61,7 +61,7 @@ The dispatch rules below govern registered Explorer checks.
 
 Before registered baseline, self, independent or integration checks, prepare a checks assignment
 with the check IDs in the order returned by `result.checks`, the returned registry revision and current basis.
-Request the read-only `explorer_basis` operation through `mise exec -- sdd apply --request <file>` with `directory`, `kind: checks`, the task ID in `task_id` and the check `stage`.
+Request the read-only `read-explorer-basis` operation through `mise exec -- sdd skill apply read-explorer-basis --request <file>` with `directory`, `kind: checks`, the task ID in `task_id` and the check `stage`.
 Use the result unchanged as `assignment.basis`. For research use `kind: research` with the task ID or null for the entire run.
 Registration recomputes the basis and rejects stale assignments. Preserve the shared assignment format
 from [explorer](../../sdd-shared/references/explorer.md).
@@ -96,7 +96,7 @@ Manual and behavioral checks are not supported by this task flow.
 
 Only successful complete current execution permits reviewer launch. The verification
 lens packet supplies stage, basis, applicable criteria and saved check-run/log/summary
-references. It reads needed raw artifacts through `read_object` and submits the
+references. It reads needed raw artifacts through `read-object` and submits the
 separate `verification_result` within its reserved round, followed by `review_result`.
 The code lens receives its own task packet without the verification reviewer's
 conclusions. Keep Explorer conversation and all peer-review conclusions out of both

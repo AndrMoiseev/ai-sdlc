@@ -1,6 +1,6 @@
 # Measurement meanings and filters
 
-The `collect` command completes the arithmetic before substantive analysis. Values select questions; source investigation
+The `collect-metrics` command completes the arithmetic before substantive analysis. Values select questions; source investigation
 establishes whether there is a problem. The CLI outputs measurements and
 signals. A full audit additionally calculates the separate
 [project/module quality profile](quality-indicators.md); neither output is a
@@ -10,7 +10,7 @@ The names below refer to its resolved output; they do not prescribe defaults.
 
 ## JSONL catalog and record addressing
 
-Read the output descriptors in `collection.json` to find a metric's JSONL file, key fields and availability. Use `mise exec -- sdd architect metrics evidence` for a candidate group, selected files, co-changes or dependencies.
+Read the output descriptors in `collection.json` to find a metric's JSONL file, key fields and availability. Use `mise exec -- sdd skill architect read-evidence` for a candidate group, selected files, co-changes or dependencies.
 
 Every `metrics/<name>/<level>.jsonl` is UTF-8: one independent JSON object per
 nonempty line, never an array. Each row has exactly one measurement plus its key,
@@ -116,7 +116,7 @@ cross-package dependencies, cycles, supported co-change and report diagnostics.
 Each signal has a collection-local ID, suitability and ordinal weights. The
 [candidate groups and investigation queue](candidate-groups.md) use dependency
 edges, cycles and co-change pairs only.
-Selections do not establish a diagnosis. The `rank` command validates authored
+Selections do not establish a diagnosis. The `rank-recommendations` command validates authored
 recommendations after source analysis and resolves only the cited metric files.
 
 ### Treatment of prior auxiliary outputs
@@ -279,7 +279,7 @@ replacing its measurement by zero.
 prevents double counting. A larger configured weight does not create evidence:
 this metric set contains no measurements of agent tokens, human effort or end-to-end change time.
 The queue sums capped evidence-family contributions under its separate policy;
-`rank` sums grounded effect preference points after diagnosis. Neither sum uses
+`rank-recommendations` sums grounded effect preference points after diagnosis. Neither sum uses
 the diagnostic weights.
 
 Use the [computed groups and queue](candidate-groups.md) for preliminary selection.

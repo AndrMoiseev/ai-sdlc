@@ -11,23 +11,23 @@ func runMetrics(command string, args options, stdin io.Reader, stdout io.Writer)
 		return err
 	}
 	switch command {
-	case "policy":
+	case "read-policy":
 		return policyCommand(root, args, stdout)
-	case "collection-settings":
+	case "read-collection-settings":
 		value, err := projectCollection(root)
 		if err != nil {
 			return err
 		}
 		return printJSON(stdout, value, false)
-	case "configure":
+	case "configure-collection":
 		return configure(root, args, stdin, stdout)
-	case "collect":
+	case "collect-metrics":
 		return collectCommand(root, args, stdout)
-	case "evidence":
+	case "read-evidence":
 		return evidenceCommand(root, args, stdout)
-	case "rank":
+	case "rank-recommendations":
 		return rankCommand(root, args, stdout)
-	case "status":
+	case "show-project-status":
 		return statusCommand(root, args, stdout)
 	default:
 		return fmt.Errorf("Unknown metrics command: %s", command)

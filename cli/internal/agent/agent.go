@@ -310,8 +310,8 @@ func Resolve(project, role, host string, opts map[string]any) (map[string]any, e
 	}
 	return result, nil
 }
-func Run(args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("resolve-agent", flag.ContinueOnError)
+func Run(_ string, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("sdd skill shared resolve-agent", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	role := flags.String("role", "", "SDD role")
 	host := flags.String("host", "", "Host")

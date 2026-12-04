@@ -1,7 +1,6 @@
 # CLI and event contract
 
-Call `mise exec -- sdd apply --request <file>` with
-`{"operation":"<name>","args":{...}}`. The CLI owns state writes, Git effects
+Call `mise exec -- sdd skill apply <command> --request <file>` with the named arguments in a JSON object. The CLI owns state writes, Git effects
 and generated views. Read this contract once per context; load details for the
 current step:
 
@@ -11,14 +10,12 @@ current step:
 | Register/run checks, freeze a candidate, assess evidence | [Checks and evidence](api-checks.md) |
 | Start, review, repair, commit or accept a task | [Task events](api-tasks.md) |
 | Select or launch a worker | [Subagent selection](subagents.md), [role coordination](role-coordination.md) |
-| Prepare an explorer assignment for a task or the entire run | `explorer_basis` in [role coordination](role-coordination.md) |
+| Prepare an explorer assignment for a task or the entire run | `read-explorer-basis` in [role coordination](role-coordination.md) |
 | Resume, revise the plan or hand off ownership | [Resume](../flows/resume.md) |
 | Complete the run | [Finalize](../flows/finalize.md) |
 
-For exact installed arguments use `mise exec -- sdd apply --help-operation <name>` or
-`mise exec -- sdd apply --help-event <type>`. The read-only request equivalent is
-`{"operation":"help","args":{"event":"resume"}}`; use `operation` instead
-of `event` for a public operation, or empty args to list both. A missing required
+For exact installed arguments use `mise exec -- sdd skill apply help --operation <name>` or
+`mise exec -- sdd skill apply help --event <type>`. Use `sdd skill apply help` for the full catalogue. A missing required
 operation is a package gap: report it and stop that step. Help describes inputs,
 not permission to transition. Preserve the calling flow's gates.
 
@@ -50,7 +47,7 @@ only through the CLI's owner-liveness check; age alone proves nothing.
 ## Read views
 
 For routine revision refreshes, including after revision conflict, use
-`{"operation":"read","args":{"directory":"<execution>","view":"compact"}}`.
+`sdd skill apply read --request FILE` with `{"directory":"<execution>","view":"compact"}`.
 The default is `view: "compact"`. Both views validate the current manifest,
 registered root, history head and accessed objects. `view: "full"` returns the
 stored manifest with references; it does not expand the execution history.
@@ -60,7 +57,7 @@ stored manifest with references; it does not expand the execution history.
 | Revision, task status, blockers, budgets, active role IDs | `compact` |
 | Explorer scope/stage/status and separate execution/conclusion status | `compact`: `explorer_assignments`, `tasks[id].verification` |
 | Resume, lost response/effect investigation or debugging | `full`, then only relevant referenced objects |
-| Checks, evidence, findings, plan or authorization absent from compact | `full`, then `read_object` for the relevant reference |
+| Checks, evidence, findings, plan or authorization absent from compact | `full`, then `read-object` for the relevant reference |
 
 Compact view version 1 returns run identity/revision/status/time,
 task statuses and complete blockers/budget counters/reservations, active role
@@ -68,13 +65,13 @@ IDs with task/kind/context, `available_tasks`, and artifact paths relative to th
 execution directory. Historical events and large values live in immutable objects.
 A `{"$object": {"path": "objects/...json", "sha256": "...", "bytes": 123,
 "kind": "object"}}` value is a reference. Pass its inner descriptor to
-`{"operation":"read_object","args":{"directory":"<execution>","reference":{...}}}`.
+`sdd skill apply read-object --request FILE` with `{"directory":"<execution>","reference":{...}}`.
 The response verifies and returns one object, retaining nested references.
 Read only objects needed for the current decision; do not recursively expand
 the manifest into the model context. `initialize` returns the full manifest;
 event results also keep large values behind references.
 
-Use `{"operation":"audit","args":{"directory":"<execution>"}}` for a full
+Use `sdd skill apply audit --request FILE` with `{"directory":"<execution>"}` for a full
 integrity audit of current objects, the entire event chain and event-ID index.
 The CLI runs this audit before `resume` and `finalize`. Ordinary reads do not
 claim to detect corruption in unaccessed historical objects. See

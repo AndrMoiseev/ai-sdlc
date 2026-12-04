@@ -4,6 +4,7 @@ package apply
 import (
 	"bytes"
 	_ "embed"
+	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -13,21 +14,38 @@ import (
 //go:embed help.json
 var helpCatalogue []byte
 
-const usage = "Usage: sdd apply (--request FILE | --help-operation [NAME] | --help-event TYPE)"
-
-func Run(args []string, _ io.Reader, stdout, stderr io.Writer) int {
-	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		fmt.Fprintln(stdout, usage)
-		return 0
+func Run(command string, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("sdd skill apply "+command, flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	var request string
+	if command == "help" {
+		flags.String("operation", "", "Describe this operation")
+		flags.String("event", "", "Describe this event type")
+	} else {
+		flags.StringVar(&request, "request", "", "JSON file containing the operation arguments")
 	}
-	request, err, valid := parseRequest(args)
-	if !valid {
-		fmt.Fprintln(stderr, usage)
+	if err := flags.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+		return 2
+	}
+	if flags.NArg() != 0 || (command != "help" && request == "") {
+		flags.Usage()
 		return 2
 	}
 	var result any
-	if err == nil {
-		result, err = dispatch(request, stdout)
+	var err error
+	if command == "help" {
+		selectors := mapping{}
+		flags.Visit(func(f *flag.Flag) { selectors[f.Name] = f.Value.String() })
+		result, err = describe(selectors)
+	} else {
+		var params mapping
+		params, err = readArguments(request)
+		if err == nil {
+			result, err = dispatch(command, params, stdout)
+		}
 	}
 	reply := mapping{"ok": true, "result": result}
 	exitCode, indent := 0, "  "
@@ -50,45 +68,20 @@ func Run(args []string, _ io.Reader, stdout, stderr io.Writer) int {
 	return exitCode
 }
 
-func parseRequest(args []string) (mapping, error, bool) {
-	if len(args) < 1 || len(args) > 2 {
-		return nil, nil, false
+func readArguments(path string) (mapping, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fileError(err, path)
 	}
-	selector, value, hasValue := strings.Cut(args[0], "=")
-	if len(args) == 2 {
-		if hasValue || strings.HasPrefix(args[1], "--") {
-			return nil, nil, false
-		}
-		value, hasValue = args[1], true
+	value, err := decode(bytes.TrimPrefix(raw, []byte{0xef, 0xbb, 0xbf}))
+	if err != nil {
+		return nil, err
 	}
-	parameters := mapping{}
-	switch selector {
-	case "--request":
-		if !hasValue {
-			return nil, nil, false
-		}
-		raw, err := os.ReadFile(value)
-		if err != nil {
-			return nil, fileError(err, value), true
-		}
-		parsed, err := decode(bytes.TrimPrefix(raw, []byte{0xef, 0xbb, 0xbf}))
-		if err == nil && object(parsed) == nil {
-			err = fmt.Errorf("Expected a JSON operation request object")
-		}
-		return object(parsed), err, true
-	case "--help-operation":
-		if value != "" {
-			parameters["operation"] = value
-		}
-	case "--help-event":
-		if !hasValue {
-			return nil, nil, false
-		}
-		parameters["event"] = value
-	default:
-		return nil, nil, false
+	params := object(value)
+	if params == nil {
+		return nil, fmt.Errorf("Expected a JSON object containing operation arguments")
 	}
-	return mapping{"operation": "help", "args": parameters}, nil, true
+	return params, nil
 }
 
 func describe(args mapping) (any, error) {
@@ -114,32 +107,15 @@ func describe(args mapping) (any, error) {
 	return catalogue["index"], nil
 }
 
-func dispatch(request mapping, stdout io.Writer) (any, error) {
-	operation, exists := request["operation"]
-	if !exists {
-		return nil, missingKey("operation")
-	}
-	name := str(operation)
-	args := mapping{}
-	if raw, exists := request["args"]; exists {
-		args = object(raw)
-		if args == nil {
-			return nil, fmt.Errorf("Operation arguments must be an object")
-		}
-	}
+func dispatch(name string, args mapping, stdout io.Writer) (any, error) {
 	if err := validateOperationArguments(name, args); err != nil {
 		return nil, err
 	}
 	switch name {
-	case "help":
-		return describe(args)
 	case "validate":
 		return validate(".", args)
 	case "initialize":
 		return initialize(args)
-	case "explorer_basis", "read", "audit", "read_object", "resolve_agent", "available", "event", "dashboard", "recover_lock", "serve", "stop_server":
-	default:
-		return nil, fmt.Errorf("Unsupported operation: %s", pythonText(operation))
 	}
 	directory, err := fieldString(args, "directory")
 	if err != nil {
@@ -148,9 +124,9 @@ func dispatch(request mapping, stdout io.Writer) (any, error) {
 	switch name {
 	case "event":
 		return applyEventAndRender(directory, args["event"])
-	case "recover_lock":
+	case "recover-lock":
 		return recoverLock(directory)
-	case "serve":
+	case "serve-dashboard":
 		port := 0
 		if raw, exists := args["port"]; exists {
 			var ok bool
@@ -160,7 +136,7 @@ func dispatch(request mapping, stdout io.Writer) (any, error) {
 			}
 		}
 		return serve(directory, port, stdout)
-	case "stop_server":
+	case "stop-dashboard":
 		return stopServer(directory)
 	}
 	view := "compact"
@@ -182,70 +158,67 @@ func dispatch(request mapping, stdout io.Writer) (any, error) {
 		return e.compact()
 	case "audit":
 		return e.audit()
-	case "read_object":
+	case "read-object":
 		if _, err := e.compact(); err != nil {
 			return nil, err
 		}
 		return e.readObject(args["reference"])
-	case "explorer_basis":
+	case "read-explorer-basis":
 		return e.assignmentBasis(args)
-	case "available":
+	case "list-available-tasks":
 		state, err := e.schedulerState()
 		if err != nil {
 			return nil, err
 		}
 		return available(state), nil
-	case "dashboard":
+	case "render-dashboard":
 		return e.render()
-	case "resolve_agent":
+	case "resolve-agent":
 		return e.resolveAgent(args)
 	}
 	panic("unreachable operation")
 }
 
 type operationArguments struct {
-	function           string
 	required, optional string
 }
 
 var argumentsByOperation = map[string]operationArguments{
-	"help":           {"describe", "", "operation event"},
-	"validate":       {"validate", "instruction", "change work_kind"},
-	"initialize":     {"validate", "instruction", "change work_kind isolation"},
-	"read":           {"inspect", "directory", "view"},
-	"audit":          {"audit", "directory", ""},
-	"read_object":    {"read_object", "directory reference", ""},
-	"explorer_basis": {"explorer_basis", "directory kind", "task_id stage"},
-	"event":          {"apply", "directory event", ""},
-	"dashboard":      {"render", "directory", ""},
-	"recover_lock":   {"recover_lock", "directory", ""},
-	"serve":          {"serve", "directory", "port"},
-	"stop_server":    {"stop", "directory", ""},
+	"validate":             {"instruction", "change work_kind"},
+	"initialize":           {"instruction", "change work_kind isolation"},
+	"list-available-tasks": {"directory", ""},
+	"resolve-agent":        {"directory kind host", "parent_model native_inheritance parent_effort available_agents user_agent_dir"},
+	"read":                 {"directory", "view"},
+	"audit":                {"directory", ""},
+	"read-object":          {"directory reference", ""},
+	"read-explorer-basis":  {"directory kind", "task_id stage"},
+	"event":                {"directory event", ""},
+	"render-dashboard":     {"directory", ""},
+	"recover-lock":         {"directory", ""},
+	"serve-dashboard":      {"directory", "port"},
+	"stop-dashboard":       {"directory", ""},
 }
 
 func validateOperationArguments(operation string, args mapping) error {
 	spec, exists := argumentsByOperation[operation]
 	if !exists {
-		return nil
+		return fmt.Errorf("Unknown apply command %q", operation)
 	}
 	required := strings.Fields(spec.required)
 	allowed := append(strings.Fields(spec.optional), required...)
 	for _, key := range sortedKeys(args) {
 		if !includes(allowed, key) {
-			return fmt.Errorf("%s() got an unexpected keyword argument %s", spec.function, pythonQuote(key))
+			return fmt.Errorf("%s: unexpected argument %q", operation, key)
 		}
 	}
-	missing := []string{}
+	var missing []string
 	for _, key := range required {
 		if _, exists := args[key]; !exists {
-			missing = append(missing, pythonQuote(key))
+			missing = append(missing, key)
 		}
 	}
-	switch len(missing) {
-	case 1:
-		return fmt.Errorf("%s() missing 1 required positional argument: %s", spec.function, missing[0])
-	case 2:
-		return fmt.Errorf("%s() missing 2 required positional arguments: %s and %s", spec.function, missing[0], missing[1])
+	if len(missing) > 0 {
+		return fmt.Errorf("%s: missing required arguments: %s", operation, strings.Join(missing, ", "))
 	}
 	return nil
 }

@@ -1,6 +1,6 @@
 # Состояние аудита — `state.json`
 
-Состояние маршрута, фаза, поручения и их оценки, ссылки на план и результаты. Обновляется через `audit-state write`. [Схема CLI](../../internal/architect/assets/audit-state.schema.json) · [Пример состояния](../../../skills/sdd-architect/assets/audit-state.example.json)
+Состояние маршрута, фаза, поручения и их оценки, ссылки на план и результаты. Обновляется через `sdd skill architect write-audit-state`. [Схема CLI](../../internal/architect/assets/audit-state.schema.json) · [Пример состояния](../../../skills/sdd-architect/assets/audit-state.example.json)
 
 Состояние хранится в каталоге одного аудита. Ответы ролей сверяйте с поручениями и основаниями, сохранёнными для соответствующей фазы.
 

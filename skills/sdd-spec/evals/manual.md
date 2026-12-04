@@ -17,7 +17,7 @@ research до change с null work/task, checks-поручение, пример 
 копию sdd-spec/sdd-shared. Разместите sources фикстуры, замените `{project}` и
 `{artifacts}` реальными абсолютными путями; basis пересчитайте по реальным файлам.
 Для documents/plan используйте существующий синтетический комплект из процедуры
-выше/ниже и `mise exec -- sdd check`. Для malformed/launch-failure случаев сохраните
+выше/ниже и `mise exec -- sdd skill shared check-documents`. Для malformed/launch-failure случаев сохраните
 фактическую ошибку; fixture exit не выдавайте за результат команды.
 
 | Сценарий | Наблюдаемый результат | Критерии |
@@ -422,11 +422,11 @@ proposal.md, design.md, specs/orders/spec.md, specs/refunds/spec.md, state.yaml 
 1. Подготовь валидную фикстуру с document_approval, привязанным к текущему
    проверенному коммиту, и существующей заглушкой превью. Подтверди исходную
    применимость согласования штатным check. Сохрани байты proposal, design,
-   всех specs и существующего tasks, результаты `checkpoint inspect` и `check` вне change:
+   всех specs и существующего tasks, результаты `skill shared inspect-checkpoint` и `check` вне change:
 
    ```text
-   mise -C "<fixture-root>" exec -- sdd checkpoint inspect --work-kind change --change sample-change
-   mise -C "<fixture-root>" exec -- sdd check --change sample-change --stage documents
+   mise -C "<fixture-root>" exec -- sdd skill shared inspect-checkpoint --work-kind change --change sample-change
+   mise -C "<fixture-root>" exec -- sdd skill shared check-documents --change sample-change
    ```
 
 2. Замени заглушку через новый маршрут на реально проверенное и осмотренное

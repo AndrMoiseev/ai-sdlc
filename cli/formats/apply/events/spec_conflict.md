@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `reproduction`, `criteria`, `contract`.
 
-Условия перехода показывает `sdd apply --help-event spec_conflict`.
+Условия перехода показывает `sdd skill apply help --event spec_conflict`.
 
 [Все форматы SDD CLI](../../../formats.md).

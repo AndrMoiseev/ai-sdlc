@@ -7,18 +7,15 @@ That shared contract defines `.sdd/settings.json`, the role registry, host behav
 fallbacks and source evidence. Read that reference directly; do not invoke the
 authoring workflow. Update the SDD bundle together.
 
-Use the [API](api.md) operation `resolve_agent` before the waiting handshake:
+Use the [API](api.md) operation `resolve-agent` before the waiting handshake:
 
 ```json
 {
-  "operation": "resolve_agent",
-  "args": {
-    "directory": "<change-root>/execution",
-    "kind": "reviewer",
-    "host": "codex",
-    "parent_model": "<observed-parent-model>",
-    "parent_effort": "<observed-parent-effort>"
-  }
+  "directory": "<change-root>/execution",
+  "kind": "reviewer",
+  "host": "codex",
+  "parent_model": "<observed-parent-model>",
+  "parent_effort": "<observed-parent-effort>"
 }
 ```
 

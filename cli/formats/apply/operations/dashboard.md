@@ -1,8 +1,8 @@
-# Запрос apply dashboard
+# Запрос skill apply render-dashboard
 
 Заново строит представления панели из сохранённого состояния.
 
-В [файле запроса](../request.md) укажите `operation: "dashboard"`. Содержимое `args` описано ниже.
+Вызовите `sdd skill apply render-dashboard --request FILE`. Передайте в [файле запроса](../request.md) следующие аргументы.
 
 Только `directory`.
 

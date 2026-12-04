@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `role_id`, `result`, `trace`.
 
-Условия перехода показывает `sdd apply --help-event role_result`.
+Условия перехода показывает `sdd skill apply help --event role_result`.
 
 [Все форматы SDD CLI](../../../formats.md).

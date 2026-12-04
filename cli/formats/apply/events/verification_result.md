@@ -8,6 +8,6 @@
 
 Поле `stage` принимает `independent`, `integration`.
 
-Условия перехода показывает `sdd apply --help-event verification_result`.
+Условия перехода показывает `sdd skill apply help --event verification_result`.
 
 [Все форматы SDD CLI](../../../formats.md).

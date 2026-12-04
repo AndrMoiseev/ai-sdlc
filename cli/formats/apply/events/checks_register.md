@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `inventory`. Дополнительно можно передать `additional`.
 
-Условия перехода показывает `sdd apply --help-event checks_register`.
+Условия перехода показывает `sdd skill apply help --event checks_register`.
 
 [Все форматы SDD CLI](../../../formats.md).

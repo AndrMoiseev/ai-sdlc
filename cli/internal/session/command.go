@@ -12,49 +12,40 @@ import (
 	"time"
 )
 
-const usage = "sdd session open|send|wait|inspect|interrupt|close|result --session-dir DIR [--request FILE] [--timeout DURATION]"
-
-func Run(args []string, stdout, stderr io.Writer) int {
-	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
-		fmt.Fprintln(stdout, usage)
-		if len(args) == 0 {
-			return 2
-		}
-		return 0
-	}
-	op := args[0]
-	flags := flag.NewFlagSet("session "+op, flag.ContinueOnError)
+func Run(op string, args []string, stdout, stderr io.Writer) int {
+	usage := "Usage: sdd skill architect " + op + " --session-dir DIR"
+	flags := flag.NewFlagSet("sdd skill architect "+op, flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	dir := flags.String("session-dir", "", "Dedicated external session directory (new for open)")
+	dir := flags.String("session-dir", "", "Dedicated external session directory (new for open-session)")
 	var request string
 	timeout := 30 * time.Second
 	switch op {
-	case "open":
+	case "open-session":
 		flags.StringVar(&request, "request", "", "Saved initial audit assignment")
-	case "send", "result":
+	case "send-assignment", "read-session-result":
 		flags.StringVar(&request, "request", "", "Saved audit assignment")
-	case "wait", "inspect", "interrupt", "close":
+	case "wait-session", "inspect-session", "interrupt-session", "close-session":
 	default:
 		fmt.Fprintln(stderr, usage)
 		return 2
 	}
-	if op == "send" || op == "wait" {
+	if op == "send-assignment" || op == "wait-session" {
 		flags.DurationVar(&timeout, "timeout", timeout, "Herdr wait interval")
 	}
-	if err := flags.Parse(args[1:]); err != nil {
+	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return 0
 		}
 		return 2
 	}
-	if flags.NArg() != 0 || *dir == "" || ((op == "open" || op == "send" || op == "result") && request == "") || timeout < time.Millisecond || timeout > 24*time.Hour {
-		fmt.Fprintln(stderr, usage)
+	if flags.NArg() != 0 || *dir == "" || (flags.Lookup("request") != nil && request == "") || timeout < time.Millisecond || timeout > 24*time.Hour {
+		flags.Usage()
 		return 2
 	}
 	path, err := filepath.Abs(*dir)
 	var result any
 	if err == nil {
-		if op == "open" {
+		if op == "open-session" {
 			result, err = openSession(herdrAdapter{runHerdr}, ".", path, request)
 		} else {
 			result, err = operate(herdrAdapter{runHerdr}, op, path, request, timeout)
@@ -79,7 +70,7 @@ func operate(host sessionAdapter, op, dir, request string, timeout time.Duration
 	if err != nil {
 		return nil, err
 	}
-	if op == "send" || op == "close" {
+	if op == "send-assignment" || op == "close-session" {
 		lock := filepath.Join(dir, "dispatch.lock")
 		if err := exclusive(lock, []byte(fmt.Sprint(os.Getpid()))); err != nil {
 			return nil, fmt.Errorf("session control is reserved; inspect the owner before recovery: %w", err)
@@ -98,29 +89,29 @@ func operate(host sessionAdapter, op, dir, request string, timeout time.Duration
 		return nil, errors.New("invalid session record")
 	}
 	var d dispatch
-	if op == "send" || op == "result" {
+	if op == "send-assignment" || op == "read-session-result" {
 		d, err = loadDispatch(dir, s.Project, request)
 		if err != nil {
 			return nil, err
 		}
-		if op == "result" {
+		if op == "read-session-result" {
 			return d.result()
 		}
 	}
 	if s.Closed {
-		if op == "close" {
+		if op == "close-session" {
 			return s, nil
 		}
 		return nil, errors.New("session already closed")
 	}
-	if op == "close" {
+	if op == "close-session" {
 		if err := host.close(&s, dir); err != nil {
 			return nil, err
 		}
 		s.Closing, s.Closed = false, true
 		return s, save(dir, &s)
 	}
-	if s.Closing && op != "inspect" {
+	if s.Closing && op != "inspect-session" {
 		return nil, errors.New("session closure is pending; reconcile with close")
 	}
 	current, err := host.current(&s)
@@ -128,10 +119,10 @@ func operate(host sessionAdapter, op, dir, request string, timeout time.Duration
 		return nil, err
 	}
 	switch op {
-	case "inspect":
+	case "inspect-session":
 		out, err := host.inspect(&s, current)
 		return map[string]any{"agent": current, "screen": out}, err
-	case "send":
+	case "send-assignment":
 		if !slices.Contains([]string{"idle", "done"}, current.Status) {
 			return nil, fmt.Errorf("worker is %s; inspect before assigning work", current.Status)
 		}
@@ -151,9 +142,9 @@ func operate(host sessionAdapter, op, dir, request string, timeout time.Duration
 			return nil, err
 		}
 		return d.send(host, &s, timeout)
-	case "wait":
+	case "wait-session":
 		return host.wait(&s, timeout)
-	case "interrupt":
+	case "interrupt-session":
 		if current.Status != "working" {
 			return nil, fmt.Errorf("interrupt requires a working Codex session; got %s", current.Status)
 		}
