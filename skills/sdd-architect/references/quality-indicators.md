@@ -1,7 +1,7 @@
 # Project and module quality indicators
 
 This is the full-audit aggregate contract. Resolve numerical parameters through
-`mise exec -- sdd architect metrics policy`, group `measurements.quality_indicators`. The CLI calculates
+`mise exec -- sdd skill architect read-policy`, group `measurements.quality_indicators`. The CLI calculates
 these values separately from recommendation priority points and the keyed JSONL
 diagnostic catalog. They do not establish a diagnosis or measured future benefit.
 
@@ -188,7 +188,7 @@ files remain in project statistics without fabricated architectural ownership.
 
 ## Publication
 
-`collect` stores `metrics/quality-indicators.json` in the current audit only. It
+`collect-metrics` stores `metrics/quality-indicators.json` in the current audit only. It
 contains schema version, time, profile/parameters, scope, tool provenance and raw
 input paths relative to the audit, limitations, project results and module results.
 No collection step writes or clears the live status.
@@ -196,7 +196,7 @@ No collection step writes or clears the live status.
 After successful analysis, ranking, report and plan update, run the publication command:
 
 ```text
-mise exec -- sdd architect metrics status --collection "<report-dir>/collection.json"
+mise exec -- sdd skill architect show-project-status --collection "<report-dir>/collection.json"
 ```
 
 The command requires a complete full collection, calculated aggregates, report and

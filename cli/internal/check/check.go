@@ -15,7 +15,7 @@ type checkError struct {
 var changeID = regexp.MustCompile("^[a-z][a-z0-9]*(-[a-z0-9]+)*$")
 
 func unsupported(path, feature string) *checkError {
-	return &checkError{Code: "unsupported_input", Message: "This version of sdd check does not support " + feature, Path: path, Exit: 2}
+	return &checkError{Code: "unsupported_input", Message: "The SDD document validator does not support " + feature, Path: path, Exit: 2}
 }
 
 // Run returns the public JSON report and the process exit code.

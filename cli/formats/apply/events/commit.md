@@ -6,6 +6,6 @@
 
 Передайте пустой объект `payload: {}`.
 
-Условия перехода показывает `sdd apply --help-event commit`.
+Условия перехода показывает `sdd skill apply help --event commit`.
 
 [Все форматы SDD CLI](../../../formats.md).

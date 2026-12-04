@@ -1,8 +1,8 @@
-# Запрос apply read_object
+# Запрос skill apply read-object
 
 Читает один объект по ссылке из манифеста с проверкой его целостности.
 
-В [файле запроса](../request.md) укажите `operation: "read_object"`. Содержимое `args` описано ниже.
+Вызовите `sdd skill apply read-object --request FILE`. Передайте в [файле запроса](../request.md) следующие аргументы.
 
 `directory`, `reference` из сохранённого манифеста.
 

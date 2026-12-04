@@ -14,7 +14,7 @@ of this skill. Follow-up messages continue the selected workflow without another
 When the user asks to map the current module structure or prepare the project's
 `modules.yaml`, follow [Module declaration](references/module-declaration.md).
 This standalone route completes when the confirmed declaration passes the full
-`sdd modules lint` check against the application's JVM classes. The audit instructions
+`sdd lint kotlin-modules` check against the application's JVM classes. The audit instructions
 below apply when the user requests an audit.
 
 Deliver source-grounded refactoring directions within the resolved report budget for human-involved
@@ -34,7 +34,7 @@ work; creating or splitting Gradle projects is outside this method.
 ## Audit configuration, storage and tech debt plan
 
 Before using numerical settings, read [analysis policy](references/analysis-policy.md)
-and obtain actual values only through `mise exec -- sdd architect metrics policy`. The CLI resolves bundled
+and obtain actual values only through `mise exec -- sdd skill architect read-policy`. The CLI resolves bundled
 defaults and `.sdd/architect/analysis-policy.json` with one schema. During an audit,
 use its saved collection policy; thresholds, weights and budgets are not prescribed
 numerically in these instructions.
@@ -48,7 +48,7 @@ analysis and reassessment.
 For every route, the orchestrator saves researched audit configuration in
 `<report-dir>/collection-input.json` through
 [audit configuration](references/collection.md#prepare-audit-configuration).
-Explorer proposes it; `mise exec -- sdd architect metrics configure` validates and saves it. All configuration
+Explorer proposes it; `mise exec -- sdd skill architect configure-collection` validates and saves it. All configuration
 paths are relative to the project root. Run the CLI from that directory.
 Each new audit researches current conditions; earlier configuration is evidence to
 recheck, never an inherited authority.
@@ -62,7 +62,7 @@ them in this audit or invoke setup automatically.
 For a full audit or a focused request needing fresh measurements, first check
 `architect.collection` in `.sdd/settings.json` under the [collection contract](references/collection.md#project-collection-scope).
 If absent or incomplete, stop and ask the user to configure collection with `sdd-setup`.
-`mise exec -- sdd architect metrics collect` collects the six reports directly for the selected scope.
+`mise exec -- sdd skill architect collect-metrics` collects the six reports directly for the selected scope.
 Focused analysis of supplied reports, saved evidence and plan edits need no collection settings.
 
 Read [tech debt plan maintenance](references/tech-debt-plan.md) before selecting
@@ -96,9 +96,9 @@ inputs to qualify within this cycle; their presence does not select a reports-on
 | Phase | Assigned work | Completion artifact |
 | --- | --- | --- |
 | 1. Configuration | Explorer researches scope and proposes configuration; orchestrator saves it | Audit-local `collection-input.json` and `collection-plan.md` |
-| 2. Collect | Fresh explorer executes assigned checks; `collect` calculates measurements, preliminary groups and investigation order | Raw inputs, JSONL measurements/selections, groups with overlaps and a budgeted queue; compact `collection.json` |
+| 2. Collect | Fresh explorer executes assigned checks; `collect-metrics` calculates measurements, preliminary groups and investigation order | Raw inputs, JSONL measurements/selections, groups with overlaps and a budgeted queue; compact `collection.json` |
 | 3. Analysis | Architect refines the computed shortlist; fresh architects diagnose groups and integrate recommendations | Six-section Markdown cards with evidence and open design questions; compact ranking metadata |
-| 4. Ranking | Explorer executes assigned `rank` against the cards, collection and current sources | Checked card structure, evidence addresses and priority groups |
+| 4. Ranking | Explorer executes assigned `rank-recommendations` against the cards, collection and current sources | Checked card structure, evidence addresses and priority groups |
 | 5. Final report | Fresh architect authors the report from diagnoses, cards and ranking | `report.md`, using the resolved recommendation display limit |
 | 6. Plan update | Orchestrator adds eligible new tasks and retains current user decisions | Updated `plan/plan.md`, new task cards and final notifications |
 | 7. Project status | After every audit phase succeeds, publish the calculated project/module indicators | `memory/tech-debt/status.json`, rendered `status.md` and its companion indicator guide |
@@ -140,7 +140,7 @@ the shared `sdd-spec.architect` and `sdd-spec.explorer`
 this audit does not invoke the `sdd-spec` planning workflow. Role instructions
 define work quality; this workflow defines assignments, documents and transitions.
 
-Assign `mise exec -- sdd architect metrics` commands `collect`, `evidence`, `rank` and the final `status` to explorer
+Assign `mise exec -- sdd skill architect` commands `collect-metrics`, `read-evidence`, `rank-recommendations` and the final `show-project-status` to explorer
 through the shared checks contract. The CLI calculates observations; architects establish
 responsibilities, mechanisms and effects. The orchestrator launches all roles
 and handles requests for further research or checks.

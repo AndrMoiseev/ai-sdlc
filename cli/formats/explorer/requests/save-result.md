@@ -1,6 +1,6 @@
-# Запрос explorer save-result
+# Запрос skill spec save-explorer-result
 
-Команда `sdd explorer save-result --request FILE` читает один JSON-объект. Поля файла приведены ниже.
+Команда `sdd skill spec save-explorer-result --request FILE` читает один JSON-объект. Поля файла приведены ниже.
 
 `directory`, исходный `assignment` и `result`.
 

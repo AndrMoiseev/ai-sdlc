@@ -1,13 +1,5 @@
-# Запрос apply help
+# Справка по операциям и событиям apply
 
-Возвращает каталог или описание одной операции либо события.
-
-В [файле запроса](../request.md) укажите `operation: "help"`. Содержимое `args` описано ниже.
-
-Пустой `args` для списка. Для одной записи передайте либо `operation`, либо `event`.
-
-```json
-{"operation": "help", "args": {"event": "block"}}
-```
+`sdd skill apply help` выводит каталог. Для описания одной операции используйте `sdd skill apply help --operation read-object`, для типа события — `sdd skill apply help --event block`.
 
 [Все форматы SDD CLI](../../../formats.md).

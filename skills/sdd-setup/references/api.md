@@ -1,10 +1,10 @@
 # Команды SDD CLI
 
-Запускай `mise exec -- sdd setup <command>` из корня проекта.
+Запускай `mise exec -- sdd skill setup <command>` из корня проекта.
 Ответ: `{"ok":true,"result":...}` либо `{"ok":false,"code":"sdd_setup","message":...}`
 с ненулевым exit code. JSON читается как UTF-8, включая BOM.
 
-Для `audit`, `typespec`, `detekt`, `inspect` и `plan` используй `--output <new-file.json>`: полный результат
+Для `audit-project`, `inspect-typespec`, `check-detekt`, `inspect-roles` и `plan-roles` используй `--output <new-file.json>`: полный результат
 сохраняется без оболочки, stdout содержит `result.output_file`, `sha256` файла
 и `summary` для обсуждения. Создай рабочий каталог заранее, вне проекта и
 коллекций скиллов; существующие файлы и перенаправленные пути отклоняются.
@@ -14,7 +14,7 @@
 ## progress
 
 После подготовки mise, uv, APM и успешной сверки релиза SDD прочитай прогресс ktlint, detekt и ролей. Все команды ниже — аргументы
-`mise exec -- sdd setup` из условий запуска.
+`mise exec -- sdd skill setup` из условий запуска.
 
 ```text
 progress
@@ -46,27 +46,27 @@ progress --applicable ktlint detekt --failed ktlint
 оставляет прогресс без записи и возвращает `stop: true`. Сначала устрани конфликт
 или дождись решения пользователя, затем повтори проверку.
 
-## jvm-step
+## check-jvm-step
 
 Проверяет только текущий шаг JVM. Применяй к каждой соответствующей сборке
 (`--build-root` относительно корня проекта), используй те же наблюдения,
 что и для полного аудита. Примеры аргументов:
 
 ```text
-jvm-step jdk --jdk temurin-21
-jvm-step gradle --build-root backend
-jvm-step junit6 --observation 6.0.0 "<задача и результат>"
-jvm-step jacoco --jacoco-module :app --jacoco-module :core --jacoco :app satisfied "<тесты и классы приложения в XML>" --jacoco :core failed "<классы библиотеки отсутствуют в том же XML>"
-jvm-step archunit --observation missing "<граф тестовых зависимостей>"
+check-jvm-step jdk --jdk temurin-21
+check-jvm-step gradle --build-root backend
+check-jvm-step junit6 --observation 6.0.0 "<задача и результат>"
+check-jvm-step jacoco --jacoco-module :app --jacoco-module :core --jacoco :app satisfied "<тесты и классы приложения в XML>" --jacoco :core failed "<классы библиотеки отсутствуют в том же XML>"
+check-jvm-step archunit --observation missing "<граф тестовых зависимостей>"
 ```
 
 Команда возвращает строку требования со `status`. После исправления повтори
 проверку этого шага. Для готовности требуется `satisfied` во всех областях.
 
-## audit — проверка требований к проекту
+## audit-project — проверка требований к проекту
 
 ```text
-mise exec -- sdd setup audit --jvm temurin-21 --no-ktlint --no-detekt --output "<workspace>/audit.json"
+mise exec -- sdd skill setup audit-project --jvm temurin-21 --no-ktlint --no-detekt --output "<workspace>/audit.json"
 ```
 
 Команда проверяет требования из [аудита проекта](project-audit.md) в текущей
@@ -104,7 +104,7 @@ mise exec -- sdd setup audit --jvm temurin-21 --no-ktlint --no-detekt --output "
 запуска CLI выполняй по [правилам аудита](project-audit.md).
 
 При `--jvm` и готовом общем наборе CLI также включает обязательные требования
-`junit`, `jacoco` и `archunit`. Для JaCoCo в `audit` и `jvm-step jacoco`
+`junit`, `jacoco` и `archunit`. Для JaCoCo в `audit-project` и `check-jvm-step jacoco`
 повтори `--jacoco-module <модуль>` для каждого JVM-модуля из модели сборки.
 Передай `--jacoco <модуль> <satisfied|failed|unverified> "<свидетельство>"` по
 результатам [сверки классов и тестовых задач со сводным XML](jacoco.md).
@@ -143,10 +143,10 @@ CLI учитывает переданные наблюдения как обяз
 статус `satisfied`. Ошибка входных данных или сохранения отчёта возвращает
 `ok: false` и ненулевой код. После исправления запускай аудит заново.
 
-## typespec — проверка после настройки mise
+## inspect-typespec — проверка после настройки mise
 
 ```text
-mise exec -- sdd setup typespec --package-dir "api" --output "<workspace>/typespec.json"
+mise exec -- sdd skill setup inspect-typespec --package-dir "api" --output "<workspace>/typespec.json"
 ```
 
 По умолчанию проверяется корень проекта. Команда находит Node.js через
@@ -156,14 +156,14 @@ mise exec -- sdd setup typespec --package-dir "api" --output "<workspace>/typesp
 свидетельства: `node_version`, `declaration`, `version` или `error`.
 Сравнение с реестром и действия по статусам описаны в [проверке TypeSpec](typespec.md).
 
-## detekt
+## check-detekt
 
 Команда сравнивает YAML одной проектной задачи. Передай фактическую версию
 анализатора и соответствующий JAR `detekt-core` или `detekt-cli-…-all.jar`,
 содержащий `default-detekt-config.yml`. Допустим и сам файл умолчаний.
 
 ```text
-mise exec -- sdd setup detekt --version 1.23.8 --defaults "<detekt-core.jar>" --config config/detekt/detekt.yml --output "<workspace>/detekt.json"
+mise exec -- sdd skill setup check-detekt --version 1.23.8 --defaults "<detekt-core.jar>" --config config/detekt/detekt.yml --output "<workspace>/detekt.json"
 ```
 
 Повтори `--config` в порядке передачи файлов задаче detekt: последнее объявление
@@ -181,10 +181,10 @@ mise exec -- sdd setup detekt --version 1.23.8 --defaults "<detekt-core.jar>" --
 `--accept all` включает также закрепление унаследованных совпадений. Это частичные правки:
 внеси их по [правилам настройки detekt](detekt.md). Сама команда только читает проект.
 
-## inspect — чтение настроек ролей
+## inspect-roles — чтение настроек ролей
 
 ```text
-mise exec -- sdd setup inspect --host codex --output "<workspace>/inspection.json"
+mise exec -- sdd skill setup inspect-roles --host codex --output "<workspace>/inspection.json"
 ```
 
 Для Claude Code укажи `--host claude-code --available-agents <catalog.json>`.
@@ -196,7 +196,7 @@ mise exec -- sdd setup inspect --host codex --output "<workspace>/inspection.jso
 Полный файл также хранит `inputs` и `evidence`; их переносит CLI.
 Ошибки конфигурации и дубликаты имён требуют исправления; пустой каталог допустим.
 
-## plan — подготовка записи
+## plan-roles — подготовка записи
 
 Запиши request с `inspection_file` (абсолютный путь или путь относительно
 request) и `inspection_sha256` из inspect. Добавь `roles` с решением для каждой
@@ -224,11 +224,11 @@ request) и `inspection_sha256` из inspect. Добавь `roles` с решен
 
 Прежняя форма `{"inspection":<полный result>,"roles":...,"agents":...}` допустима.
 Смешивать формы нельзя. Хэш защищает файл от подмены; сравнение с новым
-`inspect` отклоняет устаревшие настройки и каталог. При расхождении повтори
+`inspect-roles` отклоняет устаревшие настройки и каталог. При расхождении повтори
 чтение и согласуй изменившиеся значения, сохранив остальные ответы.
 
 ```text
-mise exec -- sdd setup plan --request "<workspace>/request.json" --output "<workspace>/plan.json"
+mise exec -- sdd skill setup plan-roles --request "<workspace>/request.json" --output "<workspace>/plan.json"
 ```
 
 Сводка показывает `selected_roles`, `selected_agents` с моделью/effort,
@@ -237,13 +237,13 @@ mise exec -- sdd setup plan --request "<workspace>/request.json" --output "<work
 он самодостаточен для apply и восстановления. Читай полные тексты только для
 разбора ошибки или восстановления; для обсуждения достаточно сводки.
 
-## apply — запись
+## apply-roles — запись
 
 Перед записью проверь: решения пользователя покрывают все роли и агенты,
 точный diff показан, новых несогласованных изменений нет.
 
 ```text
-mise exec -- sdd setup apply --plan "<workspace>/plan.json"
+mise exec -- sdd skill setup apply-roles --plan "<workspace>/plan.json"
 ```
 
 CLI пересчитывает план, проверяет пути/исходное содержимое и блокирует
@@ -263,11 +263,11 @@ settings; файлы заменяются атомарно, хэши прове�
 
 ## Настроить сбор для архитектурного аудита
 
-`collection --request <внешний-запрос.json>` проверяет описание области и сохраняет его в `architect.collection`. В ответе `result.scope` содержит область, а `result.changed` показывает, изменилась ли настройка. Для отдельной проверки работоспособности используй `sdd architect metrics collect` по [инструкции настройки сбора](collection.md).
+`set-collection-scope --request <внешний-запрос.json>` проверяет описание области и сохраняет его в `architect.collection`. В ответе `result.scope` содержит область, а `result.changed` показывает, изменилась ли настройка. Для отдельной проверки работоспособности используй `sdd skill architect collect-metrics` по [инструкции настройки сбора](collection.md).
 
 ## Независимая сессия Codex
 
-`mise exec -- sdd setup session` читает выбор для explorer
+`mise exec -- sdd skill setup configure-session` читает выбор для explorer
 в архитектурном аудите. При выборе Herdr выполни команду с `--probe` в той же
 локальной среде. Она проверяет наличие Codex CLI, Herdr TUI и соединение с сервером.
 Уточни модель и effort (пропуск поля выбирает настройку самого Codex), затем режим
@@ -276,7 +276,7 @@ settings; файлы заменяются атомарно, хэши прове�
 в Codex. Область записи определяется поручением при открытии сессии.
 
 Покажи текущие и выбранные значения. Передай согласованное изменение через
-`mise exec -- sdd setup session --request <файл.json>`.
+`mise exec -- sdd skill setup configure-session --request <файл.json>`.
 Пример первого включения:
 
 ```json
@@ -286,4 +286,4 @@ settings; файлы заменяются атомарно, хэши прове�
 Для явной модели добавь `model` в `selection`. Для отключения укажи
 `selection: null`. В `previous` передай точное прочитанное значение.
 Повтори чтение после записи. Настройки остальных ролей задаются через
-обычный диалог `inspect`, `plan`, `apply`.
+обычный диалог `inspect-roles`, `plan-roles`, `apply-roles`.

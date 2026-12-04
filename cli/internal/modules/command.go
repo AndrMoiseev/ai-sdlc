@@ -22,18 +22,14 @@ type report struct {
 	Diagnostics []diagnostic `json:"diagnostics"`
 }
 
-const usage = "Usage: sdd modules lint [--model-only] [--gradle-project :path ...] [--format text|json]"
+const usage = "Usage: sdd lint kotlin-modules [--model-only] [--gradle-project :path ...] [--format text|json]"
 
-func Run(args []string, stdout, stderr io.Writer) int {
+func Run(_ string, args []string, stdout, stderr io.Writer) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(stdout, usage)
 		return 0
 	}
-	if len(args) == 0 || args[0] != "lint" {
-		fmt.Fprintln(stderr, usage)
-		return 2
-	}
-	flags := flag.NewFlagSet("modules lint", flag.ContinueOnError)
+	flags := flag.NewFlagSet("sdd lint kotlin-modules", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() { fmt.Fprintln(flags.Output(), usage); flags.PrintDefaults() }
 	only := flags.Bool("model-only", false, "validate modules.yaml without building the application")
@@ -46,7 +42,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		projects = append(projects, s)
 		return nil
 	})
-	if err := flags.Parse(args[1:]); err != nil {
+	if err := flags.Parse(args); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			return 0
 		}

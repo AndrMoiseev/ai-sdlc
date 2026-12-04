@@ -2,18 +2,18 @@
   "index": {
     "operations": [
       "audit",
-      "available",
-      "dashboard",
+      "list-available-tasks",
+      "render-dashboard",
       "event",
-      "explorer_basis",
+      "read-explorer-basis",
       "help",
       "initialize",
       "read",
-      "read_object",
-      "recover_lock",
-      "resolve_agent",
-      "serve",
-      "stop_server",
+      "read-object",
+      "recover-lock",
+      "resolve-agent",
+      "serve-dashboard",
+      "stop-dashboard",
       "validate"
     ],
     "events": [
@@ -47,7 +47,7 @@
       "worktree_refresh_resolve",
       "worktree_remove"
     ],
-    "usage": "--help-operation NAME or --help-event TYPE; JSON: operation=help, args={operation:NAME} or {event:TYPE}"
+    "usage": "sdd skill apply help [--operation NAME | --event TYPE]"
   },
   "operations": {
     "audit": {
@@ -58,16 +58,16 @@
       ],
       "optional": []
     },
-    "available": {
-      "operation": "available",
+    "list-available-tasks": {
+      "operation": "list-available-tasks",
       "summary": "Return task IDs eligible under dependencies and conflicts; other admission gates still apply.",
       "required": [
         "directory"
       ],
       "optional": []
     },
-    "dashboard": {
-      "operation": "dashboard",
+    "render-dashboard": {
+      "operation": "render-dashboard",
       "summary": "Regenerate views from verified saved state.",
       "required": [
         "directory"
@@ -91,8 +91,8 @@
         "payload": {}
       }
     },
-    "explorer_basis": {
-      "operation": "explorer_basis",
+    "read-explorer-basis": {
+      "operation": "read-explorer-basis",
       "summary": "Return the current source and manifest for an explorer assignment. Checks include the selected checks and registry revision.",
       "required": ["directory", "kind"],
       "optional": ["task_id", "stage"],
@@ -154,8 +154,8 @@
         "Reading state does not establish candidate freshness or authorize an event."
       ]
     },
-    "read_object": {
-      "operation": "read_object",
+    "read-object": {
+      "operation": "read-object",
       "summary": "Verify and read one immutable object; nested references remain encoded.",
       "required": [
         "directory",
@@ -163,35 +163,36 @@
       ],
       "optional": []
     },
-    "recover_lock": {
-      "operation": "recover_lock",
+    "recover-lock": {
+      "operation": "recover-lock",
       "summary": "Remove a state lock only after proving its local owner exited.",
       "required": [
         "directory"
       ],
       "optional": []
     },
-    "resolve_agent": {
-      "operation": "resolve_agent",
+    "resolve-agent": {
+      "operation": "resolve-agent",
       "summary": "Resolve a role's launch configuration at the original project root; does not launch it.",
       "required": [
         "directory",
         "kind",
-        "host",
-        "parent_model"
+        "host"
       ],
       "optional": [
+        "parent_model",
+        "native_inheritance",
         "parent_effort",
         "available_agents",
         "user_agent_dir"
       ],
       "rules": [
         "Preserve the result as agent_selection in role_register.",
-        "For Claude Code supply the observed available_agents."
+        "Provide parent_model or native_inheritance. For Claude Code supply the observed available_agents."
       ]
     },
-    "serve": {
-      "operation": "serve",
+    "serve-dashboard": {
+      "operation": "serve-dashboard",
       "summary": "Serve the generated dashboard through a local read-only server.",
       "required": [
         "directory"
@@ -203,8 +204,8 @@
         "port": 0
       }
     },
-    "stop_server": {
-      "operation": "stop_server",
+    "stop-dashboard": {
+      "operation": "stop-dashboard",
       "summary": "Stop the registered local dashboard server.",
       "required": [
         "directory"
@@ -840,7 +841,7 @@
       },
       "rules": [
         "fresh and capabilities.fresh_context must be true; launch_ref records the actual host launch.",
-        "With project settings, supply resolve_agent's result as agent_selection.",
+        "With project settings, supply the resolve-agent result as agent_selection.",
         "Explorer requires the shared assignment with id=role_id, exact scope/current basis, full check IDs and registry revision, plus capabilities.observations.",
         "Finished explorer contexts may continue only their own task with the same launch profile and a new assignment.",
         "Reviewers require lens_id and separate fresh contexts for each lens; launch only after all project tests and static checks pass.",

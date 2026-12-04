@@ -32,7 +32,7 @@ func TestGradleModuleLint(t *testing.T) {
 	}
 	run := func(root string, code int, args ...string) (report, string) {
 		t.Helper()
-		cmd := exec.Command(binary, append([]string{"modules", "lint", "--format", "json"}, args...)...)
+		cmd := exec.Command(binary, append([]string{"lint", "kotlin-modules", "--format", "json"}, args...)...)
 		cmd.Dir = root
 		var logs, out bytes.Buffer
 		cmd.Stderr, cmd.Stdout = &logs, &out

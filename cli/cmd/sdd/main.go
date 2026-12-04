@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"sort"
+	"strings"
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/apply"
@@ -22,67 +24,144 @@ import (
 
 var version = "dev"
 
-func run(args []string, stdout, stderr io.Writer) int {
-	const usage = "Usage: sdd check --change ID --stage documents|plan [--work-kind change|refactoring]"
-	const commands = "Usage: sdd <version|setup|session|modules|architect|check|explorer|resolve-agent|simplicity|checkpoint|apply> [options]"
-	if len(args) > 0 {
-		switch args[0] {
-		case "modules":
-			return modules.Run(args[1:], stdout, stderr)
-		case "session":
-			return session.Run(args[1:], stdout, stderr)
-		case "version":
-			if len(args) != 1 {
-				fmt.Fprintln(stderr, "Usage: sdd version")
-				return 2
+type handler func(name string, args []string, stdout, stderr io.Writer) int
+type commands map[string]handler
+
+func group(path string, children commands) handler {
+	return func(_ string, args []string, stdout, stderr io.Writer) int {
+		if len(args) > 0 {
+			if next, ok := children[args[0]]; ok {
+				if len(args) == 2 && (args[1] == "--help" || args[1] == "-h") {
+					return next(args[0], args[1:], stdout, stdout)
+				}
+				return next(args[0], args[1:], stdout, stderr)
 			}
-			fmt.Fprintln(stdout, version)
-			return 0
-		case "explorer":
-			return explorer.Run(args[1:], stdout, stderr)
-		case "architect":
-			return architect.Run(args[1:], os.Stdin, stdout, stderr)
-		case "apply":
-			return apply.Run(args[1:], os.Stdin, stdout, stderr)
-		case "setup":
-			return setup.Run(args[1:], os.Stdin, stdout, stderr)
-		case "checkpoint":
-			return checkpoint.Run(args[1:], stdout, stderr)
-		case "resolve-agent":
-			return agent.Run(args[1:], stdout, stderr)
-		case "simplicity":
-			return simplicity.Run(args[1:], stdout, stderr)
 		}
-	}
-	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		fmt.Fprintln(stdout, commands)
-		return 0
-	}
-	if len(args) == 0 || args[0] != "check" {
-		fmt.Fprintln(stderr, commands)
+		names := make([]string, 0, len(children))
+		for name := range children {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		usage := fmt.Sprintf("Usage: %s <%s>", path, strings.Join(names, "|"))
+		if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+			fmt.Fprintln(stdout, usage)
+			return 0
+		}
+		fmt.Fprintln(stderr, usage)
 		return 2
 	}
-	flags := flag.NewFlagSet("sdd check", flag.ContinueOnError)
+}
+
+var root = group("sdd", commands{
+	"version": runVersion,
+	"lint":    group("sdd lint", commands{"kotlin-modules": modules.Run}),
+	"skill": group("sdd skill", commands{
+		"setup": group("sdd skill setup", commands{
+			"audit-project":        setup.Run,
+			"progress":             setup.Run,
+			"check-jvm-step":       setup.Run,
+			"inspect-typespec":     setup.Run,
+			"check-detekt":         setup.Run,
+			"inspect-roles":        setup.Run,
+			"plan-roles":           setup.Run,
+			"apply-roles":          setup.Run,
+			"set-collection-scope": setup.Run,
+			"configure-session":    setup.Run,
+		}),
+		"architect": group("sdd skill architect", commands{
+			"read-policy":              architect.Run,
+			"read-collection-settings": architect.Run,
+			"configure-collection":     architect.Run,
+			"collect-metrics":          architect.Run,
+			"read-evidence":            architect.Run,
+			"show-project-status":      architect.Run,
+			"rank-recommendations":     architect.Run,
+			"read-audit-state":         architect.Run,
+			"check-audit-state":        architect.Run,
+			"write-audit-state":        architect.Run,
+			"open-session":             session.Run,
+			"send-assignment":          session.Run,
+			"wait-session":             session.Run,
+			"inspect-session":          session.Run,
+			"interrupt-session":        session.Run,
+			"read-session-result":      session.Run,
+			"close-session":            session.Run,
+		}),
+		"spec": group("sdd skill spec", commands{
+			"render-simplicity-instructions": simplicity.Run,
+			"create-explorer-directory":      explorer.Run,
+			"save-explorer-request":          explorer.Run,
+			"save-explorer-artifact":         explorer.Run,
+			"save-explorer-result":           explorer.Run,
+			"recover-explorer-result":        explorer.Run,
+		}),
+		"apply": group("sdd skill apply", commands{
+			"validate":             apply.Run,
+			"initialize":           apply.Run,
+			"read":                 apply.Run,
+			"audit":                apply.Run,
+			"read-object":          apply.Run,
+			"list-available-tasks": apply.Run,
+			"resolve-agent":        apply.Run,
+			"read-explorer-basis":  apply.Run,
+			"event":                apply.Run,
+			"recover-lock":         apply.Run,
+			"render-dashboard":     apply.Run,
+			"serve-dashboard":      apply.Run,
+			"stop-dashboard":       apply.Run,
+			"help":                 apply.Run,
+		}),
+		"shared": group("sdd skill shared", commands{
+			"check-documents":              runCheck,
+			"check-plan":                   runCheck,
+			"resolve-agent":                agent.Run,
+			"validate-explorer-assignment": explorer.Run,
+			"inspect-checkpoint":           checkpoint.Run,
+			"initialize-checkpoint":        checkpoint.Run,
+			"accept-checkpoint":            checkpoint.Run,
+			"create-checkpoint":            checkpoint.Run,
+		}),
+	}),
+})
+
+func run(args []string, stdout, stderr io.Writer) int { return root("", args, stdout, stderr) }
+
+func runVersion(_ string, args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprintln(stdout, version)
+		return 0
+	}
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintln(stdout, "Usage: sdd version")
+		return 0
+	}
+	fmt.Fprintln(stderr, "Usage: sdd version")
+	return 2
+}
+
+func runCheck(command string, args []string, stdout, stderr io.Writer) int {
+	stage := strings.TrimPrefix(command, "check-")
+	usage := "Usage: sdd skill shared " + command + " --change ID [--work-kind change|refactoring]"
+	flags := flag.NewFlagSet("sdd skill shared "+command, flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() { fmt.Fprintln(flags.Output(), usage) }
 	change := flags.String("change", "", "Change ID")
-	stage := flags.String("stage", "", "documents or plan")
 	workKind := flags.String("work-kind", "change", "SDD work kind")
-	if len(args) == 2 && (args[1] == "--help" || args[1] == "-h") {
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(stdout, usage)
 		return 0
 	}
-	if err := flags.Parse(args[1:]); err != nil {
+	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			return 0
 		}
 		return 2
 	}
-	if flags.NArg() != 0 || *change == "" || (*stage != "documents" && *stage != "plan") {
+	if flags.NArg() != 0 || *change == "" {
 		flags.Usage()
 		return 2
 	}
-	report, exitCode := check.Run(".", *change, *stage, *workKind)
+	report, exitCode := check.Run(".", *change, stage, *workKind)
 	encoder := json.NewEncoder(stdout)
 	encoder.SetIndent("", "  ")
 	encoder.SetEscapeHTML(false)

@@ -1,6 +1,6 @@
-# Запрос explorer validate
+# Запрос skill shared validate-explorer-assignment
 
-Команда `sdd explorer validate --request FILE` читает один JSON-объект. Поля файла приведены ниже.
+Команда `sdd skill shared validate-explorer-assignment --request FILE` читает один JSON-объект. Поля файла приведены ниже.
 
 `assignment`, `capabilities`.
 

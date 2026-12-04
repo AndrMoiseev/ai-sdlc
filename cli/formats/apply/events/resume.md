@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `host_trace`, `live_contexts`. Дополнительно можно передать `resolutions`.
 
-Условия перехода показывает `sdd apply --help-event resume`.
+Условия перехода показывает `sdd skill apply help --event resume`.
 
 [Все форматы SDD CLI](../../../formats.md).

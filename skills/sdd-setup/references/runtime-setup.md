@@ -5,7 +5,7 @@
 Команду помощи выполняй после успешной общей сверки релиза.
 
 ```text
-mise exec -- sdd setup --help
+mise exec -- sdd skill setup --help
 ```
 
 Храни audit/inspection/request/plan, каталоги хоста и отчёты в отдельном рабочем
@@ -15,7 +15,7 @@ mise exec -- sdd setup --help
 
 ## Дополнительно для настройки ролей
 
-Правила ролей и профили по умолчанию входят в CLI. При смене версии контракта повтори `mise exec -- sdd setup inspect` и `mise exec -- sdd setup plan`.
+Правила ролей и профили по умолчанию входят в CLI. При смене версии контракта повтори `mise exec -- sdd skill setup inspect-roles` и `mise exec -- sdd skill setup plan-roles`.
 
 Используй достоверную текущую среду, а не наличие `.codex` или `.claude` в проекте.
 Для Claude Code сначала сохрани JSON-массив имён из действительного каталога

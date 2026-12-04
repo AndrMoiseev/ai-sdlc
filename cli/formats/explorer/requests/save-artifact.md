@@ -1,6 +1,6 @@
-# Запрос explorer save-artifact
+# Запрос skill spec save-explorer-artifact
 
-Команда `sdd explorer save-artifact --request FILE` читает один JSON-объект. Поля файла приведены ниже.
+Команда `sdd skill spec save-explorer-artifact --request FILE` читает один JSON-объект. Поля файла приведены ниже.
 
 `directory`, свободное имя файла `name` без компонентов пути, JSON-значение `value`.
 

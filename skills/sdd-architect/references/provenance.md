@@ -44,7 +44,7 @@ the source procedure used the local adaptation at commit
 | Term | Meaning |
 | --- | --- |
 | Collection | Current scope and collection parameters, raw inputs, separate JSONL measurements and explicit output outcomes |
-| Analysis policy | Resolved numeric settings for measurements, selection, investigation and recommendation ordering, obtained through `mise exec -- sdd architect metrics policy` and retained per audit |
+| Analysis policy | Resolved numeric settings for measurements, selection, investigation and recommendation ordering, obtained through `mise exec -- sdd skill architect read-policy` and retained per audit |
 | Measurement | One observation or computed indicator at one granularity, addressed by an object key |
 | Selection | A sorting or threshold condition with keyed references to measurements |
 | Candidate group | Preliminary collection of signals with an exact file scope or unresolved measurement objects; retains overlaps without claiming a common cause |

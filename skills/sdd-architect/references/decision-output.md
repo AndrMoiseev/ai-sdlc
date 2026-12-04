@@ -76,7 +76,7 @@ benefit; a separate modularity benefit needs an independently changeable
 responsibility or contract. Shared causes are allowed; duplicated benefits are not.
 
 Obtain `recommendations.effect_points` and `recommendations.criterion_weights`
-through the [policy command](analysis-policy.md) for this collection. `rank` sums
+through the [policy command](analysis-policy.md) for this collection. `rank-recommendations` sums
 each category's points multiplied by its criterion weight. Keep this declared
 trade-off policy separate from raw metrics, diagnostic weights and measured benefit.
 Retain the profile and rationale alongside the sum. If a plausible category change
@@ -98,7 +98,7 @@ with the human-involved follow-up.
 ## Check and rank
 
 Use [the metadata example](../assets/recommendations.example.json) for
-`<report-dir>/cards.json`. This is a small input to `rank`, not the card text.
+`<report-dir>/cards.json`. This is a small input to `rank-recommendations`, not the card text.
 Each entry contains only:
 
 - `id`, `status` and `card`: the Markdown path relative to `cards.json`.
@@ -112,7 +112,7 @@ Each entry contains only:
 Keep the explanations and diagrams in the Markdown card. Match every metadata
 address and effect to the card; do not copy narrative fields into JSON.
 
-The orchestrator assigns `rank` to explorer through the shared checks contract.
+The orchestrator assigns `rank-recommendations` to explorer through the shared checks contract.
 It checks metadata, the six-section Markdown structure, current source paths,
 keyed measurement references and effect categories. It sorts ready profiles
 by descending `priority_score` and preserves equal-score priority groups even

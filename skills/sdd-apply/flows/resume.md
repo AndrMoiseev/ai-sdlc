@@ -1,6 +1,6 @@
 # Resume and revision
 
-Use installed `--help-event` for the selected recovery operation's exact payload.
+Use installed `sdd skill apply help --event <type>` for the selected recovery operation's exact payload.
 
 1. Read full state through the API (`read` with `view: "full"`) and inspect actual host role liveness. Preserve logs, partial changes and external-operation intents. Call `resume` with `host_trace` and `live_contexts`; include `resolutions` only for concretely resolved blockers, each with `reason`, applicable `task_id`, and `evidence`. Resolve each lost role separately using its `role_id` and reconciled successor; resolving one never clears another role's loss. The CLI reconciles basis, branch, execution HEAD and lost roles. A recorded active role is not proof that its process survived.
 2. Inspect drift, worktrees, index, HEAD and pending effect results through supported operations. After a pre-existing defect is fixed on the execution branch, use [worktree recovery](../references/worktree-recovery.md) for unfinished tasks still based on the old revision. Reuse an identical event after a lost response; let its journal establish whether the effect happened. Do not replay transfer or commit under a new ID merely because the response was missing.
@@ -70,7 +70,7 @@ may retain applicable execution evidence; other unfinished tasks require new
 execution evidence.
 
 After reconciliation, inspect compact `explorer_assignments` and the separate
-execution/conclusion statuses in `tasks[id].verification`. Resolve relevant evidence through `read_object`. A saved
+execution/conclusion statuses in `tasks[id].verification`. Resolve relevant evidence through `read-object`. A saved
 passed command cannot fill a missing or stale conclusion; a conclusion cannot
 fill missing execution. Resume the applicable execution and assessment handoff
 with the retained registry and budgets.

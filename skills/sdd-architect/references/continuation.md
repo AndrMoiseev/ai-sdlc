@@ -28,7 +28,7 @@ Missing execution is a gap, not a successful check.
 
 The orchestrator owns `<report-dir>/state.json`. Save it before dispatch, after
 recording the actual launch, after assessing a handoff and before context replacement.
-Access the saved file exclusively through `mise exec -- sdd architect audit-state read`, `write` and `check`
+Access the saved file exclusively through `mise exec -- sdd skill architect read-audit-state`, `write` and `check`
 under the [runtime contract](runtime.md#continuation-state-commands). For an update,
 read through the helper, prepare the changed JSON and pass it to `write`.
 Direct file reads, editor patches and shell overwrites bypass this contract.
@@ -73,11 +73,11 @@ It can investigate a reported gap without repeating completed independent work.
 
 ## Resume after interruption
 
-1. Use `mise exec -- sdd architect audit-state read` and `check`, then open the active request, collection
+1. Use `mise exec -- sdd skill architect read-audit-state` and `check`, then open the active request, collection
    plan and primary artifacts needed for the next action. A missing record is a
    gap to resolve; its saved assessment cannot prove the lost evidence. Keep the
    next recovery action and blockers in state. A summary cannot prove an executed check.
-   Resolve the saved collection's [analysis policy](analysis-policy.md) through `mise exec -- sdd architect metrics policy`; project overrides edited later do not replace it during continuation.
+   Resolve the saved collection's [analysis policy](analysis-policy.md) through `mise exec -- sdd skill architect read-policy`; project overrides edited later do not replace it during continuation.
 2. Ask the host for the recorded worker's state and save the new observation.
    Verify that a previous writer has stopped before transferring an output; the
    saved observation is historical even when `check` passes. If interruption left
@@ -124,15 +124,15 @@ explicitly. Semantic questions justify further work; source identity checks do n
 
 A focused route requires an explicit request. Bare invocation and general audit
 follow the [full workflow](workflow.md); an existing report alone does not select
-a shorter route. Save this audit's configuration through `mise exec -- sdd architect metrics configure`
+a shorter route. Save this audit's configuration through `mise exec -- sdd skill architect configure-collection`
 for every route, including work without sources. Fresh collection and focused import
 both require the destination project's root `modules.yaml`. A later phase reading
 a completed collection can use its saved declaration. Project settings remain read-only.
 
 | Requested route | Work and result |
 | --- | --- |
-| Existing reports with sources | Qualify populations and mappings; `collect --focused` prepares JSONL evidence. Diagnose requested groups using current declarations, then rank and deliver. |
-| Source-free reports | Record input paths and known limitations in `collection-input.json`. `collect --focused` calculates available outputs; analysis returns hypotheses and bounded questions, followed by the report. |
+| Existing reports with sources | Qualify populations and mappings; `collect-metrics --focused` prepares JSONL evidence. Diagnose requested groups using current declarations, then rank and deliver. |
+| Source-free reports | Record input paths and known limitations in `collection-input.json`. `collect-metrics --focused` calculates available outputs; analysis returns hypotheses and bounded questions, followed by the report. |
 | Proposal comparison | Read the named cards, evidence and current sources. Compare mechanisms and effects; rank justified corrected cards and explain ties or gaps. |
 | Diff review | Use the supplied diff or requested Git comparison to locate changes. Inspect current contracts and consumers beyond the diff, then follow [reassessment](reassessment.md). No source-version gate is introduced. |
 | Reassessment | Read the earlier card, evidence and acceptance. Inspect the current implementation and relevant measurements; report supported, contradicted and untested effects. |

@@ -14,7 +14,7 @@
 - [Ответ команд setup](formats/setup/response.md)
 - [Результат инспекции — `inspection.json`](formats/setup/inspection.md)
 - [Список доступных агентов Claude Code](formats/setup/available-agents.md)
-- [Запрос setup plan](formats/setup/plan-request.md)
+- [Запрос skill setup plan-roles](formats/setup/plan-request.md)
 - [План записи настроек — `plan.json`](formats/setup/plan.md)
 - [Настройки проекта — `.sdd/settings.json`](formats/setup/settings.md)
 - [Запрос настройки независимой сессии](formats/setup/session-request.md)
@@ -66,12 +66,12 @@
 
 - [Поручение explorer — `assignment`](formats/explorer/assignment.md)
 - [Доступные возможности — `capabilities`](formats/explorer/capabilities.md)
-- [Запрос explorer create-directory](formats/explorer/requests/create-directory.md)
-- [Запрос explorer validate](formats/explorer/requests/validate.md)
-- [Запрос explorer save-request](formats/explorer/requests/save-request.md)
-- [Запрос explorer save-artifact](formats/explorer/requests/save-artifact.md)
-- [Запрос explorer save-result](formats/explorer/requests/save-result.md)
-- [Запрос explorer recover](formats/explorer/requests/recover.md)
+- [Запрос skill spec create-explorer-directory](formats/explorer/requests/create-directory.md)
+- [Запрос skill shared validate-explorer-assignment](formats/explorer/requests/validate.md)
+- [Запрос skill spec save-explorer-request](formats/explorer/requests/save-request.md)
+- [Запрос skill spec save-explorer-artifact](formats/explorer/requests/save-artifact.md)
+- [Запрос skill spec save-explorer-result](formats/explorer/requests/save-result.md)
+- [Запрос skill spec recover-explorer-result](formats/explorer/requests/recover.md)
 - [Сохранённое поручение — `<id>.request.json`](formats/explorer/saved-request.md)
 - [Свидетельство запуска explorer](formats/explorer/launch.md)
 - [Результат explorer — `<id>.result.json`](formats/explorer/result.md)
@@ -121,7 +121,7 @@
 
 ## Запросы операций apply
 
-[`audit`](formats/apply/operations/audit.md) · [`available`](formats/apply/operations/available.md) · [`dashboard`](formats/apply/operations/dashboard.md) · [`event`](formats/apply/operations/event.md) · [`explorer_basis`](formats/apply/operations/explorer_basis.md) · [`help`](formats/apply/operations/help.md) · [`initialize`](formats/apply/operations/initialize.md) · [`read`](formats/apply/operations/read.md) · [`read_object`](formats/apply/operations/read_object.md) · [`recover_lock`](formats/apply/operations/recover_lock.md) · [`resolve_agent`](formats/apply/operations/resolve_agent.md) · [`serve`](formats/apply/operations/serve.md) · [`stop_server`](formats/apply/operations/stop_server.md) · [`validate`](formats/apply/operations/validate.md)
+[`audit`](formats/apply/operations/audit.md) · [`list-available-tasks`](formats/apply/operations/available.md) · [`render-dashboard`](formats/apply/operations/dashboard.md) · [`event`](formats/apply/operations/event.md) · [`read-explorer-basis`](formats/apply/operations/explorer_basis.md) · [`help`](formats/apply/operations/help.md) · [`initialize`](formats/apply/operations/initialize.md) · [`read`](formats/apply/operations/read.md) · [`read-object`](formats/apply/operations/read_object.md) · [`recover-lock`](formats/apply/operations/recover_lock.md) · [`resolve-agent`](formats/apply/operations/resolve_agent.md) · [`serve-dashboard`](formats/apply/operations/serve.md) · [`stop-dashboard`](formats/apply/operations/stop_server.md) · [`validate`](formats/apply/operations/validate.md)
 
 ## События исполнения
 

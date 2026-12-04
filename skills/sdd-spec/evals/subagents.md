@@ -17,7 +17,7 @@ mise exec -- uv run --python "<python>" --locked --script "<sdd-spec-root>/evals
 Use `--host codex` for the Codex profile test. The command creates one project with
 an agent definition, role mapping and host prompt, plus an evidence template outside
 that project. It does not start any model or alter host settings. The generated
-`prompt.txt` contains the absolute reference path and uses `mise exec -- sdd resolve-agent` from the project root; prepare it again after
+`prompt.txt` contains the absolute reference path and uses `mise exec -- sdd skill shared resolve-agent` from the project root; prepare it again after
 moving the installed skill. Keep its model version and the parent model in results.
 
 Start the chosen host in the generated `project` directory with its existing login.

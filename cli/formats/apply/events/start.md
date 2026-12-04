@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `role_id`, `paths`.
 
-Условия перехода показывает `sdd apply --help-event start`.
+Условия перехода показывает `sdd skill apply help --event start`.
 
 [Все форматы SDD CLI](../../../formats.md).

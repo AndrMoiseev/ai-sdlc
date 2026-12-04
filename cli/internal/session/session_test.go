@@ -120,10 +120,10 @@ func TestExplorerSession(t *testing.T) {
 		t.Fatal(s, err)
 	}
 	op := func(action, path string) (any, error) { return operate(host, action, dir, path, time.Second) }
-	if _, err = op("send", first); err == nil {
+	if _, err = op("send-assignment", first); err == nil {
 		t.Fatal("lost acknowledgement treated as success")
 	}
-	if _, err = op("send", first); err == nil || prompts != 1 {
+	if _, err = op("send-assignment", first); err == nil || prompts != 1 {
 		t.Fatal("duplicate submission", err)
 	}
 	d, err := loadDispatch(dir, root, first)
@@ -143,40 +143,40 @@ func TestExplorerSession(t *testing.T) {
 	}
 	result := map[string]any{"assignment_id": "wrong", "role": "sdd-spec.explorer", "report": "audit1", "phase": "configuration", "kind": "research", "scope": scope, "basis": basis, "status": "partial"}
 	put(t, d.candidate, result)
-	if _, err = op("result", first); err == nil {
+	if _, err = op("read-session-result", first); err == nil {
 		t.Fatal("accepted stale result")
 	}
 	result["assignment_id"] = "one"
 	put(t, d.candidate, result)
 	for i := 0; i < 2; i++ {
-		if _, err = op("result", first); err != nil {
+		if _, err = op("read-session-result", first); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if _, err = op("send", request("two", "configuration")); err != nil {
+	if _, err = op("send-assignment", request("two", "configuration")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err = op("send", request("three", "evidence")); err == nil {
+	if _, err = op("send-assignment", request("three", "evidence")); err == nil {
 		t.Fatal("reused worker across phases")
 	}
 	worker.Status = "working"
-	for _, action := range []string{"inspect", "interrupt", "wait"} {
+	for _, action := range []string{"inspect-session", "interrupt-session", "wait-session"} {
 		if _, err = op(action, ""); err != nil {
 			t.Fatal(action, err)
 		}
 	}
 	worker.Terminal = "other"
-	if _, err = op("close", ""); err == nil {
+	if _, err = op("close-session", ""); err == nil {
 		t.Fatal("closed replaced occupant")
 	}
 	worker.Terminal = "term1"
-	if _, err = op("close", ""); err == nil {
+	if _, err = op("close-session", ""); err == nil {
 		t.Fatal("assumed closure before confirming terminal absence")
 	}
-	if _, err = op("close", ""); err != nil || closes != 1 {
+	if _, err = op("close-session", ""); err != nil || closes != 1 {
 		t.Fatal(err)
 	}
-	if _, err = op("inspect", ""); err == nil {
+	if _, err = op("inspect-session", ""); err == nil {
 		t.Fatal("used closed worker")
 	}
 }

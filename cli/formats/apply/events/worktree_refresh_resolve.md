@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `intent_id`, `role_id`, `resolution`.
 
-Условия перехода показывает `sdd apply --help-event worktree_refresh_resolve`.
+Условия перехода показывает `sdd skill apply help --event worktree_refresh_resolve`.
 
 [Все форматы SDD CLI](../../../formats.md).

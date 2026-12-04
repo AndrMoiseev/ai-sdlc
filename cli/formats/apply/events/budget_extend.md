@@ -8,6 +8,6 @@
 
 Поле `budget` принимает `review`, `test`.
 
-Условия перехода показывает `sdd apply --help-event budget_extend`.
+Условия перехода показывает `sdd skill apply help --event budget_extend`.
 
 [Все форматы SDD CLI](../../../formats.md).

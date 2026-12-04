@@ -10,7 +10,7 @@ Keep the existing audit request, phase boundaries, check registry and handoff ru
    `assignments/<id>/result.json`. List only the files or dedicated directories this
    assignment may write. For a read-only session the result is its only output.
 2. Choose a new external directory for the session, with an existing parent.
-   Run `session open --session-dir <dir> --request <request.json>`.
+   Run `skill architect open-session --session-dir <dir> --request <request.json>`.
    The CLI starts Codex without a prompt, gives it an external working directory
    and records its identity in `<dir>/session.json`. In workspace-write mode it
    requests a Codex filesystem profile with write access to that working directory
@@ -22,31 +22,31 @@ Keep the existing audit request, phase boundaries, check registry and handoff ru
    A sandbox denial on a registered check is a blocked check. Report its exact command
    and missing permission. Keep the assigned limits when continuing.
 3. Save the observed launch in the audit's `launch.json`, including `worker_id`,
-   the session directory, selection, actual arguments and the output of `open`.
+   the session directory, selection, actual arguments and the output of `open-session`.
    Record unknown effective model and effort as null. Register the launch before
-   `session send --session-dir <dir> --request <request.json> --timeout 30s`.
+   `skill architect send-assignment --session-dir <dir> --request <request.json> --timeout 30s`.
    Choose the waiting interval within the remaining assignment budget.
    The CLI reserves this assignment ID before submitting its request.
-4. On timeout or interrupted delivery, use `session inspect --session-dir <dir>` for
+4. On timeout or interrupted delivery, use `skill architect inspect-session --session-dir <dir>` for
    the current screen and status, or up to 200 recent rows when the worker is idle.
-   Use `session wait --session-dir <dir> --timeout 30s`
+   Use `skill architect wait-session --session-dir <dir> --timeout 30s`
    to wait again. Compare repeated commands or a quiet terminal with the assignment
    and primary outputs. Handle a visible question within existing authority.
-   To interrupt a working turn use `session interrupt --session-dir <dir>` and
+   To interrupt a working turn use `skill architect interrupt-session --session-dir <dir>` and
    inspect the resulting state. Preserve partial work. For a bounded clarification,
    save a new assignment ID and send it to the same ready worker when phase, report,
    kind and granted primary output paths still match. Use a fresh session when
    any of these boundaries change. The result file has a separate path per assignment.
-5. Run `session result --session-dir <dir> --request <request.json>` to publish the
+5. Run `skill architect read-session-result --session-dir <dir> --request <request.json>` to publish the
    worker's complete JSON into the audit. In read-only mode the orchestrator saves the
    worker's verbatim JSON response to the candidate path printed by the send operation.
    If the terminal response is incomplete, obtain the missing output before publication.
    The command verifies the saved request, result identity, scope and basis. Run the
    ordinary audit assessment against the required artifacts and the saved launch.
-6. To relinquish writes run `session close --session-dir <dir>`. Save its confirmed
+6. To relinquish writes run `skill architect close-session --session-dir <dir>`. Save its confirmed
    closure in the host observation. A timeout, idle screen, missing occupant or
    interrupted close requires reconciliation before another writer takes over.
-   Repeat `close` to confirm the original terminal disappeared. If a check started
+   Repeat `close-session` to confirm the original terminal disappeared. If a check started
    background processes, verify they also stopped writing before handing off outputs.
    On orchestrator restart use the recorded directory and inspect the original worker.
    On partial startup inspect the recorded name, pane and terminal before creating another

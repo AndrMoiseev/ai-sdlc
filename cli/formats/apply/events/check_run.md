@@ -8,6 +8,6 @@
 
 Поле `stage` принимает `baseline`, `self`, `independent`, `integration`.
 
-Условия перехода показывает `sdd apply --help-event check_run`.
+Условия перехода показывает `sdd skill apply help --event check_run`.
 
 [Все форматы SDD CLI](../../../formats.md).

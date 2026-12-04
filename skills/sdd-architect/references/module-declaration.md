@@ -36,7 +36,7 @@ out of the declaration and the discussion.
    file changed during review, reconcile the differences with the user first.
    Read the result back before running the check.
 6. **Verify the declared boundaries against production code.** From the project
-   root run `mise exec -- sdd modules lint --format json` after each write.
+   root run `mise exec -- sdd lint kotlin-modules --format json` after each write.
    The default covers all JVM Gradle projects with a main source set. For a
    build containing several applications, repeat `--gradle-project :path` for
    every part of the selected application. Keep that scope on retries.

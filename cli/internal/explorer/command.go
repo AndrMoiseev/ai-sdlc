@@ -9,37 +9,36 @@ import (
 	"unicode/utf8"
 )
 
-const usage = "Usage: sdd explorer <validate|create-directory|save-request|save-artifact|save-result|recover> --request FILE"
-
 var requestFields = map[string]string{
-	"validate":         "assignment, capabilities",
-	"create-directory": "excluded_roots (absolute paths)",
-	"save-request":     "directory, assignment, selection, capabilities",
-	"save-artifact":    "directory, name, value",
-	"save-result":      "directory, assignment, result",
-	"recover":          "request, launch, result (artifact references), current_basis",
+	"validate-explorer-assignment": "assignment, capabilities",
+	"create-explorer-directory":    "excluded_roots (absolute paths)",
+	"save-explorer-request":        "directory, assignment, selection, capabilities",
+	"save-explorer-artifact":       "directory, name, value",
+	"save-explorer-result":         "directory, assignment, result",
+	"recover-explorer-result":      "request, launch, result (artifact references), current_basis",
 }
 
-func Run(args []string, stdout, stderr io.Writer) int {
-	if len(args) == 1 && args[0] == "--help" {
-		fmt.Fprintln(stdout, usage)
+func Run(command string, args []string, stdout, stderr io.Writer) int {
+	owner := "spec"
+	if command == "validate-explorer-assignment" {
+		owner = "shared"
+	}
+	usage := "Usage: sdd skill " + owner + " " + command + " --request FILE"
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintf(stdout, "%s\nJSON fields: %s\n", usage, requestFields[command])
 		return 0
 	}
-	if len(args) == 2 && args[1] == "--help" && requestFields[args[0]] != "" {
-		fmt.Fprintf(stdout, "Usage: sdd explorer %s --request FILE\nJSON fields: %s\n", args[0], requestFields[args[0]])
-		return 0
-	}
-	if len(args) != 3 || requestFields[args[0]] == "" || args[1] != "--request" {
+	if len(args) != 2 || args[0] != "--request" {
 		fmt.Fprintln(stderr, usage)
 		return 2
 	}
-	raw, err := os.ReadFile(args[2])
+	raw, err := os.ReadFile(args[1])
 	var result any
 	if err == nil {
 		var request map[string]any
 		request, err = decodeObject(raw)
 		if err == nil {
-			result, err = dispatch(args[0], request)
+			result, err = dispatch(command, request)
 		}
 	}
 	if err == nil {
@@ -79,23 +78,23 @@ func dispatch(command string, request map[string]any) (any, error) {
 	directory, _ := request["directory"].(string)
 	assignment, _ := request["assignment"].(map[string]any)
 	switch command {
-	case "create-directory":
+	case "create-explorer-directory":
 		return createDirectory(request["excluded_roots"])
-	case "save-artifact":
+	case "save-explorer-artifact":
 		name, _ := request["name"].(string)
 		value, ok := request["value"]
 		if !ok {
 			return nil, fmt.Errorf("Artifact requires a value")
 		}
 		return writeArtifact(directory, name, value)
-	case "recover":
+	case "recover-explorer-result":
 		return recoverAssignment(request), nil
 	}
 	if err := Validate(assignment); err != nil {
 		return nil, err
 	}
 	id := assignment["id"].(string)
-	if command == "save-result" {
+	if command == "save-explorer-result" {
 		result, _ := request["result"].(map[string]any)
 		if err := validateResult(assignment, result); err != nil {
 			return nil, err
@@ -104,7 +103,7 @@ func dispatch(command string, request map[string]any) (any, error) {
 	}
 	observations, _ := request["capabilities"].(map[string]any)
 	gate, err := Capabilities(assignment["kind"].(string), observations)
-	if command == "validate" || err != nil || !gate.Ready {
+	if command == "validate-explorer-assignment" || err != nil || !gate.Ready {
 		return gate, err
 	}
 	for _, output := range assignment["outputs"].([]any) {

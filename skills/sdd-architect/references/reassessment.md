@@ -21,7 +21,7 @@ questions to the affected contracts, mechanisms and consumers.
 
 Before comparing values, compare tool versions, configurations, source sets,
 variants, exclusions, history windows, mapping, graph node normalization and row
-populations. Obtain each collection's [analysis policy](analysis-policy.md) through `mise exec -- sdd architect metrics policy` and compare its measurement parameters and selection thresholds.
+populations. Obtain each collection's [analysis policy](analysis-policy.md) through `mise exec -- sdd skill architect read-policy` and compare its measurement parameters and selection thresholds.
 Use separate series when definitions differ; calculate current
 values under the needed definition if that resolves the question. Never subtract incomparable values to claim improvement. Use the recorded configurations to interpret differences.
 
@@ -70,7 +70,7 @@ Finish through a fresh integration architect and the final-report contract. Stat
 which expected effects are supported, contradicted or still untested, with exact
 source/check evidence and consequences for dependent cards. Preserve unknown
 coverage and measurement completeness as limitations; missing execution is not a pass.
-Validate changed cards using current sources and keyed JSONL evidence with assigned `rank` checks.
+Validate changed cards using current sources and keyed JSONL evidence with assigned `rank-recommendations` checks.
 Save the authored `report.md` in its timestamped audit directory and complete
 [plan maintenance](tech-debt-plan.md), including when the result is only unresolved
 findings. Existing task reassessments are reported for the user's decision; automatic

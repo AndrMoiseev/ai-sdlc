@@ -2,7 +2,7 @@
 
 ## Prepare evidence for one group
 
-Use `mise exec -- sdd architect metrics evidence` on the saved collection. For each computed origin in the
+Use `mise exec -- sdd skill architect read-evidence` on the saved collection. For each computed origin in the
 shortlist, select `--group <group-id>` once. The result contains the original scope,
 seed and attached signal references, overlaps, limitations, and distinct measurement
 rows with their full keys and counters. Reuse the result when a shortlist adjustment

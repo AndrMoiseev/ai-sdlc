@@ -1,6 +1,6 @@
 # Task transitions
 
-Use the [common event envelope](api.md) and `mise exec -- sdd apply --help-event <type>`
+Use the [common event envelope](api.md) and `mise exec -- sdd skill apply help --event <type>`
 for the current operation's fields. The selected execution flow owns ordering;
 help owns payload names. Load [checks and evidence](api-checks.md) before check
 or candidate work and [review policy](review-policy.md) before acting on findings.

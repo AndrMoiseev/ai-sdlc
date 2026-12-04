@@ -1,8 +1,8 @@
-# Запрос apply audit
+# Запрос skill apply audit
 
 Проверяет объекты, всю цепочку событий и индекс их идентификаторов.
 
-В [файле запроса](../request.md) укажите `operation: "audit"`. Содержимое `args` описано ниже.
+Вызовите `sdd skill apply audit --request FILE`. Передайте в [файле запроса](../request.md) следующие аргументы.
 
 Только `directory`.
 

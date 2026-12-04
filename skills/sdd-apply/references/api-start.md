@@ -45,6 +45,6 @@ execution instruction in `basis.instruction`; recording it does not create permi
 Revised plans replace the basis with the verified applicable execution instruction.
 Unsupported legacy execution states are rejected without rewriting them.
 
-For read/progress operations use installed help: `read`, `available`, `dashboard`,
-`recover_lock`, `serve` and `stop_server` accept `directory`; `serve` also accepts
+For read/progress operations use installed help: `read`, `list-available-tasks`, `render-dashboard`,
+`recover-lock`, `serve-dashboard` and `stop-dashboard` accept `directory`; `serve-dashboard` also accepts
 `port`, default 0. Follow [progress](progress.md) for dashboard lifecycle.

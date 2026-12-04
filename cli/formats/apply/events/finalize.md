@@ -6,6 +6,6 @@
 
 Все поля `payload` необязательны. Дополнительно можно передать `recommendation_decisions`.
 
-Условия перехода показывает `sdd apply --help-event finalize`.
+Условия перехода показывает `sdd skill apply help --event finalize`.
 
 [Все форматы SDD CLI](../../../formats.md).

@@ -3,6 +3,7 @@ package architect
 import (
 	"fmt"
 	"io"
+	"os"
 	"runtime"
 	"strings"
 )
@@ -14,13 +15,13 @@ type option struct {
 }
 
 var metricsOptions = map[string][]option{
-	"policy":              {{"defaults", 0, false}, {"collection", 1, false}, {"get", 1, false}, {"output", 1, false}},
-	"collection-settings": {},
-	"configure":           {{"input", 1, false}, {"output", 1, true}},
-	"collect":             {{"config", 1, true}, {"output", 1, true}, {"fresh", 0, false}, {"focused", 0, false}},
-	"evidence":            {{"collection", 1, true}, {"output", 1, true}, {"group", 1, false}, {"files", -1, false}, {"co-change", 2, false}, {"dependencies", -1, false}},
-	"status":              {{"collection", 1, true}},
-	"rank":                {{"collection", 1, true}, {"recommendations", 1, true}, {"output", 1, true}, {"markdown", 1, false}},
+	"read-policy":              {{"defaults", 0, false}, {"collection", 1, false}, {"get", 1, false}, {"output", 1, false}},
+	"read-collection-settings": {},
+	"configure-collection":     {{"input", 1, false}, {"output", 1, true}},
+	"collect-metrics":          {{"config", 1, true}, {"output", 1, true}, {"fresh", 0, false}, {"focused", 0, false}},
+	"read-evidence":            {{"collection", 1, true}, {"output", 1, true}, {"group", 1, false}, {"files", -1, false}, {"co-change", 2, false}, {"dependencies", -1, false}},
+	"show-project-status":      {{"collection", 1, true}},
+	"rank-recommendations":     {{"collection", 1, true}, {"recommendations", 1, true}, {"output", 1, true}, {"markdown", 1, false}},
 }
 
 type options map[string][]string
@@ -91,62 +92,41 @@ func parseOptions(args []string, schema []option) (options, error) {
 	return parsed, nil
 }
 
-// Run dispatches the two script families under sdd architect.
-func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
-	family, command := "", ""
-	if len(args) > 0 {
-		family = args[0]
-	}
-	if len(args) > 1 {
-		command = args[1]
-	}
-	if family != "metrics" && family != "audit-state" {
-		printDiagnostic(stderr, "usage: sdd architect {metrics,audit-state} ...")
-		return 2
-	}
-	schema := metricsOptions[command]
-	commands := "{policy,collection-settings,configure,collect,evidence,status,rank}"
-	if family == "audit-state" {
-		commands = "{read,check,write}"
-		schema = nil
-		if command == "read" || command == "check" || command == "write" {
-			schema = []option{{"report-dir", 1, true}, {"input", 1, false}}
+// Run executes a measurement or audit state operation.
+func Run(command string, args []string, stdout, stderr io.Writer) int {
+	schema, metrics := metricsOptions[command]
+	if !metrics {
+		schema = []option{{"report-dir", 1, true}}
+		switch command {
+		case "write-audit-state":
+			schema = append(schema, option{"input", 1, false})
+		case "read-audit-state", "check-audit-state":
+		default:
+			printDiagnostic(stderr, "Unknown audit command: "+command)
+			return 2
 		}
 	}
-	usage := "usage: sdd architect " + family + " " + commands + " ..."
-	if schema != nil {
-		usage = "usage: sdd architect " + family + " " + command + " [-h]"
-		for _, spec := range schema {
-			flag := "--" + spec.name
-			if spec.count != 0 {
-				flag += " " + strings.ToUpper(strings.ReplaceAll(spec.name, "-", "_"))
-			}
-			if !spec.required {
-				flag = "[" + flag + "]"
-			}
-			usage += " " + flag
+	usage := "Usage: sdd skill architect " + command + " [-h]"
+	for _, spec := range schema {
+		flag := "--" + spec.name
+		if spec.count != 0 {
+			flag += " " + strings.ToUpper(strings.ReplaceAll(spec.name, "-", "_"))
 		}
+		if !spec.required {
+			flag = "[" + flag + "]"
+		}
+		usage += " " + flag
 	}
-	if command == "-h" || command == "--help" || (len(args) > 2 && (args[2] == "-h" || args[2] == "--help")) {
+	if len(args) == 1 && (args[0] == "-h" || args[0] == "--help") {
 		fmt.Fprintln(stdout, usage)
 		return 0
 	}
-	var err error
-	var parsed options
-	if schema == nil {
-		if command == "" {
-			err = fmt.Errorf("the following arguments are required: command")
-		} else {
-			err = fmt.Errorf("argument command: invalid choice: %s", quoted(command))
-		}
-	} else {
-		parsed, err = parseOptions(args[2:], schema)
-	}
-	if err == nil && family == "metrics" {
-		if command == "policy" && parsed.has("defaults") && parsed.has("collection") {
+	parsed, err := parseOptions(args, schema)
+	if err == nil && metrics {
+		if command == "read-policy" && parsed.has("defaults") && parsed.has("collection") {
 			err = fmt.Errorf("argument --collection: not allowed with argument --defaults")
 		}
-		if command == "evidence" {
+		if command == "read-evidence" {
 			var selected string
 			for _, query := range []string{"group", "files", "co-change", "dependencies"} {
 				if parsed.has(query) {
@@ -164,19 +144,19 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 	if err != nil {
 		printDiagnostic(stderr, usage)
-		printDiagnostic(stderr, fmt.Sprintf("sdd architect %s: error: %s", family, err))
+		printDiagnostic(stderr, fmt.Sprintf("sdd skill architect %s: error: %s", command, err))
 		return 2
 	}
-	if family == "audit-state" {
+	if !metrics {
 		var code int
-		code, err = runAuditState(command, parsed, stdin, stdout)
+		code, err = runAuditState(command, parsed, os.Stdin, stdout)
 		if err != nil {
 			printDiagnostic(stderr, "Audit state error: "+err.Error())
 			return 1
 		}
 		return code
 	}
-	if err := runMetrics(command, parsed, stdin, stdout); err != nil {
+	if err := runMetrics(command, parsed, os.Stdin, stdout); err != nil {
 		printDiagnostic(stderr, "sdd-architect: "+err.Error())
 		return 2
 	}

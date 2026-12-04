@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `reason`, `resume_condition`.
 
-Условия перехода показывает `sdd apply --help-event block`.
+Условия перехода показывает `sdd skill apply help --event block`.
 
 [Все форматы SDD CLI](../../../formats.md).

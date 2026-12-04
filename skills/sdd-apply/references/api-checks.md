@@ -86,7 +86,7 @@ content requires a new event/revision and fresh checks and review.
 For verification/review of a transition, read `refactoring.test_evolution` in
 the role packet: it includes the approved groups, selected checks, exact pending
 transition and confirmed revision. Resolve the saved registry history through
-`read_object` when earlier evidence is needed. Inspect actual test sources against
+`read-object` when earlier evidence is needed. Inspect actual test sources against
 the mapping under the [boundary-test policy](review-policy.md#tests-at-changed-module-boundaries).
 
 Every command is an argument array passed unchanged with `shell=False`. Register
@@ -255,7 +255,7 @@ Start with the machine summary and original criteria/test sources. Check the
 requested, completed and missing IDs, current basis, `source_unchanged`,
 `evidence_complete` and `test_counts`, including skipped/xfailed/xpassed and
 `unknown_fields`. An ordinary success need not load the full log. Open the relevant
-raw object with `read_object` when a failure, skip or coverage question needs it;
+raw object with `read-object` when a failure, skip or coverage question needs it;
 retain its digest and location in the criterion assessment. Excerpts may be
 truncated; the full primary artifact remains authoritative. Unknown counts are
 null, not zero. Explorer observations are separate from machine outcomes and do not decide acceptance. Missing or

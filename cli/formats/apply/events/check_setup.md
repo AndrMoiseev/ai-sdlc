@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `check_id`, `command`, `description`. Дополнительно можно передать `cwd`, `configuration`.
 
-Условия перехода показывает `sdd apply --help-event check_setup`.
+Условия перехода показывает `sdd skill apply help --event check_setup`.
 
 [Все форматы SDD CLI](../../../formats.md).

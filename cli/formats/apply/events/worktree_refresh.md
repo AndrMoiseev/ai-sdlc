@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `reason`, `evidence`.
 
-Условия перехода показывает `sdd apply --help-event worktree_refresh`.
+Условия перехода показывает `sdd skill apply help --event worktree_refresh`.
 
 [Все форматы SDD CLI](../../../formats.md).

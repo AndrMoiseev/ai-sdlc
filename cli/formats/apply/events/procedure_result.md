@@ -8,6 +8,6 @@
 
 Поле `outcome` принимает `passed`, `failed`, `unavailable`, `skipped`, `unstable`.
 
-Условия перехода показывает `sdd apply --help-event procedure_result`.
+Условия перехода показывает `sdd skill apply help --event procedure_result`.
 
 [Все форматы SDD CLI](../../../formats.md).

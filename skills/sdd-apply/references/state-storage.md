@@ -1,6 +1,6 @@
 # Execution state version 3
 
-`mise exec -- sdd apply` validates the stored manifest, referenced objects and event history. Transition handlers enforce event-specific invariants.
+`mise exec -- sdd skill apply audit` validates the stored manifest, referenced objects and event history. Transition handlers enforce event-specific invariants.
 
 The runtime accepts schema version 3 with the current required records. Preserve
 older execution artifacts unchanged; this contract supplies no migration or
@@ -95,7 +95,7 @@ unchanged executions without rewriting historical outcomes or synthesizing
 conclusions from successful logs.
 
 Use `read` with `view: "compact"` for control decisions and `view: "full"` to see
-the manifest's references. Use `read_object` for one descriptor at a time. It
+the manifest's references. Use `read-object` for one descriptor at a time. It
 verifies the requested bytes and leaves nested references encoded. Reports retain their existing paths; their snapshot data may also
 contain object references. Preserve the complete execution directory when moving
 or backing up evidence; copying `state.json` alone is insufficient.

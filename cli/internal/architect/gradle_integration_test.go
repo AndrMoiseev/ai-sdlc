@@ -70,10 +70,10 @@ func TestGradleMetricsCollection(t *testing.T) {
 	run(git, "init", "-q")
 	run(git, "add", ".")
 	run(git, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "initial")
-	run(binary, "setup", "collection", "--request", "request.json")
+	run(binary, "skill", "setup", "set-collection-scope", "--request", "request.json")
 	audit := "memory/tech-debt/audits/2026-01-01T00-00-00Z"
 	put(audit+"/collection-input.json", "{}")
-	run(binary, "architect", "metrics", "collect", "--config", audit+"/collection-input.json", "--output", audit)
+	run(binary, "skill", "architect", "collect-metrics", "--config", audit+"/collection-input.json", "--output", audit)
 	var manifest struct {
 		Status    string
 		Artifacts map[string]struct{ Status, Path string }

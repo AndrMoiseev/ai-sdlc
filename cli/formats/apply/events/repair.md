@@ -6,6 +6,6 @@
 
 Обязательные поля `payload` — `reason`. Дополнительно можно передать `defect_evidence`, `executor`, `paths`.
 
-Условия перехода показывает `sdd apply --help-event repair`.
+Условия перехода показывает `sdd skill apply help --event repair`.
 
 [Все форматы SDD CLI](../../../formats.md).
