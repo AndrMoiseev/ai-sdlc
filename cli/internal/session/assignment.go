@@ -93,7 +93,7 @@ func exclusive(path string, data []byte) error {
 	return errors.Join(err, f.Sync(), f.Close())
 }
 
-func (d dispatch) send(host sessionAdapter, s *AgentSession, timeout time.Duration) (any, error) {
+func (d dispatch) send(host hcAdapter, s *AgentSession, dir string, timeout time.Duration) (any, error) {
 	if _, err := os.Lstat(filepath.Join(filepath.Dir(d.path), "result.json")); !os.IsNotExist(err) {
 		return nil, errors.New("result path is occupied or inaccessible; reconcile the assignment")
 	}
@@ -108,12 +108,18 @@ func (d dispatch) send(host sessionAdapter, s *AgentSession, timeout time.Durati
 		output = "Return the complete result JSON in your terminal reply"
 	}
 	prompt := fmt.Sprintf("You are the architecture audit explorer.\nProject root: %s\nSaved assignment: %s\nOriginal request path: %s\nRead the applicable project instructions and the saved assignment. Resolve references from the original request path. Follow the listed role instructions, exact check commands, scope, permissions and limits. Write primary artifacts only to assigned destinations. %s. Report completion, a blocker or a needed decision.", s.Project, d.receipt, d.path, output)
-	worker, err := host.prompt(s, prompt, timeout)
+	s.LastResult = filepath.Join(filepath.Dir(d.path), "result.json")
+	if err := save(dir, s); err != nil {
+		return nil, err
+	}
+	wait, err := host.prompt(s, prompt, timeout)
 	delivery := map[string]any{"assignment_id": d.request.Assignment.ID, "candidate": d.candidate, "request_copy": d.receipt}
+	if wait.Terminal != "" {
+		delivery["wait"] = wait
+	}
 	if err != nil {
 		return delivery, fmt.Errorf("delivery reserved; inspect this session and its result before further action: %w", err)
 	}
-	delivery["agent"] = worker
 	return delivery, nil
 }
 

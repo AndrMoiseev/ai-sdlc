@@ -133,7 +133,7 @@ sdd skill setup configure-session [--probe | --request FILE]
 
 `set-collection-scope` проверяет описание области, корни исходников, `modules.yaml` и наличие Gradle Wrapper. Сохраняет область в `architect.collection` и возвращает `scope` и `changed` в объекте `result`. Прочитать настройку можно через `sdd skill architect read-collection-settings`. Для проверки работоспособности выполните полный `sdd skill architect collect-metrics` в каталоге аудита. [Формат запроса skill setup set-collection-scope](formats/architect/collection-request.md).
 
-`skill setup configure-session` читает настройку независимого explorer. `--probe` проверяет доступность Codex CLI, Herdr TUI и соединения с сервером. `--request` записывает выбор адаптера, режима песочницы и параметров модели с проверкой предыдущего значения. [Формат запроса настройки](formats/setup/session-request.md). Для открытия настроенной сессии используйте [session](#session).
+`skill setup configure-session` читает настройку независимого explorer. `--probe` выполняет только `hc --version` и возвращает версию в `result.runtime.hc`. `--request` записывает выбор адаптера, режима песочницы и параметров модели с проверкой предыдущего значения. [Формат запроса настройки](formats/setup/session-request.md). Для открытия настроенной сессии используйте [команды сессии исследователя](#сессия-исследователя).
 
 ## skill architect
 
@@ -173,7 +173,7 @@ sdd skill architect write-audit-state --report-dir AUDIT [--input FILE]
 
 ### Сессия исследователя
 
-Команды управляют отдельным Codex CLI через локальный сервер Herdr TUI. Сначала проверьте подключение командой `sdd skill setup configure-session --probe` и сохраните настройку адаптера. Подготовьте поручение в каталоге аудита и выделите новый внешний каталог с существующим родителем. [Поручение сессии](formats/session/request.md) · [Запуск](formats/session/launch.md) · [Результат](formats/session/result.md).
+Команды управляют отдельным Codex CLI через `hc` (herdr-core). Сохраните настройку адаптера `hc`, подготовьте поручение в каталоге аудита и выделите новый внешний каталог с существующим родителем. Аудит можно провести при закрытом Herdr App. Адрес для просмотра терминала находится в поле `terminal_address` ответа `open-session`. [Поручение сессии](formats/session/request.md) · [Запуск](formats/session/launch.md) · [Результат](formats/session/result.md).
 
 ```text
 sdd skill architect open-session --session-dir DIR --request FILE

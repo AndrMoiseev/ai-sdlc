@@ -73,7 +73,7 @@ flowchart LR
 
 `sdd-setup` задаёт проектный выбор независимой сессии Codex для explorer
 архитектурного аудита. `sdd-architect` выдаёт поручение и принимает результат,
-а SDD CLI управляет сессией через Herdr TUI.
+а SDD CLI управляет терминалом через `hc` (herdr-core).
 [Контракт запуска](../skills/sdd-architect/references/agent-session.md).
 
 `sdd-shared` обслуживает настройку, аудит и SDD-процессы общими контрактами.

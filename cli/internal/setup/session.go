@@ -16,11 +16,16 @@ func configureSessionWith(root string, args arguments, probe func() (map[string]
 	if err != nil {
 		return nil, err
 	}
-	current, err := agent.SessionSelection(project)
+	_, _, settings, _, err := settingsFile(project)
 	if err != nil {
 		return nil, err
 	}
-	result := object{"project_root": project, "agent_session": current}
+	if settings == nil || jsonText(settings["schema_version"], false, nil) != "1" {
+		return nil, errors.New("expected settings schema_version 1")
+	}
+	// Return the stored selection verbatim for compare-and-set. Validate the
+	// requested replacement even when the stored adapter is no longer available.
+	result := object{"project_root": project, "agent_session": settings["agent_session"]}
 	if args.has("probe") {
 		result["runtime"], err = probe()
 		return result, err

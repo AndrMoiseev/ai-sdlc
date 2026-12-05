@@ -71,7 +71,7 @@ func (d dispatch) writePaths() ([]string, error) {
 }
 
 func (s *AgentSession) codexArgs() ([]string, error) {
-	args := []string{"--cd", s.Work, "--ask-for-approval", "never"}
+	args := []string{"--no-daemon", "--cd", s.Work, "--ask-for-approval", "never"}
 	if s.Profile.Sandbox == "read-only" {
 		if len(s.WritePaths) != 0 {
 			return nil, errors.New("read-only explorer requires an assignment with only result.json as output")

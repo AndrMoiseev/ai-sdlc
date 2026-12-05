@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -12,6 +13,22 @@ import (
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 )
+
+func TestProbeOnlyRunsHCVersion(t *testing.T) {
+	t.Setenv("PATH", "")
+	var calls int
+	host := hcAdapter{func(_ *AgentSession, _ time.Duration, args ...string) ([]byte, error) {
+		calls++
+		if !slices.Equal(args, []string{"--version"}) {
+			t.Fatal(args)
+		}
+		return []byte("hc 0.1.22\n"), nil
+	}}
+	result, err := host.probe()
+	if err != nil || calls != 1 || len(result) != 1 || result["hc"] != "hc 0.1.22" {
+		t.Fatal(result, calls, err)
+	}
+}
 
 func TestCodexPermissions(t *testing.T) {
 	s := AgentSession{Worker: "sdd-example", Work: "/scratch/work", Profile: agent.SessionProfile{Sandbox: "workspace-write", Model: "selected-model", Effort: "high"}, WritePaths: []string{"/project/audit/raw"}}
@@ -27,7 +44,7 @@ func TestCodexPermissions(t *testing.T) {
 	s.Profile.Effort = ""
 	s.WritePaths = nil
 	args, err = s.codexArgs()
-	if err != nil || !slices.Equal(args, []string{"--cd", s.Work, "--ask-for-approval", "never", "--sandbox", "read-only"}) {
+	if err != nil || !slices.Equal(args, []string{"--no-daemon", "--cd", s.Work, "--ask-for-approval", "never", "--sandbox", "read-only"}) {
 		t.Fatal(args, err)
 	}
 }
@@ -48,7 +65,7 @@ func put(t *testing.T, path string, value any) {
 
 // A dropped acknowledgement spans CLI processes: reopening real reservations
 // and publishing without overwriting an existing file are the behavior under test.
-// All Herdr traffic is simulated; no model or terminal process is launched.
+// All hc traffic is simulated; no model or terminal process is launched.
 func TestExplorerSession(t *testing.T) {
 	base, err := canonical(t.TempDir())
 	if err != nil {
@@ -56,7 +73,15 @@ func TestExplorerSession(t *testing.T) {
 	}
 	root := filepath.Join(base, "repo")
 	dir := filepath.Join(base, "run")
-	put(t, filepath.Join(root, ".sdd", "settings.json"), map[string]any{"schema_version": 1, "agent_session": map[string]string{"adapter": "herdr", "sandbox": "workspace-write"}})
+	put(t, filepath.Join(root, ".sdd", "settings.json"), map[string]any{"schema_version": 1, "agent_session": map[string]string{"adapter": "hc", "sandbox": "workspace-write"}})
+	exe := "codex"
+	if runtime.GOOS == "windows" {
+		exe += ".exe"
+	}
+	if err := os.WriteFile(filepath.Join(base, exe), nil, 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", base)
 	audit := filepath.Join(root, "memory", "tech-debt", "audits", "audit1")
 	scope := map[string]any{"project": "project", "work": "audit1", "task": nil}
 	basis := map[string]any{"source_paths": []string{root}}
@@ -66,65 +91,74 @@ func TestExplorerSession(t *testing.T) {
 		return path
 	}
 	first := request("one", "configuration")
-	var worker occupant
+	var worker terminal
 	prompts := 0
 	closes := 0
-	inventories := 0
-	fake := func(_ time.Duration, args ...string) ([]byte, error) {
-		if len(args) < 4 || args[0] != "--session" {
+	fake := func(_ *AgentSession, _ time.Duration, args ...string) ([]byte, error) {
+		if slices.Equal(args, []string{"read", "--lines", "0", "t7"}) {
+			return []byte("current screen"), nil
+		}
+		if len(args) < 3 || args[0] != "--json" {
 			t.Fatal(args)
 		}
-		args = args[2:]
-		reply := response{}
-		switch args[0] + " " + args[1] {
-		case "workspace create":
-			reply.Type = "workspace_created"
-			reply.Root = occupant{Pane: "w1:p1", Terminal: "term1"}
-		case "agent start":
-			worker = occupant{Name: args[2], Pane: "w1:p1", Terminal: "term1", Kind: "Codex", Status: "idle"}
-			reply.Type = "agent_started"
-			reply.Agent = worker
-		case "agent get", "agent wait":
-			reply.Type = "agent_info"
-			reply.Agent = worker
-		case "agent read":
-			return []byte("current screen"), nil
-		case "agent prompt":
+		switch args[1] {
+		case "run":
+			if !slices.Equal(args[2:5], []string{"--bg", "--no-parent", "--name"}) ||
+				!slices.Equal(args[6:11], []string{"--cwd", filepath.Join(dir, "work"), "--", filepath.Join(base, exe), "--no-daemon"}) {
+				t.Fatal(args)
+			}
+			worker = terminal{Name: args[5], Address: "t7", State: "live", Argv: args[9:]}
+			return json.Marshal(map[string]string{"name": worker.Name, "address": "t7", "state": "live"})
+		case "get":
+			if args[2] != "t7" {
+				t.Fatal(args)
+			}
+			return json.Marshal(worker)
+		case "wait":
+			if !slices.Equal(args[2:], []string{"--timeout", "0.025", "t7"}) {
+				t.Fatal(args)
+			}
+			return []byte(`{"terminal":"t7","ended":true,"reason":"status","status":"idle"}`), nil
+		case "send":
+			if len(args) != 7 || !slices.Equal(args[2:6], []string{"--wait", "--timeout", "0.025", "t7"}) || !strings.Contains(args[6], "Saved assignment:") {
+				t.Fatal(args)
+			}
 			prompts++
 			if prompts == 1 {
-				return nil, errors.New("timeout")
+				return []byte(`{"turn":0,"wait":{"terminal":"t7","ended":false,"reason":"timeout"}}`), nil
 			}
-			reply.Type = "agent_prompted"
-			reply.Agent = worker
-		case "agent send-keys":
-			reply.Type = "ok"
-			worker.Status = "idle"
-		case "pane close":
+			return []byte(`{"turn":1,"wait":{"terminal":"t7","ended":true,"reason":"status","status":"done"}}`), nil
+		case "interrupt":
+			if !slices.Equal(args[2:], []string{"t7"}) {
+				t.Fatal(args)
+			}
+			worker.Status.State = "idle"
+			return []byte(`{"key":"esc","outcome":"stopped"}`), nil
+		case "kill":
+			if !slices.Equal(args[2:], []string{"t7"}) {
+				t.Fatal(args)
+			}
 			closes++
-			reply.Type = "ok"
-		case "pane list":
-			inventories++
-			if inventories == 1 {
-				return nil, errors.New("lost connection after close")
-			}
-			reply.Type = "pane_list"
-			reply.Panes = []occupant{}
-		default:
-			t.Fatal(args)
+			worker.State = "finished"
+			return nil, errors.New("lost connection after kill")
 		}
-		return json.Marshal(map[string]any{"result": reply})
+		t.Fatalf("unexpected hc arguments: %q", args)
+		return nil, nil
 	}
-	host := herdrAdapter{fake}
+	host := hcAdapter{fake}
 	s, err := openSession(host, root, dir, first)
 	if err != nil || !s.Ready {
 		t.Fatal(s, err)
 	}
-	op := func(action, path string) (any, error) { return operate(host, action, dir, path, time.Second) }
+	op := func(action, path string) (any, error) { return operate(host, action, dir, path, 25*time.Millisecond) }
 	if _, err = op("send-assignment", first); err == nil {
 		t.Fatal("lost acknowledgement treated as success")
 	}
 	if _, err = op("send-assignment", first); err == nil || prompts != 1 {
 		t.Fatal("duplicate submission", err)
+	}
+	if _, err = op("send-assignment", request("two", "configuration")); err == nil || prompts != 1 {
+		t.Fatal("submitted new work to an unreported worker with an outstanding assignment", err)
 	}
 	d, err := loadDispatch(dir, root, first)
 	if err != nil {
@@ -156,22 +190,23 @@ func TestExplorerSession(t *testing.T) {
 	if _, err = op("send-assignment", request("two", "configuration")); err != nil {
 		t.Fatal(err)
 	}
+	worker.Status = &programStatus{State: "done"}
 	if _, err = op("send-assignment", request("three", "evidence")); err == nil {
 		t.Fatal("reused worker across phases")
 	}
-	worker.Status = "working"
+	worker.Status.State = "working"
 	for _, action := range []string{"inspect-session", "interrupt-session", "wait-session"} {
 		if _, err = op(action, ""); err != nil {
 			t.Fatal(action, err)
 		}
 	}
-	worker.Terminal = "other"
+	worker.Name = "other"
 	if _, err = op("close-session", ""); err == nil {
 		t.Fatal("closed replaced occupant")
 	}
-	worker.Terminal = "term1"
+	worker.Name = s.Worker
 	if _, err = op("close-session", ""); err == nil {
-		t.Fatal("assumed closure before confirming terminal absence")
+		t.Fatal("assumed closure without confirmation")
 	}
 	if _, err = op("close-session", ""); err != nil || closes != 1 {
 		t.Fatal(err)

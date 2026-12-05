@@ -30,7 +30,7 @@ func Run(op string, args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	if op == "send-assignment" || op == "wait-session" {
-		flags.DurationVar(&timeout, "timeout", timeout, "Herdr wait interval")
+		flags.DurationVar(&timeout, "timeout", timeout, "hc wait interval")
 	}
 	if err := flags.Parse(args); err != nil {
 		if err == flag.ErrHelp {
@@ -46,9 +46,9 @@ func Run(op string, args []string, stdout, stderr io.Writer) int {
 	var result any
 	if err == nil {
 		if op == "open-session" {
-			result, err = openSession(herdrAdapter{runHerdr}, ".", path, request)
+			result, err = openSession(hcAdapter{runHC}, ".", path, request)
 		} else {
-			result, err = operate(herdrAdapter{runHerdr}, op, path, request, timeout)
+			result, err = operate(hcAdapter{runHC}, op, path, request, timeout)
 		}
 	}
 	msg := map[string]any{"ok": err == nil, "result": result}
@@ -65,7 +65,7 @@ func Run(op string, args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-func operate(host sessionAdapter, op, dir, request string, timeout time.Duration) (any, error) {
+func operate(host hcAdapter, op, dir, request string, timeout time.Duration) (any, error) {
 	dir, err := canonical(dir)
 	if err != nil {
 		return nil, err
@@ -85,7 +85,7 @@ func operate(host sessionAdapter, op, dir, request string, timeout time.Duration
 	if err = json.Unmarshal(raw, &s); err != nil {
 		return nil, err
 	}
-	if s.Worker == "" || s.Server == "" || s.Work != filepath.Join(dir, "work") || s.Profile.Adapter != "herdr" {
+	if s.Worker == "" || s.Work != filepath.Join(dir, "work") || s.Profile.Adapter != "hc" {
 		return nil, errors.New("invalid session record")
 	}
 	var d dispatch
@@ -118,13 +118,20 @@ func operate(host sessionAdapter, op, dir, request string, timeout time.Duration
 	if err != nil {
 		return nil, err
 	}
+	status := current.programState()
 	switch op {
 	case "inspect-session":
 		out, err := host.inspect(&s, current)
 		return map[string]any{"agent": current, "screen": out}, err
 	case "send-assignment":
-		if !slices.Contains([]string{"idle", "done"}, current.Status) {
-			return nil, fmt.Errorf("worker is %s; inspect before assigning work", current.Status)
+		if current.State != "live" || !slices.Contains([]string{"", "idle", "done"}, status) {
+			return nil, fmt.Errorf("worker is %s (status %q); inspect before assigning work", current.State, status)
+		}
+		if status == "" && s.LastResult != "" {
+			info, err := os.Lstat(s.LastResult)
+			if err != nil || !info.Mode().IsRegular() {
+				return nil, fmt.Errorf("worker reports no status; confirm the previous assignment result at %s", s.LastResult)
+			}
 		}
 		a := d.request
 		if s.Report != "" && (s.Report != a.Report || s.Kind != a.Assignment.Kind || s.Phase != a.Phase) {
@@ -137,19 +144,14 @@ func operate(host sessionAdapter, op, dir, request string, timeout time.Duration
 		if !slices.Equal(writes, s.WritePaths) {
 			return nil, errors.New("changed writable outputs require a fresh session")
 		}
-		s.Report, s.Phase, s.Kind, s.Ready = a.Report, a.Phase, a.Assignment.Kind, true
-		if err = save(dir, &s); err != nil {
-			return nil, err
-		}
-		return d.send(host, &s, timeout)
+		return d.send(host, &s, dir, timeout)
 	case "wait-session":
 		return host.wait(&s, timeout)
 	case "interrupt-session":
-		if current.Status != "working" {
-			return nil, fmt.Errorf("interrupt requires a working Codex session; got %s", current.Status)
+		if current.State != "live" || (status != "" && status != "working") {
+			return nil, fmt.Errorf("cannot interrupt a %s terminal with status %q", current.State, status)
 		}
 		return host.interrupt(&s)
-
 	}
 	return nil, errors.New("unknown session operation")
 }

@@ -5,7 +5,7 @@
 ```json
 {
   "previous": null,
-  "selection": {"adapter": "herdr", "sandbox": "workspace-write", "effort": "high"}
+  "selection": {"adapter": "hc", "sandbox": "workspace-write", "effort": "high"}
 }
 ```
 
