@@ -139,6 +139,11 @@ def check_spec(root):
 
 def check_setup(root):
     assets = root / "assets"
+    catalog = json.loads(read(assets / "required-tools.json"))
+    embedded = SKILLS.parent / "cli/internal/setup/assets/required-tools.json"
+    assert catalog == json.loads(read(embedded)), embedded
+    assert {name for name, tool in catalog.items() if tool["scope"] == "global"} == {"uv", "apm", "git", "scc", "rg", "rga"}
+    assert all(tool["request"] and tool["scope"] in {"global", "project"} for tool in catalog.values())
     common = yaml.safe_load(read(assets / "detekt.yml"))
     for major, unused in [(1, "UnusedImports"), (2, "UnusedImport")]:
         style = common["style"] | yaml.safe_load(read(assets / f"detekt-{major}.yml"))["style"]

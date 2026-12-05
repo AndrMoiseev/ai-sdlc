@@ -13,6 +13,7 @@ import (
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/childprocess"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/gradle"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/mise"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
 
@@ -41,12 +42,24 @@ func collectReports(root string, config, policy record) (record, map[string][]by
 	if err != nil {
 		return nil, nil, err
 	}
-	params := object(object(policy["measurements"])["quality_indicators"])
-	history, err := tools.history(config, integer(params["history_days"]))
+	runMise := func(args ...string) (string, error) {
+		out, err := tools.run("mise", args...)
+		return string(out), err
+	}
+	git, err := mise.GlobalBinary("git", runMise)
 	if err != nil {
 		return nil, nil, err
 	}
-	sizes, err := tools.mise("exec", "--", "scc", "--by-file", "--format", "json", ".")
+	scc, err := mise.GlobalBinary("scc", runMise)
+	if err != nil {
+		return nil, nil, err
+	}
+	params := object(object(policy["measurements"])["quality_indicators"])
+	history, err := tools.history(git.Path, config, integer(params["history_days"]))
+	if err != nil {
+		return nil, nil, err
+	}
+	sizes, err := tools.run(scc.Path, "--by-file", "--format", "json", ".")
 	if err != nil {
 		return nil, nil, err
 	}
@@ -72,27 +85,27 @@ type collectionTools struct {
 	timeout time.Duration
 }
 
-func (r collectionTools) mise(args ...string) ([]byte, error) {
+func (r collectionTools) run(tool string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "mise", args...)
+	cmd := exec.CommandContext(ctx, tool, args...)
 	cmd.Dir = r.root
-	cmd.Env = append(cmd.Environ(), "MISE_AUTO_INSTALL=false")
+	cmd.Env = append(cmd.Environ(), "MISE_AUTO_INSTALL=false", "MISE_EXEC_AUTO_INSTALL=false")
 	childprocess.Configure(cmd)
 	cmd.WaitDelay = 2 * time.Second
 	out, err := cmd.Output()
 	if ctx.Err() != nil {
-		return nil, fmt.Errorf("mise %s: %w", args[0], ctx.Err())
+		return nil, fmt.Errorf("%s %s: %w", tool, args[0], ctx.Err())
 	}
 	if err != nil {
-		return nil, fmt.Errorf("mise %s: %w: %s", strings.Join(args, " "), err, processDiagnostic(err))
+		return nil, fmt.Errorf("%s %s: %w: %s", tool, strings.Join(args, " "), err, processDiagnostic(err))
 	}
 	return out, nil
 }
 
 func (r collectionTools) javaHome() (string, error) {
-	// mise exec inherits PATH. Require the actual providers from this project's active installations.
-	listing, err := r.mise("ls", "--current", "--json")
+	// Gradle uses the JDK selected by the project's mise configuration.
+	listing, err := r.run("mise", "ls", "--current", "--json")
 	if err != nil {
 		return "", err
 	}
@@ -100,7 +113,18 @@ func (r collectionTools) javaHome() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	var installs []string
+	data, err := r.run("mise", "which", "java")
+	if err != nil {
+		return "", err
+	}
+	path := strings.TrimSpace(string(data))
+	if !filepath.IsAbs(path) {
+		return "", fmt.Errorf("mise which java returned a relative path")
+	}
+	path, err = resolve(path)
+	if err != nil {
+		return "", err
+	}
 	for _, versions := range object(parsed) {
 		for _, v := range items(versions) {
 			entry := object(v)
@@ -118,43 +142,17 @@ func (r collectionTools) javaHome() (string, error) {
 				if err != nil {
 					return "", err
 				}
-				installs = append(installs, dir)
+				if within(path, dir) {
+					return filepath.Dir(filepath.Dir(path)), nil
+				}
 			}
 		}
 	}
-	var javaHome string
-	for _, name := range []string{"git", "scc", "java"} {
-		data, err := r.mise("which", name)
-		if err != nil {
-			return "", err
-		}
-		path := strings.TrimSpace(string(data))
-		if !filepath.IsAbs(path) {
-			return "", fmt.Errorf("mise which %s returned a relative path", name)
-		}
-		path, err = resolve(path)
-		if err != nil {
-			return "", err
-		}
-		found := false
-		for _, dir := range installs {
-			if within(path, dir) {
-				found = true
-				break
-			}
-		}
-		if !found {
-			return "", fmt.Errorf("%s must be supplied by a project-configured mise tool", name)
-		}
-		if name == "java" {
-			javaHome = filepath.Dir(filepath.Dir(path))
-		}
-	}
-	return javaHome, nil
+	return "", fmt.Errorf("java must be supplied by a project-configured mise tool")
 }
 
-func (r collectionTools) history(config record, days int) ([]byte, error) {
-	shallow, err := r.mise("exec", "--", "git", "rev-parse", "--is-shallow-repository")
+func (r collectionTools) history(git string, config record, days int) ([]byte, error) {
+	shallow, err := r.run(git, "rev-parse", "--is-shallow-repository")
 	if err != nil {
 		return nil, err
 	}
@@ -163,7 +161,7 @@ func (r collectionTools) history(config record, days int) ([]byte, error) {
 	}
 	until := todayUTC()
 	since := until.AddDate(0, 0, -days)
-	log, err := r.mise("exec", "--", "git", "log", "--first-parent", "--no-merges", "--find-renames", "--numstat", "-z", "--format=%x00%H%x00%cs", "--since="+since.Format(time.DateOnly)+"T00:00:00Z", "--until="+until.Format(time.DateOnly)+"T23:59:59Z")
+	log, err := r.run(git, "log", "--first-parent", "--no-merges", "--find-renames", "--numstat", "-z", "--format=%x00%H%x00%cs", "--since="+since.Format(time.DateOnly)+"T00:00:00Z", "--until="+until.Format(time.DateOnly)+"T23:59:59Z")
 	if err != nil {
 		return nil, err
 	}

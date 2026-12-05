@@ -80,8 +80,7 @@ jobs:
           $env:SDD_INTEGRATION_BINARY = Join-Path $env:RUNNER_TEMP 'module-lint-test-cli.exe'
           go -C cli build -mod=readonly -o "$env:SDD_INTEGRATION_BINARY" ./cmd/sdd
           go -C cli test -mod=readonly -tags=integration -count=1 -run '^TestGradleModuleLint$' ./internal/modules
-          mise install github:boyter/scc@4.1.0
-          $env:SDD_TEST_SCC_HOME = mise where github:boyter/scc@4.1.0
+          mise use --global conda:git@latest github:boyter/scc@4.1.0
           go -C cli test -mod=readonly -tags=integration -count=1 -run '^TestGradleMetricsCollection$' ./internal/architect
 
   build:

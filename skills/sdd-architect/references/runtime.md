@@ -106,7 +106,7 @@ add `--focused` to `collect-metrics`; that collection cannot publish project sta
 Register resolved commands, cwd, paths, expected outputs and limits in
 `collection-plan.md` before assigning checks. Execute only the exact assigned set.
 
-The CLI starts Git and scc through mise and runs the Gradle Wrapper from the project root.
+The CLI starts the verified Git and scc executables from global mise and runs the Gradle Wrapper from the project root.
 The runtime policy bounds each process. Focused imports read the supplied reports.
 
 On filesystem errors, report the first failing path. Probe with the same interpreter

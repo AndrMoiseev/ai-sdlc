@@ -146,7 +146,7 @@ func miseReader(project string, mise object) miseExecute {
 	}
 	return func(args []string) (string, error) {
 		argv := append([]string{asString(mise["executable"])}, args[1:]...)
-		process, err := runProcess(project, 10*time.Second, append(os.Environ(), "MISE_AUTO_INSTALL=false"), argv)
+		process, err := runProcess(project, 10*time.Second, append(os.Environ(), "MISE_AUTO_INSTALL=false", "MISE_EXEC_AUTO_INSTALL=false"), argv)
 		if err != nil {
 			return "", err
 		}
