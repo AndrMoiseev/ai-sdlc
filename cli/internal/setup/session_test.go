@@ -8,7 +8,7 @@ import (
 )
 
 // Compare-and-set and preservation of other project settings exercise the same
-// locked file replacement as setup. Stub the executable/server availability probe.
+// locked file replacement as setup. Stub the hc version probe.
 func TestConfigureAuditSession(t *testing.T) {
 	root, err := projectDirectory(t.TempDir(), "expected project directory")
 	if err != nil {
@@ -20,8 +20,8 @@ func TestConfigureAuditSession(t *testing.T) {
 	}
 	path := filepath.Join(t.TempDir(), "request.json")
 	args := arguments{"request": {{path}}}
-	selected := object{"adapter": "herdr", "sandbox": "workspace-write", "model": "model-a"}
-	probe := func() (map[string]string, error) { return map[string]string{"codex": "codex", "herdr": "herdr"}, nil }
+	selected := object{"adapter": "hc", "sandbox": "workspace-write", "model": "model-a"}
+	probe := func() (map[string]string, error) { return map[string]string{"hc": "hc 0.1.22"}, nil }
 	for _, tc := range []struct {
 		previous, selection any
 		wantError           bool
@@ -47,9 +47,9 @@ func TestConfigureAuditSession(t *testing.T) {
 	if err := os.WriteFile(path, []byte(jsonText(object{"previous": nil, "selection": selected}, false, nil)), 0600); err != nil {
 		t.Fatal(err)
 	}
-	_, err = configureSessionWith(root, args, func() (map[string]string, error) { return nil, errors.New("no server") })
+	_, err = configureSessionWith(root, args, func() (map[string]string, error) { return nil, errors.New("hc unavailable") })
 	if err == nil {
-		t.Fatal("configured unreachable server")
+		t.Fatal("configured unavailable hc")
 	}
 	_, _, settings, _, err := settingsFile(root)
 	if err != nil || settings["agent_session"] != nil {

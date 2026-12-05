@@ -35,8 +35,8 @@ func ParseSessionProfile(value any) (*SessionProfile, error) {
 	p.Sandbox, _ = fields["sandbox"].(string)
 	p.Model, _ = fields["model"].(string)
 	p.Effort, _ = fields["effort"].(string)
-	if p.Adapter != "herdr" || !slices.Contains([]string{"workspace-write", "read-only"}, p.Sandbox) {
-		return nil, errors.New("expected herdr with an explicit workspace-write or read-only sandbox")
+	if p.Adapter != "hc" || !slices.Contains([]string{"workspace-write", "read-only"}, p.Sandbox) {
+		return nil, errors.New("expected hc with an explicit workspace-write or read-only sandbox")
 	}
 	if p.Model != "" && (!modelID.MatchString(p.Model) || p.Model == "inherit") {
 		return nil, errors.New("expected explicit Codex model ID; omit model for the CLI default")

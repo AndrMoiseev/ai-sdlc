@@ -4,7 +4,7 @@
 
 [JSON Schema настроек](../../../skills/sdd-shared/schemas/settings.schema.json) · [Контракт настройки проекта](../../../skills/sdd-setup/references/api.md).
 
-В `subagents.roles` ключом служит роль SDD, а значением — имя выбранного агента. В `agent_session` обязательны `adapter: "herdr"` и `sandbox`. Пример назначения одной роли:
+В `subagents.roles` ключом служит роль SDD, а значением — имя выбранного агента. В `agent_session` обязательны `adapter: "hc"` и `sandbox`. Пример назначения одной роли:
 
 ```json
 {
