@@ -1,7 +1,30 @@
 {
-  "git": "conda:git@latest",
-  "scc": "github:boyter/scc@latest",
-  "rg": "ripgrep@latest",
-  "node": "node@latest",
-  "rga": "ripgrep-all@latest"
+  "uv": {
+    "scope": "global",
+    "request": "uv@latest"
+  },
+  "apm": {
+    "scope": "global",
+    "request": "apm@latest"
+  },
+  "git": {
+    "scope": "global",
+    "request": "conda:git@latest"
+  },
+  "scc": {
+    "scope": "global",
+    "request": "github:boyter/scc@latest"
+  },
+  "rg": {
+    "scope": "global",
+    "request": "ripgrep@latest"
+  },
+  "node": {
+    "scope": "project",
+    "request": "node@latest"
+  },
+  "rga": {
+    "scope": "global",
+    "request": "ripgrep-all@latest"
+  }
 }

@@ -14,11 +14,11 @@
 
 ## Проверка сбора по запросу
 
-Если пользователь просит проверить работоспособность, выполни обычный полный сбор. Ему нужны полная история Git, проектные Git, scc и JDK в mise, Gradle Wrapper и настроенный Detekt. Выбери новый каталог `AUDIT` вида `memory/tech-debt/audits/YYYY-MM-DDTHH-mm-ssZ` с текущим временем UTC. Конфигурация `{}` использует сохранённую область проекта.
+Если пользователь просит проверить работоспособность, выполни обычный полный сбор. Ему нужны полная история Git, Git и scc из глобальной mise, проектный JDK в mise, Gradle Wrapper и настроенный Detekt. Выбери новый каталог `AUDIT` вида `memory/tech-debt/audits/YYYY-MM-DDTHH-mm-ssZ` с текущим временем UTC. Конфигурация `{}` использует сохранённую область проекта.
 
 ```text
 echo '{}' | mise exec -- sdd skill architect configure-collection --output "AUDIT/collection-input.json"
 mise exec -- sdd skill architect collect-metrics --config "AUDIT/collection-input.json" --output "AUDIT"
 ```
 
-Подставь выбранный путь вместо `AUDIT`. При успехе манифест `AUDIT/collection.json` содержит `status: complete` и пути к шести отчётам. Git и scc запускаются через `mise exec --`, а ArchUnit, Detekt и JaCoCo — через проектный Gradle Wrapper. Сообщи путь к манифесту. При сбое укажи причину из вывода CLI.
+Подставь выбранный путь вместо `AUDIT`. При успехе манифест `AUDIT/collection.json` содержит `status: complete` и пути к шести отчётам. Git и scc запускаются по проверенным путям из глобальной mise, а ArchUnit, Detekt и JaCoCo — через проектный Gradle Wrapper. Сообщи путь к манифесту. При сбое укажи причину из вывода CLI.

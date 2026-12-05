@@ -23,9 +23,9 @@ func TestGradleMetricsCollection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	jdk, scc := os.Getenv("JAVA_HOME"), os.Getenv("SDD_TEST_SCC_HOME")
-	if !filepath.IsAbs(binary) || !filepath.IsAbs(jdk) || !filepath.IsAbs(scc) {
-		t.Fatal("set SDD_INTEGRATION_BINARY, JAVA_HOME and SDD_TEST_SCC_HOME to absolute paths")
+	jdk := os.Getenv("JAVA_HOME")
+	if !filepath.IsAbs(binary) || !filepath.IsAbs(jdk) {
+		t.Fatal("set SDD_INTEGRATION_BINARY and JAVA_HOME to absolute paths")
 	}
 	t.Setenv("MISE_TRUSTED_CONFIG_PATHS", root)
 	put := func(name, body string) {
@@ -54,8 +54,7 @@ func TestGradleMetricsCollection(t *testing.T) {
 		}
 		put(file, string(data))
 	}
-	gitHome := filepath.ToSlash(filepath.Dir(filepath.Dir(git)))
-	put("mise.toml", "[tools]\n\"github:git-for-windows/git\"='path:"+gitHome+"'\njava='path:"+filepath.ToSlash(jdk)+"'\n\"github:boyter/scc\"='path:"+filepath.ToSlash(scc)+"'\n")
+	put("mise.toml", "[tools]\njava='path:"+filepath.ToSlash(jdk)+"'\n")
 	put(".gitignore", ".gradle/\nbuild/\nmemory/\n")
 	put("modules.yaml", "basePackage: shop\nmodules:\n  orders: {}\n")
 	put("settings.gradle", "rootProject.name='shop'\ninclude 'lib','tests'\n")

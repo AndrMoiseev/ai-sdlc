@@ -2,6 +2,7 @@ package setup
 
 import (
 	_ "embed"
+	"encoding/json"
 	"encoding/xml"
 	"errors"
 	"fmt"
@@ -14,6 +15,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/mise"
 )
 
 //go:embed assets/required-tools.json
@@ -142,9 +145,14 @@ func checkRequiredTools(project string, execute miseExecute) []object {
 	requests := asObject(value)
 	requirements := []object{}
 	for _, binary := range order[""] {
-		request := asString(requests[binary])
+		tool := asObject(requests[binary])
+		request := asString(tool["request"])
+		if tool["scope"] == "global" {
+			requirements = append(requirements, checkGlobalTool(project, binary, request, execute))
+			continue
+		}
 		evidence := object{}
-		row := object{"id": binary, "title": "Project " + binary + " installed through mise", "required": true,
+		row := object{"id": binary, "scope": "project", "title": "Project " + binary + " installed through mise", "required": true,
 			"tool_request": request, "use_command": []string{"mise", "use", "--path", project, request},
 			"status": "unverified", "version": nil, "evidence": evidence}
 		requirements = append(requirements, row)
@@ -170,6 +178,9 @@ func checkRequiredTools(project string, execute miseExecute) []object {
 			if version == "" {
 				return fmt.Errorf("mise returned no active version for %s", binary)
 			}
+			if version == "system" || strings.HasPrefix(version, "path:") {
+				return fmt.Errorf("install %s through project mise", binary)
+			}
 			row["version"] = version
 			output, err := execute([]string{"mise", "exec", "--", binary, "--version"})
 			if err != nil {
@@ -187,7 +198,90 @@ func checkRequiredTools(project string, execute miseExecute) []object {
 			row["status"] = "satisfied"
 		}
 	}
+	checkToolUpdates(requirements, execute)
 	return requirements
+}
+
+func checkGlobalTool(project, binary, request string, execute miseExecute) object {
+	evidence := object{}
+	row := object{"id": binary, "required": true, "scope": "global", "title": binary + " installed through global mise",
+		"tool_request": request, "use_command": []string{"mise", "use", "--global", request},
+		"status": "failed", "version": nil, "evidence": evidence}
+	if execute == nil {
+		row["status"] = "unverified"
+		evidence["error"] = "Verify mise on PATH first"
+		return row
+	}
+	managed, err := mise.GlobalBinary(binary, func(args ...string) (string, error) {
+		return execute(append([]string{"mise"}, args...))
+	})
+	if err != nil {
+		evidence["error"] = err.Error()
+		return row
+	}
+	evidence["executable"], evidence["provider"] = managed.Path, managed.Provider
+	argv := []string{managed.Path, "--version"}
+	process, err := runProcess(project, 10*time.Second, nil, argv)
+	switch {
+	case err != nil:
+		evidence["error"] = err.Error()
+	case process.code != 0:
+		evidence["error"] = commandMessage(commandExit{argv, process})
+	case strings.TrimSpace(process.stdout) == "":
+		evidence["error"] = binary + " --version returned no output"
+	default:
+		output := strings.TrimSpace(process.stdout)
+		evidence["output"] = output
+		row["version"] = managed.Version
+		row["status"] = "satisfied"
+	}
+	return row
+}
+
+// Ask mise once per scope after checking installation for the full catalog.
+func checkToolUpdates(rows []object, execute miseExecute) {
+	for _, scope := range []string{"global", "project"} {
+		flag := "--global"
+		if scope == "project" {
+			flag = "--no-global"
+		}
+		args := []string{"mise", "outdated", flag, "--bump", "--json"}
+		selected := map[string]object{}
+		for _, row := range rows {
+			if row["scope"] == scope && row["status"] == "satisfied" {
+				provider := asString(asObject(row["evidence"])["provider"])
+				selected[provider] = row
+				args = append(args, provider)
+			}
+		}
+		if len(selected) == 0 {
+			continue
+		}
+		raw, err := execute(args)
+		var updates map[string]struct{ Current, Latest, Requested, Bump string }
+		if err == nil {
+			err = json.Unmarshal([]byte(raw), &updates)
+			if err == nil && updates == nil {
+				err = errors.New("expected an object from mise outdated")
+			}
+		}
+		for provider, row := range selected {
+			if err != nil {
+				row["release_error"] = commandMessage(err)
+				continue
+			}
+			if update, ok := updates[provider]; ok {
+				if update.Current != row["version"] || update.Latest == "" {
+					row["release_error"] = "mise outdated did not confirm the checked installation"
+					continue
+				}
+				row["suggested_version"] = update.Latest
+				if update.Bump != "" {
+					row["requested_version"], row["suggested_request"] = update.Requested, update.Bump
+				}
+			}
+		}
+	}
 }
 
 var jdkVersion = regexp.MustCompile(`^(?:[A-Za-z][A-Za-z0-9-]*-)?\d+(?:u\d+)?(?:[._+-][A-Za-z0-9]+)*$`)
