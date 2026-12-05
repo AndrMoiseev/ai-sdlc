@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/explorer"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/instructions"
 )
 
 type assignment struct {
@@ -103,11 +104,7 @@ func (d dispatch) send(host hcAdapter, s *AgentSession, dir string, timeout time
 	if err := exclusive(d.receipt, d.raw); err != nil {
 		return nil, err
 	}
-	output := "Write the complete result JSON to " + d.candidate
-	if s.Profile.Sandbox == "read-only" {
-		output = "Return the complete result JSON in your terminal reply"
-	}
-	prompt := fmt.Sprintf("You are the architecture audit explorer.\nProject root: %s\nSaved assignment: %s\nOriginal request path: %s\nRead the applicable project instructions and the saved assignment. Resolve references from the original request path. Follow the listed role instructions, exact check commands, scope, permissions and limits. Write primary artifacts only to assigned destinations. %s. Report completion, a blocker or a needed decision.", s.Project, d.receipt, d.path, output)
+	prompt := instructions.ExplorerAssignment(s.Project, d.receipt, d.path, d.candidate, s.Profile.Sandbox == "read-only")
 	s.LastResult = filepath.Join(filepath.Dir(d.path), "result.json")
 	if err := save(dir, s); err != nil {
 		return nil, err

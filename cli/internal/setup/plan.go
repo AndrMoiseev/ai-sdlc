@@ -12,17 +12,11 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/instructions"
 	"github.com/pmezard/go-difflib/difflib"
 )
 
-const (
-	agentDescription  = "SDD worker for an explicitly assigned specification or implementation role."
-	agentInstructions = "Follow the SDD role contract, task scope, source paths and output format supplied " +
-		"by the parent. Read the referenced role instructions before acting. Work only on " +
-		"the assigned task. For review and verification, report evidence and findings; " +
-		"change implementation files only when the assigned role explicitly authorizes it. " +
-		"Report missing inputs and failed checks accurately."
-)
+const agentDescription = "SDD worker for an explicitly assigned specification or implementation role."
 
 var (
 	sha256Pattern  = regexp.MustCompile(`^[0-9a-f]{64}$`)
@@ -333,7 +327,7 @@ func renderAgent(raw []byte, host, name, model, effort string) (string, error) {
 		}
 		if raw == nil {
 			raw = []byte("name = " + jsonText(name, false, nil) + "\ndescription = " + jsonText(agentDescription, false, nil) +
-				"\ndeveloper_instructions = " + jsonText(agentInstructions, false, nil) + "\n")
+				"\ndeveloper_instructions = " + jsonText(instructions.AgentProfile(), false, nil) + "\n")
 		}
 		content := editTOMLProfile(string(unbom(raw)), model, effort)
 		data, _, err := parseAgent([]byte(content), host, name)
@@ -351,7 +345,7 @@ func renderAgent(raw []byte, host, name, model, effort string) (string, error) {
 	if model == "" {
 		model = "inherit"
 	}
-	header, body := "name: "+name+"\ndescription: "+agentDescription+"\n", "\n"+agentInstructions+"\n"
+	header, body := "name: "+name+"\ndescription: "+agentDescription+"\n", "\n"+instructions.AgentProfile()+"\n"
 	if raw != nil {
 		match := frontmatter.FindSubmatch(unbom(raw))
 		header, body = string(match[1]), string(match[2])
