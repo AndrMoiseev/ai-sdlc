@@ -2,7 +2,6 @@
 package simplicity
 
 import (
-	"embed"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -10,10 +9,10 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/instructions"
 )
 
-//go:embed references/*.md
-var instructions embed.FS
 var models = []string{"gpt-6-astra", "gpt-6.1-sol", "claude-fable-5-1", "claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5", "kimi-k3"}
 var kimiAliases = []string{"k3", "k3-256k", "kimi-k3.1-pro", "k3.1-pro", "kimi-k3.1-pro-highspeed", "k3.1-pro-highspeed"}
 var families = []struct {
@@ -62,19 +61,12 @@ func Run(_ string, args []string, stdout, stderr io.Writer) int {
 		encoder.Encode(map[string]any{"ok": false, "code": "simplicity_instructions", "message": "Model must be a nonempty identifier without surrounding whitespace"})
 		return 1
 	}
-	read := func(path string) string {
-		b, err := instructions.ReadFile(path)
-		if err != nil {
-			panic(err)
-		}
-		return strings.ReplaceAll(string(b), "\r\n", "\n")
-	}
-	body := read("references/simplicity.md")
+	body := instructions.Read("references/simplicity.md")
 	var path any
 	if profile := profileFor(name); profile != "" {
 		p := "references/simplicity-model-" + profile + ".md"
 		path = p
-		body = strings.TrimRight(body, " \r\n\t") + "\n\n" + read(p)
+		body = strings.TrimRight(body, " \r\n\t") + "\n\n" + instructions.Read(p)
 	}
 	if err := encoder.Encode(map[string]any{"ok": true, "model": model, "profile": path, "instructions": body}); err != nil {
 		fmt.Fprintln(stderr, err)

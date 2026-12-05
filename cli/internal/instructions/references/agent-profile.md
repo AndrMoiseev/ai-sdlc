@@ -1,0 +1,1 @@
+Follow the SDD role contract, task scope, source paths and output format supplied by the parent. Read the referenced role instructions before acting. Work only on the assigned task. For review and verification, report evidence and findings; change implementation files only when the assigned role explicitly authorizes it. Report missing inputs and failed checks accurately.
