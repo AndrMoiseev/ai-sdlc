@@ -31,8 +31,8 @@ WSL, контейнер и удалённый сервер — разные ср
 ## Подготовка до определения стека
 
 1. После подготовки среды и сверки релиза SDD прочитай [каталог обязательных инструментов](../assets/required-tools.json).
-   Для каждой команды учитывай область `scope` и пакет mise `request`.
-   - Для `global` используй внешний временный каталог. Найди поставщика через `mise which --plugin <команда>`. По `mise ls --global --current --json <поставщик>` подтверди активную установленную версию. Получи абсолютный путь командой `mise which --tool <поставщик>@<версия> <команда>`, проверь принадлежность исполняемого файла к `install_path` и запусти его с `--version`. Учитывай только установки mise. Пропускай системные копии в PATH, привязки `system` и `path:`. Для uv и APM используй результаты подготовки этой сессии. При отсутствии предложи `mise use --global <request>` с запросом последней стабильной версии из каталога и повтори проверку.
+   Выбери строки для ОС процесса. Поле `os` использует имена `windows`, `darwin` (macOS) и `linux`; отсутствие поля означает все платформы. Для записей `system` и `bootstrap` выполни [проверки Docker](#docker). Для остальных учитывай область `scope`, пакет mise `request` и аргумент проверки версии `version_arg` (по умолчанию `--version`).
+   - Для `global` используй внешний временный каталог. Найди поставщика через `mise which --plugin <команда>`. По `mise ls --global --current --json <поставщик>` подтверди активную установленную версию. Получи абсолютный путь командой `mise which --tool <поставщик>@<версия> <команда>`, проверь принадлежность исполняемого файла к `install_path` и запусти его с аргументом проверки версии. Учитывай только установки mise. Пропускай системные копии в PATH, привязки `system` и `path:`. Для uv и APM используй результаты подготовки этой сессии. При отсутствии предложи `mise use --global <request>` с запросом последней стабильной версии из каталога и повтори проверку.
    - Для `project` проверь
    поставщика через `mise which <команда> --plugin`, активную версию через
    `mise which <команда> --version`. По `mise ls --current --json` и
@@ -64,6 +64,18 @@ WSL, контейнер и удалённый сервер — разные ср
 
 После проверок стека выполни [проверку TypeSpec](typespec.md) на проектной Node.js.
 Установка и обновление TypeSpec остаются выбором пользователя.
+
+## Docker
+
+На всех трёх ОС проверяй клиент из корня проекта командой `mise exec -- docker --version`. В режиме аудита отключи автоустановку mise. Тот же способ вызова подходит для рабочих команд, например `mise exec -- docker ps`.
+
+**Windows.** Сначала выполни `wsl.exe --version`. Проверь версию пакета WSL (от 2.1.5) и версию ядра. Через `Get-CimInstance` проверь `Win32_OptionalFeature` с именем `VirtualMachinePlatform` (`InstallState = 1`) и `Win32_ComputerSystem.HypervisorPresent`. Пользовательский дистрибутив Linux необязателен. При отсутствии WSL предложи `wsl.exe --install --no-distribution`, при устаревшей версии — `wsl.exe --update`. Если виртуализация отключена, укажи, какой компонент нужно включить. После требуемой Windows перезагрузки повтори проверку.
+
+Проверь установленный пакет командой `winget list --id Docker.DockerDesktop --exact --source winget --disable-interactivity`. После подтверждения WSL 2 предложи для отсутствующего Desktop команду `mise bootstrap packages use --global winget:Docker.DockerDesktop`. Она записывает пакет в личный конфиг mise и вызывает WinGet. Клиент входит в Desktop и доступен через PATH. Если mise не находит его после установки, повтори проверку в новой оболочке. При явном запросе зарегистрировать системный клиент в личном конфиге используй `mise use --global docker-cli@system`. [Docker Desktop и WSL 2](https://docs.docker.com/desktop/features/wsl/) · [WinGet в mise](https://mise.jdx.dev/bootstrap/packages/winget.html)
+
+**macOS и Linux.** На Linux сначала проверь `qemu-system-x86_64 --version` для x86_64 или `qemu-system-aarch64 --version` для arm64. Предложи недостающий эмулятор из пакетов дистрибутива. На обеих ОС проверь Lima (`limactl --version`), Colima (`colima version`) и установку пакета `docker-cli` в глобальной mise. Для запуска клиента используй общую команду выше. Предлагай только недостающие пакеты каталога. [Установка Colima](https://github.com/abiosoft/colima#installation) · [QEMU для Lima](https://lima-vm.io/docs/config/vmtype/qemu/)
+
+Для шага `common-tools` достаточно проверки установки. Оставь запуск Docker Desktop, `colima start` и контейнеров до запроса на запуск. В режиме «только аудит» покажи состояние и необходимые исправления. В `mise outdated` включай только записи `global` и `project`.
 
 ## Gradle для JVM
 
