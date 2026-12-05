@@ -146,9 +146,20 @@ func checkRequiredTools(project string, execute miseExecute) []object {
 	requirements := []object{}
 	for _, binary := range order[""] {
 		tool := asObject(requests[binary])
+		if platforms := stringsIn(tool["os"]); len(platforms) > 0 && !slices.Contains(platforms, runtime.GOOS) {
+			continue
+		}
 		request := asString(tool["request"])
-		if tool["scope"] == "global" {
-			requirements = append(requirements, checkGlobalTool(project, binary, request, execute))
+		switch tool["scope"] {
+		case "system", "bootstrap":
+			requirements = append(requirements, checkDockerPrerequisite(binary, tool, hostProbe, execute))
+			continue
+		case "global":
+			versionArg := asString(tool["version_arg"])
+			if versionArg == "" {
+				versionArg = "--version"
+			}
+			requirements = append(requirements, checkGlobalTool(project, binary, request, versionArg, execute))
 			continue
 		}
 		evidence := object{}
@@ -202,7 +213,7 @@ func checkRequiredTools(project string, execute miseExecute) []object {
 	return requirements
 }
 
-func checkGlobalTool(project, binary, request string, execute miseExecute) object {
+func checkGlobalTool(project, binary, request, versionArg string, execute miseExecute) object {
 	evidence := object{}
 	row := object{"id": binary, "required": true, "scope": "global", "title": binary + " installed through global mise",
 		"tool_request": request, "use_command": []string{"mise", "use", "--global", request},
@@ -220,7 +231,14 @@ func checkGlobalTool(project, binary, request string, execute miseExecute) objec
 		return row
 	}
 	evidence["executable"], evidence["provider"] = managed.Path, managed.Provider
-	argv := []string{managed.Path, "--version"}
+	if binary == "docker" {
+		checkDockerCLI(row, execute)
+		if row["status"] == "satisfied" {
+			row["version"] = managed.Version
+		}
+		return row
+	}
+	argv := []string{managed.Path, versionArg}
 	process, err := runProcess(project, 10*time.Second, nil, argv)
 	switch {
 	case err != nil:
@@ -228,7 +246,7 @@ func checkGlobalTool(project, binary, request string, execute miseExecute) objec
 	case process.code != 0:
 		evidence["error"] = commandMessage(commandExit{argv, process})
 	case strings.TrimSpace(process.stdout) == "":
-		evidence["error"] = binary + " --version returned no output"
+		evidence["error"] = binary + " " + versionArg + " returned no output"
 	default:
 		output := strings.TrimSpace(process.stdout)
 		evidence["output"] = output

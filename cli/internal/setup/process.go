@@ -41,10 +41,11 @@ func runProcess(project string, timeout time.Duration, environment []string, arg
 	if ctx.Err() != nil {
 		return processResult{}, fmt.Errorf("Command %s timed out after %g seconds", pythonList(argv), timeout.Seconds())
 	}
-	result := processResult{
-		stdout: strings.ToValidUTF8(stdout.String(), "\uFFFD"),
-		stderr: strings.ToValidUTF8(stderr.String(), "\uFFFD"),
+	decode := func(data []byte) string { return strings.ToValidUTF8(string(data), "\uFFFD") }
+	if strings.EqualFold(filepath.Base(path), "wsl.exe") {
+		decode = decodeWSLOutput
 	}
+	result := processResult{stdout: decode(stdout.Bytes()), stderr: decode(stderr.Bytes())}
 	var exit *exec.ExitError
 	if errors.As(err, &exit) {
 		result.code = exit.ExitCode()

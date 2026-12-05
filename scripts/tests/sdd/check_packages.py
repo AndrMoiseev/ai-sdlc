@@ -142,8 +142,18 @@ def check_setup(root):
     catalog = json.loads(read(assets / "required-tools.json"))
     embedded = SKILLS.parent / "cli/internal/setup/assets/required-tools.json"
     assert catalog == json.loads(read(embedded)), embedded
-    assert {name for name, tool in catalog.items() if tool["scope"] == "global"} == {"uv", "apm", "git", "scc", "rg", "rga"}
-    assert all(tool["request"] and tool["scope"] in {"global", "project"} for tool in catalog.values())
+    common = {"uv", "apm", "git", "scc", "rg", "rga", "node"}
+    for platform, extra in {
+        "windows": {"wsl2", "docker-desktop"},
+        "darwin": {"limactl", "colima", "docker"},
+        "linux": {"qemu", "limactl", "colima", "docker"},
+    }.items():
+        selected = [name for name, tool in catalog.items() if platform in tool.get("os", [platform])]
+        assert set(selected) == common | extra, (platform, selected)
+    assert list(catalog).index("wsl2") < list(catalog).index("docker-desktop")
+    assert {name for name, tool in catalog.items() if tool["scope"] == "global"} == (common - {"node"}) | {"limactl", "colima", "docker"}
+    assert all(tool["scope"] in {"system", "bootstrap", "global", "project"} and
+               (tool["scope"] == "system" or tool["request"]) for tool in catalog.values())
     common = yaml.safe_load(read(assets / "detekt.yml"))
     for major, unused in [(1, "UnusedImports"), (2, "UnusedImport")]:
         style = common["style"] | yaml.safe_load(read(assets / f"detekt-{major}.yml"))["style"]
