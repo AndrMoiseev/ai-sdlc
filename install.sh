@@ -96,6 +96,24 @@ if [[ -z $mise ]]; then
     curl -fsSL https://mise.run -o "$tmp/install-mise"
     MISE_INSTALL_PATH="$mise" sh "$tmp/install-mise"
 fi
+mise_dir=$(dirname "$mise")
+case ":$PATH:" in
+    *":$mise_dir:"*) ;;
+    *)
+        shell_name=${SHELL:-}
+        shell_name=${shell_name##*/}
+        case ${shell_name:-$os} in
+            zsh|darwin) profile='${ZDOTDIR:-$HOME}/.zshrc' ;;
+            bash|linux) profile='$HOME/.bashrc' ;;
+            *) profile= ;;
+        esac
+        echo "Чтобы агент нашёл mise, добавьте $mise_dir в PATH."
+        if [[ -n $profile ]]; then
+            echo "Выполните в терминале, из которого запускаете агента:"
+            printf '  echo %s >> "%s"\n' "'export PATH=\"\$HOME/.local/bin:\$PATH\"'" "$profile"
+            printf '  export PATH="$HOME/.local/bin:$PATH"\n'
+        fi ;;
+esac
 export PATH="$(dirname "$mise"):$PATH"
 for tool in uv apm; do
     if ! global_bin "$tool" >/dev/null 2>&1; then
