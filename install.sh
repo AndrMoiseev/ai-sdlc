@@ -5,24 +5,24 @@ die() { printf '%s\n' "$*" >&2; exit 1; }
 
 repo=AndrMoiseev/ai-sdlc
 project=$(pwd -P)
-command -v git >/dev/null || die "Для определения корня проекта нужен Git."
+command -v git >/dev/null || die "Git is required to locate the project root."
 root=$(git rev-parse --show-toplevel 2>/dev/null) ||
-    die "SDD устанавливается в корне рабочей копии Git. Откройте каталог проекта."
+    die "Open the root of a Git working tree and run the installer again."
 [[ $project == "$(cd -- "$root" && pwd -P)" ]] ||
-    die "Запустите установщик из корня рабочей копии Git: $root"
-[[ -w "$project" ]] || die "Нет прав записи в $project"
-[[ -z ${SUDO_USER:-} ]] || die "Запустите установщик от своего пользователя без sudo."
+    die "Run the installer from the root of the Git working tree: $root"
+[[ -w "$project" ]] || die "You need write access to $project"
+[[ -z ${SUDO_USER:-} ]] || die "Run the installer as your own user without sudo."
 case $(uname -s) in
     Linux) os=linux ;;
     Darwin) os=darwin ;;
-    *) die "SDD поддерживает Linux и macOS." ;;
+    *) die "SDD supports Linux and macOS." ;;
 esac
 case $(uname -m) in
     x86_64) arch=amd64 ;;
     arm64|aarch64) arch=arm64 ;;
-    *) die "Нет сборки SDD для $(uname -m)." ;;
+    *) die "No SDD build is available for $(uname -m)." ;;
 esac
-command -v curl >/dev/null || die "Для установки нужна команда curl."
+command -v curl >/dev/null || die "curl is required for installation."
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/sdd-install.XXXXXXXX")
 trap 'rm -rf -- "$tmp"' EXIT
@@ -43,26 +43,26 @@ while read -r commit ref; do
     case $status in
         200) ;;
         404) continue ;;
-        *) die "Ошибка проверки архива $asset для $candidate (HTTP $status)." ;;
+        *) die "Could not check $asset for $candidate (HTTP $status)." ;;
     esac
     if [[ -z $preview ]]; then preview=$candidate; fi
     if [[ $candidate != *-rc.* ]]; then stable=$candidate; break; fi
 done < "$tmp/tags"
-[[ -n $preview ]] || die "В опубликованных релизах SDD отсутствует архив $asset."
+[[ -n $preview ]] || die "No published SDD release contains $asset."
 
-printf 'Какой релиз установить?\n  1) Последний стабильный (%s)\n  2) Последний, включая предварительные (%s)\n' "${stable:-пока отсутствует}" "$preview"
+printf 'Which SDD release would you like to install?\n  1) Latest stable release (%s)\n  2) Latest release, including prereleases (%s)\n' "${stable:-unavailable}" "$preview"
 while :; do
-    read -r -p 'Канал [1]: ' answer || die "Выбор прерван."
+    read -r -p 'Release channel [1]: ' answer || die "Selection interrupted."
     case ${answer:-1} in
         1) if [[ -n $stable ]]; then tag=$stable; break; fi ;;
         2) tag=$preview; break ;;
     esac
-    echo 'Выберите доступный канал.'
+    echo 'Select an available release channel.'
 done
 
-printf 'Для каких агентов установить скиллы?\n  1) Codex\n  2) Claude Code\n  3) Оба\n'
+printf 'Which agents should receive the SDD skills?\n  1) Codex\n  2) Claude Code\n  3) Both\n'
 while :; do
-    read -r -p 'Агенты [1–3]: ' answer || die "Выбор прерван."
+    read -r -p 'Agents [1-3]: ' answer || die "Selection interrupted."
     case $answer in
         1) targets=codex; break ;;
         2) targets=claude; break ;;
@@ -86,10 +86,10 @@ if [[ -n $mise ]]; then
 else
     missing=(mise uv apm)
 fi
-printf '\nПроект: %s\nРелиз: %s\nАгенты: %s\nУстановить для пользователя: %s\n' \
-    "$project" "$tag" "$targets" "${missing[*]:-всё уже установлено}"
-read -r -p 'Продолжить? [д/Н] ' answer || die "Установка прервана."
-case $answer in д|Д|да|Да|y|Y|yes) ;; *) echo 'Установка отменена.'; exit 0 ;; esac
+printf '\nProject: %s\nRelease: %s\nAgents: %s\nTools to install for your user account: %s\n' \
+    "$project" "$tag" "$targets" "${missing[*]:-none}"
+read -r -p 'Continue? [y/N] ' answer || die "Installation interrupted."
+case $answer in [yY]|[yY][eE][sS]) ;; *) echo 'Installation canceled.'; exit 0 ;; esac
 
 if [[ -z $mise ]]; then
     mise="$HOME/.local/bin/mise"
@@ -107,9 +107,9 @@ case ":$PATH:" in
             bash|linux) profile='$HOME/.bashrc' ;;
             *) profile= ;;
         esac
-        echo "Чтобы агент нашёл mise, добавьте $mise_dir в PATH."
+        echo "Add $mise_dir to PATH so your agent can find mise."
         if [[ -n $profile ]]; then
-            echo "Выполните в терминале, из которого запускаете агента:"
+            echo "Run these commands in the terminal you use to start your agent:"
             printf '  echo %s >> "%s"\n' "'export PATH=\"\$HOME/.local/bin:\$PATH\"'" "$profile"
             printf '  export PATH="$HOME/.local/bin:$PATH"\n'
         fi ;;
@@ -132,9 +132,9 @@ fi
 "$apm" install "$repo/packages/aisdlc-core#$tag" --target "$targets" --trust-bin
 
 actual=$("$mise" which --version sdd)
-[[ $actual == "$version" ]] || die "Ожидался CLI $version, получен $actual."
+[[ $actual == "$version" ]] || die "Expected SDD CLI $version, found $actual."
 "$mise" exec -- sdd --help >/dev/null
-[[ -s apm.lock.yaml ]] || die "APM не записал $project/apm.lock.yaml."
+[[ -s apm.lock.yaml ]] || die "APM did not write $project/apm.lock.yaml."
 awk -v tag="$tag" '
     function matched() {return repo && core && pinned}
     /^- repo_url:/ {
@@ -145,14 +145,14 @@ awk -v tag="$tag" '
     /^  virtual_path:/ {core=($2 == "packages/aisdlc-core")}
     /^  resolved_ref:/ {pinned=($2 == tag)}
     END {exit !(found || matched())}
-' apm.lock.yaml || die "APM не подтвердил packages/aisdlc-core из $tag в $project/apm.lock.yaml."
+' apm.lock.yaml || die "APM did not record packages/aisdlc-core at $tag in $project/apm.lock.yaml."
 for target in ${targets//,/ }; do
     case $target in
         codex) dir=.agents ;;
         claude) dir=.claude ;;
     esac
-    [[ -s "$dir/skills/sdd-setup/SKILL.md" ]] || die "Отсутствует $project/$dir/skills/sdd-setup/SKILL.md."
+    [[ -s "$dir/skills/sdd-setup/SKILL.md" ]] || die "Missing file: $project/$dir/skills/sdd-setup/SKILL.md."
 done
-echo "SDD $version установлен. Откройте проект в новой сессии агента."
-if [[ $targets == *codex* ]]; then echo 'В Codex вызовите $sdd-setup.'; fi
-if [[ $targets == *claude* ]]; then echo 'В Claude Code вызовите /sdd-setup.'; fi
+echo "SDD $version is installed. Open the project in a new agent session."
+if [[ $targets == *codex* ]]; then echo 'In Codex, run $sdd-setup.'; fi
+if [[ $targets == *claude* ]]; then echo 'In Claude Code, run /sdd-setup.'; fi
