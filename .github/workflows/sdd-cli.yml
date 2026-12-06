@@ -150,6 +150,9 @@ jobs:
       TAG: ${{ github.ref_name }}
       PRERELEASE: ${{ contains(github.ref_name, '-rc.') && 'true' || 'false' }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           pattern: sdd-*
@@ -188,7 +191,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          assets=(sdd-{linux,darwin}-{amd64,arm64}.tar.gz sdd.mise.toml SHA256SUMS)
+          cp ../install.sh .
+          assets=(sdd-{linux,darwin}-{amd64,arm64}.tar.gz sdd.mise.toml SHA256SUMS install.sh)
           if state=$(gh release view "$TAG" --json isDraft,isPrerelease --jq '[.isDraft, .isPrerelease] | @tsv'); then
             read -r draft prerelease <<< "$state"
             if [[ "$prerelease" != "$PRERELEASE" ]]; then
