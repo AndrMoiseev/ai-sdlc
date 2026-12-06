@@ -117,8 +117,7 @@ func detekt(args arguments) (object, error) {
 			explicit[key] = projectSetting{value, path}
 		}
 	}
-	pin, differences := object{}, object{}
-	matches := 0
+	differences := object{}
 	for key, wanted := range recommended {
 		entry, found := explicit[key]
 		if !found {
@@ -127,25 +126,20 @@ func detekt(args arguments) (object, error) {
 				entry.value = strings.Count(key, ".") == 1
 			}
 		}
-		switch {
-		case entry.value != wanted:
+		if detektSettingWeaker(key, entry.value, wanted) {
 			differences[key] = object{"current": entry.value, "recommended": wanted, "source": optionalText(entry.path)}
-		case !found || !inside(root, entry.path):
-			pin[key] = wanted
-		default:
-			matches++
 		}
 	}
 	selected := sortedUnique(repeated(args, "accept"))
 	if slices.Equal(selected, []string{"all"}) {
-		selected = append(keys(pin), keys(differences)...)
+		selected = keys(differences)
 	}
 	unknown, edits := []string{}, object{}
 	for _, key := range selected {
 		value, found := recommended[key]
 		if !found {
 			unknown = append(unknown, key)
-		} else if pin[key] != nil || differences[key] != nil {
+		} else if differences[key] != nil {
 			parts := strings.Split(key, ".")
 			node := edits
 			for _, part := range parts[:len(parts)-1] {
@@ -160,8 +154,16 @@ func detekt(args arguments) (object, error) {
 	if len(unknown) > 0 {
 		return nil, fmt.Errorf("Unknown detekt setting or invalid selection: %s", strings.Join(unknown, ", "))
 	}
-	return object{"project_root": root, "version": version, "explicit_matches": matches,
-		"pin": pin, "differences": differences, "yaml_edits": edits}, nil
+	return object{"project_root": root, "version": version, "differences": differences, "yaml_edits": edits}, nil
+}
+
+// A disabled recommendation leaves the project free to enable that inspection.
+func detektSettingWeaker(key string, current, recommended any) bool {
+	if key == variableNameLimit {
+		limit, ok := current.(int)
+		return !ok || limit > recommended.(int)
+	}
+	return recommended == true && current != true
 }
 
 func detektTemplate(name string) (object, error) {

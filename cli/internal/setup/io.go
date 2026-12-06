@@ -436,8 +436,8 @@ func saveResult(result object, output, command string) (object, error) {
 	case "plan-roles":
 		summary = planSummary(result)
 	case "check-detekt":
-		summary = object{"project_root": result["project_root"], "version": result["version"], "explicit_matches": result["explicit_matches"],
-			"pin": len(asObject(result["pin"])), "differences": len(asObject(result["differences"]))}
+		summary = object{"project_root": result["project_root"], "version": result["version"],
+			"differences": len(asObject(result["differences"]))}
 	}
 	path := absolute(output)
 	if !strings.EqualFold(filepath.Ext(path), ".json") {
