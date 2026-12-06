@@ -27,10 +27,8 @@ Use `--offline` only when explicitly testing offline operation with cached packa
 Report actual missing tools, downloads or filesystem restrictions if a command fails.
 Keep the shipped lockfile unchanged during ordinary use.
 
-uv's user cache stores environments. On Windows, the once-per-user `UV_CACHE_DIR`
-setting points to the absolute `uv-runtime/cache` directory under the system temp
-directory; `UV_TOOL_DIR` may use its `uv-runtime/tools` sibling. Respect inherited
-settings; do not change global configuration during a KB task. Temp storage is
+uv's user cache stores environments. Respect inherited
+`UV_CACHE_DIR` and `UV_TOOL_DIR` settings; do not change global configuration during a KB task. Temp storage is
 disposable. Retain requested reports in the project or an explicit output directory.
 
 GitMark writes `.gitmark/index.db` and, by default, `.gitmark/docs-map.html` inside

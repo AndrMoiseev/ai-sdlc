@@ -116,12 +116,12 @@ sdd skill setup apply-roles --plan FILE
 - `plan-roles` сверяет инспекцию с текущими настройками и определениями, рассчитывает операции и `plan_id`. В выводе с `--output` доступна сводка, а на диске — полный план для записи.
 - `apply-roles` повторно проверяет план, берёт блокировку `.sdd/.setup.lock`, записывает определения агентов и настройки, возвращает изменённые пути в `changed`. Если исходные данные успели измениться, повторите `inspect-roles` и `plan-roles` с актуальными решениями.
 
-Пример для существующего внешнего каталога `C:/work/requests` и подготовленного в нём `roles.json`:
+Пример для существующего внешнего каталога `/work/requests` и подготовленного в нём `roles.json`:
 
 ```sh
-sdd skill setup inspect-roles --host codex --output C:/work/requests/inspection.json
-sdd skill setup plan-roles --request C:/work/requests/roles.json --output C:/work/requests/plan.json
-sdd skill setup apply-roles --plan C:/work/requests/plan.json
+sdd skill setup inspect-roles --host codex --output /work/requests/inspection.json
+sdd skill setup plan-roles --request /work/requests/roles.json --output /work/requests/plan.json
+sdd skill setup apply-roles --plan /work/requests/plan.json
 ```
 
 ### set-collection-scope и configure-session
@@ -229,7 +229,7 @@ sdd skill spec render-simplicity-instructions --model kimi-k3
 sdd skill apply help
 sdd skill apply help --operation initialize
 sdd skill apply help --event transfer
-sdd skill apply read --request C:/work/requests/read.json
+sdd skill apply read --request /work/requests/read.json
 ```
 
 `help --operation NAME` показывает аргументы и правила операции, `help --event TYPE` — состав события и ограничения перехода. Чтобы прочитать уже созданное исполнение, сохраните [пример read.json](formats/apply/operations/read.md) и подставьте путь к его каталогу `execution`.

@@ -94,7 +94,7 @@ func TestGradleModuleLint(t *testing.T) {
 			if result.Check != "declaration" || result.Status != "passed" || result.Statistics != nil {
 				t.Fatal(result)
 			}
-			for _, file := range []string{"gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties"} {
+			for _, file := range []string{"gradlew", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties"} {
 				data, err := os.ReadFile(filepath.Join("collector", file))
 				if err != nil {
 					t.Fatal(err)

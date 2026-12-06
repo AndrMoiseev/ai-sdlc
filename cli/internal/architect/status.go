@@ -95,13 +95,13 @@ func statusCommand(root string, args options, stdout io.Writer) error {
 		}
 		output[item.key] = path
 	}
-	if err := writeText(str(output["guide"]), guide, false, false); err != nil {
+	if err := writeText(str(output["guide"]), guide, false); err != nil {
 		return err
 	}
-	if err := writeText(str(output["json"]), encoded, false, true); err != nil {
+	if err := writeText(str(output["json"]), encoded, false); err != nil {
 		return err
 	}
-	if err := writeText(str(output["markdown"]), []byte(markdown), false, true); err != nil {
+	if err := writeText(str(output["markdown"]), []byte(markdown), false); err != nil {
 		return err
 	}
 	return printJSON(stdout, output, false)

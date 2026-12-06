@@ -7,7 +7,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"sort"
 	"strings"
 )
@@ -67,10 +66,7 @@ func gitStatus(root string, excluded []string, includeIgnored bool) (mapping, er
 			indexedLinks[name] = true
 		}
 	}
-	args := []string{"-c", "core.fsmonitor=false", "-c", "core.ignoreStat=false"}
-	if runtime.GOOS != "windows" {
-		args = append(args, "-c", "core.fileMode=true")
-	}
+	args := []string{"-c", "core.fsmonitor=false", "-c", "core.ignoreStat=false", "-c", "core.fileMode=true"}
 	args = append(args, "status", "--porcelain=v2", "--branch", "--no-renames", "-z", "--untracked-files=all", "--ignore-submodules=none")
 	if includeIgnored {
 		args = append(args, "--ignored")
@@ -256,7 +252,7 @@ func registeredWorktree(root, wanted string) (mapping, error) {
 				record[key] = value
 			}
 		}
-		if samePath(filepath.FromSlash(str(record["worktree"])), wanted) {
+		if filepath.FromSlash(str(record["worktree"])) == wanted {
 			_, detached := record["detached"]
 			result := mapping{"head": record["HEAD"], "detached": detached}
 			if branch, exists := record["branch"]; exists {
@@ -317,34 +313,6 @@ func taskTree(root, base string, owned []string) (string, error) {
 	}
 	if _, err := gitCommand(root, environment, append([]string{"add", "--force", "--all", "--"}, present...)...).checked(); err != nil {
 		return "", err
-	}
-	if runtime.GOOS == "windows" {
-		raw, err := gitBytes(root, append([]string{"ls-files", "--stage", "-z", "--"}, present...)...)
-		if err != nil {
-			return "", err
-		}
-		pathsByMode := map[string][]string{}
-		for _, entry := range strings.Split(string(raw), "\x00") {
-			index, name, valid := strings.Cut(entry, "\t")
-			if !valid {
-				continue
-			}
-			parts := strings.Fields(index)
-			if len(parts) != 3 || parts[2] != "0" {
-				return "", reject("unmerged_index", name)
-			}
-			mode := parts[0]
-			if (mode == "100644" || mode == "100755") && existingFile(filepath.Join(root, filepath.FromSlash(name))) {
-				pathsByMode[mode] = append(pathsByMode[mode], name)
-			}
-		}
-		for _, mode := range []struct{ index, flag string }{{"100644", "--chmod=-x"}, {"100755", "--chmod=+x"}} {
-			if paths := pathsByMode[mode.index]; len(paths) != 0 {
-				if _, err := gitCommand(root, environment, append([]string{"update-index", mode.flag, "--"}, paths...)...).checked(); err != nil {
-					return "", err
-				}
-			}
-		}
 	}
 	tree, err := gitCommand(root, environment, "write-tree").checked()
 	return strings.TrimSpace(string(tree)), err

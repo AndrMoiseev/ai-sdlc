@@ -36,8 +36,7 @@ The upstream regression suite is retained outside the installed skill at
 - Put the default HTML in `.gitmark/docs-map.html`. Serve that output directory
   on loopback; support an explicit directory for custom HTML output.
 - Exclude this package and common agent installation directories from discovery;
-  validate missing project paths, give an empty-map error and support UTF-8 output
-  on Windows. Prefer `AGENTS.md` as a graph entry point when present.
+  validate missing project paths, give an empty-map error and support UTF-8 output. Prefer `AGENTS.md` as a graph entry point when present.
 - Fail visibly on unreadable Markdown, preserving the previous index on source
   read failure. Print an existing map URL or directory listing URL for custom output.
 - Preserve project conventions, coordinate shared writes during bulk curation,

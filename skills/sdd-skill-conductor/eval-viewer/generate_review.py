@@ -123,7 +123,7 @@ def build_run(root: Path, run_dir: Path) -> dict | None:
     if not prompt:
         prompt = "(No prompt found)"
 
-    run_id = str(run_dir.relative_to(root)).replace("/", "-").replace("\\", "-")
+    run_id = "-".join(run_dir.relative_to(root).parts)
 
     # Collect output files
     outputs_dir = run_dir / "outputs"

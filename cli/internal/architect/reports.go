@@ -23,17 +23,14 @@ func relativeSourcePath(value, root string) (string, error) {
 		value = parsed.Path
 		if parsed.Host != "" {
 			value = "//" + parsed.Host + value
-		} else if len(value) > 3 && value[0] == '/' && windowsDrive.MatchString(value[1:]) && value[3] == '/' {
-			value = value[1:]
 		}
 	}
-	value = strings.ReplaceAll(value, `\`, "/")
-	root = strings.TrimRight(strings.ReplaceAll(root, `\`, "/"), "/")
+	root = strings.TrimRight(root, "/")
 	if value == root {
 		return "", fmt.Errorf("Expected a source file, got the repository root")
 	}
 	value = strings.TrimPrefix(value, root+"/")
-	if strings.HasPrefix(value, "/") || windowsDrive.MatchString(value) || contains(strings.Split(value, "/"), "..") {
+	if strings.Contains(value, `\`) || strings.HasPrefix(value, "/") || windowsDrive.MatchString(value) || contains(strings.Split(value, "/"), "..") {
 		return "", fmt.Errorf("Unmapped source path %s; supply project-relative report paths or the current checkout's paths", quoted(value))
 	}
 	return path.Clean(value), nil
@@ -581,8 +578,7 @@ func parseHistory(text string) ([]record, error) {
 			if strings.HasPrefix(file, `"`) || strings.Contains(file, " => ") {
 				return nil, fmt.Errorf("git.log line %d: export with -c core.quotePath=false --no-renames", index+1)
 			}
-			file = strings.ReplaceAll(file, `\`, "/")
-			if strings.HasPrefix(file, "/") || windowsDrive.MatchString(file) || path.Clean(file) == "." || contains(strings.Split(file, "/"), "..") {
+			if strings.Contains(file, `\`) || strings.HasPrefix(file, "/") || windowsDrive.MatchString(file) || path.Clean(file) == "." || contains(strings.Split(file, "/"), "..") {
 				return nil, fmt.Errorf("git.log line %d: expected a repository-relative file path", index+1)
 			}
 			file = path.Clean(file)

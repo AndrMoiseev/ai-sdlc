@@ -86,16 +86,11 @@ type collectionTools struct {
 }
 
 func (r collectionTools) run(tool string, args ...string) ([]byte, error) {
-	return r.runWithEnv(nil, tool, args...)
-}
-
-func (r collectionTools) runWithEnv(env []string, tool string, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, tool, args...)
 	cmd.Dir = r.root
 	cmd.Env = append(cmd.Environ(), "MISE_AUTO_INSTALL=false", "MISE_EXEC_AUTO_INSTALL=false")
-	cmd.Env = append(cmd.Env, env...)
 	childprocess.Configure(cmd)
 	cmd.WaitDelay = 2 * time.Second
 	out, err := cmd.Output()
@@ -166,10 +161,8 @@ func (r collectionTools) history(git string, config record, days int) ([]byte, e
 	}
 	until := todayUTC()
 	since := until.AddDate(0, 0, -days)
-	// The Windows mise git.cmd wrapper expands percent signs in command arguments.
-	log, err := r.runWithEnv([]string{"SDD_GIT_HISTORY_FORMAT=tformat:%x00%H%x00%cs"}, git,
-		"--config-env=pretty.sdd-history=SDD_GIT_HISTORY_FORMAT", "log", "--first-parent", "--no-merges",
-		"--find-renames", "--numstat", "-z", "--format=sdd-history",
+	log, err := r.run(git, "log", "--first-parent", "--no-merges",
+		"--find-renames", "--numstat", "-z", "--format=tformat:%x00%H%x00%cs",
 		"--since="+since.Format(time.DateOnly)+"T00:00:00Z", "--until="+until.Format(time.DateOnly)+"T23:59:59Z")
 	if err != nil {
 		return nil, err

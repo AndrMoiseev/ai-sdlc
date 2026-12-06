@@ -8,7 +8,7 @@
 
 ```json
 {
-  "directory": "C:/work/example/sdd/changes/add-export/execution",
+  "directory": "/work/example/sdd/changes/add-export/execution",
   "view": "compact"
 }
 ```

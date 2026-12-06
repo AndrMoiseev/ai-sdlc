@@ -27,7 +27,7 @@ def build(java_home, *, distributions=None):
     metadata = json.loads((BIN / "detekt-plugins.json").read_text(encoding="utf-8"))
     cache = Path(os.environ.get("UV_TOOL_DIR", Path(tempfile.gettempdir()) / "uv-runtime/tools")) / "detekt-measurements"
     cache.mkdir(parents=True, exist_ok=True)
-    compiler = Path(java_home) / "bin" / ("javac.exe" if os.name == "nt" else "javac")
+    compiler = Path(java_home) / "bin" / "javac"
     if not compiler.is_file():
         raise ValueError(f"JDK compiler not found: {compiler}")
     built = []
@@ -67,16 +67,11 @@ def build(java_home, *, distributions=None):
             argument_file.write_text("\n".join('"' + argument.replace('\\', '\\\\').replace('"', '\\"') + '"'
                                                 for argument in arguments), encoding="utf-8")
             process = subprocess.Popen([str(compiler), "@" + str(argument_file)], shell=False,
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                **({"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}))
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             try:
                 stdout, stderr = process.communicate(timeout=max(1, 110 - (time.monotonic() - started)))
             except subprocess.TimeoutExpired:
-                if os.name == "nt":
-                    subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], shell=False,
-                                   capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
-                else:
-                    process.kill()
+                process.kill()
                 process.communicate()
                 raise TimeoutError("Plugin build exceeded its 110-second budget") from None
             if process.returncode:

@@ -49,7 +49,7 @@ Add `--offline` only for explicitly requested offline work or offline regression
 tests with locally available dependencies. It limits uv's network access, not the
 script or a spawned model CLI. A missing package in that mode is an expected error.
 
-Cache placement is a once-per-user uv setting. On Windows, set `UV_CACHE_DIR`
+Cache placement is a once-per-user uv setting. For disposable storage, set `UV_CACHE_DIR`
 to an absolute `uv-runtime/cache` directory under the system temporary directory.
 Set `UV_TOOL_DIR` to its `uv-runtime/tools` sibling for third-party `uvx` calls,
 which also need a writable tools lock. Restart the agent application after setting

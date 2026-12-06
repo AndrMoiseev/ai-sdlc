@@ -9,7 +9,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"sort"
 	"strings"
 	"time"
@@ -473,7 +472,7 @@ func reportOutput(path, repository string, directory bool) (string, error) {
 	return path, nil
 }
 
-func writeText(path string, data []byte, exclusive bool, nativeNewlines bool) error {
+func writeText(path string, data []byte, exclusive bool) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
 		return fileError(err)
 	}
@@ -484,9 +483,6 @@ func writeText(path string, data []byte, exclusive bool, nativeNewlines bool) er
 	file, err := os.OpenFile(path, flags, 0666)
 	if err != nil {
 		return fileError(err)
-	}
-	if nativeNewlines && runtime.GOOS == "windows" {
-		data = bytes.ReplaceAll(data, []byte{'\n'}, []byte{'\r', '\n'})
 	}
 	_, err = file.Write(data)
 	return errors.Join(fileError(err), fileError(file.Close()))

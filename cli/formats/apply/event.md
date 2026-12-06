@@ -6,7 +6,7 @@
 
 ```json
 {
-  "directory": "C:/work/example/sdd/changes/add-export/execution",
+  "directory": "/work/example/sdd/changes/add-export/execution",
   "event": {
     "event_id": "block-001",
     "run_id": "<run_id из read>",

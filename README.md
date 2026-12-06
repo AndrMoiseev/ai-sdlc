@@ -39,13 +39,13 @@
 | Git | История изменений для поиска часто меняющихся файлов и связанных правок | [Установка](https://git-scm.com/install/) | Любой стек |
 | Stryker | Мутационное тестирование | [Установка](https://stryker-mutator.io/stryker/quickstart/) | JavaScript, TypeScript |
 | Stryker.NET | Мутационное тестирование | [Установка](https://stryker-mutator.io/docs/stryker-net/getting-started/) | .NET, C# |
-| mutmut | Мутационное тестирование; на Windows требуется WSL | [Установка](https://github.com/boxed/mutmut#install-and-run) | Python |
+| mutmut | Мутационное тестирование | [Установка](https://github.com/boxed/mutmut#install-and-run) | Python |
 | Cosmic Ray | Мутационное тестирование | [Установка](https://cosmic-ray.readthedocs.io/en/latest/tutorials/intro/index.html#installation) | Python |
 | PIT | Мутационное тестирование | [Подключение к Maven](https://pitest.org/quickstart/maven/) | JVM, Java (Maven) |
 | cargo-mutants | Мутационное тестирование | [Установка](https://github.com/sourcefrog/cargo-mutants#install) | Rust |
 | eslint-plugin-boundaries | Правила границ между модулями | [Установка](https://github.com/javierbrea/eslint-plugin-boundaries#quick-example) | JavaScript, TypeScript |
 
-Для Go циклы импортов пакетов запрещены компилятором, поэтому отдельный инструмент для их поиска не нужен. Примеры анализа истории в справочнике используют Git вместе со стандартными утилитами POSIX (`sort`, `uniq`, `awk` и др.); в Windows их удобно запускать через WSL или Git Bash.
+Для Go циклы импортов пакетов запрещены компилятором, поэтому отдельный инструмент для их поиска не нужен. Примеры анализа истории в справочнике используют Git вместе со стандартными утилитами POSIX (`sort`, `uniq`, `awk` и др.).
 
 ## Пакеты APM
 
@@ -141,49 +141,14 @@ uv run --python "<путь к системному Python>" --locked --script sc
 
 ### Установка и настройка uv
 
-Установите [uv](https://docs.astral.sh/uv/getting-started/installation/)
-(на Windows: `winget install --id=astral-sh.uv -e`). Проверенная версия — uv 0.12.5.
+Установите [uv](https://docs.astral.sh/uv/getting-started/installation/). Проверенная версия — uv 0.12.5.
 Для тестов, эвалов и скиллов с Python-скриптами uv автоматически
 устанавливает нужные зависимости и при необходимости Python в пользовательское
 окружение. Дополнительная настройка Python в каждом проекте не требуется.
 
-На Windows один раз настройте пользовательские переменные uv в обычном PowerShell:
-
-```powershell
-./scripts/setup-uv.ps1
-```
-
-Скрипт задаёт `UV_CACHE_DIR` на `uv-runtime/cache`, а `UV_TOOL_DIR` на
-`uv-runtime/tools` внутри системной временной папки. Он сохраняет абсолютные пути
-в пользовательских переменных Windows и применяет их к текущему PowerShell.
-Настройки агента и каждого проекта не меняются. Для установки без клонирования
-репозитория можно выполнить тот же код вручную:
-
-```powershell
-$runtimeRoot = Join-Path ([System.IO.Path]::GetTempPath()) 'uv-runtime'
-$settings = @{
-    UV_CACHE_DIR = Join-Path $runtimeRoot 'cache'
-    UV_TOOL_DIR = Join-Path $runtimeRoot 'tools'
-}
-foreach ($name in $settings.Keys) {
-    $value = [System.IO.Path]::GetFullPath($settings[$name])
-    New-Item -ItemType Directory -Path $value -Force | Out-Null
-    [Environment]::SetEnvironmentVariable($name, $value, 'User')
-    [Environment]::SetEnvironmentVariable($name, $value, 'Process')
-}
-```
-
-Перезапустите приложение агента и другие терминалы, чтобы они получили переменные.
-Проверьте `uv cache dir` и `uv tool dir` из нового процесса. Сторонние `uv run`
-и `uvx` используют те же переменные; явные параметры команд или переназначение
-переменных могут их переопределить. `UV_TOOL_DIR` нужен также для файла блокировки
-инструментов. Старые кэши и установленные инструменты не перемещаются и не удаляются;
-инструменты из прежнего `UV_TOOL_DIR` при необходимости установите заново.
-
-Системная временная папка должна быть доступна песочнице для записи. Если среда
-запрещает запись и туда, настройка uv сама по себе не даёт разрешений.
-На других ОС используйте доступный пользовательский кэш uv; при необходимости
-задайте те же переменные абсолютными путями к разрешённым каталогам.
+Для работы в песочнице укажите доступные для записи каталоги вне проекта
+в переменных окружения `UV_CACHE_DIR` и `UV_TOOL_DIR`. Проверьте пути командами
+`uv cache dir` и `uv tool dir`.
 Общий `UV_PROJECT_ENVIRONMENT` для разных проектов не задавайте.
 
 После очистки временного кэша uv автоматически восстановит зависимости при

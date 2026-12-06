@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 )
 
@@ -75,13 +74,6 @@ func contained(root, name string) (string, error) {
 	return path, nil
 }
 
-func samePath(left, right string) bool {
-	if runtime.GOOS == "windows" {
-		return strings.EqualFold(left, right)
-	}
-	return left == right
-}
-
 func workKind(value mapping) string {
 	if kind, exists := value["work_kind"]; exists {
 		return str(kind)
@@ -111,7 +103,7 @@ func executionPath(basis mapping) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if !samePath(filepath.Dir(directory), changeRoot) {
+	if filepath.Dir(directory) != changeRoot {
 		return "", reject("state_root", "State is outside its registered execution root")
 	}
 	return directory, nil
@@ -149,7 +141,7 @@ func openExecution(directory string) (*execution, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !samePath(actualDirectory, expectedDirectory) {
+	if actualDirectory != expectedDirectory {
 		return nil, reject("state_root", "State is outside its registered execution root")
 	}
 	revision, ok := integer(manifest["revision"])

@@ -72,17 +72,6 @@ class SelectionTests(unittest.TestCase):
 
 
 class ExecutionTests(unittest.TestCase):
-    def test_windows_cleanup_kills_process_when_taskkill_fails(self):
-        for failure in (OSError("taskkill unavailable"), subprocess.TimeoutExpired("taskkill", 10)):
-            with self.subTest(failure=type(failure).__name__):
-                process = Mock(pid=4321)
-                process.poll.return_value = None
-                with patch.object(harness.os, "name", "nt"), \
-                        patch.object(harness.subprocess, "CREATE_NO_WINDOW", 0, create=True), \
-                        patch.object(harness.subprocess, "run", side_effect=failure):
-                    harness._stop_process(process)
-                process.kill.assert_called_once_with()
-
     def test_codex_response_uses_final_message_and_preserves_commentary_in_trace(self):
         stream = jsonl(
             {"type": "item.completed", "item": {"type": "agent_message", "text": "Inspecting source files."}},
@@ -98,7 +87,7 @@ class ExecutionTests(unittest.TestCase):
     def test_claude_read_counts_only_matching_successful_skill_body(self):
         marker = "SKILL_CONDUCTOR_PROBE_read"
         for is_error, result_id, path, expected in [
-            (False, "read-1", "C:\\fixtures\\glossary\\SKILL.md", True),
+            (False, "read-1", "/fixtures/glossary/SKILL.md", True),
             (True, "read-1", "/fixtures/glossary/SKILL.md", False),
             (False, "other-tool", "/fixtures/glossary/SKILL.md", False),
             (False, "read-1", "/fixtures/another-skill/SKILL.md", False),

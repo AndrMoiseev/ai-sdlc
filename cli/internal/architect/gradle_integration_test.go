@@ -47,7 +47,7 @@ func TestGradleMetricsCollection(t *testing.T) {
 			t.Fatalf("%s %v: %v\n%s", tool, args, err, out)
 		}
 	}
-	for _, file := range []string{"gradlew", "gradlew.bat", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties"} {
+	for _, file := range []string{"gradlew", "gradle/wrapper/gradle-wrapper.jar", "gradle/wrapper/gradle-wrapper.properties"} {
 		data, err := os.ReadFile(filepath.Join("..", "modules", "collector", file))
 		if err != nil {
 			t.Fatal(err)

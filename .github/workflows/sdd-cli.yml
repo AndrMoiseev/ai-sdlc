@@ -36,6 +36,11 @@ jobs:
         with:
           go-version: '1.26.5'
           cache-dependency-path: cli/go.sum
+      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5
+        with:
+          version: '2026.11.8'
+          install: false
+          cache: false
       - name: Rebuild the collector and test the CLI on single and multi-project Kotlin builds
         run: |
           export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
@@ -44,44 +49,14 @@ jobs:
           export SDD_INTEGRATION_BINARY="$RUNNER_TEMP/module-lint-test-cli"
           go -C cli build -mod=readonly -o "$SDD_INTEGRATION_BINARY" ./cmd/sdd
           go -C cli test -mod=readonly -tags=integration -count=1 -run '^TestGradleModuleLint$' ./internal/modules
+          mise use --global conda:git@latest github:boyter/scc@4.1.0
+          go -C cli test -mod=readonly -tags=integration -count=1 -run '^TestGradleMetricsCollection$' ./internal/architect
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: module-collector
           path: cli/internal/modules/assets/archunit-collector.jar
           if-no-files-found: error
           compression-level: 0
-
-  module-lint-windows:
-    name: Test Gradle collectors on Windows x64
-    needs: module-collector
-    runs-on: windows-2025
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
-        with:
-          go-version: '1.26.5'
-          cache-dependency-path: cli/go.sum
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: module-collector
-          path: cli/internal/modules/assets
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5
-        with:
-          version: '2026.11.8'
-          install: false
-          cache: false
-      - name: Test the Windows CLI on single and multi-project Kotlin builds
-        shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          $env:JAVA_HOME = $env:JAVA_HOME_17_X64
-          $env:SDD_INTEGRATION_BINARY = Join-Path $env:RUNNER_TEMP 'module-lint-test-cli.exe'
-          go -C cli build -mod=readonly -o "$env:SDD_INTEGRATION_BINARY" ./cmd/sdd
-          go -C cli test -mod=readonly -tags=integration -count=1 -run '^TestGradleModuleLint$' ./internal/modules
-          mise use --global conda:git@latest github:boyter/scc@4.1.0
-          go -C cli test -mod=readonly -tags=integration -count=1 -run '^TestGradleMetricsCollection$' ./internal/architect
 
   build:
     name: Build ${{ matrix.target }}
@@ -92,8 +67,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: windows-amd64, runner: windows-2025 }
-          - { target: windows-arm64, runner: windows-11-arm }
+          - { target: linux-amd64, runner: ubuntu-24.04 }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm }
           - { target: darwin-amd64, runner: macos-15-intel }
           - { target: darwin-arm64, runner: macos-15 }
     env:
@@ -101,7 +76,7 @@ jobs:
       TARGET: ${{ matrix.target }}
     defaults:
       run:
-        shell: pwsh
+        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -123,45 +98,31 @@ jobs:
           cache: false
       - name: Build the package and run the CLI through mise
         run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          if ("$(go env GOOS)-$(go env GOARCH)" -ne $env:TARGET) {
-            throw "Go toolchain does not match $env:TARGET"
-          }
-          $stage = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/stage"
-          $dist = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/dist"
-          $binary = if ($IsWindows) { 'sdd.exe' } else { 'sdd' }
-          $format = if ($IsWindows) { 'zip' } else { 'tar.gz' }
-          $tar = if ($IsWindows) { "$env:SystemRoot/System32/tar.exe" } else { '/usr/bin/tar' }
-          $archive = "$dist/sdd-$env:TARGET.$format"
-          $version = 'dev'
-          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cmatch '^sdd-v([0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[1-9][0-9]*)?)$') {
-            $version = $Matches[1]
-          }
-          go -C cli build -mod=readonly -trimpath -ldflags "-X main.version=$version" -o "$stage/$binary" ./cmd/sdd
+          set -euo pipefail
+          [[ "$(go env GOOS)-$(go env GOARCH)" == "$TARGET" ]]
+          stage="$RUNNER_TEMP/stage"
+          dist="$RUNNER_TEMP/dist"
+          project="$RUNNER_TEMP/example"
+          mkdir -p "$stage" "$dist" "$project"
+          archive="$dist/sdd-$TARGET.tar.gz"
+          version=dev
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" =~ ^sdd-v([0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?)$ ]]; then
+            version=${BASH_REMATCH[1]}
+          fi
+          go -C cli build -mod=readonly -trimpath -ldflags "-X main.version=$version" -o "$stage/sdd" ./cmd/sdd
+          cp LICENSE "$stage/"
+          tar -czf "$archive" -C "$stage" sdd LICENSE
 
-          Copy-Item -LiteralPath LICENSE -Destination $stage
-          & $tar -acf $archive -C $stage $binary LICENSE
-
-          # Test the final archive before it has a public release URL.
-          $project = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/example"
-          $env:MISE_DATA_DIR = "$env:RUNNER_TEMP/mise-smoke"
-          $uri = [Uri]::new((Get-Item -LiteralPath $archive).FullName).AbsoluteUri
-          $checksum = (Get-FileHash -LiteralPath $archive).Hash.ToLowerInvariant()
-          $tool = "http:sdd[url=$uri,checksum=sha256:$checksum]@0.0.0"
-          mise -C $project install $tool
-          $actualVersion = mise -C $project exec $tool -- sdd version
-          if ($actualVersion -isnot [string] -or $actualVersion -cne $version) {
-            throw "Packaged CLI reported '$actualVersion', expected '$version'"
-          }
-          $inspection = mise -C $project exec $tool -- sdd skill setup inspect-roles --host codex --user-agent-dir $project
-          $result = $inspection | ConvertFrom-Json
-          if (!$result.ok -or !$result.result.roles.Count -or $result.result.evidence.role_contract_version -lt 1) {
-            throw 'Packaged CLI could not inspect project roles'
-          }
-          # The same directory was supplied as the agent catalogue, so both canonical paths must agree.
-          if ($result.result.project_root -cne $result.result.inputs.user_agent_dir) {
-            throw 'Packaged CLI inspected a different project from the mise working directory'
-          }
+          export MISE_DATA_DIR="$RUNNER_TEMP/mise-smoke"
+          uri=$(python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).as_uri())' "$archive")
+          checksum=$(shasum -a 256 "$archive")
+          tool="http:sdd[url=$uri,checksum=sha256:${checksum%% *}]@0.0.0"
+          mise -C "$project" install "$tool"
+          actual_version=$(mise -C "$project" exec "$tool" -- sdd version)
+          [[ "$actual_version" == "$version" ]]
+          mise -C "$project" exec "$tool" -- sdd skill setup inspect-roles --host codex --user-agent-dir "$project" |
+            jq -e '.ok and (.result.roles | length > 0) and (.result.evidence.role_contract_version >= 1)
+              and (.result.project_root == .result.inputs.user_agent_dir)'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name == 'push' && github.ref_type == 'tag'
         with:
@@ -178,7 +139,7 @@ jobs:
   release:
     name: Publish CLI release
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [build, module-lint-windows, release-detekt-check]
+    needs: [build, release-detekt-check]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -201,14 +162,14 @@ jobs:
           REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          archives=(sdd-windows-{amd64,arm64}.zip sdd-darwin-{amd64,arm64}.tar.gz)
+          archives=(sdd-{linux,darwin}-{amd64,arm64}.tar.gz)
           sha256sum --binary "${archives[@]}" > SHA256SUMS
           {
             printf '[tools."github:%s"]\nversion = "%s"\nversion_prefix = "sdd-v"\n' "$REPOSITORY" "${TAG#sdd-v}"
             if [[ "$PRERELEASE" == true ]]; then
               echo 'prerelease = true'
             fi
-            echo 'os = ["windows", "macos"]'
+            echo 'os = ["linux", "macos"]'
             while read -r digest binary_file; do
               archive=${binary_file#\*}
               platform=${archive#sdd-}
@@ -227,7 +188,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          assets=(sdd-windows-{amd64,arm64}.zip sdd-darwin-{amd64,arm64}.tar.gz sdd.mise.toml SHA256SUMS)
+          assets=(sdd-{linux,darwin}-{amd64,arm64}.tar.gz sdd.mise.toml SHA256SUMS)
           if state=$(gh release view "$TAG" --json isDraft,isPrerelease --jq '[.isDraft, .isPrerelease] | @tsv'); then
             read -r draft prerelease <<< "$state"
             if [[ "$prerelease" != "$PRERELEASE" ]]; then

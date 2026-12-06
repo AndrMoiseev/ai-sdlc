@@ -86,7 +86,7 @@ gradle.projectsEvaluated { build ->
             // Java's argument file keeps large classpaths and source inventories off the OS command line.
             def argFile = new File(work, 'detekt.args')
             argFile.setText(args.collect { '"' + it.toString().replace('\\', '\\\\').replace('"', '\\"') + '"' }.join('\n'), 'UTF-8')
-            def java = new File(System.getenv('JAVA_HOME'), File.separator == '\\' ? 'bin/java.exe' : 'bin/java')
+            def java = new File(System.getenv('JAVA_HOME'), 'bin/java')
             task.commandLine(java, '@' + argFile.absolutePath)
         }
         task.doLast {

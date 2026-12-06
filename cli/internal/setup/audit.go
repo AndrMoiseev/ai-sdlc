@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"os"
 	"regexp"
 	"runtime"
 	"slices"
@@ -82,15 +81,6 @@ func platform() (string, string) {
 	system := runtime.GOOS
 	system = strings.ToUpper(system[:1]) + system[1:]
 	machine := runtime.GOARCH
-	if runtime.GOOS == "windows" {
-		if arch, ok := os.LookupEnv("PROCESSOR_ARCHITEW6432"); ok && arch != "" {
-			return system, arch
-		}
-		if arch := os.Getenv("PROCESSOR_ARCHITECTURE"); arch != "" {
-			return system, arch
-		}
-		return system, strings.ToUpper(machine)
-	}
 	switch machine {
 	case "amd64":
 		machine = "x86_64"
