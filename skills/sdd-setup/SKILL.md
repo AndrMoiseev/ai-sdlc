@@ -100,7 +100,7 @@ disable-model-invocation: true
 
 | ID | Применимость | Критерий проверки |
 | --- | --- | --- |
-| `common-tools` | Все проекты | Проверь применимые к ОС строки [каталога](assets/required-tools.json). Для Docker на Windows проверь WSL 2, Docker Desktop и его CLI, на macOS и Linux — Colima с зависимостями и Docker CLI. Предложи установить недостающее, затем проверь обновления по [правилам аудита](references/project-audit.md#подготовка-до-определения-стека). |
+| `common-tools` | Все проекты | Проверь применимые к ОС строки [каталога](assets/required-tools.json). На macOS проверь Lima, Colima и Docker CLI через глобальную mise. На Linux проверь Docker CLI через глобальную mise, затем Docker Engine и его зависимости из системных пакетов. Предложи установить недостающее, затем проверь обновления по [правилам аудита](references/project-audit.md#подготовка-до-определения-стека). |
 | `jdk` | JVM | [Требуемые проектом JDK](references/java.md) предоставляют нужные java и javac для каждой toolchain. |
 | `gradle` | JVM | [Gradle](references/project-audit.md#gradle-для-jvm) доступен проектным способом в каждой сборке. После обновления проверь штатный запуск. |
 | `junit6` | JVM | [Jupiter 6](references/jvm-test-dependencies.md) настроен. После миграции штатные задачи проходят и выполняют все перенесённые тесты. Для пустого набора проверь движок и конфигурацию. |

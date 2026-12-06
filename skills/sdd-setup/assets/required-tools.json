@@ -27,26 +27,13 @@
     "scope": "global",
     "request": "ripgrep-all@latest"
   },
-  "wsl2": {
-    "os": ["windows"],
-    "scope": "system"
-  },
-  "docker-desktop": {
-    "os": ["windows"],
-    "scope": "bootstrap",
-    "request": "winget:Docker.DockerDesktop"
-  },
-  "qemu": {
-    "os": ["linux"],
-    "scope": "system"
-  },
   "limactl": {
-    "os": ["darwin", "linux"],
+    "os": ["darwin"],
     "scope": "global",
     "request": "lima@latest"
   },
   "colima": {
-    "os": ["darwin", "linux"],
+    "os": ["darwin"],
     "scope": "global",
     "request": "colima@latest",
     "version_arg": "version"
@@ -55,5 +42,17 @@
     "os": ["darwin", "linux"],
     "scope": "global",
     "request": "docker-cli@latest"
+  },
+  "dockerd": {
+    "os": ["linux"],
+    "scope": "system"
+  },
+  "containerd": {
+    "os": ["linux"],
+    "scope": "system"
+  },
+  "runc": {
+    "os": ["linux"],
+    "scope": "system"
   }
 }

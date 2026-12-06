@@ -97,10 +97,7 @@ mise exec -- sdd skill setup audit-project --jvm temurin-21 --no-ktlint --no-det
 фиксируется в `release_error`; обновление остаётся выбором пользователя.
 
 В `requirements` после mise идут применимые к текущей ОС строки [каталога](../assets/required-tools.json).
-На Windows `wsl2` проверяет версии WSL и ядра, компонент виртуализации и гипервизор.
-`docker-desktop` проверяет пакет WinGet и запуск клиента Windows.
-На Linux `qemu` проверяет системный эмулятор. На macOS и Linux `limactl`, `colima` и `docker` проверяются через глобальную mise.
-Системные и bootstrap-проверки участвуют в `compliant`. При расхождении смотри `evidence.error` и предложенное исправление.
+На macOS аудит проверяет Lima, Colima и Docker CLI в глобальной mise. На Linux он проверяет Docker CLI в глобальной mise, затем системные `dockerd`, `containerd` и `runc`. Их установка входит в `compliant`. При ошибке смотри `evidence.error` и `evidence.remedy`.
 
 Для команд из областей `global` и `project` результат содержит имя (`id`), `tool_request`,
 `use_command` для новой установки, активную версию, статус и свидетельство.
