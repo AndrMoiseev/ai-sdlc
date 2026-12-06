@@ -144,7 +144,6 @@ def check_setup(root):
     assert catalog == json.loads(read(embedded)), embedded
     common = {"uv", "apm", "git", "scc", "rg", "rga", "node"}
     for platform, extra in {
-        "windows": [],
         "darwin": ["limactl", "colima", "docker"],
         "linux": ["docker", "dockerd", "containerd", "runc"],
     }.items():

@@ -10,7 +10,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 	"time"
 )
@@ -56,21 +55,11 @@ func findExecutable(project, name string) string {
 	if search == "" {
 		return ""
 	}
-	extensions := []string{""}
-	if runtime.GOOS == "windows" && filepath.Ext(name) == "" {
-		value := os.Getenv("PATHEXT")
-		if value == "" {
-			value = ".COM;.EXE;.BAT;.CMD"
-		}
-		extensions = strings.Split(value, ";")
-	}
-	for _, directory := range strings.Split(search, string(os.PathListSeparator)) {
-		for _, extension := range extensions {
-			candidate := anchored(anchored(project, directory), name+extension)
-			info, err := os.Stat(candidate)
-			if err == nil && info.Mode().IsRegular() && (runtime.GOOS == "windows" || info.Mode().Perm()&0o111 != 0) {
-				return absolute(candidate)
-			}
+	for _, directory := range filepath.SplitList(search) {
+		candidate := anchored(anchored(project, directory), name)
+		info, err := os.Stat(candidate)
+		if err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0o111 != 0 {
+			return absolute(candidate)
 		}
 	}
 	return ""
@@ -93,10 +82,6 @@ func checkMise(project string) object {
 	argv := []string{executable, "--version"}
 	evidence["command"] = argv
 	row["status"] = "failed"
-	if extension := strings.ToLower(filepath.Ext(executable)); extension == ".bat" || extension == ".cmd" {
-		evidence["error"] = "Use the native mise executable, not a batch wrapper"
-		return row
-	}
 	process, err := runProcess(project, 10*time.Second, nil, argv)
 	if err != nil {
 		evidence["error"] = err.Error()

@@ -5,7 +5,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -75,9 +74,6 @@ func TestExplorerSession(t *testing.T) {
 	dir := filepath.Join(base, "run")
 	put(t, filepath.Join(root, ".sdd", "settings.json"), map[string]any{"schema_version": 1, "agent_session": map[string]string{"adapter": "hc", "sandbox": "workspace-write"}})
 	exe := "codex"
-	if runtime.GOOS == "windows" {
-		exe += ".exe"
-	}
 	if err := os.WriteFile(filepath.Join(base, exe), nil, 0700); err != nil {
 		t.Fatal(err)
 	}

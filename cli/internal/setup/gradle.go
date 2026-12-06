@@ -5,7 +5,6 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strings"
 )
 
@@ -21,9 +20,6 @@ var (
 
 func gradleWrapper(project string) object {
 	launcher := "gradlew"
-	if runtime.GOOS == "windows" {
-		launcher += ".bat"
-	}
 	properties := filepath.Join("gradle", "wrapper", "gradle-wrapper.properties")
 	files := []string{launcher, filepath.Join("gradle", "wrapper", "gradle-wrapper.jar"), properties}
 	missing := []string{}
@@ -44,7 +40,7 @@ func gradleWrapper(project string) object {
 	if err != nil {
 		return object{"status": "failed", "error": err.Error()}
 	}
-	if runtime.GOOS != "windows" && info.Mode().Perm()&0o111 == 0 {
+	if info.Mode().Perm()&0o111 == 0 {
 		return object{"status": "incomplete", "error": "gradlew is not executable"}
 	}
 	raw, err := os.ReadFile(filepath.Join(project, properties))

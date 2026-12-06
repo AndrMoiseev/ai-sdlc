@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"runtime"
 	"strings"
 )
 
@@ -164,9 +163,5 @@ func Run(command string, args []string, stdout, stderr io.Writer) int {
 }
 
 func printDiagnostic(writer io.Writer, diagnostic string) {
-	text := diagnostic + "\n"
-	if runtime.GOOS == "windows" {
-		text = strings.ReplaceAll(text, "\n", "\r\n")
-	}
-	fmt.Fprint(writer, text)
+	fmt.Fprintln(writer, diagnostic)
 }

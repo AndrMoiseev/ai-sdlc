@@ -34,13 +34,9 @@ public final class MeasurementCollection {
 
     public void add(KtFile file, ToIntFunction<KtNamedFunction> cognitiveComplexity) {
         try {
-            String virtualPath = file.getVirtualFile().getPath();
-            // detekt's virtual file can expose /C:\... on Windows.
-            if (java.io.File.separatorChar == '\\' && virtualPath.matches("^/[A-Za-z]:[\\\\/].*"))
-                virtualPath = virtualPath.substring(1);
-            Path source = Path.of(virtualPath).toRealPath();
+            Path source = Path.of(file.getVirtualFile().getPath()).toRealPath();
             if (!source.startsWith(repository)) throw new IllegalArgumentException("Source leaves repository: " + source);
-            String path = repository.relativize(source).toString().replace('\\', '/');
+            String path = repository.relativize(source).toString();
             if (!expected.contains(path)) throw new IllegalArgumentException("Unexpected Kotlin file: " + path);
             var row = KotlinMeasurements.measure(file, path, cognitiveComplexity);
             if (files.putIfAbsent(path, row) != null) throw new IllegalArgumentException("Duplicate Kotlin file: " + path);

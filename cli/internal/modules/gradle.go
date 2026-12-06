@@ -56,10 +56,7 @@ func installAsset(dir, name string, data []byte) (string, error) {
 		return "", closeErr
 	}
 	if err := os.Rename(tmp.Name(), path); err != nil {
-		// Windows may have already opened the copy published by another invocation.
-		if existing, readErr := os.ReadFile(path); readErr != nil || !bytes.Equal(existing, data) {
-			return "", err
-		}
+		return "", err
 	}
 	return path, nil
 }

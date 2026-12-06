@@ -201,7 +201,7 @@ func initialize(args mapping) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !samePath(filepath.Dir(directory), str(basis["change_root"])) {
+	if filepath.Dir(directory) != str(basis["change_root"]) {
 		return nil, reject("change_root", "Input root mismatch")
 	}
 	e := &execution{directory: directory}

@@ -16,8 +16,7 @@ skill directories, including files ignored by Git.
    with `mise exec -- uv lock --script "<script>"`. The consuming project needs no Python
    manifest, lockfile, dependency additions or environment preparation.
 3. Let uv manage isolated script environments in its user cache. Use the
-   once-per-user `UV_CACHE_DIR` setting for writable external storage; on Windows
-   the agreed location is `uv-runtime/cache` under the system temporary directory.
+   once-per-user `UV_CACHE_DIR` setting for writable external storage, for example `uv-runtime/cache` under the system temporary directory.
    `UV_TOOL_DIR` can point to its `uv-runtime/tools` sibling for third-party uvx
    calls. Document disposable storage and automatic restoration on the next run. Keep reports
    in an explicit workspace outside the cache. Check the actual host's write access.

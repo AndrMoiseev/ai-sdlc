@@ -40,9 +40,6 @@ func within(path, root string) (bool, error) {
 		return false, err
 	}
 	relative, err := filepath.Rel(root, path)
-	if err != nil && filepath.VolumeName(root) != filepath.VolumeName(path) {
-		return false, nil
-	}
 	return filepath.IsLocal(relative), err
 }
 

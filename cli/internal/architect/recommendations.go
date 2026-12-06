@@ -122,7 +122,7 @@ func rankCommand(root string, args options, stdout io.Writer) error {
 		if path == destination {
 			return fmt.Errorf("JSON and Markdown outputs must be different files")
 		}
-		if err := writeText(path, []byte(rankMarkdown(result)), true, true); err != nil {
+		if err := writeText(path, []byte(rankMarkdown(result)), true); err != nil {
 			return err
 		}
 	}

@@ -10,7 +10,7 @@
 
 ```json
 {
-  "directory": "C:/work/example/sdd/changes/add-export/execution",
+  "directory": "/work/example/sdd/changes/add-export/execution",
   "kind": "research",
   "task_id": null
 }

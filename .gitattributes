@@ -1,4 +1,4 @@
-# Keep APM deployment hashes stable across Windows and Unix checkouts.
+# Keep APM deployment hashes stable across checkouts.
 /apm.yml text eol=lf
 /apm.lock.yaml text eol=lf
 /pyproject.toml text eol=lf

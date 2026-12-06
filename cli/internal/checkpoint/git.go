@@ -9,7 +9,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strings"
 )
@@ -110,11 +109,7 @@ func open(project, kind, id string) (repository, error) {
 	if err != nil {
 		return g, err
 	}
-	identity := g.dir
-	if runtime.GOOS == "windows" {
-		identity = strings.ToLower(identity)
-	}
-	g.ref = fmt.Sprintf("refs/sdd/checkpoints/%s/%s/%x", kind, id, sha256.Sum256([]byte(identity)))
+	g.ref = fmt.Sprintf("refs/sdd/checkpoints/%s/%s/%x", kind, id, sha256.Sum256([]byte(g.dir)))
 	format, err := g.value("rev-parse", "--show-object-format")
 	if format == "sha256" {
 		g.oidSize = 64

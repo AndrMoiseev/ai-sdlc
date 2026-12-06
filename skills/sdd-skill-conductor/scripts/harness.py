@@ -118,13 +118,8 @@ def parse_output(stdout: str, harness: str) -> tuple[list[dict], str, dict | Non
 
 def _stop_process(process: subprocess.Popen) -> None:
     try:
-        if os.name == "nt":
-            subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                           creationflags=subprocess.CREATE_NO_WINDOW, timeout=10)
-        else:
-            os.killpg(process.pid, signal.SIGKILL)
-    except (OSError, subprocess.TimeoutExpired):
+        os.killpg(process.pid, signal.SIGKILL)
+    except OSError:
         pass
     finally:
         if process.poll() is None:
@@ -147,8 +142,7 @@ def run_prompt(prompt: str, workspace: Path, harness: str = "auto", model: str |
     process = subprocess.Popen(command, cwd=workspace, env=env, stdin=subprocess.PIPE,
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                text=True, encoding="utf-8", errors="replace",
-                               start_new_session=os.name != "nt",
-                               creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0)
+                               start_new_session=True)
     timed_out = False
     try:
         stdout, stderr = process.communicate(prompt, timeout=timeout)
@@ -208,7 +202,7 @@ def skill_was_used(result: RunResult, skill_name: str, marker: str) -> bool:
                     if block.get("input", {}).get("skill", "").split(":")[-1] == skill_name:
                         return True
                 if block.get("type") == "tool_use" and block.get("name") == "Read":
-                    path = block.get("input", {}).get("file_path", "").replace("\\", "/")
+                    path = block.get("input", {}).get("file_path", "")
                     if path.endswith(f"/{skill_name}/SKILL.md"):
                         read_ids.add(block.get("id"))
         if result.harness == "claude-code" and event.get("type") == "user":

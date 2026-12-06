@@ -271,7 +271,7 @@ func configure(root string, args options, stdin io.Reader, stdout io.Writer) err
 	if collectionStarted(filepath.Dir(output)) {
 		return fmt.Errorf("Collection has started; retain its configuration and use a new audit for recollection")
 	}
-	if err := writeText(output, doc.text, false, true); err != nil {
+	if err := writeText(output, doc.text, false); err != nil {
 		return err
 	}
 	return printJSON(stdout, record{"configuration": path}, false)

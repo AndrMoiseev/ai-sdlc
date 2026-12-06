@@ -13,8 +13,7 @@ Use the invocation defined in [runtime setup](runtime-setup.md).
 4. For a requested local preview use `G serve -p 8799`, which serves `.gitmark/`
    on `127.0.0.1`. A custom output directory needs
    `G serve --directory "<output-parent>" -p 8799`; use the actual filename in the
-   URL. Keep the server in a managed background session; on Windows hide any
-   helper window. Report the URL and how to stop that session. Serve is long-running,
+   URL. Keep the server in a managed background session. Report the URL and how to stop that session. Serve is long-running,
    so don't block completion waiting for it to exit.
 
 Opening the HTML directly requires no HTTP server or external service. Regenerate

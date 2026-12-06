@@ -35,7 +35,7 @@ func saveJSONTo(path string, value any) error {
 	if err != nil {
 		return err
 	}
-	return writeText(path, data, false, true)
+	return writeText(path, data, false)
 }
 
 func collectCommand(root string, args options, stdout io.Writer) error {
@@ -166,7 +166,7 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 	if err != nil {
 		return block(err.Error())
 	}
-	if err := writeText(snapshot, rawDeclaration, true, false); err != nil {
+	if err := writeText(snapshot, rawDeclaration, true); err != nil {
 		return block(err.Error())
 	}
 	if full || fresh {
@@ -192,7 +192,7 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 			if err != nil {
 				return block(err.Error())
 			}
-			if err := writeText(file, reports[name], true, false); err != nil {
+			if err := writeText(file, reports[name], true); err != nil {
 				return block(err.Error())
 			}
 			relative, err := filepath.Rel(root, file)
@@ -301,7 +301,7 @@ func writeJSONL(path string, rows []record) error {
 		result.WriteString(keyText(row))
 		result.WriteByte('\n')
 	}
-	return writeText(path, []byte(result.String()), false, false)
+	return writeText(path, []byte(result.String()), false)
 }
 
 func retainArtifact(name string, spec record, root, output string, retained map[string]string) (record, string, error) {
@@ -347,7 +347,7 @@ func retainArtifact(name string, spec record, root, output string, retained map[
 		if exists(target) {
 			return metadata, "", fmt.Errorf("Raw report output already exists: %s", target)
 		}
-		if err := writeText(target, data, true, false); err != nil {
+		if err := writeText(target, data, true); err != nil {
 			return metadata, "", err
 		}
 	}

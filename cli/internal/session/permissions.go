@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -37,11 +36,6 @@ func (d dispatch) writePaths() ([]string, error) {
 		allowed := filepath.IsLocal(rel) && rel != "." && !strings.EqualFold(first, "assignments") && !strings.EqualFold(first, "state.json")
 		if d.request.Phase == "publication" && filepath.Dir(path) == debt {
 			allowed = slices.Contains([]string{"status.json", "status.md", "status-indicators.md"}, filepath.Base(path))
-		}
-		for _, part := range strings.Split(filepath.ToSlash(rel), "/") {
-			if runtime.GOOS == "windows" && part != ".." && (strings.HasSuffix(part, ".") || strings.HasSuffix(part, " ") || strings.ContainsAny(part, ":~")) {
-				allowed = false
-			}
 		}
 		if !allowed || strings.ContainsAny(path, "*?[]") {
 			return nil, fmt.Errorf("output outside authorized audit artifacts: %s", output)

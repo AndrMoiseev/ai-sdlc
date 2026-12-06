@@ -46,5 +46,5 @@ func saveMetricJSON(path, repository string, value any) error {
 	if err != nil {
 		return err
 	}
-	return writeText(output, data, true, true)
+	return writeText(output, data, true)
 }

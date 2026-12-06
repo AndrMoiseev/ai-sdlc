@@ -111,8 +111,7 @@ The runtime policy bounds each process. Focused imports read the supplied report
 
 On filesystem errors, report the first failing path. Probe with the same interpreter
 and launch method, then use the host's normal permission mechanism if necessary.
-Preserve sandbox and ACLs. Windows commands launched by the collector are hidden;
-timeouts stop their process trees. Report command text is never executed implicitly.
+Preserve sandbox and ACLs. On timeout, the collector stops the process tree. Report command text is never executed implicitly.
 
 ## Continuation state commands
 
