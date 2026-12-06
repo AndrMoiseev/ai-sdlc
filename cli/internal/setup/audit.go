@@ -151,8 +151,8 @@ func checkRequiredTools(project string, execute miseExecute) []object {
 		}
 		request := asString(tool["request"])
 		switch tool["scope"] {
-		case "system", "bootstrap":
-			requirements = append(requirements, checkDockerPrerequisite(binary, tool, hostProbe, execute))
+		case "system":
+			requirements = append(requirements, checkSystemTool(binary))
 			continue
 		case "global":
 			versionArg := asString(tool["version_arg"])
