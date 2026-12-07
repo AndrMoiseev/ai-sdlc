@@ -20,7 +20,7 @@
 progress
 progress --reset ktlint detekt
 progress --reset all
-progress --applicable ktlint detekt --complete ktlint --check-exit-code 0 --project-changed
+progress --applicable ktlint detekt --complete ktlint --check-exit-code 0
 progress --applicable ktlint detekt --failed ktlint
 ```
 
@@ -40,9 +40,7 @@ progress --applicable ktlint detekt --failed ktlint
 `--check-exit-code`. При ненулевом коде CLI возвращает `failed_step`, останавливает
 маршрут и оставляет список завершённых без записи. Проверь также охват исходников
 и фактическое участие правил. При пропущенной или подавленной проверке используй
-`--failed`. Передай `--project-changed`,
-если успешно законченный шаг внёс содержательные правки в проект. Он вернёт
-`stop: true`, даже когда есть следующий шаг. При провале проверки `--failed`
+`--failed`. После успешной записи переходи к следующему шагу маршрута. При провале проверки `--failed`
 оставляет прогресс без записи и возвращает `stop: true`. Сначала устрани конфликт
 или дождись решения пользователя, затем повтори проверку.
 

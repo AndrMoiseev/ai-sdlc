@@ -17,6 +17,7 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/checkpoint"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/explorer"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/release"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/session"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/setup"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/simplicity"
@@ -52,7 +53,12 @@ func group(path string, children commands) handler {
 	}
 }
 
+func runRelease(command string, args []string, stdout, stderr io.Writer) int {
+	return release.Run(command, version, args, stdout, stderr)
+}
+
 var root = group("sdd", commands{
+	"release": group("sdd release", commands{"check": runRelease, "update": runRelease}),
 	"version": runVersion,
 	"lint":    group("sdd lint", commands{"kotlin-modules": modules.Run}),
 	"skill": group("sdd skill", commands{
