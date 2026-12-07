@@ -13,6 +13,7 @@ mise exec -- sdd skill shared check-plan --change add-export
 | Задача | Команда |
 |---|---|
 | Версия CLI | [version](#version) |
+| Правила модулей и формат `modules.yaml` | [help modules](#help-modules) |
 | Проверка границ модулей Kotlin/JVM | [lint kotlin-modules](#lint-kotlin-modules) |
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
 | Измерения, состояние аудита и сессия исследователя | [skill architect](#skill-architect) |
@@ -33,6 +34,10 @@ mise exec -- sdd version
 ## release
 
 Из корня рабочей копии Git выполните `mise exec -- sdd release check`, чтобы узнать версию CLI и доступные теги стабильного релиза и релиза с учётом RC. Чтобы обновить проектный CLI и скиллы `aisdlc-core`, передайте выбранный тег и цели APM, например `mise exec -- sdd release update sdd-v1.2.0 codex,claude`. При частичном обновлении устраните ошибку и повторите команду с тем же тегом.
+
+## help modules
+
+`mise exec -- sdd help modules` печатает [справочник модулей](formats/modules/declaration.md) из установленного бинарника. Его можно читать до создания `modules.yaml` и без доступа к сети.
 
 ## lint kotlin-modules
 

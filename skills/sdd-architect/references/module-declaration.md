@@ -6,6 +6,9 @@ Document the architecture in use today. Ask about current responsibilities,
 contracts and accepted dependencies. Leave future rules and proposed improvements
 out of the declaration and the discussion.
 
+Read the module rules and YAML format for the installed CLI with
+`mise exec -- sdd help modules`. Use this reference throughout the discussion.
+
 1. **Inspect the current application.** Read Gradle settings and production source sets,
    JVM package declarations, entry points and wiring, representative implementations
    and callers, architecture decisions and boundary tests. Read any existing
@@ -16,8 +19,11 @@ out of the declaration and the discussion.
    answer, correct or reject. For example, “Both checkout and refunds import
    `pricing.api.Quote`. Does pricing own the pricing rules? Does its current
    contract allow both callers to use this API?” Review ownership before questions about
-   contracts. Gradle project names and package nesting are clues. An observed
-   import might be a boundary violation. Ask whether the dependency is permitted.
+   contracts. Confirm the responsibility and any proposed `purpose` or `flavor`
+   with the user. Ask which modules are shared, where implementations are wired,
+   who can use each export and which permissions children should inherit in the
+   current architecture. Gradle project names and package nesting are clues.
+   An observed import might be a boundary violation. Ask whether the dependency is permitted.
 3. **Resolve the hypotheses in conversation.** Track the exact claims the user has
    confirmed, rejected or left open. A reply about one module settles only the
    claims it addresses. Remove rejected hypotheses. After a correction, revisit
@@ -27,8 +33,9 @@ out of the declaration and the discussion.
    settles it or explicitly excludes it and accepts the effect of that omission.
 4. **Review the complete declaration.** Show the exact proposed YAML in chat,
    including retained entries, and identify any removals from an existing file.
-   Explain the effective defaults and which packages remain uncovered. Check the
-   field rules below, then ask the user to confirm the whole displayed version.
+   Use the CLI reference to check the tree and permissions. Explain how the
+   defaults affect this application and which packages remain uncovered. Ask
+   the user to confirm the whole displayed version.
    One explicit confirmation may cover all clearly presented claims. If the user
    confirms only part or requests edits, update the proposal and ask again.
 5. **Save the approved version.** Only after all included hypotheses and the final
@@ -37,10 +44,8 @@ out of the declaration and the discussion.
    Read the result back before running the check.
 6. **Verify the declared boundaries against production code.** From the project
    root run `mise exec -- sdd lint kotlin-modules --format json` after each write.
-   The default covers all JVM Gradle projects with a main source set. For a
-   build containing several applications, repeat `--gradle-project :path` for
+   For a build containing several applications, repeat `--gradle-project :path` for
    every part of the selected application. Keep that scope on retries.
-   `--model-only` skips the JVM dependency check.
 
    - On exit 0, require `check: jvm-dependencies`, `status: passed` and empty
      `diagnostics`. Give the file path, scope, checked and uncovered class counts,
@@ -56,23 +61,3 @@ out of the declaration and the discussion.
    - On exit 2, a failed launch or a missing report, report the specific blocker.
      Retry the full check once its prerequisite is resolved. Until then, describe
      the declaration as saved with verification incomplete.
-
-## Fields to review
-
-- `basePackage` identifies the application's JVM package. The root accepts
-  `modules` and an optional local `compositionRoot`. Module keys and composition
-  roots are relative JVM package names. Sibling names must be distinct and cannot
-  be prefixes of one another by whole segments. Nesting determines parentage.
-- For each module, confirm its responsibility and any text for `purpose`. Optional
-  `flavor` takes one of `domainComponent`, `technicalComponent`, `domainModel`,
-  `applicationLogic`, `businessProcess`, `client`, `adapter`, `persistence`,
-  `port` or `presentation`. Leave an unassigned flavor absent.
-- Top-level `kind` defaults to `regular`. Descendants take their parent's kind.
-  Marking a top-level module `shared` opens its exports to regular modules.
-  Confirm each `compositionRoot` as a wiring leaf with access to its parent's subtree.
-- Omitted `exports` publishes all directly owned code. An empty list publishes
-  none. Explicit entries name relative packages outside child module subtrees.
-- `allowedDependencies` lists permitted sibling keys and defaults to an empty
-  list. Only nested modules may set `inheritParentDependencies` (default false).
-  Check each target against the confirmed tree and kind rules, including the
-  prohibition on dependencies from shared modules to regular ones.

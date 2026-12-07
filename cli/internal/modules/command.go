@@ -27,6 +27,7 @@ const usage = "Usage: sdd lint kotlin-modules [--model-only] [--gradle-project :
 func Run(_ string, args []string, stdout, stderr io.Writer) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(stdout, usage)
+		fmt.Fprintln(stdout, "Module rules and modules.yaml format: sdd help modules")
 		return 0
 	}
 	flags := flag.NewFlagSet("sdd lint kotlin-modules", flag.ContinueOnError)
