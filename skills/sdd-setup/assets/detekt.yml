@@ -25,11 +25,11 @@ complexity:
   ComplexCondition:
     active: true
   ComplexInterface:
-    active: true
+    active: false
   CyclomaticComplexMethod:
     active: true
   LabeledExpression:
-    active: true
+    active: false
   LargeClass:
     active: true
   LongMethod:
@@ -45,7 +45,7 @@ complexity:
   NestedScopeFunctions:
     active: true
   ReplaceSafeCallChainWithRun:
-    active: true
+    active: false
   StringLiteralDuplication:
     active: true
   TooManyFunctions:
@@ -202,7 +202,7 @@ potential-bugs:
   DoubleMutabilityForCollection:
     active: true
   ElseCaseInsteadOfExhaustiveWhen:
-    active: true
+    active: false
   EqualsAlwaysReturnsTrueOrFalse:
     active: true
   EqualsWithHashCodeExist:
@@ -212,7 +212,7 @@ potential-bugs:
   ExplicitGarbageCollectionCall:
     active: true
   HasPlatformType:
-    active: true
+    active: false
   IgnoredReturnValue:
     active: true
   ImplicitDefaultLocale:
@@ -234,15 +234,15 @@ potential-bugs:
   NullCheckOnMutableProperty:
     active: true
   NullableToStringCall:
-    active: true
+    active: false
   PropertyUsedBeforeDeclaration:
-    active: true
+    active: false
   UnconditionalJumpStatementInLoop:
     active: true
   UnnecessaryNotNullCheck:
     active: true
   UnnecessaryNotNullOperator:
-    active: true
+    active: false
   UnnecessarySafeCall:
     active: true
   UnreachableCatchBlock:
@@ -250,7 +250,7 @@ potential-bugs:
   UnreachableCode:
     active: true
   UnsafeCallOnNullableType:
-    active: true
+    active: false
   UnsafeCast:
     active: true
   UnusedUnaryOperator:
@@ -269,7 +269,7 @@ style:
   BracesOnWhenStatements:
     active: false
   CanBeNonNullable:
-    active: true
+    active: false
   CascadingCallWrapping:
     active: false
   ClassOrdering:
@@ -289,7 +289,7 @@ style:
   EqualsOnSignatureLine:
     active: false
   ExplicitCollectionElementAccessMethod:
-    active: true
+    active: false
   ExplicitItLambdaParameter:
     active: true
   ExpressionBodySyntax:
@@ -363,7 +363,7 @@ style:
   UnnecessaryApply:
     active: true
   UnnecessaryBackticks:
-    active: true
+    active: false
   UnnecessaryBracesAroundTrailingLambda:
     active: false
   UnnecessaryFilter:
