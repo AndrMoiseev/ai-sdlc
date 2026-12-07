@@ -59,11 +59,8 @@ user-initiated `sdd-setup` process. Audit-time approval does not transfer that
 responsibility. Report unsupported setup options as limitations; do not implement
 them in this audit or invoke setup automatically.
 
-For a full audit or a focused request needing fresh measurements, first check
-`architect.collection` in `.sdd/settings.json` under the [collection contract](references/collection.md#project-collection-scope).
-If absent or incomplete, stop and ask the user to configure collection with `sdd-setup`.
-`mise exec -- sdd skill architect collect-metrics` collects the six reports directly for the selected scope.
-Focused analysis of supplied reports, saved evidence and plan edits need no collection settings.
+For full audits and focused audits needing fresh measurements, collect the six reports with
+`mise exec -- sdd skill architect collect-metrics` using this audit’s `collection-input.json`.
 
 Read [tech debt plan maintenance](references/tech-debt-plan.md) before selecting
 candidates and again before completion. Reuse known diagnoses from the current

@@ -66,10 +66,6 @@ var commands = map[string]command{
 		options:  map[string]int{"version": 1, "defaults": 1, "config": 1, "standalone": 0, "ktlint": 0, "accept": 1, "output": 1},
 		required: []string{"version", "defaults"}, run: detekt,
 	},
-	"set-collection-scope": {
-		options:  map[string]int{"request": 1},
-		required: []string{"request"}, run: collection,
-	},
 	"inspect-roles": {
 		options:  map[string]int{"host": 1, "user-agent-dir": 1, "available-agents": 1, "names": all, "output": 1},
 		required: []string{"host"}, run: inspectCommand,

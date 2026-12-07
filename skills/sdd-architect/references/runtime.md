@@ -1,7 +1,7 @@
 # Runtime and storage
 
 Run SDD commands through `mise exec -- sdd` from the project root. Fresh measurements use the
-configured [project collection scope](collection.md#project-collection-scope).
+scope saved in [this audit’s configuration](collection.md#prepare-audit-configuration).
 
 ## Report storage
 

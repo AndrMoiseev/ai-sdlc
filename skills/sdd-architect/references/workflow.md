@@ -21,12 +21,11 @@ architecture decisions, the current tech debt plan and build/source evidence.
 
 Read the [current plan and relevant cards](tech-debt-plan.md#read-the-plan-before-investigation)
 before commissioning research. Check for `modules.yaml` in the project root before
-any collection. If it is missing, pause and offer the [module declaration route](module-declaration.md). For fresh collection,
-also check the project collection settings. Missing or incomplete settings require
-user-initiated `sdd-setup`. Carry user assessments and known problems into the scope.
+any collection. If it is missing, pause and offer the [module declaration route](module-declaration.md).
+Carry user assessments and known problems into the scope.
 
 1. Start a fresh explorer to research production roots, Gradle projects/variants,
-   compiled outputs, the configured measurement scope, exclusions and package
+   compiled outputs, test tasks (including cross-project tests), exclusions and package
    ownership from the project's root `modules.yaml`. Apply [Collection](collection.md), including supplied report inputs.
 2. Require proposed configuration and a plan justified by source references.
    Inventory dependencies, history, scc statistics, Kotlin tokens/functions,

@@ -327,8 +327,8 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Команда сбора
 
-- **Definition**: Команда SDD CLI `architect metrics collect`, которая получает шесть первичных отчётов для области архитектурного аудита. `sdd-setup` проверяет область и сохраняет её в `.sdd/settings.json`.
-- **Source**: [настройка сбора](../skills/sdd-setup/references/collection.md).
+- **Definition**: Команда SDD CLI `sdd skill architect collect-metrics`, которая получает шесть первичных отчётов по области, заданной в `collection-input.json` текущего аудита.
+- **Source**: [конфигурация аудита](../skills/sdd-architect/references/collection.md#prepare-audit-configuration).
 
 ### Измерение
 

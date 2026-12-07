@@ -179,14 +179,7 @@ func inspectConfiguration(value any, field string) error {
 	return nil
 }
 
-// ValidateCollectionScope checks the fields and project-relative paths used for fresh collection.
-func ValidateCollectionScope(config record, root string) error {
-	if err := validateConfiguration(config); err != nil {
-		return err
-	}
-	if err := validateConfigPaths(config, root); err != nil {
-		return err
-	}
+func validateCollectionScope(config record, root string) error {
 	scope := object(config["scope"])
 	for _, field := range []string{"gradle_projects", "test_tasks"} {
 		values := items(scope[field])
@@ -204,6 +197,11 @@ func ValidateCollectionScope(config record, root string) error {
 			return fmt.Errorf("provide %s for fresh collection", field)
 		}
 	}
+	for _, path := range stringsOf(config["test_roots"]) {
+		if !isDir(filepath.Join(root, filepath.FromSlash(path))) {
+			return fmt.Errorf("test_roots: directory does not exist: %s", path)
+		}
+	}
 	if _, exists := config["artifacts"]; exists {
 		return fmt.Errorf("supply artifacts only for focused import")
 	}
@@ -214,39 +212,6 @@ func ValidateCollectionScope(config record, root string) error {
 		return fmt.Errorf("scope.detekt_project must be an absolute Gradle project path")
 	}
 	return nil
-}
-
-func projectCollection(root string) (record, error) {
-	result, err := readProjectCollection(root)
-	if err != nil {
-		return nil, fmt.Errorf("Configure architect.collection in .sdd/settings.json with sdd-setup: %s", err)
-	}
-	return result, nil
-}
-
-func readProjectCollection(root string) (record, error) {
-	path, err := resolveProjectPath(".sdd/settings.json", root, "settings")
-	if err != nil {
-		return nil, err
-	}
-	state, err := readDocument(path, "")
-	if err != nil {
-		return nil, err
-	}
-	settings := object(state.value)
-	if settings["schema_version"] != json.Number("1") {
-		return nil, fmt.Errorf("expected settings schema_version 1")
-	}
-	architect, found := settings["architect"]
-	if !found {
-		return nil, fmt.Errorf("'architect'")
-	}
-	collection, found := object(architect)["collection"]
-	if !found {
-		return nil, fmt.Errorf("'collection'")
-	}
-	scope := object(collection)
-	return scope, ValidateCollectionScope(scope, root)
 }
 
 func configure(root string, args options, stdin io.Reader, stdout io.Writer) error {

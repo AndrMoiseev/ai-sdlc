@@ -110,7 +110,7 @@ cannot continue, return its partial result; the orchestrator assigns the remaini
 independent checks under a current request without repeating verified successful
 commands. Do not switch a blocked full audit to focused mode without a user request.
 
-Research may inspect the configured scope. Collect fresh measurements through `collect-metrics`. Register subsequent calculations on retained evidence separately.
+Research the current build to establish this audit’s scope. Collect fresh measurements through `collect-metrics`. Register subsequent calculations on retained evidence separately.
 The orchestrator registers a proposed follow-up before dispatching it. Preserve
 existing permission and time limits across retries or replacement workers.
 

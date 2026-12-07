@@ -88,13 +88,11 @@ root in configuration. Source paths in JSONL use repository-relative `/` paths.
 The collection saves the validated declaration in `raw/modules.yaml` alongside
 the reports. Its audit-relative path is in `collection.json.parameters.module_declaration`.
 
-## Project collection scope
+## Run the collection
 
-Read the default scope with `mise exec -- sdd skill architect read-collection-settings`.
-Only `sdd-setup` writes `architect.collection`. Audit-local fields override the corresponding default fields.
 Register `mise exec -- sdd skill architect collect-metrics` as the fresh collection check.
 The CLI invokes the verified Git and scc executables from global mise, then the project Gradle Wrapper with embedded collectors.
-Select the Gradle projects, source sets and test tasks that cover the audit. When several projects supply Detekt,
+Include test tasks from other Gradle projects when they cover the selected production code. When several projects supply Detekt,
 select the shared runtime and rules with `scope.detekt_project`. Record provider failures before resuming.
 
 Use `collect-metrics --focused --fresh` when focused work actually needs new measurements.

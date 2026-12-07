@@ -63,15 +63,13 @@ func TestGradleMetricsCollection(t *testing.T) {
 	put("lib/src/main/kotlin/shop/orders/Order.kt", "package shop.orders\nclass Order { fun total() = 3 }\nclass Unused { fun value() = 1 }")
 	put("tests/build.gradle", "plugins { id 'java'; id 'jacoco' }\njacoco { toolVersion = '0.8.16' }\ndependencies { testImplementation project(':lib'); testImplementation 'junit:junit:4.13.2' }")
 	put("tests/src/test/java/shop/OrderTest.java", "package shop; public class OrderTest { @org.junit.Test public void total(){ org.junit.Assert.assertEquals(3,new shop.orders.Order().total()); } }")
-	put(".sdd/settings.json", `{"schema_version":1}`)
 	put(".sdd/architect/analysis-policy.json", `{"runtime":{"command_timeout_seconds":180}}`)
-	put("request.json", `{"scope":{"source_roots":["lib/src/main/kotlin"],"test_roots":["tests/src/test/java"],"class_directories":["lib/build/classes/kotlin/main"],"package_prefixes":["shop"],"scope":{"gradle_projects":[":lib"],"test_tasks":[":tests:test"]}}}`)
 	run(git, "init", "-q")
 	run(git, "add", ".")
 	run(git, "-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm", "initial")
-	run(binary, "skill", "setup", "set-collection-scope", "--request", "request.json")
 	audit := "memory/tech-debt/audits/2026-01-01T00-00-00Z"
-	put(audit+"/collection-input.json", "{}")
+	put("candidate.json", `{"source_roots":["lib/src/main/kotlin"],"test_roots":["tests/src/test/java"],"class_directories":["lib/build/classes/kotlin/main"],"package_prefixes":["shop"],"scope":{"gradle_projects":[":lib"],"test_tasks":[":tests:test"]}}`)
+	run(binary, "skill", "architect", "configure-collection", "--input", "candidate.json", "--output", audit+"/collection-input.json")
 	run(binary, "skill", "architect", "collect-metrics", "--config", audit+"/collection-input.json", "--output", audit)
 	var manifest struct {
 		Status    string
