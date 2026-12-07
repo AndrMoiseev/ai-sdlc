@@ -42,6 +42,7 @@ potential-bugs.Deprecation.active
 potential-bugs.DontDowncastCollectionTypes.active
 potential-bugs.ElseCaseInsteadOfExhaustiveWhen.active
 potential-bugs.ExitOutsideMain.active
+potential-bugs.HasPlatformType.active
 potential-bugs.ImplicitUnitReturnType.active
 potential-bugs.LateinitUsage.active
 potential-bugs.MissingPackageDeclaration.active
@@ -53,6 +54,8 @@ potential-bugs.PropertyUsedBeforeDeclaration.active
 potential-bugs.UnconditionalJumpStatementInLoop.active
 potential-bugs.UnnamedParameterUse.active
 potential-bugs.UnnecessaryNotNullCheck.active
+potential-bugs.UnnecessaryNotNullOperator.active
+potential-bugs.UnsafeCallOnNullableType.active
 style.BracesOnIfStatements.active
 style.BracesOnWhenStatements.active
 style.CanBeNonNullable.active
