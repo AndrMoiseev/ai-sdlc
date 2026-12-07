@@ -14,13 +14,12 @@ type option struct {
 }
 
 var metricsOptions = map[string][]option{
-	"read-policy":              {{"defaults", 0, false}, {"collection", 1, false}, {"get", 1, false}, {"output", 1, false}},
-	"read-collection-settings": {},
-	"configure-collection":     {{"input", 1, false}, {"output", 1, true}},
-	"collect-metrics":          {{"config", 1, true}, {"output", 1, true}, {"fresh", 0, false}, {"focused", 0, false}},
-	"read-evidence":            {{"collection", 1, true}, {"output", 1, true}, {"group", 1, false}, {"files", -1, false}, {"co-change", 2, false}, {"dependencies", -1, false}},
-	"show-project-status":      {{"collection", 1, true}},
-	"rank-recommendations":     {{"collection", 1, true}, {"recommendations", 1, true}, {"output", 1, true}, {"markdown", 1, false}},
+	"read-policy":          {{"defaults", 0, false}, {"collection", 1, false}, {"get", 1, false}, {"output", 1, false}},
+	"configure-collection": {{"input", 1, false}, {"output", 1, true}},
+	"collect-metrics":      {{"config", 1, true}, {"output", 1, true}, {"fresh", 0, false}, {"focused", 0, false}},
+	"read-evidence":        {{"collection", 1, true}, {"output", 1, true}, {"group", 1, false}, {"files", -1, false}, {"co-change", 2, false}, {"dependencies", -1, false}},
+	"show-project-status":  {{"collection", 1, true}},
+	"rank-recommendations": {{"collection", 1, true}, {"recommendations", 1, true}, {"output", 1, true}, {"markdown", 1, false}},
 }
 
 type options map[string][]string

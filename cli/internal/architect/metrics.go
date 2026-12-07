@@ -13,12 +13,6 @@ func runMetrics(command string, args options, stdin io.Reader, stdout io.Writer)
 	switch command {
 	case "read-policy":
 		return policyCommand(root, args, stdout)
-	case "read-collection-settings":
-		value, err := projectCollection(root)
-		if err != nil {
-			return err
-		}
-		return printJSON(stdout, value, false)
 	case "configure-collection":
 		return configure(root, args, stdin, stdout)
 	case "collect-metrics":

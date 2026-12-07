@@ -128,26 +128,22 @@ sdd skill setup plan-roles --request /work/requests/roles.json --output /work/re
 sdd skill setup apply-roles --plan /work/requests/plan.json
 ```
 
-### set-collection-scope и configure-session
+### configure-session
 
 ```text
-sdd skill setup set-collection-scope --request FILE
 sdd skill setup configure-session [--probe | --request FILE]
 ```
-
-`set-collection-scope` проверяет описание области, корни исходников, `modules.yaml` и наличие Gradle Wrapper. Сохраняет область в `architect.collection` и возвращает `scope` и `changed` в объекте `result`. Прочитать настройку можно через `sdd skill architect read-collection-settings`. Для проверки работоспособности выполните полный `sdd skill architect collect-metrics` в каталоге аудита. [Формат запроса skill setup set-collection-scope](formats/architect/collection-request.md).
 
 `skill setup configure-session` читает настройку независимого explorer. `--probe` выполняет только `hc --version` и возвращает версию в `result.runtime.hc`. `--request` записывает выбор адаптера, режима песочницы и параметров модели с проверкой предыдущего значения. [Формат запроса настройки](formats/setup/session-request.md). Для открытия настроенной сессии используйте [команды сессии исследователя](#сессия-исследователя).
 
 ## skill architect
 
-Команды работают с каталогом конкретного аудита `memory/tech-debt/audits/<дата-время>/`. Ниже `AUDIT` обозначает этот путь, `COLLECTION` — его [манифест collection.json](formats/architect/collection.md). Настройку области сбора выполняет `skill setup set-collection-scope`. [Конфигурация сбора, отчёты и схемы](formats.md#архитектурный-аудит).
+Команды работают с каталогом конкретного аудита `memory/tech-debt/audits/<дата-время>/`. Ниже `AUDIT` обозначает этот путь, `COLLECTION` — его [манифест collection.json](formats/architect/collection.md). Для каждого нового аудита `sdd-architect` определяет область сбора по текущему проекту. [Конфигурация сбора, отчёты и схемы](formats.md#архитектурный-аудит).
 
 ### Измерения
 
 ```text
 sdd skill architect read-policy [--defaults | --collection COLLECTION] [--get KEY] [--output FILE]
-sdd skill architect read-collection-settings
 sdd skill architect configure-collection [--input FILE] --output AUDIT/collection-input.json
 sdd skill architect collect-metrics --config AUDIT/collection-input.json --output AUDIT [--focused] [--fresh]
 sdd skill architect read-evidence --collection COLLECTION --output FILE
@@ -157,7 +153,7 @@ sdd skill architect show-project-status --collection COLLECTION
 ```
 
 1. `read-policy` по умолчанию читает пороги из настроек текущего проекта. Флаг `--defaults` выбирает встроенные значения, `--collection` — политику сохранённого сбора. Для отдельного числового значения задайте ключ через точки. Для всего объекта укажите новый `--output` внутри каталога аудита. Например, `sdd skill architect read-policy --defaults --get signals.cycle.minimum_members`.
-2. `read-collection-settings` выводит проверенную область сбора. `configure-collection` принимает конфигурацию **конкретного аудита** из файла или stdin и сохраняет её под именем [collection-input.json](formats/architect/collection-input.md). Обновление возможно до начала сбора.
+2. `configure-collection` принимает конфигурацию **конкретного аудита** из файла или stdin и сохраняет её под именем [collection-input.json](formats/architect/collection-input.md). Обновление возможно до начала сбора.
 3. `collect-metrics` читает `modules.yaml` из корня проекта. Если файла нет, команда просит создать его и завершает работу до запуска сборки или импорта. По умолчанию выполняется полный сбор для выбранных исходников и тестов. `--focused` импортирует существующие отчёты, `--focused --fresh` заново собирает отчёты для ограниченного аудита. Модульные показатели охватывают каждое объявленное поддерево. CLI выводит путь к `collection.json` и число доступных результатов и пробелов. Манифест указывает на копию декларации, измерения и выборки. Для повторного сбора нужен новый каталог аудита. [Формат манифеста](formats/architect/collection.md)
 4. `read-evidence` извлекает свидетельства из завершённого сбора в новый файл того же аудита. Выберите ровно один запрос: группу кандидатов по ID, список файлов, совместные изменения двух разных файлов или связи зависимостей для перечисленных файлов. Пути исходников задавайте от корня проекта.
 5. `rank-recommendations` сопоставляет карточки рекомендаций со свидетельствами и политикой завершённого сбора. Результат записывает в новый JSON, а с `--markdown` также в отдельный новый Markdown-файл.

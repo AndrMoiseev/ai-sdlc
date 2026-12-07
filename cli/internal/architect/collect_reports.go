@@ -19,7 +19,7 @@ import (
 
 // Each invocation has its own provider outputs; only a successful run supplies reports.
 func collectReports(root string, config, policy record) (record, map[string][]byte, error) {
-	if err := ValidateCollectionScope(config, root); err != nil {
+	if err := validateCollectionScope(config, root); err != nil {
 		return nil, nil, err
 	}
 	sources, err := inventory(config, root)

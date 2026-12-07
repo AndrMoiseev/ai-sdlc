@@ -261,10 +261,6 @@ settings; файлы заменяются атомарно, хэши прове�
 Повтори inspect после apply. Версия settings фиксирована: 1. Неизвестные верхние
 поля сохраняются; неизвестные поля subagents отклоняет CLI.
 
-## Настроить сбор для архитектурного аудита
-
-`set-collection-scope --request <внешний-запрос.json>` проверяет описание области и сохраняет его в `architect.collection`. В ответе `result.scope` содержит область, а `result.changed` показывает, изменилась ли настройка. Для отдельной проверки работоспособности используй `sdd skill architect collect-metrics` по [инструкции настройки сбора](collection.md).
-
 ## Независимая сессия Codex
 
 `mise exec -- sdd skill setup configure-session` читает выбор для explorer

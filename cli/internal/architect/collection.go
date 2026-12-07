@@ -170,18 +170,6 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 		return block(err.Error())
 	}
 	if full || fresh {
-		settings, err := projectCollection(root)
-		if err != nil {
-			return block(err.Error())
-		}
-		if truthy(config["artifacts"]) {
-			return block("Use audit-local artifacts only for focused import of existing reports")
-		}
-		for key, value := range config {
-			settings[key] = value
-		}
-		config = settings
-		description["parameters"] = collectionParameters(config)
 		specs, reports, err := collectReports(root, config, policy)
 		if err != nil {
 			return block(err.Error())

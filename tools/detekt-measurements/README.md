@@ -51,7 +51,7 @@ or metadata changes. Rebuild the CLI to embed the updated adapters.
 
 The CLI supplies its embedded adapter to the Gradle audit task, which requests both SARIF and
 `sdd-architect-measurements` from its detekt. See the
-[setup contract](../../skills/sdd-setup/references/collection.md). Supply these
+[audit collection contract](../../skills/sdd-architect/references/collection.md). Supply these
 properties to the JVM that executes detekt.
 
 | JVM property | Value |
