@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/AndrMoiseev/ai-sdlc/cli/formats"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/apply"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/architect"
@@ -58,6 +59,7 @@ func runRelease(command string, args []string, stdout, stderr io.Writer) int {
 }
 
 var root = group("sdd", commands{
+	"help":    group("sdd help", commands{"modules": runModuleHelp}),
 	"release": group("sdd release", commands{"check": runRelease, "update": runRelease}),
 	"version": runVersion,
 	"lint":    group("sdd lint", commands{"kotlin-modules": modules.Run}),
@@ -129,6 +131,23 @@ var root = group("sdd", commands{
 })
 
 func run(args []string, stdout, stderr io.Writer) int { return root("", args, stdout, stderr) }
+
+func runModuleHelp(_ string, args []string, stdout, stderr io.Writer) int {
+	const usage = "Usage: sdd help modules"
+	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
+		fmt.Fprintln(stdout, usage)
+		return 0
+	}
+	if len(args) != 0 {
+		fmt.Fprintln(stderr, usage)
+		return 2
+	}
+	if _, err := io.WriteString(stdout, formats.ModuleDeclaration); err != nil {
+		fmt.Fprintln(stderr, err)
+		return 2
+	}
+	return 0
+}
 
 func runVersion(_ string, args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {

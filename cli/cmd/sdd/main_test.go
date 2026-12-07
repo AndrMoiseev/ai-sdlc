@@ -5,7 +5,29 @@ import (
 	"encoding/json"
 	"strings"
 	"testing"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
+
+func TestModuleHelpExamples(t *testing.T) {
+	var out, diagnostics bytes.Buffer
+	if code := run([]string{"help", "modules"}, &out, &diagnostics); code != 0 {
+		t.Fatalf("module help: %d, %s", code, &diagnostics)
+	}
+	blocks := strings.Split(out.String(), "```yaml\n")
+	if len(blocks) < 2 {
+		t.Fatal("module help is missing a modules.yaml example")
+	}
+	for _, block := range blocks[1:] {
+		example, _, closed := strings.Cut(block, "\n```")
+		if !closed {
+			t.Fatal("unterminated modules.yaml example")
+		}
+		if _, err := modules.ParseDeclaration([]byte(example)); err != nil {
+			t.Fatalf("invalid modules.yaml example: %v", err)
+		}
+	}
+}
 
 func TestSharedCheckStages(t *testing.T) {
 	for _, stage := range []string{"documents", "plan"} {

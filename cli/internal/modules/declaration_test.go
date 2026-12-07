@@ -5,7 +5,7 @@ import (
 	"testing"
 )
 
-// The fixture follows the tree in ADR-0003. Keep rule permutations in memory;
+// The fixture follows the tree in the CLI module reference. Keep rule permutations in memory;
 // real JVM/Gradle coverage belongs to the single packaging smoke test.
 const shop = `basePackage: com.shop
 compositionRoot: bootstrap
