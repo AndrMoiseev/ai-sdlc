@@ -4,7 +4,7 @@
 
 ```sh
 installer=$(mktemp) &&
-  curl -fsSL https://raw.githubusercontent.com/AndrMoiseev/ai-sdlc/main/install.sh -o "$installer" &&
+  curl -fsSL https://raw.githubusercontent.com/AndrMoiseev/ai-sdlc/main/cli/internal/release/install.sh -o "$installer" &&
   bash "$installer"
 ```
 
@@ -12,5 +12,5 @@ installer=$(mktemp) &&
 
 1. Выберите последний стабильный релиз (Enter) или последний релиз с учётом предварительных. Установщик покажет версию каждого варианта.
 2. Выберите Codex, Claude Code или оба агента.
-3. Проверьте путь проекта, версию и список недостающих инструментов. После подтверждения установщик подготовит mise, uv и APM для вашего пользователя, закрепит версию CLI в проекте и установит пакет `aisdlc-core` из того же релиза.
+3. Проверьте путь проекта, версию и список недостающих инструментов. После подтверждения установщик подготовит mise, uv и APM для вашего пользователя, закрепит версию CLI в проекте и установит или обновит пакет `aisdlc-core` из того же релиза.
 4. Если установщик показал команду для настройки `PATH`, выполните её в терминале. Откройте проект в новой сессии и вызовите `$sdd-setup` в Codex или `/sdd-setup` в Claude Code.

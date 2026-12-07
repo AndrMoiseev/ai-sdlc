@@ -30,6 +30,10 @@ mise exec -- sdd version
 
 Печатает одну строку в stdout. Для сборки с тегом `sdd-v0.5.0-rc.1` это `0.5.0-rc.1`, для обычной локальной сборки — `dev`. Аргументов нет.
 
+## release
+
+Из корня рабочей копии Git выполните `mise exec -- sdd release check`, чтобы узнать версию CLI и доступные теги стабильного релиза и релиза с учётом RC. Чтобы обновить проектный CLI и скиллы `aisdlc-core`, передайте выбранный тег и цели APM, например `mise exec -- sdd release update sdd-v1.2.0 codex,claude`. При частичном обновлении устраните ошибку и повторите команду с тем же тегом.
+
 ## lint kotlin-modules
 
 Добавьте `modules.yaml` в корень приложения и запускайте из него одну команду локально и в CI.
@@ -96,10 +100,10 @@ sdd skill setup check-detekt --version VERSION --defaults FILE
 ```text
 sdd skill setup progress [--applicable [STEP ...]]
     [--reset STEP ... | --complete STEP | --failed STEP]
-    [--check-exit-code N]... [--project-changed]
+    [--check-exit-code N]...
 ```
 
-Шаги с сохраняемым прогрессом — `ktlint`, `detekt`, `roles`. По умолчанию команда читает `completed_steps`, `pending_steps`, `next_step` и `stop`. `--applicable` сужает область текущего прохода. `--reset` снимает выбранные отметки, `--reset all` снимает все. `--complete` записывает успешное завершение в `.sdd/settings.json`. Для ktlint и detekt повторите сам флаг `--check-exit-code` для каждой выполненной команды. Ненулевой код или `--failed STEP` возвращает `failed_step` и `stop` без записи отметки. `--project-changed` вместе с `--complete` завершает текущий проход после изменения проекта.
+Шаги с сохраняемым прогрессом — `ktlint`, `detekt`, `roles`. По умолчанию команда читает `completed_steps`, `pending_steps`, `next_step` и `stop`. `--applicable` сужает область текущего прохода. `--reset` снимает выбранные отметки, `--reset all` снимает все. `--complete` записывает успешное завершение в `.sdd/settings.json`. Для ktlint и detekt повторите сам флаг `--check-exit-code` для каждой выполненной команды. Ненулевой код или `--failed STEP` возвращает `failed_step` и `stop` без записи отметки. При успешной проверке переходите к следующему применимому шагу.
 
 ### inspect-roles, plan-roles и apply-roles
 

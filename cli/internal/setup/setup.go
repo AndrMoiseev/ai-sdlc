@@ -47,7 +47,7 @@ var commands = map[string]command{
 		exclusive: [][]string{{"request", "probe"}}, run: configureSession,
 	},
 	"progress": {
-		options:   map[string]int{"applicable": all, "reset": onePlus, "complete": 1, "failed": 1, "project-changed": 0, "check-exit-code": 1},
+		options:   map[string]int{"applicable": all, "reset": onePlus, "complete": 1, "failed": 1, "check-exit-code": 1},
 		exclusive: [][]string{{"reset", "complete", "failed"}}, run: progress,
 	},
 	"audit-project": {

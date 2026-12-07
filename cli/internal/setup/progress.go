@@ -16,10 +16,7 @@ func progress(args arguments) (object, error) {
 		return nil, err
 	}
 	complete, failed := args.value("complete"), args.value("failed")
-	reset, changed := args.values("reset"), args.has("project-changed")
-	if changed && complete == "" {
-		return nil, errors.New("--project-changed requires a successfully completed step")
-	}
+	reset := args.values("reset")
 	applicable := steps
 	if args.has("applicable") {
 		applicable = args.values("applicable")
@@ -113,5 +110,5 @@ func progress(args arguments) (object, error) {
 		next = pending[0]
 	}
 	return object{"completed_steps": completed, "pending_steps": pending, "next_step": next,
-		"failed_step": optionalText(failed), "stop": failed != "" || changed || len(pending) == 0}, nil
+		"failed_step": optionalText(failed), "stop": failed != "" || len(pending) == 0}, nil
 }

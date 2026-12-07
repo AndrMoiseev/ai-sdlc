@@ -191,7 +191,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          cp ../install.sh .
+          cp ../cli/internal/release/install.sh install.sh
           assets=(sdd-{linux,darwin}-{amd64,arm64}.tar.gz sdd.mise.toml SHA256SUMS install.sh)
           if state=$(gh release view "$TAG" --json isDraft,isPrerelease --jq '[.isDraft, .isPrerelease] | @tsv'); then
             read -r draft prerelease <<< "$state"
