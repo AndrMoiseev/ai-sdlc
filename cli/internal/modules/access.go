@@ -121,7 +121,7 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 	}
 	message := fmt.Sprintf("У %s нет разрешения обращаться к %s.", source.fullName, target.fullName)
 	if consumer.parent == target.parent {
-		message += fmt.Sprintf(" Если связь нужна, объявите %q в allowedDependencies у %s.", target.name, consumer.fullName)
+		message += fmt.Sprintf(" Если связь нужна и не замкнёт цикл, объявите %q в allowedDependencies у %s.", target.name, consumer.fullName)
 	} else if _, parentGrant := consumer.parent.grants[target]; parentGrant {
 		message += fmt.Sprintf(" Разрешение есть у %s. Проверьте inheritParentDependencies у %s.", consumer.parent.fullName, consumer.fullName)
 	} else {

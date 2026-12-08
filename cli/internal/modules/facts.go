@@ -18,6 +18,7 @@ type statistics struct {
 // are deliberately in this inventory; library classes are outside the model.
 func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, error) {
 	classes := map[string]jvmClass{}
+	dependencies := dependencyGraph{}
 	var issues []diagnostic
 	uncovered := 0
 	stats, err := readFacts(input, func(name, pkg string) {
@@ -27,8 +28,11 @@ func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, err
 			uncovered++
 		}
 	}, func(from, to, file string, line int, evidence string) {
-		if v := d.boundary(classes[from], classes[to]); v != nil {
-			v.Location = &location{File: file, Line: line}
+		source, target := classes[from], classes[to]
+		at := location{File: file, Line: line}
+		dependencies.addReference(moduleDependency{at: at, source: source, target: target, evidence: evidence})
+		if v := d.boundary(source, target); v != nil {
+			v.Location = &at
 			v.Evidence = evidence
 			issues = append(issues, *v)
 		}
@@ -37,7 +41,7 @@ func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, err
 	if err != nil {
 		return nil, stats, err
 	}
-	return issues, stats, nil
+	return append(issues, dependencies.cycles()...), stats, nil
 }
 
 // DependencyReport exports application class pairs in the audit import format.
