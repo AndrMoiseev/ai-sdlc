@@ -35,8 +35,8 @@ func ParseSessionProfile(value any) (*SessionProfile, error) {
 	p.Sandbox, _ = fields["sandbox"].(string)
 	p.Model, _ = fields["model"].(string)
 	p.Effort, _ = fields["effort"].(string)
-	if p.Adapter != "hc" || !slices.Contains([]string{"workspace-write", "read-only"}, p.Sandbox) {
-		return nil, errors.New("expected hc with an explicit workspace-write or read-only sandbox")
+	if p.Adapter != "hc" || !slices.Contains([]string{"read-only", "workspace-write", "approve-for-me", "danger-full-access"}, p.Sandbox) {
+		return nil, errors.New("expected hc with an explicit Codex mode: read-only, workspace-write, approve-for-me, or danger-full-access")
 	}
 	if p.Model != "" && (!modelID.MatchString(p.Model) || p.Model == "inherit") {
 		return nil, errors.New("expected explicit Codex model ID; omit model for the CLI default")
@@ -47,14 +47,26 @@ func ParseSessionProfile(value any) (*SessionProfile, error) {
 	return p, nil
 }
 
-func SessionSelection(root string) (*SessionProfile, error) {
-	b, err := os.ReadFile(filepath.Join(root, ".sdd", "settings.json"))
-	if os.IsNotExist(err) {
-		return nil, nil
+// SessionSelection uses the nearest project's settings, including an unset selection.
+func SessionSelection(directory string) (string, *SessionProfile, error) {
+	for {
+		b, err := os.ReadFile(filepath.Join(directory, ".sdd", "settings.json"))
+		if err == nil {
+			profile, err := sessionProfileFromSettings(b)
+			return directory, profile, err
+		}
+		if !os.IsNotExist(err) {
+			return "", nil, err
+		}
+		parent := filepath.Dir(directory)
+		if parent == directory {
+			return "", nil, nil
+		}
+		directory = parent
 	}
-	if err != nil {
-		return nil, err
-	}
+}
+
+func sessionProfileFromSettings(b []byte) (*SessionProfile, error) {
 	value, err := fromJSON(b)
 	if err != nil {
 		return nil, err

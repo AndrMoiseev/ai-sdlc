@@ -56,12 +56,12 @@ func save(dir string, s *AgentSession) error {
 	return os.Rename(tmp.Name(), filepath.Join(dir, "session.json"))
 }
 
-func openSession(host hcAdapter, project, dir, request string) (*AgentSession, error) {
-	root, err := canonical(project)
+func openSession(host hcAdapter, workingDirectory, dir, request string) (*AgentSession, error) {
+	workingDirectory, err := canonical(workingDirectory)
 	if err != nil {
 		return nil, err
 	}
-	profile, err := agent.SessionSelection(root)
+	root, profile, err := agent.SessionSelection(workingDirectory)
 	if err != nil {
 		return nil, err
 	}
@@ -89,16 +89,17 @@ func openSession(host hcAdapter, project, dir, request string) (*AgentSession, e
 	if _, err = rand.Read(nonce[:]); err != nil {
 		return nil, err
 	}
-	s := &AgentSession{Worker: "sdd-" + hex.EncodeToString(nonce[:]), Project: root, Work: filepath.Join(dir, "work"), Profile: *profile,
+	s := &AgentSession{Worker: "sdd-" + hex.EncodeToString(nonce[:]), Project: root, Work: workingDirectory, Profile: *profile,
 		Report: d.request.Report, Phase: d.request.Phase, Kind: d.request.Assignment.Kind, WritePaths: writes}
-	cliArgs, err := s.codexArgs()
+	resultsDir := filepath.Join(dir, "work")
+	cliArgs, err := s.codexArgs(resultsDir)
 	if err != nil {
 		return nil, err
 	}
 	if err = os.Mkdir(dir, 0700); err != nil {
 		return nil, fmt.Errorf("a fresh session needs a new directory: %w", err)
 	}
-	if err = os.Mkdir(s.Work, 0700); err != nil {
+	if err = os.Mkdir(resultsDir, 0700); err != nil {
 		return nil, err
 	}
 	return s, host.start(s, dir, cliArgs)

@@ -30,21 +30,40 @@ func TestProbeOnlyRunsHCVersion(t *testing.T) {
 }
 
 func TestCodexPermissions(t *testing.T) {
-	s := AgentSession{Worker: "sdd-example", Work: "/scratch/work", Profile: agent.SessionProfile{Sandbox: "workspace-write", Model: "selected-model", Effort: "high"}, WritePaths: []string{"/project/audit/raw"}}
-	args, err := s.codexArgs()
-	if err != nil || !slices.Contains(args, "selected-model") || !slices.Contains(args, `model_reasoning_effort="high"`) || !strings.Contains(strings.Join(args, " "), `"/project/audit/raw"="write"`) {
-		t.Fatalf("unexpected Codex launch: %q %v", args, err)
+	const resultsDir = "/scratch/work"
+	s := AgentSession{Worker: "sdd-example", Project: "/project", Work: "/project",
+		Profile: agent.SessionProfile{Model: "selected-model", Effort: "high"}, WritePaths: []string{"/project/audit/raw"}}
+	const profile = `permissions.sdd-example={filesystem={":root"="read","/scratch/work"="write","/project/audit/raw"="write"},network={enabled=false}}`
+	for _, tc := range []struct {
+		mode string
+		args []string
+	}{
+		{"workspace-write", []string{"--ask-for-approval", "never", "--strict-config", "-c", profile, "-c", `default_permissions="sdd-example"`}},
+		{"approve-for-me", []string{"--approve-for-me", "--add-dir", resultsDir}},
+		{"danger-full-access", []string{"--ask-for-approval", "never", "--sandbox", "danger-full-access"}},
+	} {
+		s.Profile.Sandbox = tc.mode
+		args, err := s.codexArgs(resultsDir)
+		want := append([]string{"--no-daemon", "--cd", s.Work}, tc.args...)
+		want = append(want, "--model", "selected-model", "-c", `model_reasoning_effort="high"`)
+		if err != nil || !slices.Equal(args, want) {
+			t.Fatalf("%s launch: %q %v", tc.mode, args, err)
+		}
 	}
 	s.Profile.Sandbox = "read-only"
-	if _, err = s.codexArgs(); err == nil {
+	if _, err := s.codexArgs(resultsDir); err == nil {
 		t.Fatal("read-only assignment accepted primary writes")
 	}
 	s.Profile.Model = ""
 	s.Profile.Effort = ""
 	s.WritePaths = nil
-	args, err = s.codexArgs()
+	args, err := s.codexArgs(resultsDir)
 	if err != nil || !slices.Equal(args, []string{"--no-daemon", "--cd", s.Work, "--ask-for-approval", "never", "--sandbox", "read-only"}) {
 		t.Fatal(args, err)
+	}
+	s.Profile.Sandbox = ""
+	if _, err := s.codexArgs(resultsDir); err == nil {
+		t.Fatal("accepted a missing sandbox mode")
 	}
 }
 
@@ -72,7 +91,7 @@ func TestExplorerSession(t *testing.T) {
 	}
 	root := filepath.Join(base, "repo")
 	dir := filepath.Join(base, "run")
-	put(t, filepath.Join(root, ".sdd", "settings.json"), map[string]any{"schema_version": 1, "agent_session": map[string]string{"adapter": "hc", "sandbox": "workspace-write"}})
+	put(t, filepath.Join(root, ".sdd", "settings.json"), map[string]any{"schema_version": 1, "agent_session": map[string]string{"adapter": "hc", "sandbox": "approve-for-me"}})
 	exe := "codex"
 	if err := os.WriteFile(filepath.Join(base, exe), nil, 0700); err != nil {
 		t.Fatal(err)
@@ -87,10 +106,11 @@ func TestExplorerSession(t *testing.T) {
 		return path
 	}
 	first := request("one", "configuration")
+	workingDirectory := filepath.Join(root, "memory")
 	var worker terminal
 	prompts := 0
 	closes := 0
-	fake := func(_ *AgentSession, _ time.Duration, args ...string) ([]byte, error) {
+	fake := func(s *AgentSession, _ time.Duration, args ...string) ([]byte, error) {
 		if slices.Equal(args, []string{"read", "--lines", "0", "t7"}) {
 			return []byte("current screen"), nil
 		}
@@ -99,8 +119,10 @@ func TestExplorerSession(t *testing.T) {
 		}
 		switch args[1] {
 		case "run":
-			if !slices.Equal(args[2:5], []string{"--bg", "--no-parent", "--name"}) ||
-				!slices.Equal(args[6:11], []string{"--cwd", filepath.Join(dir, "work"), "--", filepath.Join(base, exe), "--no-daemon"}) {
+			want := []string{"--json", "run", "--bg", "--no-parent", "--name", s.Worker, "--cwd", workingDirectory,
+				"--", filepath.Join(base, exe), "--no-daemon", "--cd", workingDirectory, "--approve-for-me",
+				"--add-dir", filepath.Join(dir, "work"), "--add-dir", root}
+			if !slices.Equal(args, want) {
 				t.Fatal(args)
 			}
 			worker = terminal{Name: args[5], Address: "t7", State: "live", Argv: args[9:]}
@@ -142,8 +164,8 @@ func TestExplorerSession(t *testing.T) {
 		return nil, nil
 	}
 	host := hcAdapter{fake}
-	s, err := openSession(host, root, dir, first)
-	if err != nil || !s.Ready {
+	s, err := openSession(host, workingDirectory, dir, first)
+	if err != nil || !s.Ready || s.Work != workingDirectory || s.Project != root {
 		t.Fatal(s, err)
 	}
 	op := func(action, path string) (any, error) { return operate(host, action, dir, path, 25*time.Millisecond) }
@@ -209,5 +231,9 @@ func TestExplorerSession(t *testing.T) {
 	}
 	if _, err = op("inspect-session", ""); err == nil {
 		t.Fatal("used closed worker")
+	}
+	put(t, filepath.Join(workingDirectory, ".sdd", "settings.json"), map[string]int{"schema_version": 1})
+	if project, profile, err := agent.SessionSelection(workingDirectory); err != nil || project != workingDirectory || profile != nil {
+		t.Fatalf("nested project without a session: %q %+v %v", project, profile, err)
 	}
 }

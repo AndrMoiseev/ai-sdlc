@@ -20,7 +20,7 @@ func TestConfigureAuditSession(t *testing.T) {
 	}
 	path := filepath.Join(t.TempDir(), "request.json")
 	args := arguments{"request": {{path}}}
-	selected := object{"adapter": "hc", "sandbox": "workspace-write", "model": "model-a"}
+	selected := object{"adapter": "hc", "sandbox": "danger-full-access", "model": "model-a"}
 	probe := func() (map[string]string, error) { return map[string]string{"hc": "hc 0.1.22"}, nil }
 	for _, tc := range []struct {
 		previous, selection any

@@ -64,22 +64,35 @@ func (d dispatch) writePaths() ([]string, error) {
 	return slices.Compact(paths), nil
 }
 
-func (s *AgentSession) codexArgs() ([]string, error) {
-	args := []string{"--no-daemon", "--cd", s.Work, "--ask-for-approval", "never"}
-	if s.Profile.Sandbox == "read-only" {
+func (s *AgentSession) codexArgs(resultsDir string) ([]string, error) {
+	args := []string{"--no-daemon", "--cd", s.Work}
+	if s.Profile.Sandbox != "approve-for-me" {
+		args = append(args, "--ask-for-approval", "never")
+	}
+	switch s.Profile.Sandbox {
+	case "read-only":
 		if len(s.WritePaths) != 0 {
 			return nil, errors.New("read-only explorer requires an assignment with only result.json as output")
 		}
 		args = append(args, "--sandbox", "read-only")
-	} else {
+	case "workspace-write":
 		// A named Codex filesystem profile grants exact paths. workspace-write in
 		// the project cwd would also allow modifications to product sources.
-		entries := []string{`":root"="read"`, strconv.Quote(s.Work) + `="write"`}
+		entries := []string{`":root"="read"`, strconv.Quote(resultsDir) + `="write"`}
 		for _, p := range s.WritePaths {
 			entries = append(entries, strconv.Quote(p)+`="write"`)
 		}
 		profile := "permissions." + s.Worker + "={filesystem={" + strings.Join(entries, ",") + "},network={enabled=false}}"
 		args = append(args, "--strict-config", "-c", profile, "-c", "default_permissions="+strconv.Quote(s.Worker))
+	case "approve-for-me":
+		args = append(args, "--approve-for-me", "--add-dir", resultsDir)
+		if s.Work != s.Project {
+			args = append(args, "--add-dir", s.Project)
+		}
+	case "danger-full-access":
+		args = append(args, "--sandbox", "danger-full-access")
+	default:
+		return nil, fmt.Errorf("unknown Codex sandbox mode %q", s.Profile.Sandbox)
 	}
 	if s.Profile.Model != "" {
 		args = append(args, "--model", s.Profile.Model)

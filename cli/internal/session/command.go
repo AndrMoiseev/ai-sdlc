@@ -85,7 +85,7 @@ func operate(host hcAdapter, op, dir, request string, timeout time.Duration) (an
 	if err = json.Unmarshal(raw, &s); err != nil {
 		return nil, err
 	}
-	if s.Worker == "" || s.Work != filepath.Join(dir, "work") || s.Profile.Adapter != "hc" {
+	if s.Worker == "" || !filepath.IsAbs(s.Project) || !filepath.IsAbs(s.Work) || s.Profile.Adapter != "hc" {
 		return nil, errors.New("invalid session record")
 	}
 	var d dispatch

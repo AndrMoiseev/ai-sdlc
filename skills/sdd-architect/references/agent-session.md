@@ -1,6 +1,8 @@
 # Independent Codex explorer
 
-Run the following operations through `mise exec -- sdd` from the original project.
+Run the following operations through `mise exec -- sdd` from the parent session's
+working directory in the original project. Use absolute paths for the session directory
+and request when calling from a subdirectory.
 Keep the existing audit request, phase boundaries, check registry and handoff rules.
 
 1. Save `assignments/<id>/request.json`. Set `report` to the audit directory name.
@@ -11,12 +13,16 @@ Keep the existing audit request, phase boundaries, check registry and handoff ru
    assignment may write. For a read-only session the result is its only output.
 2. Choose a new external directory for the session, with an existing parent.
    Run `skill architect open-session --session-dir <dir> --request <request.json>`.
-   The CLI starts Codex with `--no-daemon` in a background `hc` terminal, gives it
-   an external working directory and records its address in `<dir>/session.json`
+   The CLI starts Codex with `--no-daemon` in a background `hc` terminal in the
+   caller's working directory and records its address in `<dir>/session.json`
    as `terminal_address`. Use this address if the user wants to view the terminal.
-   In workspace-write mode the CLI
-   requests a Codex filesystem profile with write access to that working directory
-   and the named audit outputs. Publication may name the three tech-debt status files.
+   In `workspace-write` mode the CLI grants write access to `<dir>/work/` and
+   the named audit outputs. In `approve-for-me` mode Codex can write to the project
+   and `<dir>/work/` and automatically reviews requests for additional permissions.
+   In `danger-full-access` mode Codex runs commands
+   without its sandbox, with the filesystem and network access of the Herdr core
+   process. Write audit artifacts only to the assigned outputs.
+   Publication may name the three tech-debt status files.
    Record the shared capability observations before sending dependent work. In
    read-only mode verify that the worker can return a complete response and the
    orchestrator can save it to the assigned result. Any other required artifact

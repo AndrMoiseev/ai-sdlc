@@ -123,7 +123,9 @@ the checks result links them instead of returning full logs in chat.
 
 ## Choose the context boundary
 
-Read the project selection with `mise exec -- sdd skill setup configure-session`.
+Read the project selection from the audit's project root with
+`mise -C <project-root> exec -- sdd skill setup configure-session`.
+Call `open-session` from the parent session's working directory.
 When `result.agent_session` contains a profile, use the [independent Codex session](agent-session.md)
 for every explorer launch and continuation in this audit. A read or launch error
 blocks that assignment. The architect uses the shared native resolver.
