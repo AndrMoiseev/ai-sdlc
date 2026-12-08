@@ -2,6 +2,8 @@
 
 Команда `sdd lint kotlin-modules --format json` выводит результаты проверки [декларации модулей](declaration.md).
 
-В JSON поле `status` принимает `passed`, `violations` или `incomplete`. В `statistics` указаны число проверенных классов (`classes`), число классов вне объявленных модулей и пакета запуска (`uncoveredClasses`) и число прямых ссылок между проверенными классами (`dependencies`). В `diagnostics` у каждой записи есть `ruleId` и объяснение. Нарушение границы также содержит исходный и целевой JVM-классы, место обращения и связанные позиции в YAML (`relatedLocations` с номерами строк и JSON Pointer). [Флаги и коды выхода](../../commands.md#lint-kotlin-modules)
+В JSON поле `status` принимает `passed`, `violations` или `incomplete`. В `statistics` указаны число проверенных классов (`classes`), число классов вне объявленных модулей и пакета запуска (`uncoveredClasses`) и число прямых ссылок между проверенными классами (`dependencies`). В `diagnostics` у каждой записи есть `ruleId` и объяснение. Нарушение правила доступа также содержит исходный и целевой JVM-классы, место обращения и связанные позиции в YAML (`relatedLocations` с номерами строк и JSON Pointer). [Флаги и коды выхода](../../commands.md#lint-kotlin-modules)
+
+Для `CYCLIC_DEPENDENCY` поле `message` содержит цепочку модулей. Поле `location` указывает на замыкающую связь, а `relatedLocations` перечисляет остальные связи по порядку. Для цикла в декларации это позиции элементов `allowedDependencies` в YAML. Для цикла в коде линтер приводит по одному месту обращения между классами на каждую связь.
 
 [Все форматы SDD CLI](../../formats.md).

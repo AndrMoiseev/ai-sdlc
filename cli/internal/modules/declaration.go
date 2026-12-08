@@ -344,6 +344,7 @@ func (r *reader) addChild(d *Declaration, parent *module, ref nameRef, compositi
 
 func (r *reader) resolve(m *module) {
 	neighbors := make(map[string]*module, len(m.children))
+	declared := dependencyGraph{}
 	for _, c := range m.children {
 		neighbors[c.name] = c
 		for _, export := range m.exports {
@@ -368,8 +369,10 @@ func (r *reader) resolve(m *module) {
 				r.issue("SHARED_TO_REGULAR", fmt.Sprintf("Общий модуль %s не может зависеть от обычного %s.", c.fullName, target.fullName), dep.at, target.at)
 			default:
 				c.grants[target] = dep.at
+				declared.add(c.fullName, target.fullName, moduleDependency{at: dep.at})
 			}
 		}
 		r.resolve(c)
 	}
+	r.issues = append(r.issues, declared.cycles()...)
 }
