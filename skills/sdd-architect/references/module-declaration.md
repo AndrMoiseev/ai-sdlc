@@ -21,6 +21,8 @@ Read the module rules and YAML format for the installed CLI with
    contract allow both callers to use this API?” Review ownership before questions about
    contracts. Confirm the responsibility and any proposed `purpose` or `flavor`
    with the user. Ask which modules are shared, where implementations are wired,
+   whether each module exposes all directly owned packages (omit `exports`),
+   none (`exports: []`), or selected package trees (for example, `exports: [api]`),
    who can use each export and which permissions children should inherit in the
    current architecture. Gradle project names and package nesting are clues.
    An observed import might be a boundary violation. Ask whether the dependency is permitted.
