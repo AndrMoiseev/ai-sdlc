@@ -96,11 +96,15 @@ func openSession(host hcAdapter, workingDirectory, dir, request string) (*AgentS
 	if err != nil {
 		return nil, err
 	}
+	parentTerminal := os.Getenv("HC_TERMINAL_ID")
+	if parentTerminal == "" {
+		return nil, errors.New("run open-session from the orchestrator's hc terminal (HC_TERMINAL_ID is required)")
+	}
 	if err = os.Mkdir(dir, 0700); err != nil {
 		return nil, fmt.Errorf("a fresh session needs a new directory: %w", err)
 	}
 	if err = os.Mkdir(resultsDir, 0700); err != nil {
 		return nil, err
 	}
-	return s, host.start(s, dir, cliArgs)
+	return s, host.start(s, dir, parentTerminal, cliArgs)
 }

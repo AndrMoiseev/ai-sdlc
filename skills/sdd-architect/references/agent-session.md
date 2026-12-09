@@ -12,9 +12,10 @@ Keep the existing audit request, phase boundaries, check registry and handoff ru
    `assignments/<id>/result.json`. List only the files or dedicated directories this
    assignment may write. For a read-only session the result is its only output.
 2. Choose a new external directory for the session, with an existing parent.
-   Run `skill architect open-session --session-dir <dir> --request <request.json>`.
-   The CLI starts Codex with `--no-daemon` in a background `hc` terminal in the
-   caller's working directory and records its address in `<dir>/session.json`
+   From the orchestrator's `hc` terminal, run
+   `skill architect open-session --session-dir <dir> --request <request.json>`.
+   The CLI starts Codex with `--no-daemon` in a background child of that terminal, uses
+   the caller's working directory and records its address in `<dir>/session.json`
    as `terminal_address`. Use this address if the user wants to view the terminal.
    In `workspace-write` mode the CLI grants write access to `<dir>/work/` and
    the named audit outputs. In `approve-for-me` mode Codex can write to the project

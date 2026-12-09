@@ -119,13 +119,14 @@ func TestExplorerSession(t *testing.T) {
 		}
 		switch args[1] {
 		case "run":
-			want := []string{"--json", "run", "--bg", "--no-parent", "--name", s.Worker, "--cwd", workingDirectory,
+			want := []string{"--json", "run", "--bg", "--parent", "t3", "--name", s.Worker, "--cwd", workingDirectory,
 				"--", filepath.Join(base, exe), "--no-daemon", "--cd", workingDirectory, "--approve-for-me",
 				"--add-dir", filepath.Join(dir, "work"), "--add-dir", root}
 			if !slices.Equal(args, want) {
 				t.Fatal(args)
 			}
-			worker = terminal{Name: args[5], Address: "t7", State: "live", Argv: args[9:]}
+			argv := args[slices.Index(args, "--")+1:]
+			worker = terminal{Name: s.Worker, Address: "t7", State: "live", Argv: argv}
 			return json.Marshal(map[string]string{"name": worker.Name, "address": "t7", "state": "live"})
 		case "get":
 			if args[2] != "t7" {
@@ -164,6 +165,11 @@ func TestExplorerSession(t *testing.T) {
 		return nil, nil
 	}
 	host := hcAdapter{fake}
+	t.Setenv("HC_TERMINAL_ID", "")
+	if _, err := openSession(host, workingDirectory, dir, first); err == nil || !strings.Contains(err.Error(), "HC_TERMINAL_ID") {
+		t.Fatalf("opening a session without a parent: %v", err)
+	}
+	t.Setenv("HC_TERMINAL_ID", "t3")
 	s, err := openSession(host, workingDirectory, dir, first)
 	if err != nil || !s.Ready || s.Work != workingDirectory || s.Project != root {
 		t.Fatal(s, err)

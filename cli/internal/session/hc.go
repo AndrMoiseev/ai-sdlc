@@ -87,14 +87,14 @@ func (t terminal) programState() string {
 	return t.Status.State
 }
 
-func (h hcAdapter) start(s *AgentSession, dir string, cliArgs []string) error {
+func (h hcAdapter) start(s *AgentSession, dir, parentTerminal string, cliArgs []string) error {
 	// An absolute executable also bypasses hc's lookup of user-defined templates.
 	codex, err := exec.LookPath("codex")
 	if err != nil {
 		return err
 	}
 	s.CoreSession, s.Socket = os.Getenv("HC_SESSION"), os.Getenv("HC_SOCKET")
-	s.Arguments = append([]string{"--json", "run", "--bg", "--no-parent", "--name", s.Worker, "--cwd", s.Work, "--", codex}, cliArgs...)
+	s.Arguments = append([]string{"--json", "run", "--bg", "--parent", parentTerminal, "--name", s.Worker, "--cwd", s.Work, "--", codex}, cliArgs...)
 	if err := save(dir, s); err != nil {
 		return err
 	}
