@@ -13,7 +13,7 @@ mise exec -- sdd skill shared check-plan --change add-export
 | Задача | Команда |
 |---|---|
 | Версия CLI | [version](#version) |
-| Правила модулей и формат `modules.yaml` | [help modules](#help-modules) |
+| Правила модулей и формат `modules.yaml` | [lint kotlin-modules --instructions](#lint-kotlin-modules) |
 | Проверка границ модулей Kotlin/JVM | [lint kotlin-modules](#lint-kotlin-modules) |
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
 | Измерения, состояние аудита и сессия исследователя | [skill architect](#skill-architect) |
@@ -35,13 +35,11 @@ mise exec -- sdd version
 
 Из корня рабочей копии Git выполните `mise exec -- sdd release check`, чтобы узнать версию CLI и доступные теги стабильного релиза и релиза с учётом RC. Чтобы обновить проектный CLI и скиллы `aisdlc-core`, передайте выбранный тег и цели APM, например `mise exec -- sdd release update sdd-v1.2.0 codex,claude`. При частичном обновлении устраните ошибку и повторите команду с тем же тегом.
 
-## help modules
-
-`mise exec -- sdd help modules` печатает [справочник модулей](formats/modules/declaration.md) из установленного бинарника. Его можно читать до создания `modules.yaml` и без доступа к сети.
-
 ## lint kotlin-modules
 
-Добавьте `modules.yaml` в корень приложения и запускайте из него одну команду локально и в CI.
+Чтобы прочитать правила модулей и примеры `modules.yaml`, выполните `mise exec -- sdd lint kotlin-modules --instructions`. Справочник встроен в бинарник и доступен без проекта и сети.
+
+Для проверки добавьте `modules.yaml` в корень приложения и запускайте из него одну команду локально и в CI.
 
 ```sh
 mise exec -- sdd lint kotlin-modules
@@ -51,6 +49,7 @@ CLI сначала проверяет декларацию. При коррек�
 
 | Аргумент | Действие |
 |---|---|
+| `--instructions` | Вывести справочник модулей и завершить команду. |
 | `--model-only` | Проверить только YAML. Можно запускать до компиляции и без установленного JDK. |
 | `--gradle-project :path` | Включить `main` указанного подпроекта. Повторите флаг для всех частей приложения. По умолчанию в область входят все проекты этой сборки с JVM source set `main`. |
 | `--format json` | Выдать структурированный отчёт в stdout. Вывод Gradle идёт в stderr. Формат по умолчанию — `text`. |

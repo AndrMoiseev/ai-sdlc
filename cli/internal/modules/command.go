@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/formats"
 )
 
 type report struct {
@@ -22,17 +24,18 @@ type report struct {
 	Diagnostics []diagnostic `json:"diagnostics"`
 }
 
-const usage = "Usage: sdd lint kotlin-modules [--model-only] [--gradle-project :path ...] [--format text|json]"
+const usage = "Usage: sdd lint kotlin-modules [--instructions] [--model-only] [--gradle-project :path ...] [--format text|json]"
 
 func Run(_ string, args []string, stdout, stderr io.Writer) int {
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintln(stdout, usage)
-		fmt.Fprintln(stdout, "Module rules and modules.yaml format: sdd help modules")
+		fmt.Fprintln(stdout, "Use --instructions to read the module rules and modules.yaml format.")
 		return 0
 	}
 	flags := flag.NewFlagSet("sdd lint kotlin-modules", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() { fmt.Fprintln(flags.Output(), usage); flags.PrintDefaults() }
+	instructions := flags.Bool("instructions", false, "print the module rules and modules.yaml format and exit")
 	only := flags.Bool("model-only", false, "validate modules.yaml without building the application")
 	format := flags.String("format", "text", "text or json")
 	projects := []string{}
@@ -52,6 +55,13 @@ func Run(_ string, args []string, stdout, stderr io.Writer) int {
 	if flags.NArg() != 0 || (*format != "text" && *format != "json") {
 		fmt.Fprintln(stderr, usage)
 		return 2
+	}
+	if *instructions {
+		if _, err := io.WriteString(stdout, formats.ModuleDeclaration); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 2
+		}
+		return 0
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
