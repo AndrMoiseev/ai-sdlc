@@ -123,12 +123,7 @@ the checks result links them instead of returning full logs in chat.
 
 ## Choose the context boundary
 
-Read the project selection from the audit's project root with
-`mise -C <project-root> exec -- sdd skill setup configure-session`.
-Call `open-session` from the parent session's working directory.
-When `result.agent_session` contains a profile, use the [independent Codex session](agent-session.md)
-for every explorer launch and continuation in this audit. A read or launch error
-blocks that assignment. The architect uses the shared native resolver.
+For every architect and explorer launch, follow the [audit session contract](agent-session.md). Open a fresh Herdr terminal at each boundary below.
 
 | Assignment | Context and permitted continuation |
 | --- | --- |
@@ -157,11 +152,7 @@ result, stop dependent writing and return it. The orchestrator divides the remai
 question and dispatches a fresh worker from primary artifacts. Do not hand off a
 summary of a summary as the evidence for a claim.
 
-For native launches use the [shared resolver](../../sdd-shared/references/subagents.md) before each new
-launch and preserve its launch parameters, including Codex `fork_turns: none`.
-Check that the host can provide the required boundary. Unsupported isolation or
-launch capability blocks the dependent assignment; a role name is not proof of
-capability. Keep a live worker's selection fixed when continuing it.
+Resolve the role immediately before opening its profile. Keep a live worker’s profile fixed across authorized follow-ups.
 
 ## Retain launch and result evidence
 

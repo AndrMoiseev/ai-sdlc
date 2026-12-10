@@ -120,7 +120,7 @@ jobs:
           mise -C "$project" install "$tool"
           actual_version=$(mise -C "$project" exec "$tool" -- sdd version)
           [[ "$actual_version" == "$version" ]]
-          mise -C "$project" exec "$tool" -- sdd skill setup inspect-roles --host codex --user-agent-dir "$project" |
+          mise -C "$project" exec "$tool" -- sdd skill setup inspect-roles --user-agent-dir "$project" |
             jq -e '.ok and (.result.roles | length > 0) and (.result.evidence.role_contract_version >= 1)
               and (.result.project_root == .result.inputs.user_agent_dir)'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

@@ -4,9 +4,9 @@
 
 В [событии исполнения](../event.md) задайте `type: "role_register"`. Укажите идентификатор задачи в `task_id`. Для события всего исполнения передайте `null`.
 
-Обязательные поля `payload` — `role_id`, `kind`, `context_id`, `fresh`, `host`, `launch_ref`, `capabilities`. Дополнительно можно передать `successor_of`, `agent_selection`, `model_observation`, `assignment`, `lens_id`.
+Обязательные поля `payload` — `role_id`, `kind`, `context_id`, `fresh`, `host`, `launch_ref`, `capabilities`, `agent_selection`. Дополнительно можно передать `successor_of`, `model_observation`, `assignment`, `lens_id`.
 
-Поле `kind` принимает `executor`, `reviewer`, `explorer`. Поле `host` принимает `codex`, `claude-code`. Поле `lens_id` принимает `verification`, `code`.
+Поле `kind` принимает `executor`, `reviewer`, `explorer`. Передайте `herdr` в поле `host`, адрес терминала в `context_id` и результат `resolve-agent` в `agent_selection`. Поле `lens_id` принимает `verification`, `code`.
 
 Условия перехода показывает `sdd skill apply help --event role_register`.
 

@@ -17,7 +17,7 @@ Only when changing the sdd-apply skill itself, read
 [maintenance and test rules](references/maintenance.md) before editing or testing.
 Leave that reference unloaded when using sdd-apply to implement another project.
 
-Before each fresh worker launch, apply [project subagent selection](references/subagents.md).
+Before each fresh worker launch, follow [Herdr profile selection and registration](references/subagents.md).
 Resolve the role's agent from `.sdd/settings.json` at the execution's original project root.
 
 ## Coordination and progress

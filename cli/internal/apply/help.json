@@ -174,21 +174,11 @@
     "resolve-agent": {
       "operation": "resolve-agent",
       "summary": "Resolve a role's launch configuration at the original project root; does not launch it.",
-      "required": [
-        "directory",
-        "kind",
-        "host"
-      ],
-      "optional": [
-        "parent_model",
-        "native_inheritance",
-        "parent_effort",
-        "available_agents",
-        "user_agent_dir"
-      ],
+      "required": ["directory", "kind"],
+      "optional": ["parent_model", "parent_effort"],
       "rules": [
         "Preserve the result as agent_selection in role_register.",
-        "Provide parent_model or native_inheritance. For Claude Code supply the observed available_agents."
+        "Supply observed parent_model and parent_effort when the selected Herdr profile uses inheritance."
       ]
     },
     "serve-dashboard": {
@@ -815,11 +805,11 @@
         "fresh",
         "host",
         "launch_ref",
-        "capabilities"
+        "capabilities",
+        "agent_selection"
       ],
       "optional": [
         "successor_of",
-        "agent_selection",
         "model_observation",
         "assignment",
         "lens_id"
@@ -830,10 +820,7 @@
           "reviewer",
           "explorer"
         ],
-        "host": [
-          "codex",
-          "claude-code"
-        ],
+        "host": ["herdr"],
         "lens_id": [
           "verification",
           "code"
@@ -841,7 +828,7 @@
       },
       "rules": [
         "fresh and capabilities.fresh_context must be true; launch_ref records the actual host launch.",
-        "With project settings, supply the resolve-agent result as agent_selection.",
+        "Supply the Herdr resolve-agent result as agent_selection.",
         "Explorer requires the shared assignment with id=role_id, exact scope/current basis, full check IDs and registry revision, plus capabilities.observations.",
         "Finished explorer contexts may continue only their own task with the same launch profile and a new assignment.",
         "Reviewers require lens_id and separate fresh contexts for each lens; launch only after all project tests and static checks pass.",

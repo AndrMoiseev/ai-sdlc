@@ -265,19 +265,15 @@ func (e *execution) resolveAgent(args mapping) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	host, err := fieldString(args, "host")
-	if err != nil {
-		return nil, err
-	}
 	basis, err := e.openReference(e.manifest["basis"])
 	if err != nil {
 		return nil, err
 	}
 	options := mapping{}
-	for _, name := range []string{"parent_model", "parent_effort", "native_inheritance", "user_agent_dir", "available_agents"} {
+	for _, name := range []string{"parent_model", "parent_effort"} {
 		if value, exists := args[name]; exists {
 			options[name] = value
 		}
 	}
-	return agent.Resolve(str(object(basis)["project_root"]), "sdd-apply."+kind, host, options)
+	return agent.Resolve(str(object(basis)["project_root"]), "sdd-apply."+kind, options)
 }

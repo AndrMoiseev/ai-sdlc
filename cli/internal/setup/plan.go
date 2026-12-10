@@ -12,6 +12,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/instructions"
 	"github.com/pmezard/go-difflib/difflib"
 )
@@ -23,7 +24,6 @@ var (
 	newAgentName   = regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}$`)
 	linesWithEnd   = regexp.MustCompile(`[^\r\n\v\f\x1c-\x1e\x{85}\x{2028}\x{2029}]*(?:\r\n|[\r\n\v\f\x1c-\x1e\x{85}\x{2028}\x{2029}]|$)`)
 	tomlAssignment = regexp.MustCompile(`^[ \t]*([A-Za-z0-9_-]+|"(?:[^"\\\r\n]|\\.)*"|'[^'\r\n]*')[ \t]*=[ \t]*`)
-	yamlProfile    = regexp.MustCompile(`^(model|effort)(:[ \t]*)(.*?)([ \t]+#.*)?(\r?\n)?$`)
 )
 
 func planCommand(args arguments) (object, error) {
@@ -119,8 +119,7 @@ func makePlan(request object) (object, error) {
 	if !equal(asObject(previous["evidence"])["role_contract_version"], roleContractVersion) {
 		return nil, errors.New("Role setup contract changed; inspect again and reconcile choices")
 	}
-	current, err := inspectProject(asString(inputs["project_root"]), asString(inputs["host"]),
-		asString(inputs["user_agent_dir"]), inputs["available_agents"], stringsIn(inputs["names"]))
+	current, err := inspectProject(asString(inputs["project_root"]), asString(inputs["user_agent_dir"]), stringsIn(inputs["names"]))
 	if err != nil {
 		return nil, err
 	}
@@ -141,10 +140,11 @@ func makePlan(request object) (object, error) {
 		if err != nil {
 			return nil, err
 		}
-		if name != nil {
-			selected[role] = name
-			byAgent[asString(name)] = append(byAgent[asString(name)], role)
+		if name == nil {
+			return nil, fmt.Errorf("select a profile for %s", role)
 		}
+		selected[role] = name
+		byAgent[asString(name)] = append(byAgent[asString(name)], role)
 	}
 	agentChoices := asObject(request["agents"])
 	if agentChoices == nil || !objectFields(agentChoices, keys(byAgent)...) {
@@ -203,18 +203,10 @@ func makePlan(request object) (object, error) {
 				if scope == "missing" {
 					return nil, fmt.Errorf("%s.%s is missing; accept its default or choose a value", name, field)
 				}
-				if scope != "native" && entry[field] == nil {
+				if entry[field] == nil {
 					return nil, fmt.Errorf("%s.%s is unset; accept its default or explicitly choose inheritance with null", name, field)
 				}
 			}
-		}
-		if scope == "native" {
-			keep := object{"action": "keep"}
-			if !equal(decision["model"], keep) || !equal(decision["effort"], keep) {
-				return nil, fmt.Errorf("%s is host-managed: keep it or choose a new project agent name", name)
-			}
-			warnings = append(warnings, name+": native definition retained; model/effort unavailable from the name-only host catalog")
-			continue
 		}
 		model, err := decide(decision["model"], entry["model"], defaults["model"], name+".model")
 		if err != nil {
@@ -224,20 +216,11 @@ func makePlan(request object) (object, error) {
 		if err != nil {
 			return nil, err
 		}
+		if err := agent.ValidateModelSettings(asString(model), asString(effort)); err != nil {
+			return nil, fmt.Errorf("profile %s: %w", name, err)
+		}
 		if scope != "missing" && model == entry["model"] && effort == entry["effort"] {
 			continue
-		}
-		if effort != nil {
-			allowed := []string{"low", "medium", "high", "xhigh", "max"}
-			if host == "codex" {
-				allowed = append(allowed, "none", "minimal", "ultra")
-			}
-			if !slices.Contains(allowed, asString(effort)) {
-				if host == "claude-code" {
-					return nil, errors.New("Unsupported Claude effort; choose low, medium, high, xhigh, max or null")
-				}
-				return nil, errors.New("Unsupported Codex effort")
-			}
 		}
 		var relative string
 		var raw []byte
@@ -250,11 +233,7 @@ func makePlan(request object) (object, error) {
 			if !newAgentName.MatchString(name) {
 				return nil, fmt.Errorf("New project agent names must match [a-z][a-z0-9-] (max 64): %s", name)
 			}
-			if host == "codex" {
-				relative = filepath.Join(".codex", "agents", name+".toml")
-			} else {
-				relative = filepath.Join(".claude", "agents", name+".md")
-			}
+			relative = filepath.Join(".codex", "agents", name+".toml")
 			target, err := safeTarget(project, relative)
 			if err != nil {
 				return nil, err
@@ -273,7 +252,7 @@ func makePlan(request object) (object, error) {
 				return nil, fileError(err)
 			}
 		}
-		after, err := renderAgent(raw, host, name, asString(model), asString(effort))
+		after, err := renderAgent(raw, name, asString(model), asString(effort))
 		if err != nil {
 			return nil, err
 		}
@@ -301,11 +280,7 @@ func makePlan(request object) (object, error) {
 			return nil, err
 		}
 	}
-	if host == "claude-code" {
-		warnings = append(warnings, "Verify selected names and their effective definitions in the live host catalog after writing. Reload/restart if needed; disk discovery does not prove native precedence or model availability.")
-	} else {
-		warnings = append(warnings, "SDD imports only model and model_reasoning_effort from Codex profiles; task instructions come from the SDD role contract.")
-	}
+	warnings = append(warnings, "Herdr opens Codex with the selected model and effort in the fixed approve-for-me mode.")
 	warnings = append(warnings, "Presets are recommendations, not proof of model access or model/effort compatibility. No model was launched.")
 	result := object{"schema_version": 1, "request": request, "operations": operations, "selected_roles": selected, "warnings": warnings}
 	result["plan_id"] = identity(result)
@@ -320,41 +295,27 @@ func diffLines(text string) []string {
 	return result
 }
 
-func renderAgent(raw []byte, host, name, model, effort string) (string, error) {
-	if host == "codex" {
-		if model == "inherit" {
-			model = ""
-		}
-		if raw == nil {
-			raw = []byte("name = " + jsonText(name, false, nil) + "\ndescription = " + jsonText(agentDescription, false, nil) +
-				"\ndeveloper_instructions = " + jsonText(instructions.AgentProfile(), false, nil) + "\n")
-		}
-		content := editTOMLProfile(string(unbom(raw)), model, effort)
-		data, _, err := parseAgent([]byte(content), host, name)
-		if err != nil {
-			return "", err
-		}
-		for key, value := range map[string]string{"model": model, "model_reasoning_effort": effort} {
-			actual, present := data[key]
-			if value == "" && present || value != "" && actual != value {
-				return "", fmt.Errorf("Rendered Codex profile does not apply %s for %s", key, name)
-			}
-		}
-		return content, nil
+func renderAgent(raw []byte, name, model, effort string) (string, error) {
+	if model == "inherit" {
+		model = ""
 	}
-	if model == "" {
-		model = "inherit"
+	if raw == nil {
+		raw = []byte("name = " + jsonText(name, false, nil) + "\ndescription = " + jsonText(agentDescription, false, nil) +
+			"\ndeveloper_instructions = " + jsonText(instructions.AgentProfile(), false, nil) + "\n")
 	}
-	header, body := "name: "+name+"\ndescription: "+agentDescription+"\n", "\n"+instructions.AgentProfile()+"\n"
-	if raw != nil {
-		match := frontmatter.FindSubmatch(unbom(raw))
-		header, body = string(match[1]), string(match[2])
+	content := editTOMLProfile(string(unbom(raw)), model, effort)
+	data, err := parseAgent([]byte(content), name)
+	if err != nil {
+		return "", err
 	}
-	content := "---\n" + editYAMLProfile(header, model, effort) + "---\n" + body
-	_, _, err := parseAgent([]byte(content), host, name)
-	return content, err
+	for key, value := range map[string]string{"model": model, "model_reasoning_effort": effort} {
+		actual, present := data[key]
+		if value == "" && present || value != "" && actual != value {
+			return "", fmt.Errorf("Rendered Codex profile does not apply %s for %s", key, name)
+		}
+	}
+	return content, nil
 }
-
 func editTOMLProfile(content, model, effort string) string {
 	var result strings.Builder
 	expected := map[string]string{"model": model, "model_reasoning_effort": effort}
@@ -481,52 +442,6 @@ func tomlStringEnd(text string, start int) int {
 		offset = end
 	}
 	return len(text)
-}
-
-func editYAMLProfile(content, model, effort string) string {
-	var result strings.Builder
-	expected := map[string]string{"model": model, "effort": effort}
-	for _, line := range diffLines(content) {
-		match := yamlProfile.FindStringSubmatch(line)
-		if match != nil {
-			value, exists := expected[match[1]]
-			if !exists {
-				result.WriteString(line)
-				continue
-			}
-			delete(expected, match[1])
-			if value != "" {
-				if match[3] != "" && match[3][0] == '"' && yamlProfileScalar(value, match[3]) == match[3] ||
-					strings.Trim(match[3], "'") == value {
-					result.WriteString(line)
-				} else {
-					fmt.Fprintf(&result, "%s%s%s%s%s", match[1], match[2], yamlProfileScalar(value, match[3]), match[4], match[5])
-				}
-			}
-			continue
-		}
-		result.WriteString(line)
-	}
-	for _, key := range []string{"model", "effort"} {
-		if value := expected[key]; value != "" {
-			if text := result.String(); text != "" && !strings.HasSuffix(text, "\n") {
-				result.WriteByte('\n')
-			}
-			fmt.Fprintf(&result, "%s: %s\n", key, yamlProfileScalar(value, ""))
-		}
-	}
-	return result.String()
-}
-
-func yamlProfileScalar(value, previous string) string {
-	if strings.HasPrefix(previous, "'") && !strings.ContainsRune(value, '\'') {
-		return "'" + value + "'"
-	}
-	if strings.HasPrefix(previous, "\"") || strings.ContainsAny(value, ":#{}[],") ||
-		slices.Contains([]string{"true", "false", "null", "~"}, value) {
-		return jsonText(value, false, nil)
-	}
-	return value
 }
 
 func planSummary(plan object) object {

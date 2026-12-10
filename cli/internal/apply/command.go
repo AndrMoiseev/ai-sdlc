@@ -187,7 +187,7 @@ var argumentsByOperation = map[string]operationArguments{
 	"validate":             {"instruction", "change work_kind"},
 	"initialize":           {"instruction", "change work_kind isolation"},
 	"list-available-tasks": {"directory", ""},
-	"resolve-agent":        {"directory kind host", "parent_model native_inheritance parent_effort available_agents user_agent_dir"},
+	"resolve-agent":        {"directory kind", "parent_model parent_effort"},
 	"read":                 {"directory", "view"},
 	"audit":                {"directory", ""},
 	"read-object":          {"directory reference", ""},

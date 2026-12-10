@@ -24,7 +24,7 @@ Apply the shared runtime requirements to runtime entry points. Keep worktrees ou
 skill collections and retained reports in the execution directory. Unit tests do
 not replace actual host or browser runs.
 
-Native role tools use the host session. A CLI fallback requires a version/login probe, a read-only fresh-session probe, and verified workspace access. Do not infer an API-key requirement from another harness. Preserve sandbox enforcement and record unavailable checks honestly.
+Before delegation, verify access to Herdr and the named role profile under [role selection](subagents.md). Verify the task worktree and record the terminal address for recovery.
 
 ## Transient execution files
 

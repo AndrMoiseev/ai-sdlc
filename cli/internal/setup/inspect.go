@@ -1,31 +1,21 @@
 package setup
 
 import (
-	_ "embed"
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 	"unicode/utf8"
 
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 	"github.com/BurntSushi/toml"
-	"go.yaml.in/yaml/v3"
 )
 
-//go:embed assets/defaults.json
-var defaultRoles []byte
-
-var roleNames = []string{
-	"sdd-spec.architect", "sdd-spec.explorer", "sdd-apply.explorer",
-	"sdd-spec.reviewer", "sdd-spec.editor", "sdd-apply.executor", "sdd-apply.reviewer",
-}
-
-var frontmatter = regexp.MustCompile(`(?ms)^---\r?\n(.*?)^---[ \t]*(?:\r?\n|$)(.*)\z`)
+var roleNames = agent.Roles
+var defaultRoles = agent.DefaultRoles
 
 func textValue(value any) bool {
 	text, ok := value.(string)
@@ -84,24 +74,13 @@ func rolePresets() object {
 }
 
 // Increment when changes to role setup rules invalidate earlier inspections.
-const roleContractVersion = 1
+const roleContractVersion = 2
 
 func inspectCommand(args arguments) (object, error) {
-	var available any
-	if args.has("available-agents") {
-		var err error
-		available, err = readJSON(args.value("available-agents"))
-		if err != nil {
-			return nil, err
-		}
-	}
-	return inspectProject(".", args.value("host"), args.value("user-agent-dir"), available, args.values("names"))
+	return inspectProject(".", args.value("user-agent-dir"), args.values("names"))
 }
 
-func inspectProject(root, host, userDirectory string, available any, requested []string) (object, error) {
-	if host != "codex" && host != "claude-code" {
-		return nil, errors.New("Supported hosts: codex, claude-code")
-	}
+func inspectProject(root, userDirectory string, requested []string) (object, error) {
 	project, err := projectDirectory(root, "project_root must be a directory")
 	if err != nil {
 		return nil, err
@@ -116,44 +95,23 @@ func inspectProject(root, host, userDirectory string, available any, requested [
 			return nil, errors.New("names must contain agent names")
 		}
 	}
-	hostDirectory := ".codex"
-	var hostAgents []string
-	if host == "claude-code" {
-		hostDirectory = ".claude"
-		switch available.(type) {
-		case []any, []string:
-			hostAgents = sortedUnique(stringsIn(available))
-		default:
-			return nil, errors.New("Claude Code needs available_agents from the current host catalog, not a disk-derived list")
-		}
-		for _, name := range hostAgents {
-			if !textValue(name) {
-				return nil, errors.New("Claude Code needs available_agents from the current host catalog, not a disk-derived list")
-			}
-		}
-		available = hostAgents
-	} else if available != nil {
-		return nil, errors.New("available_agents is only supported for Claude Code")
-	}
 	if userDirectory == "" {
-		home, err := os.UserHomeDir()
-		if err != nil {
-			return nil, err
-		}
-		base := filepath.Join(home, hostDirectory)
-		if host == "codex" {
-			if configured, ok := os.LookupEnv("CODEX_HOME"); ok {
-				base = configured
+		base := os.Getenv("CODEX_HOME")
+		if base == "" {
+			home, err := os.UserHomeDir()
+			if err != nil {
+				return nil, err
 			}
+			base = filepath.Join(home, ".codex")
 		}
 		userDirectory = filepath.Join(base, "agents")
 	}
 	userDirectory = resolve(userDirectory)
-	local, localEvidence, err := scanAgents(filepath.Join(project, hostDirectory, "agents"), host, "project")
+	local, localEvidence, err := scanAgents(filepath.Join(project, ".codex", "agents"), "project")
 	if err != nil {
 		return nil, err
 	}
-	catalog, evidence, err := scanAgents(userDirectory, host, "user")
+	catalog, evidence, err := scanAgents(userDirectory, "user")
 	if err != nil {
 		return nil, err
 	}
@@ -174,7 +132,7 @@ func inspectProject(root, host, userDirectory string, available any, requested [
 		}
 		requested = append(requested, asString(preset["agent"]))
 		roleRows = append(roleRows, object{"role": role, "present": present, "current": current,
-			"default": preset["agent"], "profile_default": preset[host]})
+			"default": preset["agent"], "profile_default": preset["codex"]})
 	}
 	agents := object{}
 	for _, name := range sortedUnique(requested) {
@@ -182,18 +140,12 @@ func inspectProject(root, host, userDirectory string, available any, requested [
 		if entry == nil {
 			entry = object{"name": name, "scope": "missing", "path": nil, "model": nil, "effort": nil, "sha256": nil}
 		}
-		if host == "claude-code" {
-			entry["available"] = slices.Contains(hostAgents, name)
-			if entry["available"] == true && entry["scope"] == "missing" {
-				entry["scope"] = "native"
-			}
-		}
 		agents[name] = entry
 	}
 	result := object{
-		"schema_version": 1, "project_root": project, "host": host,
-		"inputs": object{"project_root": project, "host": host,
-			"user_agent_dir": userDirectory, "available_agents": available, "names": names},
+		"schema_version": 1, "project_root": project, "host": "codex",
+		"inputs": object{"project_root": project, "host": "codex",
+			"user_agent_dir": userDirectory, "names": names},
 		"roles": roleRows, "agents": agents,
 		"evidence": object{"settings": settings, "agents": evidence, "role_contract_version": roleContractVersion, "defaults": digest(defaultRoles)},
 	}
@@ -207,7 +159,7 @@ func sortedUnique(values []string) []string {
 	return slices.Compact(result)
 }
 
-func scanAgents(root, host, scope string) (map[string]object, object, error) {
+func scanAgents(root, scope string) (map[string]object, object, error) {
 	records, evidence := map[string]object{}, object{}
 	entries, err := os.ReadDir(root)
 	if errors.Is(err, os.ErrNotExist) {
@@ -217,21 +169,9 @@ func scanAgents(root, host, scope string) (map[string]object, object, error) {
 		return nil, nil, err
 	}
 	paths := []string{}
-	if host == "claude-code" {
-		err := filepath.WalkDir(root, func(path string, entry fs.DirEntry, err error) error {
-			if err == nil && strings.HasSuffix(entry.Name(), ".md") && path != root {
-				paths = append(paths, path)
-			}
-			return err
-		})
-		if err != nil {
-			return nil, nil, err
-		}
-	} else {
-		for _, entry := range entries {
-			if strings.EqualFold(filepath.Ext(entry.Name()), ".toml") {
-				paths = append(paths, filepath.Join(root, entry.Name()))
-			}
+	for _, entry := range entries {
+		if !entry.IsDir() && strings.EqualFold(filepath.Ext(entry.Name()), ".toml") {
+			paths = append(paths, filepath.Join(root, entry.Name()))
 		}
 	}
 	slices.Sort(paths)
@@ -240,7 +180,7 @@ func scanAgents(root, host, scope string) (map[string]object, object, error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		data, _, err := parseAgent(raw, host, path)
+		data, err := parseAgent(raw, path)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -251,56 +191,30 @@ func scanAgents(root, host, scope string) (map[string]object, object, error) {
 		hash := digest(raw)
 		evidence[resolve(path)] = hash
 		records[name] = object{"name": name, "scope": scope, "path": absolute(path), "model": data["model"],
-			"effort": data[effortField(host)], "sha256": hash}
+			"effort": data["model_reasoning_effort"], "sha256": hash}
 	}
 	return records, evidence, nil
 }
 
-func effortField(host string) string {
-	if host == "codex" {
-		return "model_reasoning_effort"
-	}
-	return "effort"
-}
-
-func parseAgent(raw []byte, host, path string) (object, string, error) {
+func parseAgent(raw []byte, path string) (object, error) {
 	raw = unbom(raw)
 	if !utf8.Valid(raw) {
-		return nil, "", fmt.Errorf("Invalid UTF-8 agent definition: %s", path)
+		return nil, fmt.Errorf("invalid UTF-8 profile: %s", path)
 	}
 	data := object{}
-	body := ""
-	if host == "codex" {
-		if _, err := toml.Decode(string(raw), &data); err != nil {
-			return nil, "", err
-		}
-	} else {
-		match := frontmatter.FindStringSubmatch(string(raw))
-		if match == nil || !strings.HasPrefix(string(raw), "---") {
-			return nil, "", fmt.Errorf("Invalid agent frontmatter: %s", path)
-		}
-		if err := yaml.Unmarshal([]byte(match[1]), &data); err != nil {
-			return nil, "", err
-		}
-		body = match[2]
-	}
-	if data == nil {
-		return nil, "", fmt.Errorf("Agent must contain a mapping: %s", path)
+	if _, err := toml.Decode(string(raw), &data); err != nil {
+		return nil, err
 	}
 	if !textValue(data["name"]) || !textValue(data["description"]) {
-		return nil, "", fmt.Errorf("Agent requires name and description: %s", path)
+		return nil, fmt.Errorf("profile requires name and description: %s", path)
 	}
-	if host == "codex" {
-		if _, ok := data["developer_instructions"].(string); !ok {
-			return nil, "", fmt.Errorf("Missing developer_instructions: %s", path)
-		}
-	} else if strings.TrimSpace(body) == "" {
-		return nil, "", fmt.Errorf("Missing agent instructions: %s", path)
+	if _, ok := data["developer_instructions"].(string); !ok {
+		return nil, fmt.Errorf("missing developer_instructions: %s", path)
 	}
-	for _, field := range []string{"model", effortField(host)} {
-		if value, present := data[field]; present && !textValue(value) {
-			return nil, "", fmt.Errorf("Invalid %s: %s", field, path)
+	for _, field := range []string{"model", "model_reasoning_effort"} {
+		if v, present := data[field]; present && !textValue(v) {
+			return nil, fmt.Errorf("invalid %s: %s", field, path)
 		}
 	}
-	return data, body, nil
+	return data, nil
 }

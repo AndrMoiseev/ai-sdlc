@@ -7,7 +7,7 @@
       "sdd-apply.explorer": "sdd-explorer",
       "sdd-spec.reviewer": "sdd-spec-reviewer",
       "sdd-spec.editor": "sdd-editor",
-      "sdd-apply.executor": "sdd-developer",
+      "sdd-apply.executor": "sdd-executor",
       "sdd-apply.reviewer": "sdd-reviewer"
     }
   }

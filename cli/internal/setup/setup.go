@@ -42,10 +42,6 @@ type command struct {
 }
 
 var commands = map[string]command{
-	"configure-session": {
-		options:   map[string]int{"request": 1, "probe": 0},
-		exclusive: [][]string{{"request", "probe"}}, run: configureSession,
-	},
 	"progress": {
 		options:   map[string]int{"applicable": all, "reset": onePlus, "complete": 1, "failed": 1, "check-exit-code": 1},
 		exclusive: [][]string{{"reset", "complete", "failed"}}, run: progress,
@@ -67,8 +63,8 @@ var commands = map[string]command{
 		required: []string{"version", "defaults"}, run: detekt,
 	},
 	"inspect-roles": {
-		options:  map[string]int{"host": 1, "user-agent-dir": 1, "available-agents": 1, "names": all, "output": 1},
-		required: []string{"host"}, run: inspectCommand,
+		options: map[string]int{"user-agent-dir": 1, "names": all, "output": 1},
+		run:     inspectCommand,
 	},
 	"plan-roles": {
 		options:  map[string]int{"request": 1, "output": 1},
@@ -174,10 +170,6 @@ func parseArguments(name string, spec command, argv []string) (arguments, error)
 		}
 	}
 	switch name {
-	case "inspect":
-		if !slices.Contains([]string{"codex", "claude-code"}, args.value("host")) {
-			return nil, fmt.Errorf("invalid host %q", args.value("host"))
-		}
 	case "progress":
 		for _, option := range []string{"applicable", "reset", "complete", "failed"} {
 			for _, step := range args.values(option) {

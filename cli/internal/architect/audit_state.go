@@ -11,6 +11,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/explorer"
 )
 
 //go:embed assets/*
@@ -412,14 +414,23 @@ func inspectAuditState(directory string, state record, assignments assignmentDir
 			if active == identity && request["phase"] != state["phase"] {
 				add("active request phase does not match state")
 			}
+			if request["role"] == "sdd-spec.explorer" {
+				if err := explorer.Validate(assigned); err != nil {
+					add(err.Error())
+				}
+			}
 			if result != nil {
-				match := result["assignment_id"] == identity && reflect.DeepEqual(result["scope"], scope)
+				match := result["assignment_id"] == identity && reflect.DeepEqual(result["scope"], scope) &&
+					reflect.DeepEqual(result["basis"], assigned["basis"])
+				if request["role"] == "sdd-spec.explorer" {
+					match = match && reflect.DeepEqual(result["kind"], assigned["kind"])
+				}
 				for _, key := range []string{"report", "phase", "role"} {
 					entry, found := request[key]
 					match = match && found && reflect.DeepEqual(result[key], entry)
 				}
 				if !match {
-					add("result identity/scope does not match request")
+					add("result identity, kind, scope or basis does not match request")
 				}
 			}
 		}

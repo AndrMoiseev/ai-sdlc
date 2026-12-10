@@ -13,11 +13,9 @@
 
 - [Ответ команд setup](formats/setup/response.md)
 - [Результат инспекции — `inspection.json`](formats/setup/inspection.md)
-- [Список доступных агентов Claude Code](formats/setup/available-agents.md)
 - [Запрос skill setup plan-roles](formats/setup/plan-request.md)
 - [План записи настроек — `plan.json`](formats/setup/plan.md)
 - [Настройки проекта — `.sdd/settings.json`](formats/setup/settings.md)
-- [Запрос настройки независимой сессии](formats/setup/session-request.md)
 
 ## Документы изменения и рефакторинга
 
@@ -107,10 +105,7 @@
 
 ## Независимая сессия
 
-- [Поручение независимой сессии — `request.json`](formats/session/request.md)
-- [Состояние независимой сессии — `session.json`](formats/session/state.md)
-- [Запуск независимой сессии — `launch.json`](formats/session/launch.md)
-- [Результат независимой сессии — `result.json`](formats/session/result.md)
+- [Ответ запуска агентской сессии](formats/session/launch.md)
 
 ## Исполнение плана
 

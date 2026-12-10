@@ -1,6 +1,6 @@
 ---
 name: sdd-shared
-description: Shared SDD document formats, CLI contracts, reusable role instructions and subagent selection contracts. Use when sdd-setup, sdd-spec, sdd-architect or sdd-apply needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
+description: Shared SDD document formats, CLI contracts, reusable role instructions and Herdr session profiles. Use when sdd-setup, sdd-spec, sdd-architect or sdd-apply needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
 ---
 
 # SDD Shared
@@ -18,7 +18,7 @@ decisions, review authorization and execution.
 2. Select the required interface in [API v2](references/api.md).
 3. For document reads, load the [document format](references/document-format.md)
    and the operation-specific section it names. For agent launches, read
-   [subagent selection](references/subagents.md). For worker coordination, read
+   [Herdr session profiles](references/subagents.md). For worker coordination, read
    [coordination](references/coordination.md).
 4. For bounded research or check delegation, read the
    [explorer assignment contract](references/explorer.md) and pass the

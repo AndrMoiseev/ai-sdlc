@@ -16,7 +16,8 @@ mise exec -- sdd skill shared check-plan --change add-export
 | Правила модулей и формат `modules.yaml` | [lint kotlin-modules --instructions](#lint-kotlin-modules) |
 | Проверка границ модулей Kotlin/JVM | [lint kotlin-modules](#lint-kotlin-modules) |
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
-| Измерения, состояние аудита и сессия исследователя | [skill architect](#skill-architect) |
+| Управление агентскими сессиями | [agent](#agent) |
+| Измерения и состояние аудита | [skill architect](#skill-architect) |
 | Ревью спецификации и материалы исследователя | [skill spec](#skill-spec) |
 | Выполнение плана | [skill apply](#skill-apply) |
 | Проверка комплекта, роли и контрольные точки | [skill shared](#skill-shared) |
@@ -57,6 +58,24 @@ CLI сначала проверяет декларацию. При коррек�
 Для сборки с несколькими самостоятельными приложениями задайте полный список частей проверяемого приложения, например `sdd lint kotlin-modules --gradle-project :shop --gradle-project :catalog`. Файл с результатом импорта Gradle хранит в `.gradle/sdd/modules/`. Правка YAML переиспользует данные о классах. Изменение байткода, области анализа или коллектора актуализирует их. Импорт ArchUnit в JVM архитектурных тестов выполняется отдельно.
 
 Коды выхода — `0` при успешной проверке, `1` при нарушениях декларации или границ, `2` при ошибке запуска либо неполных входных данных. [Декларация modules.yaml](formats/modules/declaration.md) · [Отчёт в JSON](formats/modules/report.md)
+
+## agent
+
+Команды управляют независимыми сессиями Codex по адресу терминала Herdr. Запускайте их из терминала оркестратора с доступными `hc` и `codex`. Для открытия SDD берёт профиль по имени из TOML проекта или пользователя и применяет фиксированный режим `approve-for-me`.
+
+```text
+sdd agent open-session --profile NAME [--cwd DIR] [--parent-model ID] [--parent-effort LEVEL]
+sdd agent send-assignment [--timeout DURATION] ADDRESS TEXT
+sdd agent wait-session [--timeout DURATION] ADDRESS
+sdd agent inspect-session ADDRESS
+sdd agent interrupt-session ADDRESS
+sdd agent read-session-result ADDRESS
+sdd agent close-session ADDRESS
+```
+
+Профиль выбирается в проекте оркестратора, `--cwd` задаёт рабочий каталог агента. При наследовании передайте наблюдаемые параметры родителя. Сохраните `result.terminal_address` из [ответа запуска](formats/session/launch.md) в состоянии своей работы. Для всех дальнейших вызовов используйте этот адрес в том же Herdr.
+
+Поручение передаётся одним текстовым аргументом и может содержать переводы строк. Например, `sdd agent send-assignment t7 'Прочитай задание в docs/review.md'`. Относительный путь должен быть доступен из рабочего каталога агента. После таймаута отправки проверьте экран и продолжите ожидание по тому же адресу. Интервал ожидания по умолчанию 30 секунд, допустимы значения от 1 мс до 24 часов. Проверяйте завершение по поручению и полученным артефактам. `inspect-session` показывает текущий экран и состояние, `read-session-result` читает доступную историю завершившегося хода. Для точного длинного результата укажите файл в поручении. `interrupt-session` прерывает ход, `close-session` подтверждает завершение указанного терминала. Код 1 означает ошибку операции, код 2 — ошибку аргументов.
 
 ## skill setup
 
@@ -114,31 +133,22 @@ sdd skill setup progress [--applicable [STEP ...]]
 Для изменения ролей сначала сохраните [инспекцию](formats/setup/inspection.md), затем подготовьте [запрос с решениями по ролям и агентам](formats/setup/plan-request.md). `plan-roles` покажет точный diff. После проверки этого diff передайте [сохранённый план](formats/setup/plan.md) в `skill setup apply-roles`.
 
 ```text
-sdd skill setup inspect-roles --host codex|claude-code
-    [--user-agent-dir DIR] [--available-agents FILE] [--names NAME ...] [--output FILE]
+sdd skill setup inspect-roles [--user-agent-dir DIR] [--names NAME ...] [--output FILE]
 sdd skill setup plan-roles --request FILE [--output FILE]
 sdd skill setup apply-roles --plan FILE
 ```
 
-- `inspect-roles` читает текущие назначения, профили и пресеты. Для Codex можно выбрать каталог пользовательских определений. Для Claude Code передайте фактический каталог имён хоста через `--available-agents`. Через `--names` добавляют интересующие имена к обычному набору.
+- `inspect-roles` читает текущие назначения, профили и пресеты. Для Codex можно выбрать каталог пользовательских определений. Через `--names` добавляют интересующие имена к обычному набору.
 - `plan-roles` сверяет инспекцию с текущими настройками и определениями, рассчитывает операции и `plan_id`. В выводе с `--output` доступна сводка, а на диске — полный план для записи.
 - `apply-roles` повторно проверяет план, берёт блокировку `.sdd/.setup.lock`, записывает определения агентов и настройки, возвращает изменённые пути в `changed`. Если исходные данные успели измениться, повторите `inspect-roles` и `plan-roles` с актуальными решениями.
 
 Пример для существующего внешнего каталога `/work/requests` и подготовленного в нём `roles.json`:
 
 ```sh
-sdd skill setup inspect-roles --host codex --output /work/requests/inspection.json
+sdd skill setup inspect-roles --output /work/requests/inspection.json
 sdd skill setup plan-roles --request /work/requests/roles.json --output /work/requests/plan.json
 sdd skill setup apply-roles --plan /work/requests/plan.json
 ```
-
-### configure-session
-
-```text
-sdd skill setup configure-session [--probe | --request FILE]
-```
-
-`skill setup configure-session` читает настройку независимого explorer. `--probe` выполняет только `hc --version` и возвращает версию в `result.runtime.hc`. `--request` записывает выбор адаптера, режима песочницы и параметров модели с проверкой предыдущего значения. [Формат запроса настройки](formats/setup/session-request.md). Для открытия настроенной сессии используйте [команды сессии исследователя](#сессия-исследователя).
 
 ## skill architect
 
@@ -174,28 +184,6 @@ sdd skill architect write-audit-state --report-dir AUDIT [--input FILE]
 ```
 
 `read-audit-state` проверяет структуру [state.json](formats/architect/state.md) и печатает документ. `check-audit-state` дополнительно сверяет поручения, результаты, наблюдения хоста и обязательные файлы аудита. Возвращает `valid` и `issues`, при расхождениях — код 1. `write-audit-state` читает новый документ из `--input` либо stdin, проверяет его и сохраняет в `AUDIT/state.json`. Для фазы `complete` CLI также сверяет свидетельства завершения. Ошибки данных и файлов дают 1, неверный синтаксис команды — 2.
-
-### Сессия исследователя
-
-Команды управляют отдельным Codex CLI через `hc` (herdr-core). Сохраните настройку адаптера `hc`, подготовьте поручение в каталоге аудита и выделите новый внешний каталог с существующим родителем. Аудит можно провести при закрытом Herdr App. Адрес для просмотра терминала находится в поле `terminal_address` ответа `open-session`. [Поручение сессии](formats/session/request.md) · [Запуск](formats/session/launch.md) · [Результат](formats/session/result.md).
-
-```text
-sdd skill architect open-session --session-dir DIR --request FILE
-sdd skill architect send-assignment --session-dir DIR --request FILE [--timeout DURATION]
-sdd skill architect wait-session --session-dir DIR [--timeout DURATION]
-sdd skill architect inspect-session --session-dir DIR
-sdd skill architect interrupt-session --session-dir DIR
-sdd skill architect read-session-result --session-dir DIR --request FILE
-sdd skill architect close-session --session-dir DIR
-```
-
-- Выполняйте `open-session` из терминала `hc` оркестратора. Команда запускает Codex в дочернем терминале с текущим рабочим каталогом родительской сессии. Команду можно вызвать из корня или подкаталога проекта. CLI берёт профиль из ближайшего вверх по дереву файла `.sdd/settings.json` и сохраняет данные процесса в `DIR/session.json`. Перед первой отправкой сохраните данные запуска в `launch.json` поручения.
-- `send-assignment` резервирует ID поручения и отправляет его свободному исполнителю. После таймаута проверьте `inspect-session` и продолжите ожидание через `wait-session`. Для следующего поручения в той же сессии нужны новый ID, тот же отчёт, фаза, тип работы и набор основных выходов.
-- `wait-session` ждёт состояния исполнителя. У `send-assignment` и `wait-session` интервал по умолчанию `30s`, допустимые значения от `1ms` до `24h`. `inspect-session` возвращает состояние агента и содержимое экрана. `interrupt-session` прерывает работающий ход.
-- `read-session-result` проверяет идентичность запроса и публикует полученный результат в каталоге поручения. В режиме `read-only` оркестратор предварительно сохраняет полный ответ в путь, выданный при `send-assignment`.
-- `close-session` закрывает терминал и сохраняет подтверждение закрытия. После прерванного закрытия повторите `close-session`, чтобы проверить исходный терминал.
-
-Код 1 означает ошибку операции. Причину ищите в `message` ответа. При неверных аргументах CLI возвращает 2.
 
 ## skill spec
 
@@ -296,18 +284,10 @@ sdd skill shared inspect-checkpoint --work-kind change --change add-export
 ### Выбор агента
 
 ```text
-sdd skill shared resolve-agent --role ROLE --host codex|claude-code
-    (--parent-model MODEL | --native-inheritance) [--parent-effort EFFORT]
-    [--user-agent-dir DIR] [--available-agents FILE]
+sdd skill shared resolve-agent --role ROLE [--parent-model ID] [--parent-effort LEVEL]
 ```
 
-Возвращает параметры запуска роли. Укажите точную наблюдаемую модель родителя либо подтверждённое наследование модели средствами хоста. Роли: `sdd-spec.architect`, `sdd-spec.explorer`, `sdd-spec.reviewer`, `sdd-spec.editor`, `sdd-apply.executor`, `sdd-apply.explorer`, `sdd-apply.reviewer`.
-
-Для Codex CLI читает сопоставление из `.sdd/settings.json`, ищет определение сначала в `.codex/agents` проекта, затем в пользовательском каталоге. Из найденного профиля берёт модель и effort. Для Claude Code требуется JSON-массив доступных имён из каталога хоста. Если назначенный агент недоступен, CLI проверяет возможность использовать `general-purpose`. В `result` смотрите `mode`, `reason`, `launch` и `warnings`. Запуск выполняет хост. Код 1 и `subagent_configuration` указывают на ошибку конфигурации.
-
-```sh
-sdd skill shared resolve-agent --role sdd-spec.explorer --host codex --native-inheritance
-```
+Возвращает имя профиля, модель, effort и источники выбора. Сопоставления задаются в `.sdd/settings.json`, определения читаются из проектного, затем пользовательского каталога Codex. Для запуска передайте `result.launch.profile` в `sdd agent open-session`. Ненулевой код означает, что зависимый запуск требует исправления.
 
 ### Проверка поручения исследователю
 

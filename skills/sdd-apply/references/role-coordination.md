@@ -1,14 +1,14 @@
 # Role coordination
 
-Read before launching workers. Resolve [project subagent selection](subagents.md)
+Read before launching workers. Resolve [project role selection](subagents.md)
 for every new launch. Each task's executor starts fresh. Each review lens uses
 a separate fresh reviewer context, independent of every author and other lens,
-even when all launches select the same model or native agent definition.
+even when all launches select the same model or profile.
 Repair may reuse a surviving executor with its existing selection;
 a replacement requires a fresh successor registered through `successor_of`
 and reconciled through `resume`.
 
-The host adapter launches agents; scripts validate attestations and create packets.
+SDD opens the selected profile through Herdr. Execution events validate launch evidence and create packets.
 Record observed context_id, launch_ref, raw launch/tool traces, selection and any
 model/effort observations (unknown values are null). These strings do not prove
 isolation cryptographically. Report inherited instructions, skills, filesystem

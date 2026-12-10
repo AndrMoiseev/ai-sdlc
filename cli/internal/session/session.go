@@ -1,110 +1,89 @@
+// Package session manages Codex workers by their Herdr terminal address.
 package session
 
 import (
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"slices"
+	"strconv"
+	"time"
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 )
 
-type AgentSession struct {
-	Worker      string               `json:"worker_id"`
-	CoreSession string               `json:"hc_session,omitempty"`
-	Socket      string               `json:"hc_socket,omitempty"`
-	Address     string               `json:"terminal_address,omitempty"`
-	Project     string               `json:"project_root"`
-	Work        string               `json:"work_dir"`
-	Profile     agent.SessionProfile `json:"selection"`
-	Arguments   []string             `json:"launch_arguments,omitempty"`
-	CodexArgv   []string             `json:"reported_codex_argv,omitempty"`
-	Ready       bool                 `json:"ready"`
-	Closing     bool                 `json:"closing,omitempty"`
-	Closed      bool                 `json:"closed"`
-	Report      string               `json:"report,omitempty"`
-	Phase       string               `json:"phase,omitempty"`
-	Kind        string               `json:"assignment_kind,omitempty"`
-	WritePaths  []string             `json:"write_paths,omitempty"`
-	LastResult  string               `json:"last_assignment_result,omitempty"`
+type launch struct {
+	Worker     string         `json:"worker_id"`
+	Address    string         `json:"terminal_address,omitempty"`
+	Project    string         `json:"project_root"`
+	Work       string         `json:"work_dir"`
+	Profile    agent.Profile  `json:"selection"`
+	Definition map[string]any `json:"definition"`
+	Arguments  []string       `json:"launch_arguments"`
 }
 
-func canonical(path string) (string, error) {
-	p, err := filepath.Abs(path)
-	if err != nil {
-		return "", err
-	}
-	return filepath.EvalSymlinks(p)
-}
-
-func save(dir string, s *AgentSession) error {
-	tmp, err := os.CreateTemp(dir, ".session-")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(tmp.Name())
-	err = json.NewEncoder(tmp).Encode(s)
-	if err == nil {
-		err = tmp.Sync()
-	}
-	if err = errors.Join(err, tmp.Close()); err != nil {
-		return err
-	}
-	return os.Rename(tmp.Name(), filepath.Join(dir, "session.json"))
-}
-
-func openSession(host hcAdapter, workingDirectory, dir, request string) (*AgentSession, error) {
-	workingDirectory, err := canonical(workingDirectory)
+func openSession(host hcAdapter, project, cwd, name, parentModel, parentEffort string) (*launch, error) {
+	profile, definition, err := agent.ReadProfile(project, name, parentModel, parentEffort)
 	if err != nil {
 		return nil, err
 	}
-	root, profile, err := agent.SessionSelection(workingDirectory)
+	work, err := filepath.Abs(cwd)
 	if err != nil {
 		return nil, err
 	}
-	if profile == nil {
-		return nil, errors.New("configure the audit explorer with sdd skill setup configure-session first")
-	}
-	parent, err := canonical(filepath.Dir(dir))
+	work, err = filepath.EvalSymlinks(work)
 	if err != nil {
 		return nil, err
 	}
-	dir = filepath.Join(parent, filepath.Base(dir))
-	d, err := loadDispatch(dir, root, request)
+	info, err := os.Stat(work)
 	if err != nil {
 		return nil, err
 	}
-	writes, err := d.writePaths()
+	if !info.IsDir() {
+		return nil, fmt.Errorf("working directory required: %s", work)
+	}
+	parent := os.Getenv("HC_TERMINAL_ID")
+	if parent == "" {
+		return nil, errors.New("open-session requires the orchestrator's hc terminal (HC_TERMINAL_ID)")
+	}
+	exe, err := exec.LookPath("codex")
 	if err != nil {
 		return nil, err
 	}
-	rel, err := filepath.Rel(root, dir)
-	if err == nil && (rel == "." || filepath.IsLocal(rel)) {
-		return nil, errors.New("session directory must be outside the project")
+	exe, err = filepath.Abs(exe)
+	if err != nil {
+		return nil, err
 	}
 	var nonce [12]byte
 	if _, err = rand.Read(nonce[:]); err != nil {
 		return nil, err
 	}
-	s := &AgentSession{Worker: "sdd-" + hex.EncodeToString(nonce[:]), Project: root, Work: workingDirectory, Profile: *profile,
-		Report: d.request.Report, Phase: d.request.Phase, Kind: d.request.Assignment.Kind, WritePaths: writes}
-	resultsDir := filepath.Join(dir, "work")
-	cliArgs, err := s.codexArgs(resultsDir)
+	s := &launch{Worker: "sdd-" + hex.EncodeToString(nonce[:]), Project: project, Work: work, Profile: profile, Definition: definition}
+	// A literal executable after -- bypasses Herdr's user-defined templates.
+	argv := []string{exe, "--no-daemon", "--no-alt-screen", "--cd", work, "--" + profile.Sandbox, "--model", profile.Model}
+	if profile.Effort != "" {
+		argv = append(argv, "-c", "model_reasoning_effort="+strconv.Quote(profile.Effort))
+	}
+	runArgs := append([]string{"run", "--bg", "--parent", parent, "--name", s.Worker, "--cwd", work, "--"}, argv...)
+	s.Arguments = append([]string{"--json"}, runArgs...)
+	var started terminal
+	if err = host.query(&started, 45*time.Second, runArgs...); err != nil {
+		return s, fmt.Errorf("inspect worker %s before retrying: %w", s.Worker, err)
+	}
+	if started.Address == "" || started.Name != s.Worker {
+		return s, fmt.Errorf("hc did not confirm launch; inspect worker %s before retrying", s.Worker)
+	}
+	s.Address = started.Address
+	t, err := host.current(s.Address)
 	if err != nil {
-		return nil, err
+		return s, err
 	}
-	parentTerminal := os.Getenv("HC_TERMINAL_ID")
-	if parentTerminal == "" {
-		return nil, errors.New("run open-session from the orchestrator's hc terminal (HC_TERMINAL_ID is required)")
+	if t.State != "live" || t.Name != s.Worker || !slices.Equal(t.Argv, argv) {
+		return s, fmt.Errorf("unexpected Codex process at %s; inspect before continuing", s.Address)
 	}
-	if err = os.Mkdir(dir, 0700); err != nil {
-		return nil, fmt.Errorf("a fresh session needs a new directory: %w", err)
-	}
-	if err = os.Mkdir(resultsDir, 0700); err != nil {
-		return nil, err
-	}
-	return s, host.start(s, dir, parentTerminal, cliArgs)
+	return s, nil
 }
