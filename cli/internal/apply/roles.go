@@ -225,7 +225,7 @@ func roleEvent(state, task, event mapping, directory string) (any, error) {
 		return nil, reject("review_lens", "Assign exactly one required review lens")
 	}
 	host := str(payload["host"])
-	if !includes([]string{"codex", "claude-code"}, host) || !truth(payload["launch_ref"]) || !truth(payload["context_id"]) {
+	if host != "herdr" || !truth(payload["launch_ref"]) || !truth(payload["context_id"]) {
 		return nil, reject("host_evidence", "Record actual host launch; do not simulate a role")
 	}
 	if _, duplicate := roles[roleID]; duplicate {
@@ -236,18 +236,9 @@ func roleEvent(state, task, event mapping, directory string) (any, error) {
 	}
 	basis := object(state["basis"])
 	project := str(basis["project_root"])
-	settings, err := agent.SettingsSource(project)
-	if err != nil {
-		return nil, err
-	}
 	selection := object(payload["agent_selection"])
-	if payload["agent_selection"] == nil && settings != nil {
-		return nil, reject("agent_selection_missing", "Resolve the role from project settings before launching and registering it")
-	}
-	if payload["agent_selection"] != nil {
-		if err := agent.ValidateSelection(selection, project, "sdd-apply."+roleKind, host); err != nil {
-			return nil, err
-		}
+	if err := agent.ValidateSelection(selection, project, "sdd-apply."+roleKind, host); err != nil {
+		return nil, err
 	}
 	if roleKind == "executor" && writerActive(state, task) {
 		return nil, reject("writer_active", "Finish or reconcile the previous executor before assigning another")
@@ -260,11 +251,8 @@ func roleEvent(state, task, event mapping, directory string) (any, error) {
 		if other["kind"] != "explorer" || roleKind != "explorer" || other["task_id"] != taskID || other["status"] != "finished" || other["host"] != host {
 			return nil, reject("context_reused", "Only completed explorer assignments of the same task may share a context; every reviewer starts fresh")
 		}
-		if selection != nil || other["agent_selection"] != nil {
-			previous := object(other["agent_selection"])
-			if previous == nil || selection == nil || digest(selectionIdentity(selection)) != digest(selectionIdentity(previous)) {
-				return nil, reject("agent_selection_conflict", "Different agent selections require separate fresh contexts")
-			}
+		if digest(selectionIdentity(selection)) != digest(selectionIdentity(object(other["agent_selection"]))) {
+			return nil, reject("agent_selection_conflict", "Different agent selections require separate fresh contexts")
 		}
 	}
 	if object(payload["capabilities"])["fresh_context"] != true {

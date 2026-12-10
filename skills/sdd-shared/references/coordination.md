@@ -42,19 +42,7 @@ or cancels the assignment; resume dependent writing only under the current assig
 
 Include this messaging rule in worker assignments: send the result, a blocker,
 or a request for a needed decision; return required reports and evidence in full.
-Receive results through host notifications. Query status for a concrete delivery
-problem, recovery, or signs of a lost agent; repeat a status request only with
-new grounds. Keep required launch handshakes and role operations.
-
-When independent work is exhausted, wait for events with
-a timeout of at least 10 minutes (600 seconds; `collaboration.wait_agent`:
-`timeout_ms: 600000`, when available). Handle a notification or user input as soon
-as the tool returns. For a stricter host limit or a required user update deadline,
-split the waiting interval into shorter calls; use a confirmed equivalent tool
-on other hosts. If notifications are unavailable, query status after waiting.
-A timeout alone means no event arrived; it proves neither completion nor failure.
-Continue or replace the worker only under the calling workflow's rules and actual
-host evidence.
+Use the recorded Herdr address and save the worker’s complete report or artifact references. If the current assignment is pending, wait through `sdd agent wait-session --timeout 10m ADDRESS` within the remaining time budget. Inspect a concrete delivery problem or an interrupted operation. Handle user instructions promptly and reconcile a timed-out send before further dispatch.
 
 Keep intermediate user updates to one or two sentences: the material change and
 next step. If an update is due without new events, briefly name what is pending.

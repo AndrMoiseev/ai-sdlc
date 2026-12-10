@@ -3,7 +3,7 @@
 Explorer is an SDD role for bounded research or checks. A host's built-in agent
 named `explorer` does not establish its tools, permissions or launch capability.
 Use the calling workflow's configured launch route for selection and actual
-launch evidence. For a native worker use [subagent selection](subagents.md).
+launch evidence. For each worker use [Herdr profile selection](subagents.md).
 Give every worker [its role instructions](../agents/explorer.md).
 
 ## Before dependent work

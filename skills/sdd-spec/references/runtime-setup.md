@@ -20,7 +20,7 @@ checks-пакета; основной агент сохраняет запрос
 ```text
 mise exec -- sdd skill shared check-documents --change <id>
 mise exec -- sdd skill shared check-plan --change <id>
-mise exec -- sdd skill shared resolve-agent --role sdd-spec.reviewer --host codex --parent-model "<observed-model>"
+mise exec -- sdd skill shared resolve-agent --role sdd-spec.reviewer --parent-model "<observed-model>"
 mise exec -- sdd skill spec render-simplicity-instructions --model "<selected-or-observed-model>"
 ```
 

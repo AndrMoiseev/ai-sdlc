@@ -1,12 +1,12 @@
-// Package agent resolves role selections from the project and host catalogs.
+// Package agent resolves SDD roles to Codex profiles in the project and user catalogs.
 package agent
 
 import (
 	"bytes"
 	"crypto/sha256"
+	_ "embed"
 	"encoding/json"
 	"errors"
-	"flag"
 	"fmt"
 	"io"
 	"os"
@@ -16,6 +16,9 @@ import (
 
 	"github.com/BurntSushi/toml"
 )
+
+//go:embed defaults.json
+var DefaultRoles []byte
 
 var Roles = []string{"sdd-spec.architect", "sdd-spec.explorer", "sdd-apply.explorer", "sdd-spec.reviewer", "sdd-spec.editor", "sdd-apply.executor", "sdd-apply.reviewer"}
 
@@ -94,48 +97,48 @@ func mapping(m object, k, msg string) (object, error) {
 	}
 	return object{}, nil
 }
-func settings(root string) (object, any, string, error) {
+func settings(root string) (object, any, error) {
 	p := filepath.Join(root, ".sdd", "settings.json")
 	b, e := os.ReadFile(p)
 	if os.IsNotExist(e) {
-		return object{}, nil, "settings_missing", nil
+		return object{}, nil, nil
 	}
 	if e != nil {
-		return nil, nil, "", e
+		return nil, nil, e
 	}
 	v, e := fromJSON(b)
 	if e != nil {
-		return nil, nil, "", e
+		return nil, nil, e
 	}
 	m, ok := v.(map[string]any)
 	if !ok {
-		return nil, nil, "", errors.New("settings.json must contain an object")
+		return nil, nil, errors.New("settings.json must contain an object")
 	}
 	if m["schema_version"] != json.Number("1") {
-		return nil, nil, "", errors.New("settings.json requires schema_version: 1")
+		return nil, nil, errors.New("settings.json requires schema_version: 1")
 	}
 	agents, e := mapping(m, "subagents", "subagents must be an object")
 	if e != nil {
-		return nil, nil, "", e
+		return nil, nil, e
 	}
 	for k := range agents {
 		if k != "roles" {
-			return nil, nil, "", errors.New("Unknown subagents field; supported: roles")
+			return nil, nil, errors.New("Unknown subagents field; supported: roles")
 		}
 	}
 	roles, e := mapping(agents, "roles", "subagents.roles must be an object")
 	if e != nil {
-		return nil, nil, "", e
+		return nil, nil, e
 	}
 	for role, name := range roles {
 		if !slices.Contains(Roles, role) {
-			return nil, nil, "", fmt.Errorf("Unknown SDD role: %s", role)
+			return nil, nil, fmt.Errorf("Unknown SDD role: %s", role)
 		}
 		if !cleanText(name) {
-			return nil, nil, "", fmt.Errorf("Agent name for %s must be a nonempty string", role)
+			return nil, nil, fmt.Errorf("Agent name for %s must be a nonempty string", role)
 		}
 	}
-	return roles, evidence(p, b), "role_unmapped", nil
+	return roles, evidence(p, b), nil
 }
 func definitions(project, user, name string) (object, object, error) {
 	for _, dir := range []string{filepath.Join(project, ".codex", "agents"), user} {
@@ -148,7 +151,7 @@ func definitions(project, user, name string) (object, object, error) {
 		}
 		var found, source object
 		for _, file := range entries {
-			if !strings.EqualFold(filepath.Ext(file.Name()), ".toml") {
+			if file.IsDir() || !strings.EqualFold(filepath.Ext(file.Name()), ".toml") {
 				continue
 			}
 			path := filepath.Join(dir, file.Name())
@@ -180,175 +183,4 @@ func definitions(project, user, name string) (object, object, error) {
 		}
 	}
 	return nil, nil, nil
-}
-func Resolve(project, role, host string, opts map[string]any) (map[string]any, error) {
-	project = absolute(project)
-	info, e := os.Stat(project)
-	if e != nil {
-		return nil, e
-	}
-	if !info.IsDir() {
-		return nil, errors.New("project_root must be a directory")
-	}
-	if !slices.Contains(Roles, role) {
-		return nil, fmt.Errorf("Unknown SDD role: %s", role)
-	}
-	if host != "codex" && host != "claude-code" {
-		return nil, fmt.Errorf("Unsupported host: %s", host)
-	}
-	model, effort := opts["parent_model"], opts["parent_effort"]
-	inherit, _ := opts["native_inheritance"].(bool)
-	if v, ok := opts["native_inheritance"]; ok && v != true && v != false {
-		return nil, errors.New("native_inheritance must be a boolean")
-	}
-	if inherit && model != nil {
-		return nil, errors.New("Choose observed parent_model or confirmed native_inheritance, not both")
-	}
-	if !inherit && (!cleanText(model) || model == "inherit") {
-		return nil, errors.New("Provide the observed parent's exact model ID or confirm native_inheritance")
-	}
-	if effort != nil && !cleanText(effort) {
-		return nil, errors.New("Invalid parent_effort")
-	}
-	roles, source, reason, e := settings(project)
-	if e != nil {
-		return nil, e
-	}
-	name, _ := roles[role].(string)
-	launch := object{}
-	var userPath, catalog any
-	if host == "codex" {
-		dir, ok := opts["user_agent_dir"].(string)
-		if !ok {
-			codex, ok := os.LookupEnv("CODEX_HOME")
-			if !ok {
-				home, _ := os.UserHomeDir()
-				codex = filepath.Join(home, ".codex")
-			}
-			dir = filepath.Join(codex, "agents")
-		}
-		userPath = absolute(dir)
-	} else {
-		catalog = opts["available_agents"]
-	}
-	result := object{"schema_version": 1, "project_root": project, "role": role, "host": host, "requested_agent": roles[role], "mode": "parent", "reason": reason, "settings": source, "definition": nil, "launch": launch, "warnings": []string{}, "resolution": object{"parent_model": model, "parent_effort": effort, "native_inheritance": inherit, "user_agent_dir": userPath, "available_agents": catalog}}
-	if host == "claude-code" {
-		available, ok := catalog.([]any)
-		if !ok {
-			return nil, errors.New("Claude Code requires available_agents from its actual tool/catalog")
-		}
-		for _, v := range available {
-			if !cleanText(v) {
-				return nil, errors.New("Claude Code requires available_agents from its actual tool/catalog")
-			}
-		}
-		if name != "" && slices.Contains(available, any(name)) {
-			result["mode"] = "native-agent"
-			result["reason"] = "agent_available"
-			launch["subagent_type"] = name
-			return result, nil
-		}
-		if !slices.Contains(available, any("general-purpose")) {
-			return nil, errors.New("No selected agent or general-purpose fallback is available; restore host capability")
-		}
-		launch["subagent_type"] = "general-purpose"
-		if model != nil {
-			launch["model"] = model
-		}
-	} else {
-		launch["fork_turns"] = "none"
-		if model != nil {
-			launch["model"] = model
-		}
-		if effort != nil {
-			launch["reasoning_effort"] = effort
-		}
-		if name != "" {
-			data, def, e := definitions(project, userPath.(string), name)
-			if e != nil {
-				return nil, e
-			}
-			if def != nil {
-				m, ok := data["model"]
-				if !ok {
-					m = "inherit"
-				}
-				if !cleanText(m) {
-					return nil, errors.New("Agent model must be a nonempty string")
-				}
-				f := data["model_reasoning_effort"]
-				if f != nil && !cleanText(f) {
-					return nil, errors.New("Agent model_reasoning_effort must be a nonempty string")
-				}
-				if m != "inherit" {
-					launch["model"] = m
-				}
-				if f != nil {
-					launch["reasoning_effort"] = f
-				} else if launch["model"] != model {
-					delete(launch, "reasoning_effort")
-				}
-				ignored := []string{}
-				for k := range data {
-					if !slices.Contains([]string{"name", "description", "model", "model_reasoning_effort"}, k) {
-						ignored = append(ignored, k)
-					}
-				}
-				slices.Sort(ignored)
-				def["ignored_fields"] = ignored
-				result["definition"] = def
-				result["mode"] = "model-profile"
-				result["reason"] = "agent_profile"
-				result["warnings"] = []string{"Only model and model_reasoning_effort are applied; agent instructions, tools, skills and other settings are not imported. Use the SDD role contract."}
-				return result, nil
-			}
-		}
-	}
-	if name != "" {
-		result["reason"] = "agent_missing"
-		result["warnings"] = []string{fmt.Sprintf("Agent '%s' unavailable; using the parent model", name)}
-	}
-	return result, nil
-}
-func Run(_ string, args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("sdd skill shared resolve-agent", flag.ContinueOnError)
-	flags.SetOutput(stderr)
-	role := flags.String("role", "", "SDD role")
-	host := flags.String("host", "", "Host")
-	opts := object{}
-	for _, k := range []string{"parent-model", "parent-effort", "user-agent-dir"} {
-		flags.Func(k, k, func(v string) error { opts[strings.ReplaceAll(k, "-", "_")] = v; return nil })
-	}
-	inherit := flags.Bool("native-inheritance", false, "Use host inheritance")
-	agents := flags.String("available-agents", "", "Host catalog JSON file")
-	if e := flags.Parse(args); e != nil {
-		if e == flag.ErrHelp {
-			return 0
-		}
-		return 2
-	}
-	if flags.NArg() != 0 || !slices.Contains(Roles, *role) || (*host != "codex" && *host != "claude-code") || (*inherit == (opts["parent_model"] != nil)) {
-		flags.Usage()
-		return 2
-	}
-	opts["native_inheritance"] = *inherit
-	var e error
-	if *agents != "" {
-		var b []byte
-		b, e = os.ReadFile(*agents)
-		if e == nil {
-			opts["available_agents"], e = fromJSON(b)
-		}
-	}
-	var result object
-	if e == nil {
-		result, e = Resolve(".", *role, *host, opts)
-	}
-	enc := json.NewEncoder(stdout)
-	if e != nil {
-		enc.Encode(object{"ok": false, "code": "subagent_configuration", "message": e.Error()})
-		return 1
-	}
-	enc.Encode(object{"ok": true, "result": result})
-	return 0
 }

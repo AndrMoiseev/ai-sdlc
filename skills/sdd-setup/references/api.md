@@ -184,10 +184,9 @@ mise exec -- sdd skill setup check-detekt --version 1.23.8 --defaults "<detekt-c
 ## inspect-roles — чтение настроек ролей
 
 ```text
-mise exec -- sdd skill setup inspect-roles --host codex --output "<workspace>/inspection.json"
+mise exec -- sdd skill setup inspect-roles --output "<workspace>/inspection.json"
 ```
 
-Для Claude Code укажи `--host claude-code --available-agents <catalog.json>`.
 Дополнительные параметры: `--user-agent-dir <path>`, `--names <name> <name>`
 для имён вне настроек/пресетов.
 
@@ -220,7 +219,7 @@ request) и `inspection_sha256` из inspect. Добавь `roles` с решен
 | `{"action":"keep"}` | Сохранить заданное значение; отсутствующее поле отклоняется |
 | `{"action":"default"}` | Принять пресет роли текущей среды |
 | `{"action":"set","value":"..."}` | Выбранное имя/модель/effort |
-| `{"action":"set","value":null}` | Убрать сопоставление роли или явное поле модели/effort |
+| `{"action":"set","value":null}` | Убрать явное поле модели/effort |
 
 Прежняя форма `{"inspection":<полный result>,"roles":...,"agents":...}` допустима.
 Смешивать формы нельзя. Хэш защищает файл от подмены; сравнение с новым
@@ -260,30 +259,3 @@ settings; файлы заменяются атомарно, хэши прове�
 `changed` перечисляет записанные пути; пустой список означает отсутствие записей.
 Повтори inspect после apply. Версия settings фиксирована: 1. Неизвестные верхние
 поля сохраняются; неизвестные поля subagents отклоняет CLI.
-
-## Независимая сессия Codex
-
-`mise exec -- sdd skill setup configure-session` читает выбор для explorer
-в архитектурном аудите. При выборе `hc` выполни команду с `--probe` в той же
-локальной среде. Единственная проверка доступности — успешный вызов `hc --version`.
-Уточни модель и effort (пропуск поля выбирает настройку самого Codex), затем выбери
-с пользователем режим запуска.
-
-- `read-only` — оркестратор сохраняет ответ роли.
-- `workspace-write` — именованный профиль Codex разрешает запись во внешний каталог результатов и в пути из поручения. Сеть отключена.
-- `approve-for-me` — Codex разрешает запись в проект и автоматически оценивает риск операций, которым нужны дополнительные права, например доступ к сети.
-- `danger-full-access` — Codex запускает команды без песочницы и запросов на расширение прав. Командам доступны файлы и сеть в пределах прав процесса Herdr.
-
-Во всех режимах Codex наследует каталог, из которого родитель вызвал `open-session`.
-Покажи текущие и выбранные значения. Передай согласованное изменение через
-`mise exec -- sdd skill setup configure-session --request <файл.json>`.
-Пример первого включения:
-
-```json
-{"previous":null,"selection":{"adapter":"hc","sandbox":"workspace-write","effort":"high"}}
-```
-
-Для явной модели добавь `model` в `selection`. Для отключения укажи
-`selection: null`. В `previous` передай точное прочитанное значение.
-Повтори чтение после записи. Настройки остальных ролей задаются через
-обычный диалог `inspect-roles`, `plan-roles`, `apply-roles`.

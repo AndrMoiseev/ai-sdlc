@@ -1,141 +1,33 @@
-# Project subagent selection
+# Role profiles and Herdr sessions
 
-Before each new role launch, resolve its selection from `<project-root>/.sdd/settings.json`.
-Use the established project root, including when task code lives in a worktree.
-The file selects agents; it does not authorize review, editorial work, parallel execution,
-or new permissions. A configured model is already a project instruction: do not ask
-again for permission to use it within authorized work.
+In `sdd-architect`, `sdd-spec` and `sdd-apply`, every independent worker starts a fresh Codex CLI in a child terminal of the orchestrator's Herdr terminal. Run the commands below through `mise exec -- sdd` from the original project. Check `hc --version`, `codex --version` and the caller's `HC_TERMINAL_ID` before dispatch. A failed launch blocks the dependent assignment.
 
-## Roles and settings
+## Select the profile
 
-| Role | Assignment |
-|---|---|
-| `sdd-spec.architect` | Architectural synthesis and authorship within the assigned scope |
-| `sdd-spec.explorer` | Bounded source research and assigned deterministic checks |
-| `sdd-apply.explorer` | Bounded source research and registered deterministic check execution |
-| `sdd-spec.reviewer` | Independent assessment under the assigned review lens |
-| `sdd-spec.editor` | Authorized prose editing or assessment of edited prose |
-| `sdd-apply.executor` | Implementation, repair and conflict resolution |
-| `sdd-apply.reviewer` | Independent assessment under the assigned review lens |
+Resolve the role before opening a session. Keep the complete resolver result. The resolver reads `.sdd/settings.json` at the project root, including the `subagents.roles` mapping. For an unmapped role it uses the profile name from the SDD role preset. The selected named TOML definition must exist in the project's `.codex/agents/` or in `$CODEX_HOME/agents/` (default `~/.codex/agents/`). The project definition wins. Missing or ambiguous profiles require correction through `sdd-setup`. See the [role mappings](../templates/settings.example.json).
 
-Use [settings.example.json](../templates/settings.example.json) as an optional template.
-Version 1 maps role IDs to nonempty agent names under `subagents.roles`. Omit roles
-that need no override. Multiple roles may select the same definition; this does not
-authorize sharing their contexts. Version 1 has no lens-specific or per-task overrides.
-Model IDs remain in native agent definitions, not settings.json.
-
-Both explorer presets select one `sdd-explorer` profile with inherited model and
-effort. Projects may select separate profiles for the two roles. Before dependent
-work, follow the [explorer assignment and capability contract](explorer.md);
-selection alone proves neither available tools nor an actual successful launch.
-
-The architect preset uses `sdd-architect` with inherited model and effort. Pass
-the [shared architect instructions](../agents/architect.md) with the calling
-workflow's assignment. Role instructions define the work and its quality; the
-workflow defines phases, documents, checks and context policy under
-[workflow ownership](coordination.md#workflow-ownership).
-
-Missing settings, an unmapped role, or a missing selected agent uses the parent's
-model. Report a missing named agent once per affected selection. Malformed settings,
-unknown role IDs, duplicate JSON keys, invalid definitions or unsupported launch
-parameters are errors, not reasons to silently choose another model. Preserve unrelated
-top-level project settings. Do not create settings or agent definitions during normal use.
-
-## Resolve before launch
-
-Read the actual parent's model ID and, when exposed, reasoning effort from host metadata.
-Do not guess them from an agent's answer or substitute a CLI's configured default.
-Choose one model source: an observed ID with `--parent-model`, or confirmed native
-inheritance with `--native-inheritance`. Use the latter only when the current host's
-tool contract and effective settings confirm that omitting `model` inherits the parent.
-Check native model defaults, selected agent definitions and environment/policy overrides;
-omission alone is not proof. Save that capability evidence with the actual launch.
-If neither source is available, record the capability gap and stop the dependent launch.
-
-```text
-mise exec -- sdd skill shared resolve-agent --role sdd-spec.reviewer --host codex --parent-model "<observed-model>" --parent-effort "<observed-effort>"
+```sh
+mise exec -- sdd skill shared resolve-agent --role sdd-spec.reviewer
+mise exec -- sdd agent open-session --profile sdd-spec-reviewer
 ```
 
-When the exact ID is unavailable but inheritance is confirmed:
+Use the actual `result.launch.profile` for the second command. Pass `--cwd DIR` to open the worker in the assigned task worktree. By default it uses the caller's directory. Profile lookup still uses the orchestrator's project. Keep the launch's `selection` and `definition` aligned with the resolver evidence. Close an unused worker and reconcile if either changed before dispatch.
 
-```text
-mise exec -- sdd skill shared resolve-agent --role sdd-spec.reviewer --host codex --native-inheritance
+SDD takes only `model` and `model_reasoning_effort` from the selected definition. The profile's launch mode is fixed to `approve-for-me` on Herdr. Task instructions and writable outputs come from the calling workflow. An instruction to read only is a task constraint under this mode. When a profile inherits its model, supply the observed `--parent-model ID` to both commands. Supply `--parent-effort LEVEL` when observed for the same model. Explicit profile values take precedence. With an explicit different model and no effort, Codex uses its own effort setting.
+
+## Dispatch and recovery
+
+```sh
+mise exec -- sdd agent send-assignment --timeout 30s "$address" 'Read the task in docs/review.md and return the requested findings.'
+mise exec -- sdd agent wait-session --timeout 30s "$address"
+mise exec -- sdd agent inspect-session "$address"
+mise exec -- sdd agent read-session-result "$address"
+mise exec -- sdd agent interrupt-session "$address"
+mise exec -- sdd agent close-session "$address"
 ```
 
-`resolution.parent_model` remains `null` and `resolution.native_inheritance` records
-the caller's confirmation. Copy the returned `launch` exactly: an inherited model is
-omitted, not `null` or the literal `inherit`. A selected explicit model profile still
-overrides inheritance. Pass `--parent-effort` only when observed. This attestation does
-not prove the child's effective model; record runtime observations separately.
+Save `result.terminal_address`, `worker_id`, actual arguments, requested profile and definition hash in the workflow's existing launch evidence before sending work. Use the address in the same Herdr core. An assignment is one literal text argument. Include the role, authority, instructions and required result, or refer to a worker-readable assignment file by its absolute path. The workflow owns its request, any result file and their validation. Record unobserved effective model/effort as null.
 
-Follow [runtime setup](runtime-setup.md). The resolver only reads files and prints
-`{ok, result}` JSON; it does not launch agents or write project settings. A nonzero exit
-blocks that launch. Retain `result` before spawning. Recheck its source hashes immediately
-before launch if preparation was interrupted. Resolve conflicting user instructions
-before launch; never silently reinterpret an unavailable model as permission to fall back.
+On a new terminal, `send-assignment` waits for readiness if Herdr has not reported a status. If startup is blocked, inspect the screen before dispatch. Serialize deliveries to an address. Record the assignment ID and pending delivery before sending it. After an interrupted send or a timeout, inspect the terminal and the expected artifacts and wait for the same turn. Resend only after reconciling delivery. A partial open returns the worker name and any known address. Inspect the named terminal with `hc get` before retrying. A wait reports terminal activity. Inspect and read return terminal text, which can include a prompt or truncated output. For a complete report, specify a fresh result path in the assignment and verify its contents and identity before acceptance.
 
-## Codex: model profile
-
-Find the selected `name` in TOML files directly inside `.codex/agents/`, then
-`$CODEX_HOME/agents/` (default `~/.codex/agents/`). A project match wins. Duplicate names
-within the selected scope and malformed scanned TOML are errors. `--user-agent-dir`
-is an explicit alternate user catalog, useful for isolated tests; do not invent one
-to avoid a real project's settings. Identity comes from `name`, not the filename.
-
-Use the resolver's `launch` fields as actual native `spawn_agent` arguments, together
-with task name and role assignment. The current Codex adapter returns
-`fork_turns: none`; preserve that launch parameter. The workflow decides when a
-new launch is required or a live instance may continue. Check that the adapter's
-launch can satisfy that workflow's context policy; report an unsupported combination
-instead of dropping either requirement. `task_name` is not a native agent selector.
-Translate `model_reasoning_effort` to `reasoning_effort`.
-When the definition omits `model` or uses `inherit`, the resolver passes the observed
-parent model or omits `model` under confirmed native inheritance.
-An omitted effort inherits the known parent effort for the same model; for a different
-model leave it out to request that model's native default. Check the exposed API's
-supported model/effort combinations before launch; the resolver has no fixed model catalog.
-
-This adapter imports only model and effort. Keep the role's SDD instructions as the
-assignment; do not import `developer_instructions`, tools, skills, permissions, hooks,
-or other TOML fields. Report the resolver's ignored fields as unapplied profile settings.
-Do not claim a complete native custom-agent launch or tool restriction. If the user
-requires those additional settings, report the unsupported capability before proceeding.
-
-## Claude Code: native agent
-
-Obtain the available agent names from the actual Agent tool/catalog, including managed,
-session and plugin agents. Save that array to an external runtime JSON file and add
-`--host claude-code --available-agents "<catalog.json>"` to the resolver command
-(replace `--host codex`). Do not infer availability solely from Markdown files.
-Definitions normally live in `.claude/agents/` or `~/.claude/agents/`; let Claude Code
-resolve their precedence and apply their model, system instructions and tool restrictions.
-
-For `mode: native-agent`, pass the returned `subagent_type` and the SDD assignment to
-the Agent tool. Omit a per-call model so the definition controls it. Apply the
-calling workflow's context policy. Check that its instructions and tools can satisfy
-the assigned contract; a read-only reviewer definition cannot serve as an executor.
-
-For `mode: parent`, use the available `general-purpose` agent. Pass the returned model
-only if the invocation parameter supports that value; with confirmed native inheritance,
-omit it. If neither supported path is available, report a capability gap. A denied agent or
-failed launch is not a missing definition: preserve the failure rather than bypassing it.
-Environment overrides such as `CLAUDE_CODE_SUBAGENT_MODEL_FORCE` and managed policies
-may prevent the requested model. Record the actual substitution or limitation; never
-silently alter global settings. A definition without `model` follows native Claude Code
-defaults; use `model: inherit` in the definition when parent inheritance is intended.
-
-## Evidence and continuation
-
-Record the resolver result, actual launch arguments, launch identity/trace and any
-runtime-reported model/effort. Requested parameters are not proof of the effective model;
-use `null` for unobserved values. Keep this evidence in the calling workflow's
-saved launch record, separate from the requested selection.
-
-Keep a running agent's selection fixed. A new selection applies to a new launch;
-the workflow determines when replacement is allowed and how to hand off its work.
-Before transferring write authority, follow the [single-writer contract](coordination.md#writing-and-handoff).
-Settings changes remain subject to the calling workflow's ordinary source,
-scope, checkpoint and evidence checks.
-Refresh the actual Claude catalog immediately before launch. Re-resolution in scripts
-checks Codex definition precedence and missing-agent recovery; it cannot query a live
-Claude host or prove that an attested catalog is current.
+Use a fresh session for every required clean context. Reuse an address only for an authorized continuation of that worker. Inspect the original address on resume and confirm closure before handing writing to a successor. A missing address or interrupted close requires reconciliation under the [coordination contract](coordination.md).

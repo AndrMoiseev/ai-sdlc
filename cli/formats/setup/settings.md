@@ -1,16 +1,5 @@
-# Настройки проекта — `.sdd/settings.json`
+# Настройки ролей
 
-`.sdd/settings.json` хранит проектные назначения ролей и настройки независимой сессии. Поле `schema_version` равно `1`. Роли обновляются через [план записи настроек](plan.md). Независимую сессию настраивает `sdd skill setup configure-session`.
+`.sdd/settings.json` хранит версию схемы 1 и сопоставления ролей с именами профилей в `subagents.roles`. Для неназначенной роли используется имя из пресета SDD. Определение выбранного профиля должно существовать. Модель и effort хранятся в TOML-профиле Codex. Все профили используют Herdr и фиксированный режим `approve-for-me`.
 
-[JSON Schema настроек](../../../skills/sdd-shared/schemas/settings.schema.json) · [Контракт настройки проекта](../../../skills/sdd-setup/references/api.md).
-
-В `subagents.roles` ключом служит роль SDD, а значением — имя выбранного агента. В `agent_session` обязательны `adapter: "hc"` и `sandbox`. Пример назначения одной роли:
-
-```json
-{
-  "schema_version": 1,
-  "subagents": {"roles": {"sdd-spec.explorer": "explorer"}}
-}
-```
-
-[Все форматы SDD CLI](../../formats.md).
+[Настройка профилей](../../../skills/sdd-setup/references/hosts.md) · [План записи](plan.md).

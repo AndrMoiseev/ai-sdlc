@@ -1,4 +1,3 @@
-// Package session runs independent Codex sessions for the SDD orchestrator.
 package session
 
 import (
@@ -7,65 +6,52 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"os/exec"
+	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/childprocess"
 )
 
 const commandTimeout = 15 * time.Second
 
 type hcAdapter struct {
-	run func(s *AgentSession, timeout time.Duration, args ...string) ([]byte, error)
+	run func(timeout time.Duration, args ...string) ([]byte, error)
 }
 
-func runHC(s *AgentSession, timeout time.Duration, args ...string) ([]byte, error) {
+func runHC(timeout time.Duration, args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "hc", args...)
-	if s != nil {
-		cmd.Env = append(os.Environ(), "HC_SESSION="+s.CoreSession, "HC_SOCKET="+s.Socket)
-	}
 	childprocess.Configure(cmd)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
+	var diagnostics bytes.Buffer
+	cmd.Stderr = &diagnostics
 	out, err := cmd.Output()
 	if ctx.Err() != nil {
-		return nil, fmt.Errorf("hc command timed out: %w", ctx.Err())
+		return nil, fmt.Errorf("hc timed out: %w", ctx.Err())
 	}
 	if err != nil {
-		return nil, fmt.Errorf("hc: %w: %s", err, strings.TrimSpace(stderr.String()))
+		return nil, fmt.Errorf("hc: %w: %s %s", err, strings.TrimSpace(diagnostics.String()), strings.TrimSpace(string(out)))
 	}
 	return out, nil
 }
 
-// Probe runs only the version command, which also works with the core stopped.
-func Probe() (map[string]string, error) { return (hcAdapter{runHC}).probe() }
-
-func (h hcAdapter) probe() (map[string]string, error) {
-	out, err := h.run(nil, commandTimeout, "--version")
-	if err != nil {
-		return nil, err
-	}
-	return map[string]string{"hc": strings.TrimSpace(string(out))}, nil
-}
-
-func (h hcAdapter) query(s *AgentSession, result any, timeout time.Duration, args ...string) error {
-	out, err := h.run(s, timeout, append([]string{"--json"}, args...)...)
+func (h hcAdapter) query(result any, timeout time.Duration, args ...string) error {
+	out, err := h.run(timeout, append([]string{"--json"}, args...)...)
 	if err != nil {
 		return err
 	}
-	if err := json.Unmarshal(out, result); err != nil {
+	if err = json.Unmarshal(out, result); err != nil {
 		return fmt.Errorf("invalid hc %s response: %w", args[0], err)
 	}
 	return nil
 }
 
-// hc run returns a summary. hc get and hc kill return the full terminal.
 type terminal struct {
 	Address  string         `json:"address"`
 	Name     string         `json:"name"`
@@ -87,75 +73,19 @@ func (t terminal) programState() string {
 	return t.Status.State
 }
 
-func (h hcAdapter) start(s *AgentSession, dir, parentTerminal string, cliArgs []string) error {
-	// An absolute executable also bypasses hc's lookup of user-defined templates.
-	codex, err := exec.LookPath("codex")
-	if err != nil {
-		return err
-	}
-	s.CoreSession, s.Socket = os.Getenv("HC_SESSION"), os.Getenv("HC_SOCKET")
-	s.Arguments = append([]string{"--json", "run", "--bg", "--parent", parentTerminal, "--name", s.Worker, "--cwd", s.Work, "--", codex}, cliArgs...)
-	if err := save(dir, s); err != nil {
-		return err
-	}
-	out, err := h.run(s, 45*time.Second, s.Arguments...)
-	if err != nil {
-		return err
-	}
-	var launch struct{ Address, Name string }
-	if err := json.Unmarshal(out, &launch); err != nil || launch.Address == "" || launch.Name != s.Worker {
-		return fmt.Errorf("hc run did not confirm the new terminal; inspect worker %s before retrying", s.Worker)
-	}
-	s.Address = launch.Address
-	if err := save(dir, s); err != nil {
-		return err
-	}
-	t, err := h.current(s)
-	if err != nil {
-		return err
-	}
-	if t.State != "live" {
-		return fmt.Errorf("Codex exited at startup in terminal %s (%s); inspect its screen", t.Address, t.Reason)
-	}
-	return save(dir, s)
-}
+var workerName = regexp.MustCompile(`^sdd-[a-f0-9]{24}$`)
 
-func (s *AgentSession) verify(t terminal) error {
-	separator := slices.Index(s.Arguments, "--")
-	if t.Address == "" || (s.Address != "" && t.Address != s.Address) || t.Name != s.Worker ||
-		separator < 0 || len(t.Argv) == 0 || !slices.Equal(t.Argv, s.Arguments[separator+1:]) ||
-		(t.State != "live" && t.State != "finished") {
-		return errors.New("hc terminal differs from the recorded Codex launch; inspect before continuing")
-	}
-	return nil
-}
-
-func (h hcAdapter) current(s *AgentSession) (terminal, error) {
+func (h hcAdapter) current(address string) (terminal, error) {
 	var t terminal
-	target := s.Address
-	if target == "" {
-		target = s.Worker // Recover the address if the launch acknowledgement was lost.
-	}
-	if err := h.query(s, &t, commandTimeout, "get", target); err != nil {
+	if err := h.query(&t, commandTimeout, "get", "--", address); err != nil {
 		return t, err
 	}
-	if err := s.verify(t); err != nil {
-		return t, err
-	}
-	s.Address = t.Address
-	if t.State == "live" {
-		s.CodexArgv, s.Ready = t.Argv, true
+	if t.Address != address || !workerName.MatchString(t.Name) || len(t.Argv) == 0 || filepath.Base(t.Argv[0]) != "codex" ||
+		!slices.Contains(t.Argv, "--no-daemon") || !slices.Contains(t.Argv, "--"+agent.SandboxMode) ||
+		(t.State != "live" && t.State != "finished") {
+		return t, errors.New("address does not identify an SDD Codex terminal")
 	}
 	return t, nil
-}
-
-func (h hcAdapter) inspect(s *AgentSession, t terminal) (string, error) {
-	lines := "0"
-	if slices.Contains([]string{"done", "idle"}, t.programState()) || t.State == "finished" {
-		lines = "200"
-	}
-	out, err := h.run(s, commandTimeout, "read", "--lines", lines, t.Address)
-	return string(out), err
 }
 
 type waitResult struct {
@@ -175,67 +105,97 @@ func (w waitResult) check(address string) error {
 	return nil
 }
 
-func (h hcAdapter) prompt(s *AgentSession, message string, timeout time.Duration) (waitResult, error) {
-	var reply struct{ Wait waitResult }
-	err := h.query(s, &reply, timeout+commandTimeout, "send", "--wait", "--timeout",
-		strconv.FormatFloat(timeout.Seconds(), 'f', -1, 64), s.Address, message)
-	if err != nil {
-		return reply.Wait, err
+func (h hcAdapter) wait(address string, timeout time.Duration) (waitResult, error) {
+	var w waitResult
+	seconds := strconv.FormatFloat(timeout.Seconds(), 'f', -1, 64)
+	if err := h.query(&w, timeout+commandTimeout, "wait", "--timeout", seconds, "--", address); err != nil {
+		return w, err
 	}
-	return reply.Wait, reply.Wait.check(s.Address)
+	return w, w.check(address)
 }
 
-func (h hcAdapter) wait(s *AgentSession, timeout time.Duration) (waitResult, error) {
-	var reply waitResult
-	err := h.query(s, &reply, timeout+commandTimeout, "wait", "--timeout",
-		strconv.FormatFloat(timeout.Seconds(), 'f', -1, 64), s.Address)
+func (h hcAdapter) operate(op, address, message string, timeout time.Duration) (any, error) {
+	t, err := h.current(address)
 	if err != nil {
-		return reply, err
-	}
-	return reply, reply.check(s.Address)
-}
-
-func (h hcAdapter) interrupt(s *AgentSession) (any, error) {
-	var reply struct {
-		Outcome string `json:"outcome"`
-		Key     string `json:"key"`
-	}
-	if err := h.query(s, &reply, commandTimeout, "interrupt", s.Address); err != nil {
 		return nil, err
 	}
-	if reply.Outcome != "stopped" && reply.Outcome != "exited" {
-		return reply, fmt.Errorf("hc could not confirm interruption of %s (outcome %q); inspect the terminal", s.Address, reply.Outcome)
-	}
-	return reply, nil
-}
-
-func (h hcAdapter) close(s *AgentSession, dir string) error {
-	t, err := h.current(s)
-	if err != nil {
-		var exit *exec.ExitError
-		// hc retains finished terminals for a limited time. Only accept not_found
-		// after a previously verified kill was attempted against this address.
-		if s.Closing && s.Address != "" && errors.As(err, &exit) && exit.ExitCode() == 3 {
-			return nil
+	status := t.programState()
+	switch op {
+	case "send-assignment":
+		if t.State == "live" && status == "" {
+			// A freshly started Codex TUI may not yet accept pasted input.
+			deadline := time.Now().Add(timeout)
+			ready, err := h.wait(address, timeout)
+			if err != nil {
+				return ready, fmt.Errorf("waiting for readiness before delivery: %w", err)
+			}
+			t, err = h.current(address)
+			if err != nil {
+				return nil, err
+			}
+			status = t.programState()
+			if status == "" {
+				status = ready.Status
+			}
+			timeout = time.Until(deadline)
+			if timeout <= 0 {
+				return ready, errors.New("readiness wait used the delivery timeout before sending")
+			}
 		}
-		return err
+		if t.State != "live" || !slices.Contains([]string{"", "idle", "done"}, status) {
+			return nil, fmt.Errorf("terminal %s is %s (status %q)", address, t.State, status)
+		}
+		seconds := strconv.FormatFloat(timeout.Seconds(), 'f', -1, 64)
+		args := []string{"send", "--wait", "--timeout", seconds}
+		if status == "idle" {
+			args = append(args, "--if", "idle")
+		}
+		var reply struct {
+			Wait waitResult `json:"wait"`
+		}
+		if err = h.query(&reply, timeout+commandTimeout, append(args, "--", address, message)...); err != nil {
+			return nil, fmt.Errorf("inspect %s before resending: %w", address, err)
+		}
+		return reply.Wait, reply.Wait.check(address)
+	case "wait-session":
+		return h.wait(address, timeout)
+	case "inspect-session", "read-session-result":
+		lines := "200"
+		if op == "read-session-result" {
+			if status == "working" || status == "blocked" {
+				return nil, fmt.Errorf("terminal %s is %s", address, status)
+			}
+			lines = "10000"
+		}
+		out, err := h.run(commandTimeout, "read", "--lines", lines, "--", address)
+		return map[string]any{"agent": t, "screen": string(out)}, err
+	case "interrupt-session":
+		if t.State != "live" || (status != "" && status != "working") {
+			return nil, fmt.Errorf("cannot interrupt %s (status %q)", t.State, status)
+		}
+		var reply struct {
+			Outcome string `json:"outcome"`
+			Key     string `json:"key"`
+		}
+		if err = h.query(&reply, commandTimeout, "interrupt", "--", address); err != nil {
+			return nil, err
+		}
+		if reply.Outcome != "stopped" && reply.Outcome != "exited" {
+			return reply, fmt.Errorf("unconfirmed interrupt: %s", reply.Outcome)
+		}
+		return reply, nil
+	case "close-session":
+		if t.State == "finished" {
+			return t, nil
+		}
+		var killed terminal
+		if err = h.query(&killed, commandTimeout, "kill", "--", address); err != nil {
+			return nil, err
+		}
+		if killed.Address != address || killed.Name != t.Name || !slices.Equal(killed.Argv, t.Argv) || killed.State != "finished" {
+			return nil, fmt.Errorf("hc did not confirm closure of %s", address)
+		}
+		return killed, nil
 	}
-	if t.State == "finished" {
-		return nil
-	}
-	s.Closing = true
-	if err := save(dir, s); err != nil {
-		return err
-	}
-	var killed terminal
-	if err := h.query(s, &killed, commandTimeout, "kill", t.Address); err != nil {
-		return err
-	}
-	if err := s.verify(killed); err != nil {
-		return err
-	}
-	if killed.State != "finished" {
-		return fmt.Errorf("hc terminal %s is still live", t.Address)
-	}
-	return nil
+	return nil, errors.New("unknown session operation")
 }

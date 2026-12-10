@@ -1,44 +1,11 @@
-# Project subagent selection
+# Project role selection and launch
 
-Before a new explorer, executor or reviewer launch, read
-[the shared subagent contract](../../sdd-shared/references/subagents.md) in the
-sibling `sdd-shared` package. If it is missing, stop with a critical dependency error.
-That shared contract defines `.sdd/settings.json`, the role registry, host behavior,
-fallbacks and source evidence. Read that reference directly; do not invoke the
-authoring workflow. Update the SDD bundle together.
-
-Use the [API](api.md) operation `resolve-agent` before the waiting handshake:
+Before every executor, explorer or reviewer launch read the [Herdr session contract](../../sdd-shared/references/subagents.md). The execution's `resolve-agent` operation resolves the role at `basis.project_root`:
 
 ```json
-{
-  "directory": "<change-root>/execution",
-  "kind": "reviewer",
-  "host": "codex",
-  "parent_model": "<observed-parent-model>",
-  "parent_effort": "<observed-parent-effort>"
-}
+{"directory":"<change-root>/execution","kind":"reviewer"}
 ```
 
-For Claude Code use `host: claude-code` and `available_agents`, an array of names
-observed in its actual tool/catalog. The operation always uses `basis.project_root`,
-not the task worktree. It returns launch parameters and evidence without spawning.
-Pass the complete result as `agent_selection` when registering the observed launch.
-Configuration errors or an unavailable requested launch capability block that role.
+Supply observed `parent_model` and `parent_effort` if needed for inheritance. From the same original project, open `result.launch.profile` with `sdd agent open-session --profile NAME --cwd DIR`. Pass the same observed parent values to both commands when the profile inherits them. Use the task worktree for task work. Save the returned address as `context_id`, verify the launch and register the waiting worker with `host: herdr`, the resolver result as `agent_selection`, observed capabilities and the launch trace. Only then send the generated packet path and the role instructions as one string. On resume inspect the saved address before continuing a surviving worker.
 
-Both required lenses resolve `sdd-apply.reviewer`. Each gets its own fresh context,
-including when selections are identical. Register exactly one `lens_id` per reviewer:
-`verification` or `code`. Launch them in parallel only after the full project tests
-and static checks pass. Settings select a profile, not permission to share contexts.
-With settings.json present, new registrations require selection evidence. Interrupted
-launches with changed source hashes require reconciliation.
-
-Repair and continuation retain the running executor's selection. Reconfigure only a
-fresh successor through role registration and resume reconciliation.
-Record actual model observations as `model_observation` with their source trace,
-separately from requested parameters in `agent_selection`. These changes leave
-task budgets, approvals and independent checks intact.
-
-Tracked and nonignored configuration files participate in ordinary source snapshots:
-edits can invalidate candidate checks or violate task scope. Change selection between
-tasks or reconcile it through the existing recovery/check procedure. Preserve those
-configuration files in source checks; excluding them would bypass these protections.
+Each reviewer receives a fresh session and one lens ID (`verification` or `code`) after the complete checks pass. Repair may continue the surviving executor. A successor gets a new address after reconciliation. Preserve [role coordination](role-coordination.md), candidate checks and source snapshots when settings or profiles change.

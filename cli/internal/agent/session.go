@@ -3,80 +3,165 @@ package agent
 import (
 	"encoding/json"
 	"errors"
+	"flag"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
 	"slices"
 )
 
-// SessionProfile selects an independent CLI for the architecture audit explorer.
-type SessionProfile struct {
+// Profile holds the effective parameters of one independent Codex session.
+// The launch mode belongs to SDD; TOML definitions supply only model and effort.
+type Profile struct {
+	Name    string `json:"profile"`
+	Model   string `json:"model"`
+	Effort  string `json:"reasoning_effort,omitempty"`
 	Adapter string `json:"adapter"`
-	Model   string `json:"model,omitempty"`
-	Effort  string `json:"effort,omitempty"`
 	Sandbox string `json:"sandbox"`
 }
 
 var modelID = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$`)
 
-func ParseSessionProfile(value any) (*SessionProfile, error) {
-	fields, ok := value.(map[string]any)
-	if !ok {
-		return nil, errors.New("agent_session must contain a profile")
+const SandboxMode = "approve-for-me"
+
+// ValidateModelSettings accepts empty fields for the profile's inheritance rules.
+func ValidateModelSettings(model, effort string) error {
+	if model != "" && !modelID.MatchString(model) {
+		return fmt.Errorf("invalid Codex model %q", model)
 	}
-	for key, v := range fields {
-		if !slices.Contains([]string{"adapter", "model", "effort", "sandbox"}, key) || !cleanText(v) {
-			return nil, fmt.Errorf("invalid agent_session field %q", key)
-		}
+	if !slices.Contains([]string{"", "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"}, effort) {
+		return fmt.Errorf("invalid reasoning effort %q", effort)
 	}
-	p := &SessionProfile{}
-	p.Adapter, _ = fields["adapter"].(string)
-	p.Sandbox, _ = fields["sandbox"].(string)
-	p.Model, _ = fields["model"].(string)
-	p.Effort, _ = fields["effort"].(string)
-	if p.Adapter != "hc" || !slices.Contains([]string{"read-only", "workspace-write", "approve-for-me", "danger-full-access"}, p.Sandbox) {
-		return nil, errors.New("expected hc with an explicit Codex mode: read-only, workspace-write, approve-for-me, or danger-full-access")
-	}
-	if p.Model != "" && (!modelID.MatchString(p.Model) || p.Model == "inherit") {
-		return nil, errors.New("expected explicit Codex model ID; omit model for the CLI default")
-	}
-	if !slices.Contains([]string{"", "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"}, p.Effort) {
-		return nil, errors.New("invalid Codex effort")
-	}
-	return p, nil
+	return nil
 }
 
-// SessionSelection uses the nearest project's settings, including an unset selection.
-func SessionSelection(directory string) (string, *SessionProfile, error) {
-	for {
-		b, err := os.ReadFile(filepath.Join(directory, ".sdd", "settings.json"))
-		if err == nil {
-			profile, err := sessionProfileFromSettings(b)
-			return directory, profile, err
+func ProjectRoot(cwd string) (string, error) {
+	start := absolute(cwd)
+	for dir := start; ; dir = filepath.Dir(dir) {
+		for _, marker := range []string{".sdd/settings.json", ".codex/agents", ".git"} {
+			if _, err := os.Stat(filepath.Join(dir, marker)); err == nil {
+				return dir, nil
+			} else if !os.IsNotExist(err) {
+				return "", err
+			}
 		}
-		if !os.IsNotExist(err) {
-			return "", nil, err
+		if dir == filepath.Dir(dir) {
+			return start, nil
 		}
-		parent := filepath.Dir(directory)
-		if parent == directory {
-			return "", nil, nil
-		}
-		directory = parent
 	}
 }
 
-func sessionProfileFromSettings(b []byte) (*SessionProfile, error) {
-	value, err := fromJSON(b)
+func ReadProfile(project, name string, parentModel, parentEffort string) (Profile, object, error) {
+	profile := Profile{Name: name, Adapter: "hc", Sandbox: SandboxMode}
+	if !cleanText(name) {
+		return profile, nil, errors.New("a profile name is required")
+	}
+	home := os.Getenv("CODEX_HOME")
+	if home == "" {
+		dir, err := os.UserHomeDir()
+		if err != nil {
+			return profile, nil, err
+		}
+		home = filepath.Join(dir, ".codex")
+	}
+	data, source, err := definitions(project, filepath.Join(home, "agents"), name)
+	if err != nil {
+		return profile, nil, err
+	}
+	if source == nil {
+		return profile, nil, fmt.Errorf("Codex profile %q is missing; configure it with sdd-setup", name)
+	}
+	for _, field := range []string{"model", "model_reasoning_effort"} {
+		if value, present := data[field]; present && !cleanText(value) {
+			return profile, nil, fmt.Errorf("invalid %s in profile %s", field, name)
+		}
+	}
+	profile.Model, _ = data["model"].(string)
+	profile.Effort, _ = data["model_reasoning_effort"].(string)
+	if profile.Model == "" || profile.Model == "inherit" {
+		if parentModel == "" || parentModel == "inherit" {
+			return profile, nil, fmt.Errorf("profile %q inherits its model; supply the observed --parent-model", name)
+		}
+		profile.Model = parentModel
+	}
+	if profile.Effort == "" && profile.Model == parentModel {
+		profile.Effort = parentEffort
+	}
+	if err := ValidateModelSettings(profile.Model, profile.Effort); err != nil {
+		return profile, nil, fmt.Errorf("profile %q: %w", name, err)
+	}
+	return profile, source, nil
+}
+
+func Resolve(project, role string, opts object) (object, error) {
+	if !slices.Contains(Roles, role) {
+		return nil, fmt.Errorf("unknown SDD role %q", role)
+	}
+	project = absolute(project)
+	roles, source, err := settings(project)
 	if err != nil {
 		return nil, err
 	}
-	settings, ok := value.(object)
-	if !ok || settings["schema_version"] != json.Number("1") {
-		return nil, errors.New("expected settings schema_version 1")
+	name, _ := roles[role].(string)
+	if name == "" {
+		var defaults struct {
+			Roles map[string]struct{ Agent string }
+		}
+		if err := json.Unmarshal(DefaultRoles, &defaults); err != nil {
+			return nil, err
+		}
+		name = defaults.Roles[role].Agent
 	}
-	if v, exists := settings["agent_session"]; exists {
-		return ParseSessionProfile(v)
+	for key, value := range opts {
+		if (key != "parent_model" && key != "parent_effort") || !cleanText(value) {
+			return nil, fmt.Errorf("invalid profile resolution input %q", key)
+		}
 	}
-	return nil, nil
+	model, _ := opts["parent_model"].(string)
+	effort, _ := opts["parent_effort"].(string)
+	profile, definition, err := ReadProfile(project, name, model, effort)
+	if err != nil {
+		return nil, err
+	}
+	return object{"schema_version": 1, "role": role, "project_root": project, "settings": source,
+		"host": "herdr", "mode": "model-profile", "requested_agent": name, "definition": definition,
+		"launch": profile, "resolution": opts}, nil
+}
+
+func Run(_ string, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("sdd skill shared resolve-agent", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	role := flags.String("role", "", "SDD role")
+	model := flags.String("parent-model", "", "Observed parent model for profile inheritance")
+	effort := flags.String("parent-effort", "", "Observed parent effort for the same model")
+	if err := flags.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+		return 2
+	}
+	if flags.NArg() != 0 || *role == "" {
+		flags.Usage()
+		return 2
+	}
+	project, err := ProjectRoot(".")
+	var result object
+	opts := object{}
+	if *model != "" {
+		opts["parent_model"] = *model
+	}
+	if *effort != "" {
+		opts["parent_effort"] = *effort
+	}
+	if err == nil {
+		result, err = Resolve(project, *role, opts)
+	}
+	if err != nil {
+		json.NewEncoder(stdout).Encode(object{"ok": false, "message": err.Error()})
+		return 1
+	}
+	json.NewEncoder(stdout).Encode(object{"ok": true, "result": result})
+	return 0
 }
