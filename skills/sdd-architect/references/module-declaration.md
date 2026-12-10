@@ -7,7 +7,7 @@ contracts and accepted dependencies. Leave future rules and proposed improvement
 out of the declaration and the discussion.
 
 Read the module rules and YAML format for the installed CLI with
-`mise exec -- sdd help modules`. Use this reference throughout the discussion.
+`mise exec -- sdd lint kotlin-modules --instructions`. Use this reference throughout the discussion.
 
 1. **Inspect the current application.** Read Gradle settings and production source sets,
    JVM package declarations, entry points and wiring, representative implementations

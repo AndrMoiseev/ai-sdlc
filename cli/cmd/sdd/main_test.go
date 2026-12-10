@@ -6,17 +6,21 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/AndrMoiseev/ai-sdlc/cli/formats"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
 
-func TestModuleHelpExamples(t *testing.T) {
+func TestModuleInstructionsExamples(t *testing.T) {
 	var out, diagnostics bytes.Buffer
-	if code := run([]string{"help", "modules"}, &out, &diagnostics); code != 0 {
-		t.Fatalf("module help: %d, %s", code, &diagnostics)
+	if code := run([]string{"lint", "kotlin-modules", "--instructions"}, &out, &diagnostics); code != 0 || diagnostics.Len() != 0 {
+		t.Fatalf("module instructions: %d, %s", code, &diagnostics)
+	}
+	if out.String() != formats.ModuleDeclaration {
+		t.Fatal("expected the full module declaration reference on stdout")
 	}
 	blocks := strings.Split(out.String(), "```yaml\n")
 	if len(blocks) < 2 {
-		t.Fatal("module help is missing a modules.yaml example")
+		t.Fatal("module instructions are missing a modules.yaml example")
 	}
 	for _, block := range blocks[1:] {
 		example, _, closed := strings.Cut(block, "\n```")
