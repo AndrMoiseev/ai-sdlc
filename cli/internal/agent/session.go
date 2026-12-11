@@ -12,14 +12,14 @@ import (
 	"slices"
 )
 
-// Profile holds the effective parameters of one independent Codex session.
-// The launch mode belongs to SDD; TOML definitions supply only model and effort.
+// Profile holds the effective launch parameters for an independent worker.
 type Profile struct {
+	Command
 	Name    string `json:"profile"`
-	Model   string `json:"model"`
+	Model   string `json:"model,omitempty"`
 	Effort  string `json:"reasoning_effort,omitempty"`
 	Adapter string `json:"adapter"`
-	Sandbox string `json:"sandbox"`
+	Sandbox string `json:"sandbox,omitempty"`
 }
 
 var modelID = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$`)
@@ -54,10 +54,22 @@ func ProjectRoot(cwd string) (string, error) {
 }
 
 func ReadProfile(project, name string, parentModel, parentEffort string) (Profile, object, error) {
-	profile := Profile{Name: name, Adapter: "hc", Sandbox: SandboxMode}
+	settings, err := ReadSettings(project)
+	if err != nil {
+		return Profile{}, nil, err
+	}
+	return settings.readProfile(project, name, parentModel, parentEffort)
+}
+
+func (s Settings) readProfile(project, name, parentModel, parentEffort string) (Profile, object, error) {
+	profile := Profile{Command: s.Command(name), Name: name, Adapter: "hc"}
 	if !cleanText(name) {
 		return profile, nil, errors.New("a profile name is required")
 	}
+	if profile.CLI != CodexCLI {
+		return profile, object{"name": name, "path": s.Source["path"], "sha256": s.Source["sha256"]}, nil
+	}
+	profile.Sandbox = SandboxMode
 	home := os.Getenv("CODEX_HOME")
 	if home == "" {
 		dir, err := os.UserHomeDir()
@@ -100,11 +112,11 @@ func Resolve(project, role string, opts object) (object, error) {
 		return nil, fmt.Errorf("unknown SDD role %q", role)
 	}
 	project = absolute(project)
-	roles, source, err := settings(project)
+	settings, err := ReadSettings(project)
 	if err != nil {
 		return nil, err
 	}
-	name, _ := roles[role].(string)
+	name, _ := settings.Roles[role].(string)
 	if name == "" {
 		var defaults struct {
 			Roles map[string]struct{ Agent string }
@@ -121,12 +133,15 @@ func Resolve(project, role string, opts object) (object, error) {
 	}
 	model, _ := opts["parent_model"].(string)
 	effort, _ := opts["parent_effort"].(string)
-	profile, definition, err := ReadProfile(project, name, model, effort)
+	profile, definition, err := settings.readProfile(project, name, model, effort)
 	if err != nil {
 		return nil, err
 	}
-	return object{"schema_version": 1, "role": role, "project_root": project, "settings": source,
-		"host": "herdr", "mode": "model-profile", "requested_agent": name, "definition": definition,
+	if profile.CLI != CodexCLI {
+		opts = object{}
+	}
+	return object{"schema_version": 1, "role": role, "project_root": project, "settings": settings.Source,
+		"host": "herdr", "mode": "profile", "requested_agent": name, "definition": definition,
 		"launch": profile, "resolution": opts}, nil
 }
 

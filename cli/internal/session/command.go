@@ -21,7 +21,7 @@ func Run(op string, args []string, stdout, stderr io.Writer) int {
 	switch op {
 	case "open-session":
 		syntax = " --profile NAME [--cwd DIR] [--parent-model ID] [--parent-effort LEVEL]"
-		flags.StringVar(&profile, "profile", "", "Project or user Codex profile")
+		flags.StringVar(&profile, "profile", "", "Agent launch profile")
 		flags.StringVar(&cwd, "cwd", cwd, "Agent working directory")
 		flags.StringVar(&parentModel, "parent-model", "", "Observed parent model for inheritance")
 		flags.StringVar(&parentEffort, "parent-effort", "", "Observed parent effort for the same model")

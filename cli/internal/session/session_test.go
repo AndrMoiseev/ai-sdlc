@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -71,6 +72,8 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	var worker terminal
 	msg := "--read the assignment\nfrom 'file with spaces'"
 	calls := map[string]int{}
+	wantArgv := []string{filepath.Join(project, "codex"), "--no-daemon", "--no-alt-screen", "--cd", work, "--approve-for-me", "--model", "selected", "-c", `model_reasoning_effort="high"`}
+	reportsStatus := true
 	host := hcAdapter{func(_ time.Duration, args ...string) ([]byte, error) {
 		if args[0] == "read" {
 			return []byte("worker reply"), nil
@@ -81,20 +84,27 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 		calls[args[1]]++
 		switch args[1] {
 		case "run":
-			want := []string{filepath.Join(project, "codex"), "--no-daemon", "--no-alt-screen", "--cd", work, "--approve-for-me", "--model", "selected", "-c", `model_reasoning_effort="high"`}
 			argv := args[slices.Index(args, "--")+1:]
-			if !slices.Equal(argv, want) || args[slices.Index(args, "--parent")+1] != "t1" {
+			if !slices.Equal(argv, wantArgv) || args[slices.Index(args, "--parent")+1] != "t1" || args[slices.Index(args, "--cwd")+1] != work {
 				t.Fatal(args)
 			}
-			worker = terminal{Name: args[slices.Index(args, "--name")+1], Address: "t7", Argv: argv, State: "live"}
+			key, value, _ := strings.Cut(args[slices.Index(args, "--label")+1], "=")
+			worker = terminal{Name: args[slices.Index(args, "--name")+1], Address: "t7", Argv: argv, State: "live",
+				Labels: map[string]string{key: value}}
 		case "get":
 		case "send":
+			if !reportsStatus {
+				if !slices.Equal(args[1:], []string{"send", "--", "t7", msg}) {
+					t.Fatal(args)
+				}
+				return []byte(`{"sent":true}`), nil
+			}
 			if args[len(args)-1] != msg || !slices.Contains(args, "--if") {
 				t.Fatal(args)
 			}
 			return []byte(`{"wait":{"terminal":"t7","reason":"done","ended":true}}`), nil
 		case "wait":
-			if worker.State == "live" {
+			if reportsStatus && worker.State == "live" {
 				worker.Status = &programStatus{State: "idle"}
 				return []byte(`{"terminal":"t7","reason":"idle","ended":true}`), nil
 			}
@@ -124,7 +134,7 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	if _, err := host.operate("wait-session", s.Address, "", time.Second); err == nil {
 		t.Fatal("timeout reported success")
 	}
-	if selected != s.Profile || calls["send"] != 1 || calls["kill"] != 1 {
+	if !reflect.DeepEqual(selected, s.Profile) || calls["send"] != 1 || calls["kill"] != 1 {
 		t.Fatal(selected, s.Profile, calls)
 	}
 	entries, err := os.ReadDir(work)
@@ -151,7 +161,62 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	if _, _, err := agent.ReadProfile(project, "review", "", ""); err == nil {
 		t.Fatal("used an unobserved parent model")
 	}
+
+	// Exercise the same launch, PATH lookup and addressed operations for a CLI
+	// that publishes no status. The Herdr adapter never starts a real process.
+	bin := t.TempDir()
+	t.Setenv("PATH", bin)
+	wantArgv = []string{filepath.Join(bin, "custom-agent"), "chat", "--label", "team review", "", "*.md"}
+	if err := os.WriteFile(wantArgv[0], nil, 0700); err != nil {
+		t.Fatal(err)
+	}
+	settings = `{"schema_version":1,"subagents":{"roles":{"sdd-apply.reviewer":"review"},"profiles":{"review":{"cli":"custom-agent","args":["chat","--label","team review","","*.md"]}}}}`
+	if err := os.WriteFile(filepath.Join(project, ".sdd", "settings.json"), []byte(settings), 0600); err != nil {
+		t.Fatal(err)
+	}
+	reportsStatus = false
+	s, err = openSession(host, project, work, "review", "", "")
+	if err != nil || s.Profile.CLI != "custom-agent" || !slices.Equal(s.Profile.Args, wantArgv[1:]) || s.Profile.Model != "" || s.Profile.Effort != "" || s.Profile.Sandbox != "" {
+		t.Fatal(s, err)
+	}
+	waits := calls["wait"]
+	delivered, err := host.operate("send-assignment", s.Address, msg, time.Second)
+	if err != nil || delivered != (waitResult{Terminal: s.Address, Reason: "sent"}) || calls["wait"] != waits {
+		t.Fatal(delivered, err)
+	}
+	if _, err = host.operate("wait-session", s.Address, "", time.Second); err == nil {
+		t.Fatal("unobserved completion")
+	}
+	for _, op := range []string{"inspect-session", "read-session-result", "interrupt-session"} {
+		if _, err = host.operate(op, s.Address, "", time.Second); err != nil {
+			t.Fatal(op, err)
+		}
+	}
+	worker.Argv = []string{"unrelated"}
+	if _, err = host.operate("close-session", s.Address, "", time.Second); err == nil || calls["kill"] != 1 {
+		t.Fatal("killed a replaced process")
+	}
+	worker.Argv = wantArgv
+	if _, err = host.operate("close-session", s.Address, "", time.Second); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", t.TempDir())
+	if _, err = openSession(host, project, work, "review", "", ""); err == nil || !strings.Contains(err.Error(), "custom-agent") || calls["run"] != 2 {
+		t.Fatal("missing CLI did not stop launch", err)
+	}
 }
+func TestCustomExecutableWithSpaces(t *testing.T) {
+	const exe = "/opt/my tools/agent"
+	profile := agent.Profile{Command: agent.Command{CLI: "agent"}}
+	if got := launchArguments(profile, exe, "/project"); !slices.Equal(got, []string{"/usr/bin/env", exe}) {
+		t.Fatal(got)
+	}
+	profile.Args = []string{"--title", "a b", "", "$label", "*.md"}
+	if got := launchArguments(profile, exe, "/project"); !slices.Equal(got, append([]string{exe}, profile.Args...)) {
+		t.Fatal(got)
+	}
+}
+
 func TestInvalidSessionArguments(t *testing.T) {
 	for _, tc := range []struct {
 		op   string

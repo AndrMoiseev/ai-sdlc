@@ -13,6 +13,21 @@
           "type": "object",
           "propertyNames": {"enum": ["sdd-spec.architect", "sdd-spec.explorer", "sdd-apply.explorer", "sdd-spec.reviewer", "sdd-spec.editor", "sdd-apply.executor", "sdd-apply.reviewer"]},
           "additionalProperties": {"type": "string", "minLength": 1, "pattern": "^\\S(?:[\\s\\S]*\\S)?$"}
+        },
+        "profiles": {
+          "type": "object",
+          "propertyNames": {"type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?$"},
+          "additionalProperties": {
+            "type": "object",
+            "required": ["cli"],
+            "additionalProperties": false,
+            "properties": {
+              "cli": {"type": "string", "pattern": "^(?!-|\\.{1,2}$)[^/\\s\\u0000-\\u001f\\u007f-\\u009f]+$"},
+              "args": {"type": "array", "items": {"type": "string", "pattern": "^[^\\u0000]*$"}}
+            },
+            "if": {"properties": {"cli": {"const": "codex"}}},
+            "then": {"not": {"required": ["args"]}}
+          }
         }
       }
     }

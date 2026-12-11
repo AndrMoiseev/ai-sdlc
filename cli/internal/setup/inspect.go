@@ -1,7 +1,6 @@
 package setup
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -23,58 +22,13 @@ func textValue(value any) bool {
 		!strings.ContainsFunc(text, func(char rune) bool { return char < 32 })
 }
 
-func configuredRoles(project string) (object, any, error) {
-	path := filepath.Join(project, ".sdd", "settings.json")
-	raw, err := optionalBytes(path)
-	if err != nil || raw == nil {
-		return object{}, nil, err
-	}
-	value, err := decodeJSON(raw, nil)
-	if err != nil {
-		return nil, nil, err
-	}
-	settings := asObject(value)
-	if settings == nil {
-		return nil, nil, errors.New("settings.json must contain an object")
-	}
-	if settings["schema_version"] != json.Number("1") {
-		return nil, nil, errors.New("settings.json requires schema_version: 1")
-	}
-	agents := object{}
-	if value, exists := settings["subagents"]; exists {
-		agents = asObject(value)
-		if agents == nil {
-			return nil, nil, errors.New("subagents must be an object")
-		}
-	}
-	roles := object{}
-	for key, value := range agents {
-		if key != "roles" {
-			return nil, nil, errors.New("Unknown subagents field; supported: roles")
-		}
-		roles = asObject(value)
-		if roles == nil {
-			return nil, nil, errors.New("subagents.roles must be an object")
-		}
-	}
-	for role, name := range roles {
-		if !slices.Contains(roleNames, role) {
-			return nil, nil, fmt.Errorf("Unknown SDD role: %s", role)
-		}
-		if text := asString(name); text == "" || strings.TrimSpace(text) != text {
-			return nil, nil, fmt.Errorf("Agent name for %s must be a nonempty string", role)
-		}
-	}
-	return roles, object{"path": resolve(path), "sha256": digest(raw)}, nil
-}
-
 func rolePresets() object {
 	value, _ := decodeJSON(defaultRoles, nil)
 	return asObject(asObject(value)["roles"])
 }
 
 // Increment when changes to role setup rules invalidate earlier inspections.
-const roleContractVersion = 2
+const roleContractVersion = 4
 
 func inspectCommand(args arguments) (object, error) {
 	return inspectProject(".", args.value("user-agent-dir"), args.values("names"))
@@ -85,7 +39,7 @@ func inspectProject(root, userDirectory string, requested []string) (object, err
 	if err != nil {
 		return nil, err
 	}
-	roles, settings, err := configuredRoles(project)
+	settings, err := agent.ReadSettings(project)
 	if err != nil {
 		return nil, err
 	}
@@ -123,10 +77,11 @@ func inspectProject(root, userDirectory string, requested []string) (object, err
 	}
 	presets := rolePresets()
 	requested = append([]string{}, names...)
+	requested = append(requested, keys(settings.Profiles)...)
 	roleRows := make([]object, 0, len(roleNames))
 	for _, role := range roleNames {
 		preset := asObject(presets[role])
-		current, present := roles[role]
+		current, present := settings.Roles[role]
 		if present {
 			requested = append(requested, asString(current))
 		}
@@ -140,14 +95,16 @@ func inspectProject(root, userDirectory string, requested []string) (object, err
 		if entry == nil {
 			entry = object{"name": name, "scope": "missing", "path": nil, "model": nil, "effort": nil, "sha256": nil}
 		}
-		agents[name] = entry
+		profile := settings.Command(name).Fields()
+		profile["codex"] = entry
+		agents[name] = profile
 	}
 	result := object{
-		"schema_version": 1, "project_root": project, "host": "codex",
-		"inputs": object{"project_root": project, "host": "codex",
+		"schema_version": 1, "project_root": project, "host": "herdr",
+		"inputs": object{"project_root": project, "host": "herdr",
 			"user_agent_dir": userDirectory, "names": names},
 		"roles": roleRows, "agents": agents,
-		"evidence": object{"settings": settings, "agents": evidence, "role_contract_version": roleContractVersion, "defaults": digest(defaultRoles)},
+		"evidence": object{"settings": settings.Source, "agents": evidence, "role_contract_version": roleContractVersion, "defaults": digest(defaultRoles)},
 	}
 	result["snapshot"] = identity(result)
 	return result, nil

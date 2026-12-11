@@ -9,6 +9,10 @@
       "sdd-spec.editor": "sdd-editor",
       "sdd-apply.executor": "sdd-executor",
       "sdd-apply.reviewer": "sdd-reviewer"
+    },
+    "profiles": {
+      "sdd-executor": {"cli": "codex"},
+      "sdd-reviewer": {"cli": "my-agent", "args": ["chat", "--label", "code review"]}
     }
   }
 }
