@@ -1,4 +1,4 @@
-// Package agent resolves SDD roles to Codex profiles in the project and user catalogs.
+// Package agent resolves SDD roles to named launch profiles.
 package agent
 
 import (
@@ -13,6 +13,8 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/BurntSushi/toml"
 )
@@ -78,6 +80,9 @@ func decodeValue(d *json.Decoder) (any, error) {
 	return t, nil
 }
 func fromJSON(b []byte) (any, error) {
+	if !utf8.Valid(b) {
+		return nil, errors.New("invalid UTF-8 in JSON")
+	}
 	d := json.NewDecoder(bytes.NewReader(bytes.TrimPrefix(b, []byte{0xef, 0xbb, 0xbf})))
 	d.UseNumber()
 	v, err := decodeValue(d)
@@ -97,48 +102,141 @@ func mapping(m object, k, msg string) (object, error) {
 	}
 	return object{}, nil
 }
-func settings(root string) (object, any, error) {
+
+const CodexCLI = "codex"
+
+// Command describes the executable and literal arguments selected for a profile.
+type Command struct {
+	CLI  string   `json:"cli"`
+	Args []string `json:"args,omitempty"`
+}
+
+func (c Command) Fields() object {
+	fields := object{"cli": c.CLI}
+	if len(c.Args) > 0 {
+		fields["args"] = c.Args
+	}
+	return fields
+}
+
+// Settings holds role assignments and the command selected for each named profile.
+type Settings struct {
+	Roles    object
+	Profiles map[string]Command
+	Source   object
+}
+
+func (s Settings) Command(name string) Command {
+	if command, ok := s.Profiles[name]; ok {
+		return command
+	}
+	return Command{CLI: CodexCLI}
+}
+
+// ParseCommand validates the JSON fields shared by setup and session launch.
+func ParseCommand(fields object) (Command, error) {
+	name, _ := fields["cli"].(string)
+	if name == "" || name == "." || name == ".." || strings.HasPrefix(name, "-") ||
+		strings.ContainsRune(name, '/') || strings.ContainsFunc(name, func(r rune) bool {
+		return unicode.IsSpace(r) || unicode.IsControl(r)
+	}) {
+		return Command{}, fmt.Errorf("expected one executable name from PATH, got %q", name)
+	}
+	for key := range fields {
+		if key != "cli" && key != "args" {
+			return Command{}, fmt.Errorf("unknown launch field %q", key)
+		}
+	}
+	command := Command{CLI: name}
+	raw, present := fields["args"]
+	if !present {
+		return command, nil
+	}
+	if name == CodexCLI {
+		return Command{}, errors.New("args is only supported for custom CLIs")
+	}
+	switch values := raw.(type) {
+	case []string:
+		command.Args = slices.Clone(values)
+	case []any:
+		for i, value := range values {
+			arg, ok := value.(string)
+			if !ok {
+				return Command{}, fmt.Errorf("args[%d] must be a string", i)
+			}
+			command.Args = append(command.Args, arg)
+		}
+	default:
+		return Command{}, errors.New("args must be an array of strings")
+	}
+	for i, arg := range command.Args {
+		if strings.IndexByte(arg, 0) >= 0 {
+			return Command{}, fmt.Errorf("args[%d] contains NUL", i)
+		}
+	}
+	return command, nil
+}
+
+func ReadSettings(root string) (Settings, error) {
+	var settings Settings
 	p := filepath.Join(root, ".sdd", "settings.json")
 	b, e := os.ReadFile(p)
 	if os.IsNotExist(e) {
-		return object{}, nil, nil
+		return settings, nil
 	}
 	if e != nil {
-		return nil, nil, e
+		return settings, e
 	}
 	v, e := fromJSON(b)
 	if e != nil {
-		return nil, nil, e
+		return settings, e
 	}
 	m, ok := v.(map[string]any)
 	if !ok {
-		return nil, nil, errors.New("settings.json must contain an object")
+		return settings, errors.New("settings.json must contain an object")
 	}
 	if m["schema_version"] != json.Number("1") {
-		return nil, nil, errors.New("settings.json requires schema_version: 1")
+		return settings, errors.New("settings.json requires schema_version: 1")
 	}
 	agents, e := mapping(m, "subagents", "subagents must be an object")
 	if e != nil {
-		return nil, nil, e
+		return settings, e
 	}
 	for k := range agents {
-		if k != "roles" {
-			return nil, nil, errors.New("Unknown subagents field; supported: roles")
+		if k != "roles" && k != "profiles" {
+			return settings, errors.New("unknown subagents field; supported: roles, profiles")
 		}
 	}
-	roles, e := mapping(agents, "roles", "subagents.roles must be an object")
+	settings.Roles, e = mapping(agents, "roles", "subagents.roles must be an object")
 	if e != nil {
-		return nil, nil, e
+		return settings, e
 	}
-	for role, name := range roles {
+	for role, name := range settings.Roles {
 		if !slices.Contains(Roles, role) {
-			return nil, nil, fmt.Errorf("Unknown SDD role: %s", role)
+			return settings, fmt.Errorf("Unknown SDD role: %s", role)
 		}
 		if !cleanText(name) {
-			return nil, nil, fmt.Errorf("Agent name for %s must be a nonempty string", role)
+			return settings, fmt.Errorf("Agent name for %s must be a nonempty string", role)
 		}
 	}
-	return roles, evidence(p, b), nil
+	profiles, e := mapping(agents, "profiles", "subagents.profiles must be an object")
+	if e != nil {
+		return settings, e
+	}
+	settings.Profiles = make(map[string]Command, len(profiles))
+	for name, value := range profiles {
+		fields, ok := value.(object)
+		if !cleanText(name) || !ok {
+			return settings, fmt.Errorf("profile %q requires a name and a launch definition", name)
+		}
+		command, err := ParseCommand(fields)
+		if err != nil {
+			return settings, fmt.Errorf("profile %q: %w", name, err)
+		}
+		settings.Profiles[name] = command
+	}
+	settings.Source = evidence(p, b)
+	return settings, nil
 }
 func definitions(project, user, name string) (object, object, error) {
 	for _, dir := range []string{filepath.Join(project, ".codex", "agents"), user} {

@@ -14,6 +14,8 @@ import (
 	"sort"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 )
 
 type object = map[string]any
@@ -428,9 +430,15 @@ func saveResult(result object, output, command string) (object, error) {
 	case "inspect-roles":
 		agents := object{}
 		for name, raw := range asObject(result["agents"]) {
-			entry := mapCopy(asObject(raw))
-			delete(entry, "sha256")
-			agents[name] = entry
+			profile := asObject(raw)
+			row := mapCopy(profile)
+			delete(row, "codex")
+			if profile["cli"] == agent.CodexCLI {
+				row = mapCopy(asObject(profile["codex"]))
+				delete(row, "sha256")
+			}
+			row["cli"] = profile["cli"]
+			agents[name] = row
 		}
 		summary = object{"project_root": result["project_root"], "host": result["host"], "snapshot": result["snapshot"], "roles": result["roles"], "agents": agents}
 	case "plan-roles":

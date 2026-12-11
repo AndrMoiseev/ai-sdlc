@@ -3,6 +3,7 @@ package session
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -53,13 +54,14 @@ func (h hcAdapter) query(result any, timeout time.Duration, args ...string) erro
 }
 
 type terminal struct {
-	Address  string         `json:"address"`
-	Name     string         `json:"name"`
-	State    string         `json:"state"`
-	Argv     []string       `json:"argv"`
-	Status   *programStatus `json:"status"`
-	ExitCode *int           `json:"exit_code,omitempty"`
-	Reason   string         `json:"reason,omitempty"`
+	Address  string            `json:"address"`
+	Name     string            `json:"name"`
+	State    string            `json:"state"`
+	Argv     []string          `json:"argv"`
+	Labels   map[string]string `json:"labels"`
+	Status   *programStatus    `json:"status"`
+	ExitCode *int              `json:"exit_code,omitempty"`
+	Reason   string            `json:"reason,omitempty"`
 }
 
 type programStatus struct {
@@ -75,15 +77,22 @@ func (t terminal) programState() string {
 
 var workerName = regexp.MustCompile(`^sdd-[a-f0-9]{24}$`)
 
+const launchLabel = "sdd-launch"
+
+// The terminal carries its launch identity across separate SDD CLI invocations.
+func launchDigest(worker string, argv []string) string {
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(worker+"\x00"+strings.Join(argv, "\x00"))))
+}
+
 func (h hcAdapter) current(address string) (terminal, error) {
 	var t terminal
 	if err := h.query(&t, commandTimeout, "get", "--", address); err != nil {
 		return t, err
 	}
-	if t.Address != address || !workerName.MatchString(t.Name) || len(t.Argv) == 0 || filepath.Base(t.Argv[0]) != "codex" ||
-		!slices.Contains(t.Argv, "--no-daemon") || !slices.Contains(t.Argv, "--"+agent.SandboxMode) ||
+	if t.Address != address || !workerName.MatchString(t.Name) || len(t.Argv) == 0 ||
+		t.Labels[launchLabel] != launchDigest(t.Name, t.Argv) ||
 		(t.State != "live" && t.State != "finished") {
-		return t, errors.New("address does not identify an SDD Codex terminal")
+		return t, errors.New("address does not identify the launched SDD terminal")
 	}
 	return t, nil
 }
@@ -123,6 +132,15 @@ func (h hcAdapter) operate(op, address, message string, timeout time.Duration) (
 	switch op {
 	case "send-assignment":
 		if t.State == "live" && status == "" {
+			if filepath.Base(t.Argv[0]) != agent.CodexCLI {
+				// An interactive CLI may never publish Herdr status. A successful send
+				// acknowledges delivery; the workflow can inspect its assigned output.
+				var receipt json.RawMessage
+				if err := h.query(&receipt, timeout, "send", "--", address, message); err != nil {
+					return nil, fmt.Errorf("inspect %s before resending: %w", address, err)
+				}
+				return waitResult{Terminal: address, Reason: "sent"}, nil
+			}
 			// A freshly started Codex TUI may not yet accept pasted input.
 			deadline := time.Now().Add(timeout)
 			ready, err := h.wait(address, timeout)

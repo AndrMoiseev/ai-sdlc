@@ -97,10 +97,10 @@ func decide(value, current, fallback any, label string) (any, error) {
 	return current, nil
 }
 
-func profileDefaults(presets object, roles []string, host string) object {
-	first := asObject(asObject(presets[roles[0]])[host])
+func profileDefaults(presets object, roles []string) object {
+	first := asObject(asObject(presets[roles[0]])[agent.CodexCLI])
 	for _, role := range roles[1:] {
-		if !equal(first, asObject(presets[role])[host]) {
+		if !equal(first, asObject(presets[role])[agent.CodexCLI]) {
 			return nil
 		}
 	}
@@ -148,9 +148,9 @@ func makePlan(request object) (object, error) {
 	}
 	agentChoices := asObject(request["agents"])
 	if agentChoices == nil || !objectFields(agentChoices, keys(byAgent)...) {
-		return nil, errors.New("Decide model and effort for every distinct selected agent")
+		return nil, errors.New("Choose the CLI for every distinct selected profile")
 	}
-	project, host := asString(current["project_root"]), asString(current["host"])
+	project := asString(current["project_root"])
 	operations, warnings := []object{}, []string{}
 	addOperation := func(relative, after string) error {
 		path, err := safeTarget(project, relative)
@@ -180,16 +180,28 @@ func makePlan(request object) (object, error) {
 		return nil
 	}
 	presets := rolePresets()
+	commands := make(map[string]agent.Command, len(byAgent))
 	for _, name := range keys(byAgent) {
-		entry := asObject(asObject(current["agents"])[name])
-		if entry == nil {
+		profile := asObject(asObject(current["agents"])[name])
+		if profile == nil {
 			return nil, fmt.Errorf("Inspect again with --names %s before selecting a new name", name)
 		}
 		decision := asObject(agentChoices[name])
-		if !objectFields(decision, "model", "effort") {
-			return nil, fmt.Errorf("Decide model and effort for %s", name)
+		cli := asString(decision["cli"])
+		if cli != agent.CodexCLI {
+			command, err := agent.ParseCommand(decision)
+			if err != nil {
+				return nil, fmt.Errorf("profile %s: %w", name, err)
+			}
+			commands[name] = command
+			continue
 		}
-		defaults := profileDefaults(presets, byAgent[name], host)
+		commands[name] = agent.Command{CLI: cli}
+		if !objectFields(decision, "cli", "model", "effort") {
+			return nil, fmt.Errorf("Codex profile %s requires only cli, model and effort", name)
+		}
+		entry := asObject(profile["codex"])
+		defaults := profileDefaults(presets, byAgent[name])
 		scope := entry["scope"]
 		for _, field := range []string{"model", "effort"} {
 			choice := asObject(decision[field])
@@ -274,14 +286,24 @@ func makePlan(request object) (object, error) {
 		settings["subagents"] = agents
 	}
 	agents["roles"] = selected
+	profiles := asObject(agents["profiles"])
+	for name, command := range commands {
+		currentProfile := asObject(asObject(current["agents"])[name])
+		if currentProfile["cli"] == command.CLI && slices.Equal(stringsIn(currentProfile["args"]), command.Args) {
+			continue
+		}
+		if profiles == nil {
+			profiles = object{}
+			agents["profiles"] = profiles
+		}
+		profiles[name] = command.Fields()
+	}
 	order["/subagents/roles"] = roleNames
 	if rawSettings == nil || beforeSettings != identity(settings) {
 		if err := addOperation(".sdd/settings.json", jsonText(settings, true, order)+"\n"); err != nil {
 			return nil, err
 		}
 	}
-	warnings = append(warnings, "Herdr opens Codex with the selected model and effort in the fixed approve-for-me mode.")
-	warnings = append(warnings, "Presets are recommendations, not proof of model access or model/effort compatibility. No model was launched.")
 	result := object{"schema_version": 1, "request": request, "operations": operations, "selected_roles": selected, "warnings": warnings}
 	result["plan_id"] = identity(result)
 	return result, nil
@@ -457,16 +479,24 @@ func planSummary(plan object) object {
 	selectedAgents := object{}
 	presets := rolePresets()
 	for name, roles := range byAgent {
-		entry := asObject(asObject(inspection["agents"])[name])
-		defaults := profileDefaults(presets, roles, asString(inspection["host"]))
 		decision := asObject(asObject(request["agents"])[name])
+		cli := asString(decision["cli"])
+		if cli != agent.CodexCLI {
+			row := mapCopy(decision)
+			row["roles"] = roles
+			selectedAgents[name] = row
+			continue
+		}
+		profile := asObject(asObject(inspection["agents"])[name])
+		entry := asObject(profile["codex"])
+		defaults := profileDefaults(presets, roles)
 		model, _ := decide(decision["model"], entry["model"], defaults["model"], name+".model")
 		effort, _ := decide(decision["effort"], entry["effort"], defaults["effort"], name+".effort")
 		scope := entry["scope"]
 		if scope == "missing" || model != entry["model"] || effort != entry["effort"] {
 			scope = "project"
 		}
-		selectedAgents[name] = object{"roles": roles, "scope": scope, "model": model, "effort": effort}
+		selectedAgents[name] = object{"roles": roles, "cli": cli, "scope": scope, "model": model, "effort": effort}
 	}
 	operations := []object{}
 	for _, row := range plan["operations"].([]object) {

@@ -191,7 +191,7 @@ mise exec -- sdd skill setup inspect-roles --output "<workspace>/inspection.json
 для имён вне настроек/пресетов.
 
 Сводка содержит все `roles` (`present`, `current`, `default`, `profile_default`),
-`agents` (модель, effort, область, путь), корень, среду и `snapshot`.
+`agents` с текущим CLI каждого профиля и заданными аргументами, корень, среду и `snapshot`. Для Codex сводка также показывает модель, effort, область и путь определения. В полном снимке эти сведения находятся в `agents.<имя>.codex`.
 Полный файл также хранит `inputs` и `evidence`; их переносит CLI.
 Ошибки конфигурации и дубликаты имён требуют исправления; пустой каталог допустим.
 
@@ -199,7 +199,7 @@ mise exec -- sdd skill setup inspect-roles --output "<workspace>/inspection.json
 
 Запиши request с `inspection_file` (абсолютный путь или путь относительно
 request) и `inspection_sha256` из inspect. Добавь `roles` с решением для каждой
-роли из inspect и `agents` с моделью/effort каждого уникального выбранного имени:
+роли из inspect и `agents` с выбранным CLI для каждого уникального имени профиля. Для Codex включи решения по модели и effort. Для кастомного агента передай имя CLI и выбранные аргументы, например `{"cli":"my-agent","args":["chat","--label","code review"]}`. При сохранении профиля с аргументами перенеси весь список из инспекции. Пропущенное поле и `[]` задают запуск без аргументов.
 
 ```json
 {
@@ -207,6 +207,7 @@ request) и `inspection_sha256` из inspect. Добавь `roles` с решен
   "inspection_sha256": "<sha256 из inspect>",
   "roles": {"<каждая роль>": {"action": "default"}},
   "agents": {"<каждое выбранное имя>": {
+    "cli": "codex",
     "model": {"action": "default"}, "effort": {"action": "default"}
   }}
 }
@@ -230,7 +231,7 @@ request) и `inspection_sha256` из inspect. Добавь `roles` с решен
 mise exec -- sdd skill setup plan-roles --request "<workspace>/request.json" --output "<workspace>/plan.json"
 ```
 
-Сводка показывает `selected_roles`, `selected_agents` с моделью/effort,
+Сводка показывает `selected_roles`, `selected_agents` с выбранным CLI, его аргументами или параметрами Codex,
 `operations` с путями и точным diff, предупреждения, `plan_id`. Полный план
 содержит request с встроенным inspection, исходные/новые тексты и хэши;
 он самодостаточен для apply и восстановления. Читай полные тексты только для
