@@ -1,5 +1,9 @@
 # Architecture audit workflow
 
+Run this workflow only when the user explicitly requests a full audit or asks
+for an audit without specifying a narrower task. A bare skill invocation starts
+[module declaration](module-declaration.md).
+
 Run **configuration → collect → substantive analysis → ranking → final report → plan update → project status**.
 The orchestrator owns assignments and transitions under
 [assignments and context](orchestration.md). Execute assignments sequentially with
@@ -8,8 +12,8 @@ explorers research or execute exact checks. Product sources and project settings
 remain read-only for every audit participant. Project settings change only in a
 separate user-initiated `sdd-setup` process.
 
-A bare invocation authorizes the complete audit and plan update without extra
-approvals between phases. Read [runtime](runtime.md) before producing artifacts.
+The requested full audit includes the plan update and status publication.
+Proceed without extra approvals between phases. Read [runtime](runtime.md) before producing artifacts.
 Save phase and primary links in `state.json`; use [continuation](continuation.md) for
 bounded evidence requests or interrupted work. All work refers to current source
 paths and task scope. No phase binds the audit to a source version.

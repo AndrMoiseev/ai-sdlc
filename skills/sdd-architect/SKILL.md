@@ -1,6 +1,6 @@
 ---
 name: sdd-architect
-description: Use when explicitly invoked to map current Kotlin/JVM modules into modules.yaml, audit Gradle project architecture, assess project/module quality indicators, recommend source-grounded refactorings or maintain tech debt plans. Do NOT use for implementing refactorings.
+description: Use when explicitly invoked for a Kotlin/JVM project on Gradle. The default task is mapping current modules in modules.yaml. Architecture audits, quality assessments, refactoring recommendations and tech debt plan edits require an explicit user request. Do NOT use for implementing refactorings.
 disable-model-invocation: true
 ---
 
@@ -11,11 +11,28 @@ Before starting, follow the [shared SDD preflight](../sdd-shared/references/runt
 Run only after an explicit `$sdd-architect`, `/sdd-architect`, or user selection
 of this skill. Follow-up messages continue the selected workflow without another invocation.
 
-When the user asks to map the current module structure or prepare the project's
-`modules.yaml`, follow [Module declaration](references/module-declaration.md).
-This standalone route completes when the confirmed declaration passes the full
-`sdd lint kotlin-modules` check against the application's JVM classes. The audit instructions
-below apply when the user requests an audit.
+## Choose the workflow
+
+| User request | Workflow |
+| --- | --- |
+| Bare `$sdd-architect` or `/sdd-architect`, skill selection without task text, or a request to map current modules | **Default to [module declaration](references/module-declaration.md)**, even when the root `modules.yaml` already exists. |
+| Edit only the tech debt plan | Apply the [requested plan changes](references/tech-debt-plan.md#apply-user-changes-and-resume-safely) directly, without an audit. |
+| Conduct an architecture audit | Run the [full audit](references/workflow.md) unless the user specifies a narrower task. |
+| Analyze supplied reports, compare proposals, review a diff or reassess a completed change | Follow only the [requested focused route](references/continuation.md#explicit-focused-routes). |
+| Resume an audit | [Continue the requested audit](references/continuation.md#resume-after-interruption) in its existing directory. |
+
+For module declaration, agree on the current boundaries with the user. Write
+`modules.yaml` only after the user confirms the complete YAML. The declaration
+is complete when the full `sdd lint kotlin-modules` check passes against the
+application's JVM classes. End this workflow by reporting the result or blocker.
+Do not collect audit metrics or write to `memory/tech-debt/` during module declaration.
+
+## Audits by explicit request
+
+Start or resume an audit only when the user explicitly requests it. A general
+request for refactoring ideas, an existing report or a successful module check
+does not authorize an audit. If the requested scope is unclear, clarify it
+before starting audit work.
 
 Deliver source-grounded refactoring directions within the resolved report budget for human-involved
 development through `sdd-spec`, a short investigation
@@ -31,7 +48,7 @@ Describe proposed boundaries through responsibilities and dependency directions.
 Detailed package contracts and ArchUnit checks belong to subsequent `sdd-spec`
 work; creating or splitting Gradle projects is outside this method.
 
-## Audit configuration, storage and tech debt plan
+### Audit configuration, storage and tech debt plan
 
 Before using numerical settings, read [analysis policy](references/analysis-policy.md)
 and obtain actual values only through `mise exec -- sdd skill architect read-policy`. The CLI resolves bundled
@@ -39,13 +56,13 @@ defaults and `.sdd/architect/analysis-policy.json` with one schema. During an au
 use its saved collection policy; thresholds, weights and budgets are not prescribed
 numerically in these instructions.
 
-Before producing any materials, establish
+Before producing audit materials, establish
 `<project-root>/memory/tech-debt/audits/{date-time}/` using the
 [report storage contract](references/runtime.md#report-storage). Save the final
-report and all intermediate materials there for every route, including focused
+report and all intermediate materials there for every audit route, including focused
 analysis and reassessment.
 
-For every route, the orchestrator saves researched audit configuration in
+For every audit route, the orchestrator saves researched audit configuration in
 `<report-dir>/collection-input.json` through
 [audit configuration](references/collection.md#prepare-audit-configuration).
 Explorer proposes it; `mise exec -- sdd skill architect configure-collection` validates and saves it. All configuration
@@ -68,16 +85,13 @@ plan. Automatically copy only new `ready` and `needs_check` cards into
 `memory/tech-debt/plan/tasks/{task-name}/task.md` and update `plan/plan.md`.
 Keep all `ready` tasks before all `needs_check` tasks and preserve user assessments
 and priorities. Finish with both report and plan links and explicit notification
-about `observe` and `rejected` cards. A user's plan-only edit follows that reference
-directly, without starting an audit.
+about `observe` and `rejected` cards.
 
-## Default route: full cycle
+### Full audit
 
-A bare `$sdd-architect`, `/sdd-architect`, or skill selection without additional
-task text starts **configuration → collect → analysis → ranking → final
-report → plan update → project status**. General audit and refactoring
-requests use the same route. Start from the current project's checkout and discover
-its scope and build configuration; an omitted prompt is not a request to choose a mode.
+Start from the current project's checkout and discover its scope and build configuration.
+Ask for a project location only when the working context does not identify a
+suitable Kotlin/Gradle checkout.
 
 Read the [workflow](references/workflow.md) before starting. Before
 dispatch, continuation or handoff, read
@@ -107,13 +121,7 @@ to resolve. Do not continue with a reduced full-audit profile. Read the
 [quality indicator contract](references/quality-indicators.md) during configuration
 and before final publication. Focused routes do not publish project status.
 
-Use an [explicit focused route](references/continuation.md#explicit-focused-routes)
-only when the user asks for one, such as analyzing supplied reports, comparing
-given proposals, reviewing a diff or reassessing a completed change. Ask for a
-project location only when the working context does not identify a suitable
-Kotlin/Gradle checkout.
-
-## Read by stage or explicit focus
+### Read by stage or explicit focus
 
 | Situation | Read at this point | Result |
 | --- | --- | --- |
@@ -159,7 +167,7 @@ contract in [decision output](references/decision-output.md). Readiness means en
 evidence to discuss the direction with a human in `sdd-spec`. It does not require
 a finished design or implementation plan and never follows from a metric threshold.
 
-## Boundaries and common mistakes
+### Boundaries and common mistakes
 
 - End this task with directions and evidence. Start detailed design or implementation only under a separate instruction.
 - Preserve required product behavior. Add compatibility work only when explicitly required.

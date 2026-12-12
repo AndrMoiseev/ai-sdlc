@@ -73,6 +73,9 @@ It can investigate a reported gap without repeating completed independent work.
 
 ## Resume after interruption
 
+Resume only on the user's explicit request. A saved `state.json` alone does
+not select this route on a new invocation.
+
 1. Use `mise exec -- sdd skill architect read-audit-state` and `check`, then open the active request, collection
    plan and primary artifacts needed for the next action. A missing record is a
    gap to resolve; its saved assessment cannot prove the lost evidence. Keep the
@@ -122,10 +125,12 @@ explicitly. Semantic questions justify further work; source identity checks do n
 
 ## Explicit focused routes
 
-A focused route requires an explicit request. Bare invocation and general audit
-follow the [full workflow](workflow.md); an existing report alone does not select
-a shorter route. Save this audit's configuration through `mise exec -- sdd skill architect configure-collection`
-for every route, including work without sources. Fresh collection and focused import
+A focused route requires an explicit request for the specific task. An explicit
+audit request without a narrower task follows the [full workflow](workflow.md).
+For a bare invocation, follow [module declaration](module-declaration.md).
+
+Save the configuration of every audit, including work without sources, through
+`mise exec -- sdd skill architect configure-collection`. Fresh collection and focused import
 both require the destination project's root `modules.yaml`. A later phase reading
 a completed collection can use its saved declaration. Project settings remain read-only.
 

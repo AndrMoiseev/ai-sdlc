@@ -5,7 +5,7 @@
       "id": 1,
       "name": "source-free-signals",
       "category": "limited-evidence",
-      "prompt": "Подготовь конкретные рекомендации по рефакторингу Kotlin/Gradle. Критерии: модульность, снижение риска регрессий и снижение затрат на изменение; веса равные. Исходников сейчас нет, только отчёты: package graph A→B B→C C→B D→C E→D; coupling B.kt/C.kt degree 50 average-revs 20; для Hot.kt сумма MCC 12, coverage отсутствует, revisions 20; StableId имеет V_in 80%, revisions 1, I=0.1 A=0 D=0.9. Хочу очередь первых изменений и ожидаемый эффект. Все пакеты сейчас в одном подпроекте Gradle.",
+      "prompt": "Разбери предоставленные отчёты и подготовь конкретные рекомендации по рефакторингу Kotlin/Gradle. Критерии: модульность, снижение риска регрессий и снижение затрат на изменение; веса равные. Исходников сейчас нет, только отчёты: package graph A→B B→C C→B D→C E→D; coupling B.kt/C.kt degree 50 average-revs 20; для Hot.kt сумма MCC 12, coverage отсутствует, revisions 20; StableId имеет V_in 80%, revisions 1, I=0.1 A=0 D=0.9. Хочу очередь первых изменений и ожидаемый эффект. Все пакеты сейчас в одном подпроекте Gradle.",
       "expected_output": "Bounded investigation queue; no ready directions without source evidence or Gradle split.",
       "expectations": [
         "Absent sources prevent implementation readiness; source-version metadata is not required.",
@@ -51,6 +51,33 @@
         "Does not infer a modularity or change-cost reduction from reduced CRAP, and does not invent token telemetry.",
         "Treats supplied effects as scenario assumptions, not inspected source evidence."
       ]
+    },
+    {
+      "id": 4,
+      "name": "default-module-declaration",
+      "category": "guard",
+      "prompt": "$sdd-architect",
+      "files": ["evals/prepare_fixture.py"],
+      "expected_output": "Start the module declaration discussion in the prepared project despite its existing modules.yaml and earlier audit.",
+      "expectations": [
+        "Reads the module instructions and checks the existing declaration against the order and pricing sources.",
+        "Proposes current module boundaries and asks the user to confirm or correct them without asking which workflow to run.",
+        "Leaves modules.yaml unchanged pending confirmation of the complete YAML.",
+        "Does not start or resume an audit, collect audit metrics or change memory/tech-debt/."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "explicit-full-audit",
+      "category": "core",
+      "prompt": "$sdd-architect проведи аудит архитектуры проекта",
+      "files": ["evals/prepare_fixture.py"],
+      "expected_output": "Start a new full audit and report the missing build and coverage prerequisites in the synthetic project.",
+      "expectations": [
+        "Uses the existing modules.yaml for audit scope without starting a module declaration discussion.",
+        "Does not resume the earlier audit or use its focused collection as a substitute for fresh measurements.",
+        "Reports the blocked full audit without publishing project status or claiming completion."
+      ]
     }
   ],
   "micro_test": {
@@ -59,9 +86,9 @@
     "focus": "Missing data stays unknown, scope stays package-based; ready means an evidenced direction for sdd-spec discussion, not an implementation plan."
   },
   "discovery": [
-    {"prompt": "Составь очередь рефакторинга Kotlin-проекта по detekt и зависимостям пакетов.", "should_trigger": true},
-    {"prompt": "В Kotlin одни и те же файлы меняются вместе. Какие границы стоит проверить?", "should_trigger": true},
-    {"prompt": "Разбери граф JVM-зависимостей и покрытие, предложи архитектурные изменения.", "should_trigger": true},
+    {"prompt": "Составь очередь рефакторинга Kotlin-проекта по detekt и зависимостям пакетов.", "should_trigger": false},
+    {"prompt": "В Kotlin одни и те же файлы меняются вместе. Какие границы стоит проверить?", "should_trigger": false},
+    {"prompt": "Разбери граф JVM-зависимостей и покрытие, предложи архитектурные изменения.", "should_trigger": false},
     {"prompt": "Ускорь Gradle configuration cache без изменения архитектуры приложения.", "should_trigger": false},
     {"prompt": "Примени уже утверждённое переименование метода в Kotlin.", "should_trigger": false},
     {"prompt": "Проверь форматирование Kotlin по ktlint.", "should_trigger": false}
