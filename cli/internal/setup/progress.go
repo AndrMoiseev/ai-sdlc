@@ -1,7 +1,6 @@
 package setup
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -11,7 +10,11 @@ import (
 var steps = []string{"ktlint", "detekt", "roles"}
 
 func progress(args arguments) (object, error) {
-	project, err := projectDirectory(".", "Expected a project directory")
+	return projectProgress(".", args)
+}
+
+func projectProgress(root string, args arguments) (object, error) {
+	project, err := projectDirectory(root, "Expected a project directory")
 	if err != nil {
 		return nil, err
 	}
@@ -47,47 +50,33 @@ func progress(args arguments) (object, error) {
 	}
 
 	completed := []string{}
+	var reconfigure bool
 	readOrWrite := func() error {
-		path, _, settings, order, err := settingsFile(project)
+		file, err := settingsFile(project)
 		if err != nil {
 			return err
 		}
-		if settings["schema_version"] != json.Number("1") {
-			return errors.New("Expected settings schema_version 1")
-		}
-		setup := object{}
-		if value, exists := settings["setup"]; exists {
-			setup = asObject(value)
-			if setup == nil {
-				return errors.New("Expected settings.setup to be an object")
-			}
-		}
-		recorded := []string{}
-		if value, exists := setup["completed_steps"]; exists {
-			rows, valid := value.([]any)
-			if !valid {
-				return errors.New("Expected distinct step names in setup.completed_steps")
-			}
-			for _, row := range rows {
-				step := asString(row)
-				if step == "" || slices.Contains(recorded, step) {
-					return errors.New("Expected distinct step names in setup.completed_steps")
-				}
-				recorded = append(recorded, step)
-			}
-		}
-		for _, step := range recorded {
-			if slices.Contains(steps, step) && !slices.Contains(reset, "all") && !slices.Contains(reset, step) {
+		reconfigure = file.Reconfigure
+		for _, step := range file.CompletedSteps {
+			remove := slices.Contains(reset, "all") || slices.Contains(reset, step)
+			if slices.Contains(steps, step) && (reconfigure || !remove) {
 				completed = append(completed, step)
 			}
+		}
+		if reconfigure {
+			return nil
 		}
 		if complete != "" && !slices.Contains(completed, complete) {
 			completed = append(completed, complete)
 		}
-		if (complete != "" || reset != nil) && !slices.Equal(completed, recorded) {
-			settings["setup"] = setup
+		if (complete != "" || reset != nil) && !slices.Equal(completed, file.CompletedSteps) {
+			setup := asObject(file.data["setup"])
+			if setup == nil {
+				setup = object{}
+				file.data["setup"] = setup
+			}
 			setup["completed_steps"] = completed
-			return replaceFile(path, []byte(jsonText(settings, true, order)+"\n"))
+			return replaceFile(file.path, []byte(jsonText(file.data, true, file.order)+"\n"))
 		}
 		return nil
 	}
@@ -109,6 +98,10 @@ func progress(args arguments) (object, error) {
 	if len(pending) != 0 {
 		next = pending[0]
 	}
-	return object{"completed_steps": completed, "pending_steps": pending, "next_step": next,
-		"failed_step": optionalText(failed), "stop": failed != "" || len(pending) == 0}, nil
+	result := object{"completed_steps": completed, "pending_steps": pending, "next_step": next,
+		"failed_step": optionalText(failed), "stop": failed != "" || len(pending) == 0}
+	if reconfigure {
+		result["reconfigure_profiles"] = true
+	}
+	return result, nil
 }

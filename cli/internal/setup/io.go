@@ -406,24 +406,6 @@ func withLock(project, operation string, action func() error) error {
 	return action()
 }
 
-func settingsFile(project string) (string, []byte, object, fieldOrder, error) {
-	path, err := safeTarget(project, ".sdd/settings.json")
-	if err != nil {
-		return "", nil, nil, nil, err
-	}
-	raw, err := optionalBytes(path)
-	if err != nil {
-		return "", nil, nil, nil, err
-	}
-	order := fieldOrder{"": {"schema_version"}}
-	if raw == nil {
-		return path, nil, object{"schema_version": json.Number("1")}, order, nil
-	}
-	delete(order, "")
-	value, err := decodeJSON(raw, order)
-	return path, raw, asObject(value), order, err
-}
-
 func saveResult(result object, output, command string) (object, error) {
 	summary := result
 	switch command {
@@ -436,11 +418,15 @@ func saveResult(result object, output, command string) (object, error) {
 			if profile["cli"] == agent.CodexCLI {
 				row = mapCopy(asObject(profile["codex"]))
 				delete(row, "sha256")
+				row["profile_default"] = profile["profile_default"]
 			}
 			row["cli"] = profile["cli"]
 			agents[name] = row
 		}
 		summary = object{"project_root": result["project_root"], "host": result["host"], "snapshot": result["snapshot"], "roles": result["roles"], "agents": agents}
+		if result["reconfigure_profiles"] == true {
+			summary["reconfigure_profiles"] = true
+		}
 	case "plan-roles":
 		summary = planSummary(result)
 	case "check-detekt":

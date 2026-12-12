@@ -2,6 +2,7 @@ package setup
 
 import (
 	"bytes"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"os"
@@ -21,7 +22,6 @@ const agentDescription = "SDD worker for an explicitly assigned specification or
 
 var (
 	sha256Pattern  = regexp.MustCompile(`^[0-9a-f]{64}$`)
-	newAgentName   = regexp.MustCompile(`^[a-z][a-z0-9-]{0,63}$`)
 	linesWithEnd   = regexp.MustCompile(`[^\r\n\v\f\x1c-\x1e\x{85}\x{2028}\x{2029}]*(?:\r\n|[\r\n\v\f\x1c-\x1e\x{85}\x{2028}\x{2029}]|$)`)
 	tomlAssignment = regexp.MustCompile(`^[ \t]*([A-Za-z0-9_-]+|"(?:[^"\\\r\n]|\\.)*"|'[^'\r\n]*')[ \t]*=[ \t]*`)
 )
@@ -39,8 +39,8 @@ func planCommand(args arguments) (object, error) {
 	_, hasFile := request["inspection_file"]
 	_, hasHash := request["inspection_sha256"]
 	if hasFile || hasHash {
-		if !objectFields(request, "inspection_file", "inspection_sha256", "roles", "agents") {
-			return nil, errors.New("Use inspection OR inspection_file with inspection_sha256, roles and agents")
+		if !objectFields(request, "inspection_file", "inspection_sha256", "agents") {
+			return nil, errors.New("Use inspection_file with inspection_sha256 and agents only")
 		}
 		source, expected := asString(request["inspection_file"]), asString(request["inspection_sha256"])
 		if strings.TrimSpace(source) == "" {
@@ -64,7 +64,7 @@ func planCommand(args arguments) (object, error) {
 		if err != nil {
 			return nil, err
 		}
-		request = object{"inspection": inspection, "roles": request["roles"], "agents": request["agents"]}
+		request = object{"inspection": inspection, "agents": request["agents"]}
 	}
 	return makePlan(request)
 }
@@ -97,19 +97,23 @@ func decide(value, current, fallback any, label string) (any, error) {
 	return current, nil
 }
 
-func profileDefaults(presets object, roles []string) object {
-	first := asObject(asObject(presets[roles[0]])[agent.CodexCLI])
-	for _, role := range roles[1:] {
-		if !equal(first, asObject(presets[role])[agent.CodexCLI]) {
-			return nil
-		}
+func profileDecisions(request object, names []string) (object, error) {
+	if !objectFields(request, "inspection", "agents") {
+		return nil, errors.New("Request requires inspection and agents only")
 	}
-	return first
+	agentChoices := asObject(request["agents"])
+	if !objectFields(agentChoices, names...) {
+		return nil, fmt.Errorf("Choose a CLI for exactly these profiles: %s", strings.Join(names, ", "))
+	}
+	return agentChoices, nil
 }
 
 func makePlan(request object) (object, error) {
-	if !objectFields(request, "inspection", "roles", "agents") {
-		return nil, errors.New("Request requires inspection, roles and agents only")
+	presets := agent.ProfilePresets()
+	names := keys(presets)
+	agentChoices, err := profileDecisions(request, names)
+	if err != nil {
+		return nil, err
 	}
 	previous := asObject(request["inspection"])
 	inputs := asObject(previous["inputs"])
@@ -117,38 +121,14 @@ func makePlan(request object) (object, error) {
 		return nil, errors.New("Provide the inspect result")
 	}
 	if !equal(asObject(previous["evidence"])["role_contract_version"], roleContractVersion) {
-		return nil, errors.New("Role setup contract changed; inspect again and reconcile choices")
+		return nil, errors.New("Profile setup contract changed. Inspect again and reconcile choices")
 	}
-	current, err := inspectProject(asString(inputs["project_root"]), asString(inputs["user_agent_dir"]), stringsIn(inputs["names"]))
+	current, err := inspectProject(asString(inputs["project_root"]), asString(inputs["user_agent_dir"]))
 	if err != nil {
 		return nil, err
 	}
 	if !equal(previous, current) {
 		return nil, errors.New("Project or agent catalog changed; inspect again and reconcile choices")
-	}
-	choices := asObject(request["roles"])
-	if !objectFields(choices, roleNames...) {
-		return nil, errors.New("Decide every role exactly once")
-	}
-	selected, byAgent := object{}, map[string][]string{}
-	for _, row := range current["roles"].([]object) {
-		role := asString(row["role"])
-		if row["present"] == false && equal(choices[role], object{"action": "keep"}) {
-			return nil, fmt.Errorf("%s is missing; accept its default or choose a value", role)
-		}
-		name, err := decide(choices[role], row["current"], row["default"], role)
-		if err != nil {
-			return nil, err
-		}
-		if name == nil {
-			return nil, fmt.Errorf("select a profile for %s", role)
-		}
-		selected[role] = name
-		byAgent[asString(name)] = append(byAgent[asString(name)], role)
-	}
-	agentChoices := asObject(request["agents"])
-	if agentChoices == nil || !objectFields(agentChoices, keys(byAgent)...) {
-		return nil, errors.New("Choose the CLI for every distinct selected profile")
 	}
 	project := asString(current["project_root"])
 	operations, warnings := []object{}, []string{}
@@ -161,10 +141,16 @@ func makePlan(request object) (object, error) {
 		if err != nil || bytes.Equal(before, []byte(after)) {
 			return err
 		}
-		if !utf8.Valid(before) {
-			return fmt.Errorf("Invalid UTF-8 in %s", path)
-		}
 		beforeText := string(unbom(before))
+		if !utf8.Valid(before) {
+			if relative != settingsPath {
+				return fmt.Errorf("Invalid UTF-8 in %s", path)
+			}
+			// JSON cannot carry the original bytes as text. Keep them recoverable
+			// in the plan and continue to check the hash of the actual file.
+			beforeText = "base64:" + base64.StdEncoding.EncodeToString(before) + "\n"
+			warnings = append(warnings, settingsPath+" is not UTF-8. The plan shows the original bytes in Base64.")
+		}
 		diff, err := difflib.GetUnifiedDiffString(difflib.UnifiedDiff{
 			A: diffLines(beforeText), B: diffLines(after), Context: 3, FromFile: relative, ToFile: relative,
 		})
@@ -179,13 +165,21 @@ func makePlan(request object) (object, error) {
 			"before": beforeValue, "after": after, "after_sha256": digest([]byte(after)), "diff": diff})
 		return nil
 	}
-	presets := rolePresets()
-	commands := make(map[string]agent.Command, len(byAgent))
-	for _, name := range keys(byAgent) {
+	file, err := settingsFile(project)
+	if err != nil {
+		return nil, err
+	}
+	if !equal(file.Source, asObject(current["evidence"])["settings"]) {
+		return nil, errors.New("Project settings changed. Inspect again")
+	}
+	if file.Reconfigure {
+		warnings = append(warnings, "Project settings do not match the current format. Review the replacement of "+settingsPath+".")
+	}
+	selectedAgents := object{}
+	commands := make(map[string]agent.Command, len(names))
+	for _, name := range names {
 		profile := asObject(asObject(current["agents"])[name])
-		if profile == nil {
-			return nil, fmt.Errorf("Inspect again with --names %s before selecting a new name", name)
-		}
+		preset := presets[name]
 		decision := asObject(agentChoices[name])
 		cli := asString(decision["cli"])
 		if cli != agent.CodexCLI {
@@ -194,6 +188,9 @@ func makePlan(request object) (object, error) {
 				return nil, fmt.Errorf("profile %s: %w", name, err)
 			}
 			commands[name] = command
+			row := command.Fields()
+			row["roles"] = preset.Roles
+			selectedAgents[name] = row
 			continue
 		}
 		commands[name] = agent.Command{CLI: cli}
@@ -201,15 +198,12 @@ func makePlan(request object) (object, error) {
 			return nil, fmt.Errorf("Codex profile %s requires only cli, model and effort", name)
 		}
 		entry := asObject(profile["codex"])
-		defaults := profileDefaults(presets, byAgent[name])
+		defaults := preset.Codex
 		scope := entry["scope"]
 		for _, field := range []string{"model", "effort"} {
 			choice := asObject(decision[field])
 			if choice == nil {
 				return nil, fmt.Errorf("Decision missing for %s.%s", name, field)
-			}
-			if choice["action"] == "default" && defaults == nil {
-				return nil, fmt.Errorf("Roles sharing %s have different presets; choose one explicit model and effort", name)
 			}
 			if choice["action"] == "keep" {
 				if scope == "missing" {
@@ -231,9 +225,12 @@ func makePlan(request object) (object, error) {
 		if err := agent.ValidateModelSettings(asString(model), asString(effort)); err != nil {
 			return nil, fmt.Errorf("profile %s: %w", name, err)
 		}
+		row := object{"roles": preset.Roles, "cli": cli, "model": model, "effort": effort, "scope": scope}
+		selectedAgents[name] = row
 		if scope != "missing" && model == entry["model"] && effort == entry["effort"] {
 			continue
 		}
+		row["scope"] = "project"
 		var relative string
 		var raw []byte
 		if scope == "project" {
@@ -242,9 +239,6 @@ func makePlan(request object) (object, error) {
 				return nil, err
 			}
 		} else {
-			if !newAgentName.MatchString(name) {
-				return nil, fmt.Errorf("New project agent names must match [a-z][a-z0-9-] (max 64): %s", name)
-			}
 			relative = filepath.Join(".codex", "agents", name+".toml")
 			target, err := safeTarget(project, relative)
 			if err != nil {
@@ -275,36 +269,12 @@ func makePlan(request object) (object, error) {
 			warnings = append(warnings, name+": create a project override; personal definition remains unchanged")
 		}
 	}
-	_, rawSettings, settings, order, err := settingsFile(project)
-	if err != nil {
-		return nil, err
-	}
-	beforeSettings := identity(settings)
-	agents := asObject(settings["subagents"])
-	if agents == nil {
-		agents = object{}
-		settings["subagents"] = agents
-	}
-	agents["roles"] = selected
-	profiles := asObject(agents["profiles"])
-	for name, command := range commands {
-		currentProfile := asObject(asObject(current["agents"])[name])
-		if currentProfile["cli"] == command.CLI && slices.Equal(stringsIn(currentProfile["args"]), command.Args) {
-			continue
-		}
-		if profiles == nil {
-			profiles = object{}
-			agents["profiles"] = profiles
-		}
-		profiles[name] = command.Fields()
-	}
-	order["/subagents/roles"] = roleNames
-	if rawSettings == nil || beforeSettings != identity(settings) {
-		if err := addOperation(".sdd/settings.json", jsonText(settings, true, order)+"\n"); err != nil {
+	if after, changed := file.renderProfiles(commands); changed {
+		if err := addOperation(settingsPath, after); err != nil {
 			return nil, err
 		}
 	}
-	result := object{"schema_version": 1, "request": request, "operations": operations, "selected_roles": selected, "warnings": warnings}
+	result := object{"schema_version": 1, "request": request, "operations": operations, "selected_agents": selectedAgents, "warnings": warnings}
 	result["plan_id"] = identity(result)
 	return result, nil
 }
@@ -469,39 +439,10 @@ func tomlStringEnd(text string, start int) int {
 func planSummary(plan object) object {
 	request := asObject(plan["request"])
 	inspection := asObject(request["inspection"])
-	byAgent := map[string][]string{}
-	selected := asObject(plan["selected_roles"])
-	for _, role := range roleNames {
-		if name := asString(selected[role]); name != "" {
-			byAgent[name] = append(byAgent[name], role)
-		}
-	}
-	selectedAgents := object{}
-	presets := rolePresets()
-	for name, roles := range byAgent {
-		decision := asObject(asObject(request["agents"])[name])
-		cli := asString(decision["cli"])
-		if cli != agent.CodexCLI {
-			row := mapCopy(decision)
-			row["roles"] = roles
-			selectedAgents[name] = row
-			continue
-		}
-		profile := asObject(asObject(inspection["agents"])[name])
-		entry := asObject(profile["codex"])
-		defaults := profileDefaults(presets, roles)
-		model, _ := decide(decision["model"], entry["model"], defaults["model"], name+".model")
-		effort, _ := decide(decision["effort"], entry["effort"], defaults["effort"], name+".effort")
-		scope := entry["scope"]
-		if scope == "missing" || model != entry["model"] || effort != entry["effort"] {
-			scope = "project"
-		}
-		selectedAgents[name] = object{"roles": roles, "cli": cli, "scope": scope, "model": model, "effort": effort}
-	}
 	operations := []object{}
 	for _, row := range plan["operations"].([]object) {
 		operations = append(operations, object{"path": row["path"], "diff": row["diff"]})
 	}
 	return object{"project_root": inspection["project_root"], "host": inspection["host"], "plan_id": plan["plan_id"],
-		"selected_roles": selected, "selected_agents": selectedAgents, "warnings": plan["warnings"], "operations": operations}
+		"selected_agents": plan["selected_agents"], "warnings": plan["warnings"], "operations": operations}
 }

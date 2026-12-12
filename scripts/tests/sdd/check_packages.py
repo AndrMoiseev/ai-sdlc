@@ -215,8 +215,13 @@ def check_shared(root):
     schema = json.loads(read(root / "schemas/settings.schema.json"))["properties"]
     example = json.loads(read(root / "templates/settings.example.json"))
     assert example["schema_version"] == schema["schema_version"]["const"]
-    roles = schema["subagents"]["properties"]["roles"]["propertyNames"]["enum"]
-    assert set(example["subagents"]["roles"]) == set(roles)
+    subagents = schema["subagents"]
+    assert subagents["additionalProperties"] is False and set(subagents["properties"]) == {"profiles"}
+    profiles = subagents["properties"]["profiles"]["propertyNames"]["enum"]
+    presets = json.loads(read(SKILLS.parent / "cli/internal/agent/defaults.json"))
+    assert set(profiles) == set(presets)
+    assert set(example["subagents"]) == {"profiles"}
+    assert set(example["subagents"]["profiles"]) <= set(profiles)
 
 
 def check_resources(name):

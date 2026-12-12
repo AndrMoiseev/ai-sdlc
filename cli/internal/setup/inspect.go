@@ -13,41 +13,37 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-var roleNames = agent.Roles
-var defaultRoles = agent.DefaultRoles
-
 func textValue(value any) bool {
 	text, ok := value.(string)
 	return ok && text != "" && strings.TrimSpace(text) == text &&
 		!strings.ContainsFunc(text, func(char rune) bool { return char < 32 })
 }
 
-func rolePresets() object {
-	value, _ := decodeJSON(defaultRoles, nil)
-	return asObject(asObject(value)["roles"])
-}
+// Increment when changes to profile setup rules invalidate earlier inspections.
+const roleContractVersion = 6
 
-// Increment when changes to role setup rules invalidate earlier inspections.
-const roleContractVersion = 4
+func roleProfiles(presets map[string]agent.ProfilePreset) object {
+	roles := object{}
+	for name, preset := range presets {
+		for _, role := range preset.Roles {
+			roles[role] = name
+		}
+	}
+	return roles
+}
 
 func inspectCommand(args arguments) (object, error) {
-	return inspectProject(".", args.value("user-agent-dir"), args.values("names"))
+	return inspectProject(".", args.value("user-agent-dir"))
 }
 
-func inspectProject(root, userDirectory string, requested []string) (object, error) {
+func inspectProject(root, userDirectory string) (object, error) {
 	project, err := projectDirectory(root, "project_root must be a directory")
 	if err != nil {
 		return nil, err
 	}
-	settings, err := agent.ReadSettings(project)
+	settings, err := settingsFile(project)
 	if err != nil {
 		return nil, err
-	}
-	names := sortedUnique(requested)
-	for _, name := range names {
-		if !textValue(name) {
-			return nil, errors.New("names must contain agent names")
-		}
 	}
 	if userDirectory == "" {
 		base := os.Getenv("CODEX_HOME")
@@ -75,36 +71,26 @@ func inspectProject(root, userDirectory string, requested []string) (object, err
 	for path, hash := range localEvidence {
 		evidence[path] = hash
 	}
-	presets := rolePresets()
-	requested = append([]string{}, names...)
-	requested = append(requested, keys(settings.Profiles)...)
-	roleRows := make([]object, 0, len(roleNames))
-	for _, role := range roleNames {
-		preset := asObject(presets[role])
-		current, present := settings.Roles[role]
-		if present {
-			requested = append(requested, asString(current))
-		}
-		requested = append(requested, asString(preset["agent"]))
-		roleRows = append(roleRows, object{"role": role, "present": present, "current": current,
-			"default": preset["agent"], "profile_default": preset["codex"]})
-	}
+	presets := agent.ProfilePresets()
 	agents := object{}
-	for _, name := range sortedUnique(requested) {
+	for name, preset := range presets {
 		entry := catalog[name]
 		if entry == nil {
 			entry = object{"name": name, "scope": "missing", "path": nil, "model": nil, "effort": nil, "sha256": nil}
 		}
 		profile := settings.Command(name).Fields()
 		profile["codex"] = entry
+		profile["profile_default"] = preset.Codex
 		agents[name] = profile
 	}
 	result := object{
 		"schema_version": 1, "project_root": project, "host": "herdr",
-		"inputs": object{"project_root": project, "host": "herdr",
-			"user_agent_dir": userDirectory, "names": names},
-		"roles": roleRows, "agents": agents,
-		"evidence": object{"settings": settings.Source, "agents": evidence, "role_contract_version": roleContractVersion, "defaults": digest(defaultRoles)},
+		"inputs": object{"project_root": project, "host": "herdr", "user_agent_dir": userDirectory},
+		"roles":  roleProfiles(presets), "agents": agents,
+		"evidence": object{"settings": settings.Source, "agents": evidence, "role_contract_version": roleContractVersion, "defaults": identity(presets)},
+	}
+	if settings.Reconfigure {
+		result["reconfigure_profiles"] = true
 	}
 	result["snapshot"] = identity(result)
 	return result, nil
