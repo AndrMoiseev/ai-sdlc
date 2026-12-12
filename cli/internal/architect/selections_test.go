@@ -1,81 +1,95 @@
 package architect
 
 import (
+	"reflect"
 	"slices"
-	"strings"
 	"testing"
 )
 
-func TestInvestigationQueueUsesOnlyDependenciesAndCochange(t *testing.T) {
+func TestInvestigationIncludesBoundariesAndExtractions(t *testing.T) {
 	policy, err := loadPolicy("")
 	if err != nil {
 		t.Fatal(err)
 	}
-	object(policy["investigation"])["candidate_group_limit"] = 1
-	analysis := measurementAnalysis{rows: map[string][]record{
-		"source-files/file": {
-			{"file": "A.kt", "package": "a"}, {"file": "B.kt", "package": "b"}, {"file": "C.kt", "package": "c"},
-		},
-		"cyclomatic-complexity/function": {{"file": "A.kt", "declaration": "f", "region": "1", "value": 100}},
-		"parameter-list/declaration":     {{"file": "C.kt", "declaration": "g", "region": "2", "value": 20}},
-		"distance/package":               {{"package": "a", "value": 1}},
-		"hotspot-in-frequency/file":      {{"file": "C.kt", "value": 100, "activity": 30, "visibility": 1}},
-		"change-frequency/file":          {{"file": "A.kt", "value": 30}},
-		"line-coverage/file":             {{"file": "A.kt", "value": 0}},
-		"crap-file/file":                 {{"file": "C.kt", "value": 100}},
-	}, outcomes: map[string]record{}}
-	selectCandidates := func() map[string][]record {
-		for name := range analysis.rows {
-			analysis.outcomes[name] = record{"status": "complete"}
+	object(policy["investigation"])["candidate_group_limit"] = 3
+	source := func(file, pkg, module string) record {
+		var path []string
+		if module != "" {
+			path = []string{module}
 		}
-		return prepareSelections(&analysis, nil, policy)
+		return record{"file": file, "package": pkg, "module_path": path}
 	}
-	diagnostics := selectCandidates()
-	if len(diagnostics["candidate-groups"]) != 0 || len(diagnostics["investigation-queue"]) != 0 {
-		t.Fatalf("report diagnostics created candidates: %v", diagnostics["candidate-groups"])
-	}
-	diagnosticFamilies := map[string]bool{}
-	for _, signal := range diagnostics["signals"] {
-		diagnosticFamilies[str(signal["family"])] = true
-	}
-	if !slices.Equal(keys(diagnosticFamilies), []string{"boundary", "complexity", "coverage", "crap", "hotspot", "shape"}) || len(diagnostics["rankings"]) == 0 {
-		t.Fatalf("missing report diagnostics: %v", diagnosticFamilies)
-	}
-
-	analysis.rows["dependencies/package"] = []record{
-		{"from": "a", "to": "b", "value": 1}, {"from": "a", "to": "c", "value": 3}, {"from": "c", "to": "a", "value": 1},
-	}
-	analysis.rows["cyclic-components/package"] = []record{{"members": []string{"a", "c"}}}
 	pair := func(left, right string) record {
-		return record{"left": left, "right": right, "value": 80, "shared": 8, "average_frequency": 10, "cross_package": true}
+		return record{"left": left, "right": right, "average_frequency": 8, "shared": 6, "value": 75}
 	}
-	analysis.rows["coupling/file-pair"] = []record{pair("A.kt", "B.kt"), pair("B.kt", "C.kt")}
-	analysis.rows["implicit-coupling/file-pair"] = []record{pair("B.kt", "C.kt")}
-	selected := selectCandidates()
+	analysis := measurementAnalysis{rows: map[string][]record{
+		"source-files/file":           {source("a", "a", "A"), source("b", "b", "B"), source("c", "b", "B"), source("d", "d", ""), source("e", "e", "E")},
+		"dependencies/package":        {{"from": "a", "to": "b"}, {"from": "d", "to": "a"}, {"from": "a", "to": "e"}},
+		"cohesion/module":             {{"module": "B"}},
+		"external-affinity/package":   {{"package": "b"}},
+		"coupling/file-pair":          {pair("b", "c"), pair("a", "e")},
+		"implicit-coupling/file-pair": {pair("b", "c")},
+		"coupling/module-pair":        {mergeRecords(pair("A", "B"), record{"depth": 1})},
+	}, outcomes: map[string]record{}}
+	for name := range analysis.rows {
+		analysis.outcomes[name] = record{"status": "complete"}
+	}
+	selected := prepareSelections(&analysis, nil, policy)
 	groups := selected["candidate-groups"]
-	queue := selected["investigation-queue"]
-	if len(groups) != 3 || len(queue) != 3 {
-		t.Fatalf("expected three distinct scopes: groups=%v queue=%v", groups, queue)
+	if len(groups) != 4 {
+		t.Fatalf("unexpected groups: %v", groups)
 	}
-	wantFamilies := map[string][]string{
-		"A.kt,B.kt": {"change_patterns", "dependency_structure"},
-		"A.kt,C.kt": {"dependency_structure"}, "B.kt,C.kt": {"change_patterns"},
-	}
+	kinds := map[string]string{}
 	for _, group := range groups {
-		files := strings.Join(stringsOf(object(group["scope"])["files"]), ",")
-		want := wantFamilies[files]
-		if len(want) == 0 || !slices.Equal(keys(object(group["evidence_families"])), want) {
-			t.Fatalf("unexpected families or scope: %v", group)
-		}
-		points := integer(object(object(policy["investigation"])["family_points"])["usable"])
-		if group["investigation_score"] != points*len(want) {
-			t.Fatalf("expected one contribution per family: %v", group)
-		}
-		if len(want) == 2 && object(object(queue[0]["candidate_group"])["key"])["group"] != group["group"] {
-			t.Fatalf("expected the group with both families first: %v", queue)
+		scope := object(group["scope"])
+		kind := str(scope["kind"])
+		kinds[str(group["group"])] = kind
+		switch kind {
+		case "boundary":
+			if len(object(group["evidence_families"])) != 2 {
+				t.Fatalf("module evidence: %v", group)
+			}
+			if slices.Equal(stringsOf(scope["modules"]), []string{"A", "B"}) && len(group["context"].([]record)) != 2 {
+				t.Fatal("missing cohesion and external affinity")
+			}
+		case "internal":
+			if !slices.Equal(stringsOf(scope["files"]), []string{"b", "c"}) || len(object(group["evidence_families"])) != 1 {
+				t.Fatalf("same-package pair: %v", group)
+			}
+		case "uncovered":
+			requireFields(t, scope, record{"uncovered_packages": []string{"d"}})
+		default:
+			t.Fatalf("unexpected scope: %v", scope)
 		}
 	}
-	if queue[0]["selected"] != true || queue[1]["selected"] != false || queue[2]["selected"] != false {
-		t.Fatalf("unexpected selection for a one-group budget: %v", queue)
+	seen := map[string]bool{}
+	for _, row := range selected["investigation-queue"] {
+		if row["selected"] == true {
+			id := str(object(object(row["candidate_group"])["key"])["group"])
+			seen[kinds[id]] = true
+		}
+	}
+	if !reflect.DeepEqual(keys(seen), []string{"boundary", "internal", "uncovered"}) {
+		t.Fatalf("missed boundary questions: %v", seen)
+	}
+}
+
+func TestCollectionUsesTwoSources(t *testing.T) {
+	if !slices.Equal(keys(artifactFormats), []string{"dependencies", "history"}) {
+		t.Fatal(artifactFormats)
+	}
+	config := record{"source_roots": []any{"src"}, "package_prefixes": []any{"shop"}, "class_directories": []any{"build/classes"}, "scope": record{"gradle_projects": []any{":"}}}
+	if err := validateConfiguration(config); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateCollectionScope(config); err != nil {
+		t.Fatal(err)
+	}
+	for name, metric := range catalog {
+		for _, input := range metric.inputs {
+			if !slices.Contains([]string{"sources", "mapping", "dependencies", "history"}, input) {
+				t.Fatalf("%s requires %s", name, input)
+			}
+		}
 	}
 }

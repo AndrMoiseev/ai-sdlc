@@ -9,10 +9,8 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse
-import json
 import subprocess
 from pathlib import Path
-
 
 
 def main():
@@ -62,27 +60,12 @@ class OrderServiceTest {
     subprocess.run(["git", "init", "--quiet"], cwd=repo, check=True)
     subprocess.run(["git", "add", "."], cwd=repo, check=True)
     subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--quiet", "-m", "Synthetic fixture"], cwd=repo, check=True)
-    report = repo / "memory" / "tech-debt" / "audits" / "2026-11-14T14-30-00Z"
-    raw = report / "raw"
+    raw = destination / "reports"
     raw.mkdir(parents=True)
     (raw / "dependencies.csv").write_text("from,to\nexample.order.OrderService,example.pricing.PriceCalculator\nexample.pricing.PriceCalculator,example.order.OrderService\n", encoding="utf-8")
-    (raw / "history.log").write_bytes(subprocess.check_output(["git", "log", "--no-merges", "--no-renames", "--date=short",
-                                         "--format=--%H--%ad--%an", "--numstat"], cwd=repo))
-    config = {"source_roots": ["src/main/kotlin"],
-              "package_prefixes": ["example"],
-              "scope": {"gradle_projects": [":"], "source_sets": ["main"], "variant": "synthetic JVM", "test_tasks": []},
-              "class_files": {"example.order.OrderService": "src/main/kotlin/example/order/OrderService.kt",
-                              "example.pricing.PriceCalculator": "src/main/kotlin/example/pricing/PriceCalculator.kt"},
-              "artifacts": {"history": {"path": (raw / "history.log").relative_to(repo).as_posix(), "format": "git-log"}}}
-    config["artifacts"]["dependencies"] = {"path": (raw / "dependencies.csv").relative_to(repo).as_posix(), "format": "class-csv", "tool": "synthetic-fixture",
-                                            "version": "1", "command": ["synthetic-explicit-edges"]}
-    config_path = report / "collection-input.json"
-    sdd = subprocess.check_output(["mise", "which", "sdd"], text=True).strip()
-    architect = ["mise", "exec", "--", sdd, "skill", "architect"]
-    subprocess.run([*architect, "configure-collection", "--output", str(config_path)],
-                   cwd=repo, input=json.dumps(config), text=True, check=True, stdout=subprocess.DEVNULL)
-    subprocess.run([*architect, "collect-metrics", "--config", str(config_path),
-                    "--output", str(report), "--focused"], cwd=repo, check=True, stdout=subprocess.DEVNULL)
+    history_command = ["git", "log", "--first-parent", "--no-merges", "--find-renames",
+                       "--name-status", "-z", "--format=tformat:%x00%H%x00%cs"]
+    (raw / "history.log").write_bytes(subprocess.check_output(history_command, cwd=repo))
     print(destination)
 
 

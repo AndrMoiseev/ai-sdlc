@@ -82,10 +82,10 @@ def check_package(root):
                 # The drafting flow installs discussion-decisions.md as decisions.md beside questions.md.
                 if path == root / "templates/questions.md" and link.path == "decisions.md":
                     target = path.with_name("discussion-decisions.md")
-                # The status publisher writes this report next to the published Markdown.
+                # The status publisher links local JSON and the separate project report.
                 if path in (root / "assets/status-indicators.md", root / "assets/status.template.md") and href == "status.json":
                     continue
-                if path == root / "assets/status.template.md" and href == "$audit/report.md":
+                if path == root / "assets/status.template.md" and href == "$report":
                     continue
                 assert target.is_relative_to(SKILLS) and target.exists(), (path, href)
                 if link.fragment and target.suffix == ".md":
@@ -224,11 +224,19 @@ def check_shared(root):
     assert set(example["subagents"]["profiles"]) <= set(profiles)
 
 
+def check_architect(root):
+    # A published status and its guide must match what the skill tells agents to read.
+    assets = SKILLS.parent / "cli/internal/architect/assets"
+    for name in ("analysis-policy.json", "analysis-policy.schema.json", "audit-state.schema.json",
+                 "status.template.md", "status-indicators.md"):
+        assert read(root / "assets" / name) == read(assets / name), name
+
+
 def check_resources(name):
     root = SKILLS / name
     check_package(root)
     checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply": check_apply,
-              "sdd-shared": check_shared}
+              "sdd-shared": check_shared, "sdd-architect": check_architect}
     if name in checks:
         checks[name](root)
     suites = {"sdd-spec": "test_package_contract.py", "sdd-apply": "test_package.py",

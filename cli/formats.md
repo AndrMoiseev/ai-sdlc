@@ -81,14 +81,12 @@
 - [Область измерений — `collection-input.json`](formats/architect/collection-input.md)
 - [Политика анализа — `analysis_policy`](formats/architect/analysis-policy.md)
 - [Манифест сбора — `collection.json`](formats/architect/collection.md)
-- [Рекомендации для ранжирования](formats/architect/recommendations.md)
 - [Состояние аудита — `state.json`](formats/architect/state.md)
 - [Записи выборок — `JSONL`](formats/architect/selections.md)
-- [Выборка свидетельств metrics evidence](formats/architect/evidence.md)
-- [Ранжирование рекомендаций в JSON](formats/architect/ranking.md)
-- [Ранжирование рекомендаций в Markdown](formats/architect/ranking-markdown.md)
-- [Показатели качества — `status.json`](formats/architect/status-json.md)
-- [Сводка показателей качества — `status.md`](formats/architect/status-md.md)
+- [Данные по запросу read-evidence](formats/architect/evidence.md)
+- [Итоговый отчёт — `report.md`](formats/architect/report.md)
+- [Показатели архитектуры — `status.json`](formats/architect/status-json.md)
+- [Сводка показателей архитектуры — `status.md`](formats/architect/status-md.md)
 - [Пояснения к показателям — `status-indicators.md`](formats/architect/status-indicators.md)
 
 ## Отчёты для импорта измерений
@@ -97,11 +95,6 @@
 - [Формат class-csv](formats/architect/imports/class-csv.md)
 - [Формат git-history](formats/architect/imports/git-history.md)
 - [Формат git-log](formats/architect/imports/git-log.md)
-- [Формат scc](formats/architect/imports/scc.md)
-- [Формат detekt-sarif](formats/architect/imports/detekt-sarif.md)
-- [Формат kotlin-measurements](formats/architect/imports/kotlin-measurements.md)
-- [Формат jacoco](formats/architect/imports/jacoco.md)
-- [Формат coverage-csv](formats/architect/imports/coverage-csv.md)
 
 ## Независимая сессия
 

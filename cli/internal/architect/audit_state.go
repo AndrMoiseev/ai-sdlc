@@ -170,7 +170,7 @@ func validateAuditState(value any) (assignmentDirectory, error) {
 		return nil, fmt.Errorf("Only the full route has a publication phase")
 	}
 	if state["phase"] == "complete" {
-		if active != "" || next != nil || len(items(state["remaining"]))+len(items(state["blockers"]))+len(items(object(state["plan"])["remaining"])) > 0 {
+		if active != "" || next != nil || len(items(state["remaining"]))+len(items(state["blockers"])) > 0 {
 			return nil, fmt.Errorf("Complete state cannot contain active or unfinished work")
 		}
 		for _, item := range rows {
@@ -199,26 +199,12 @@ func validObservationTime(timestamp string) bool {
 	return false
 }
 
-func auditDirectory(path string) (string, error) {
-	path, err := filepath.Abs(path)
-	if err != nil {
-		return "", err
-	}
-	parent := filepath.Dir(path)
-	for _, expected := range []string{"audits", "tech-debt", "memory"} {
-		if filepath.Base(parent) != expected {
-			return "", fmt.Errorf("Use <project-root>/memory/tech-debt/audits/<date-time>/")
-		}
-		parent = filepath.Dir(parent)
-	}
-	return reportOutput(path, parent, true)
-}
-
 func runAuditState(command string, args options, stdin io.Reader, stdout io.Writer) (int, error) {
-	directory, err := auditDirectory(args.get("report-dir"))
+	paths, err := auditDirectory(".", args.get("report-dir"))
 	if err != nil {
 		return 1, err
 	}
+	directory := paths.AuditDir
 	target := filepath.Join(directory, "state.json")
 	var doc jsonDocument
 	if command == "write-audit-state" {
@@ -240,24 +226,33 @@ func runAuditState(command string, args options, stdin io.Reader, stdout io.Writ
 		return 1, err
 	}
 	state := object(doc.value)
+	if state["report"] != paths.ID {
+		return 1, fmt.Errorf("report must match audit ID %s", paths.ID)
+	}
 	if command == "read-audit-state" {
 		_, err := stdout.Write(doc.text)
 		return 0, err
 	}
 	if command == "check-audit-state" || state["phase"] == "complete" {
-		issues, err := inspectAuditState(directory, state, assignments)
+		issues, err := inspectAuditState(paths, state, assignments)
 		if err != nil {
 			return 1, err
+		}
+		progress, err := checkInvestigation(directory, state)
+		if err != nil {
+			issues = append(issues, "investigation: "+err.Error())
 		}
 		if command == "check-audit-state" {
 			code := 0
 			if len(issues) > 0 {
 				code = 1
+				progress = nil
 			}
 			return code, printJSON(stdout, struct {
-				Valid  bool     `json:"valid"`
-				Issues []string `json:"issues"`
-			}{code == 0, issues}, true)
+				Valid         bool                   `json:"valid"`
+				Issues        []string               `json:"issues"`
+				Investigation *investigationProgress `json:"investigation,omitempty"`
+			}{code == 0, issues, progress}, true)
 		}
 		if len(issues) > 0 {
 			return 1, fmt.Errorf("Cannot complete audit: %s", strings.Join(issues, "; "))
@@ -295,7 +290,7 @@ func checkStatePath(target, directory string) error {
 }
 
 func writeState(target, directory string, data []byte) error {
-	if err := os.MkdirAll(directory, 0755); err != nil {
+	if err := os.MkdirAll(directory, 0700); err != nil {
 		return fileError(err)
 	}
 	file, err := os.CreateTemp(directory, ".state-*.json")
@@ -317,7 +312,8 @@ func writeState(target, directory string, data []byte) error {
 	return fileError(os.Rename(file.Name(), target))
 }
 
-func inspectAuditState(directory string, state record, assignments assignmentDirectory) ([]string, error) {
+func inspectAuditState(locations auditPaths, state record, assignments assignmentDirectory) ([]string, error) {
+	directory := locations.AuditDir
 	issues := []string{}
 	require := func(path string, directoryExpected bool) error {
 		resolved, err := resolveAuditRecord(directory, path)
@@ -356,7 +352,7 @@ func inspectAuditState(directory string, state record, assignments assignmentDir
 		}
 		return result, nil
 	}
-	basis, plan := object(state["basis"]), object(state["plan"])
+	basis := object(state["basis"])
 	for _, path := range stringsOf(basis["source_paths"]) {
 		if err := require(path, true); err != nil {
 			return nil, err
@@ -365,9 +361,6 @@ func inspectAuditState(directory string, state record, assignments assignmentDir
 	var paths []any
 	paths = append(paths, basis["configuration"], basis["collection_plan"])
 	paths = append(paths, items(basis["artifacts"])...)
-	paths = append(paths, plan["path"])
-	paths = append(paths, items(plan["matched_tasks"])...)
-	paths = append(paths, items(plan["added_tasks"])...)
 	for _, path := range paths {
 		if path != nil {
 			if err := require(str(path), false); err != nil {
@@ -479,14 +472,8 @@ func inspectAuditState(directory string, state record, assignments assignmentDir
 		}
 	}
 	if state["phase"] == "publication" || state["phase"] == "complete" {
-		if err := require("report.md", false); err != nil {
-			return nil, err
-		}
-		if plan["path"] == nil {
-			issues = append(issues, "Report delivery needs the current plan path")
-		}
-		if len(items(plan["remaining"])) > 0 {
-			issues = append(issues, "Finish plan updates before publication")
+		if _, err := checkedReport(locations, locations.Report); err != nil {
+			issues = append(issues, "report.md: "+err.Error())
 		}
 	}
 	if state["phase"] == "complete" && state["route"] == "full" && !publicationAccepted {

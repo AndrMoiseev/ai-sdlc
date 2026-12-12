@@ -1,11 +1,13 @@
 # Формат git-log
 
-В [конфигурации сбора](../collection-input.md) укажите `artifacts.history.format` равным `git-log` и задайте `path` к отчёту.
+В [конфигурации сбора](../collection-input.md) задайте `artifacts.history.format` равным `git-log`.
+Сохраните двоичный вывод Git с разделителями NUL без фильтра по путям. Для окна
+наблюдения добавьте `--since` и `--until` и укажите даты в описании отчёта.
 
-Текстовый журнал изменений Git для ограниченного импорта (`collect --focused`). В полном аудите используется [git-history](git-history.md).
+```sh
+git log --first-parent --no-merges --find-renames --name-status -z --format=tformat:%x00%H%x00%cs
+```
 
-[Правила импорта](../../../../skills/sdd-architect/references/collection.md#import-existing-reports).
-
-Начните запись о коммите строкой `--<хэш>--<YYYY-MM-DD>--<автор>`. За ней идут строки `numstat` с тремя колонками через табуляцию: добавленные строки, удалённые строки, путь. Для бинарного файла первые две колонки содержат `-`. При экспорте используйте `-c core.quotePath=false` и `--no-renames`.
+CLI учитывает переименования при чтении от новых коммитов к старым.
 
 [Все форматы SDD CLI](../../../formats.md).

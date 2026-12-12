@@ -1,9 +1,15 @@
-# Манифест сбора — `collection.json`
+# Манифест сбора
 
-Манифест сбора с `route`, `status`, `parameters`, `analysis_policy`, `artifacts`, `outputs`, `selections`, `gaps`. Записи выборок читаются из указанных в нём файлов JSONL (по одному JSON-объекту на строку).
+В личном каталоге аудита `collection.json` содержит режим `route` (`full` или `focused`), `status`, использованную
+[политику](analysis-policy.md), `parameters` с путём к `raw/modules.yaml`, сведения об источниках
+`artifacts.dependencies` и `artifacts.history`, результаты расчётов `outputs`,
+[выборки](selections.md) в `selections` и ограничения `gaps`.
+Полный сбор добавляет `architecture_indicators` с путём к `metrics/architecture-indicators.json`.
 
-`parameters.module_declaration` указывает на копию `raw/modules.yaml` внутри аудита. Она содержит дерево модулей, по которому рассчитаны показатели.
-
-Каталог одного аудита имеет имя в UTC вида `2026-11-28T12-00-00Z`. Допустима дробная часть секунды до шести цифр. Например, в этом каталоге `configure` сохранит `memory/tech-debt/audits/2026-11-28T12-00-00Z/collection-input.json`, а `collect` запишет рядом `collection.json`. Записи выборок описаны в [формате JSONL](selections.md).
+До завершения сбора `status` равен `incomplete`. При отказе обязательного источника
+он принимает значение `blocked`. Успешный сбор получает `complete`.
+Проверяйте статус каждой таблицы перед чтением. При ограниченном сборе возможны
+`unavailable` и `error`. Пустая таблица даёт нулевое число записей только при успешном расчёте.
+Путь и полный ключ строки определяют [измерение](../../../skills/sdd-architect/references/measurements.md).
 
 [Все форматы SDD CLI](../../formats.md).

@@ -11,6 +11,21 @@ func runMetrics(command string, args options, stdin io.Reader, stdout io.Writer)
 		return err
 	}
 	switch command {
+	case "audit-paths":
+		paths, err := resolveAuditPaths(root, args.get("id"))
+		if err != nil {
+			return err
+		}
+		return printJSON(stdout, paths, false)
+	case "publish-report":
+		paths, err := auditDirectory(root, args.get("report-dir"))
+		if err != nil {
+			return err
+		}
+		if err := publishReport(paths); err != nil {
+			return err
+		}
+		return printJSON(stdout, record{"report": paths.Report}, false)
 	case "read-policy":
 		return policyCommand(root, args, stdout)
 	case "configure-collection":
@@ -19,8 +34,6 @@ func runMetrics(command string, args options, stdin io.Reader, stdout io.Writer)
 		return collectCommand(root, args, stdout)
 	case "read-evidence":
 		return evidenceCommand(root, args, stdout)
-	case "rank-recommendations":
-		return rankCommand(root, args, stdout)
 	case "show-project-status":
 		return statusCommand(root, args, stdout)
 	default:
@@ -29,7 +42,7 @@ func runMetrics(command string, args options, stdin io.Reader, stdout io.Writer)
 }
 
 func saveMetricJSON(path, repository string, value any) error {
-	output, err := reportOutput(path, repository, false)
+	output, err := auditFile(repository, path)
 	if err != nil {
 		return err
 	}

@@ -1,11 +1,17 @@
 # Формат git-history
 
-В [конфигурации сбора](../collection-input.md) укажите `artifacts.history.format` равным `git-history` и задайте `path` к отчёту.
+В [конфигурации сбора](../collection-input.md) задайте `artifacts.history.format` равным `git-history`.
+Документ JSON содержит коммиты по первому родителю без слияний. Укажите уникальные
+идентификаторы, даты и пути всех изменённых файлов с учётом переименований.
 
-JSON истории за окно политики до текущей даты UTC. Постройте отчёт по first-parent с учётом переименований и размера каждого набора изменений, исключая merge-коммиты. [Формирование отчёта в CLI](../../../internal/architect/git_history.go).
-
-[Правила импорта](../../../../skills/sdd-architect/references/collection.md#import-existing-reports).
-
-В корневом объекте укажите `format: "git-history"`, `first_parent: true`, `renames: true`, границы окна `since` и `until` и массив `commits`. Для коммита сохраняются `revision`, `date`, `production_files` и `changes` по относительным путям. Для бинарного файла `added` и `deleted` равны `null`, для текстового — неотрицательным целым.
+```json
+{
+  "format": "git-history", "first_parent": true, "renames": true,
+  "since": "2026-01-01", "until": "2026-01-31",
+  "commits": [
+    {"revision": "abc123", "date": "2026-01-15", "files": ["src/A.kt", "src/B.kt"]}
+  ]
+}
+```
 
 [Все форматы SDD CLI](../../../formats.md).

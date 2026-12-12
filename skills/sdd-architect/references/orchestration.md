@@ -10,26 +10,25 @@ Run one assignment at a time. The orchestrator owns dispatch and transitions;
 workers request additional research, checks or decisions through it.
 Project settings remain read-only for the orchestrator and all workers.
 Their modification belongs to user-initiated `sdd-setup`, never to audit-time approval.
-Before assigning work that depends on thresholds, weights or budgets, obtain the
+Before assigning work that depends on thresholds or budgets, obtain the
 [analysis policy](analysis-policy.md) through `mise exec -- sdd skill architect read-policy`. Pass the
 required values or saved file path to the worker. Use the collection as the
 policy source after collection.
 Workers must not read defaults or merge project overrides to obtain actual values.
-The orchestrator alone maintains the [tech debt plan](tech-debt-plan.md). Workers
-receive relevant current task cards and user decisions as read-only inputs; keep
-their write scopes inside the assigned audit. Reread user-edited plan entries before
-the orchestrator applies additions or a requested plan change.
+Use the [private audit directory](runtime.md#report-storage) for all worker
+outputs. Only the final full-audit status assignment writes to the personal
+`status_dir`. The orchestrator alone publishes the project report.
 
 ## Save the request before dispatch
 
-Use `<report-dir>/assignments/<assignment-id>/request.json` for each bounded
+Use `<audit-dir>/assignments/<assignment-id>/request.json` for each bounded
 assignment. Give changed scope, inputs, outputs or limits a new assignment ID,
 including when continuing the same worker. Keep an earlier request and its result
 intact. These are saved workflow records; no additional execution engine is needed.
 
 | Field | Required content |
 | --- | --- |
-| `report`, `phase`, `role` | Report name; `configuration`, `evidence`, `analysis`, `ranking`, `report` or `publication`; selected shared role key |
+| `report`, `phase`, `role` | Report name; `configuration`, `evidence`, `analysis`, `report` or `publication`; selected shared role key |
 | `objective`, `constraints` | One bounded outcome and the applicable user decisions, required behavior, scope, language and permission limits, with their sources |
 | `assignment` | `id`, `scope`, `basis`, `read_scope`, `outputs`, `limits`; add the explorer fields below for explorer work |
 | `instructions` | Shared role file and only the current assignment's phase instructions and required reference sections |
@@ -60,25 +59,25 @@ instructions enter a worker's context only when that phase is assigned.
 
 ## Describe the current inputs
 
-Use a nonempty `assignment.basis` containing the current scope and source,
-configuration and material paths. The shared Explorer contract leaves the contents
+Use a nonempty `assignment.basis` containing the current scope and paths for
+sources, configuration and evidence. The shared Explorer contract leaves the contents
 of this object to the calling skill. For this audit, use:
 
 | Basis member | Content |
 | --- | --- |
 | `source_paths` | Current checkout and relevant source directories/declarations; empty for source-free work |
-| `configuration` | Link to this audit's `collection-input.json`; paths inside its contents are project-relative |
+| `configuration` | Link to this audit's `collection-input.json`; source paths are project-relative and imported reports are audit-relative |
 | `collection_plan` | Collection-plan path; exact command-registry revision belongs to checks assignments |
-| `artifacts` | Collection description, candidate groups/queue and metric JSONL paths/keys, shortlist, diagnoses, audit cards or existing plan tasks needed for this task |
+| `artifacts` | Collection description, candidate groups/queue and metric JSONL paths/keys, or earlier observations needed for this task |
 | `decisions` | Authoritative requests, decisions and exact conditions affecting the task |
 
 Check that inputs exist and answer the assigned question. Source review uses the
 current declarations and consumers. No captured source identity, content hash,
 checksum, immutable input copy or dispatch/return version comparison is required.
-Missing or different version identifiers cannot block writing or reduce readiness.
+Missing or different version identifiers cannot block writing.
 Retain actual substantive limitations, missing files and contradictory observations.
 
-A new diagnosis is an output; a changed task or substantive contradiction can require
+A new finding is an output; a changed task or substantive contradiction can require
 a new bounded assignment. Recording a report in a later commit supplies ordinary
 repository history only. For source-free work, retain supplied population and tool
 provenance without attaching the destination repository's identity to those inputs.
@@ -92,10 +91,9 @@ required environment and tools, input basis, dependency IDs, output/log paths,
 timeout and applicable whole-suite deadline. Resolve placeholders before assigning
 checks. Retain the version used by each request when the plan changes.
 
-Use `stage: evidence` for `collect-metrics`, which owns the six report producers,
-`stage: analysis` for `read-evidence` queries on retained records,
-`stage: ranking` for `rank-recommendations`, and `stage: publication` for the final `show-project-status`
-command after report and plan completion. Add another explicit stage only for an
+Use `stage: evidence` for `collect-metrics`, `stage: analysis` for any
+`read-evidence` queries, and `stage: publication` for `show-project-status`
+after accepting the full report. Add another explicit stage only for an
 authorized focused check. Resolve each requested ID against the saved revision;
 all IDs belong to the assigned stage. Execute them in dependency order, requiring
 each prerequisite to succeed before its dependent command starts. An
@@ -110,7 +108,8 @@ cannot continue, return its partial result; the orchestrator assigns the remaini
 independent checks under a current request without repeating verified successful
 commands. Do not switch a blocked full audit to focused mode without a user request.
 
-Research the current build to establish this audit’s scope. Collect fresh measurements through `collect-metrics`. Register subsequent calculations on retained evidence separately.
+For fresh collection, research the current build and assign `collect-metrics`.
+Register subsequent queries on retained evidence separately.
 The orchestrator registers a proposed follow-up before dispatching it. Preserve
 existing permission and time limits across retries or replacement workers.
 
@@ -129,28 +128,24 @@ For every architect and explorer launch, follow the [audit session contract](age
 | --- | --- |
 | Configuration research | Fresh explorer; bounded follow-up may continue only this research on its updated request |
 | Evidence collection | Fresh explorer, separate from configuration research; dependent batches may continue within this phase with current task paths and scope |
-| Analysis shortlist | Fresh architect with computed candidate groups/queue, qualified measurements and scope; explain shortlist adjustments before group diagnosis |
-| One related candidate group | Fresh architect for each group, including a group selected by the shortlist author; allow bounded owner, consumer, wiring and test investigation |
-| Recommendation integration | Fresh architect in the analysis phase with the shortlist and group diagnoses; author cards |
-| Final report | Fresh architect with diagnoses, cards and validated ranking; author report.md |
-| Ranking or further checks | Separate explorer checks assignment; the integrating architect requests it through the orchestrator and suspends dependent writing |
+| Boundary analysis | Fresh architect with the current [group](candidate-groups.md), module declaration and its evidence. Return each group result before proceeding. |
+| Additional evidence or publication | Separate explorer checks assignment. Suspend only the writing that depends on these checks. |
+| Final report | Fresh architect with accepted findings and primary references. Owns only the private `report-draft.md` and its result. |
 
-A group is the connected problem and its causal question, not an arbitrary file
-or module. Its request names the required owner, consumers, wiring and tests and
-links [focused diagnosis](diagnosis.md#request-focused-code-diagnosis). A materially
-larger or unrelated problem needs a separate bounded request. Keep diagnoses in
-`diagnoses/<group-id>/diagnosis-<n>.md`; group workers never append to one shared
-`diagnosis.md`. That file is the shortlist and index. After the shortlist author's
-verified stop, the orchestrator maintains its result links and unresolved status;
-semantic revisions return to an assigned architect.
+For analysis, assign the saved selected sequence with the early stop rule.
+Ask for a checkpoint after each group. Keep evidence and idea IDs in the
+worker's private result. Save each checkpoint as a complete JSON document
+with `status: partial`, the assigned identity, the evidence paths in `artifacts`
+and `writing_stopped: false` while work continues. The orchestrator keeps
+the assessment pending, saves verified progress in state
+and sends only the next group returned by `check-audit-state` or ends the
+assignment. Never dispatch advance work on later groups.
 
-Within one phase and bounded problem, continue a live worker only after it checks
-the current request, inputs and completed portion. Start a fresh context at every
-new phase and every new diagnosis group. If the remaining scope no longer fits
-or the worker cannot reliably preserve its constraints and evidence, save a partial
-result, stop dependent writing and return it. The orchestrator divides the remaining
-question and dispatches a fresh worker from primary artifacts. Do not hand off a
-summary of a summary as the evidence for a claim.
+Within a phase, continue the same worker for a bounded follow-up after checking
+its current request, inputs and completed portion. If the remaining scope no
+longer fits, preserve the partial result. Split the remaining questions across
+fresh assignments with primary references and distinct results. No separate
+document or worker is required for each group.
 
 Resolve the role immediately before opening its profile. Keep a live worker’s profile fixed across authorized follow-ups.
 
@@ -179,20 +174,18 @@ with a concise disposition. The saved result contains:
 
 Research adds the answer and cited sources. Checks adds each assigned check's
 actual outcome, exact registry binding, command/log and machine-result references,
-exit status and skips/failures. Unavailable counts remain null. An architect adds
-the phase's substantive result: shortlist, bounded diagnosis, or integrated cards
-and report. Keep full raw reports and tool logs in their assigned files. Compact
+exit status and skips/failures. Unavailable counts remain null. An architect records boundary findings or links the private draft. Keep full raw reports and tool logs in their assigned files. Compact
 messages retain critical conditions, exact source fields, blockers and primary
 links rather than silently dropping them to meet a length preference.
 
 ## Accept the handoff
 
 1. Read the saved result and verify artifact existence, output ownership and relevance to the assigned question. Keep the worker result separate from the orchestrator's assessment.
-   Completion of a command or a write does not establish semantic readiness.
+   Completion of a command or a write does not establish a supported conclusion.
    Save the assessment and reason in `state.json`; leave it pending until verified,
    or record `follow_up` and the next bounded assignment when more work is needed.
 2. Route an incomplete answer or conflicting claim to a bounded follow-up with
-   the current basis. Forward primary diagnoses and evidence to the next architect.
+   the current basis. Forward primary observations and evidence to the next architect.
    The orchestrator need not read every source body or repeat adequate semantic
    analysis; it checks contracts, missing evidence and phase exit conditions.
 3. Confirm through the host that the previous writer has stopped before transferring
@@ -200,12 +193,10 @@ links rather than silently dropping them to meet a length preference.
    unknown writer state blocks a successor. Preserve the completed portion and
    record the next writer's exact outputs under the
    [single-writer contract](../../sdd-shared/references/coordination.md#writing-and-handoff).
-4. During ranking, keep the card author stopped while explorer reads the completed cards.
-   Explorer owns `ranked-<n>.json` and optional `ranked-<n>.md`; the integrating
-   architect owns `recommendations/<id>.md` and the compact `cards.json` metadata.
-   Return failures to that author and rerank corrected
-   cards. Give the successful result to the fresh final-report architect, which owns `report.md`.
-   A generated ranking table is an input to that report, not its completion.
+4. Check that each reported area has relevant evidence and a broad structural idea.
+   Review the [draft](decision-output.md) for personal references and publish
+   it through `publish-report` on both routes. Only a full audit continues to
+   the personal status assignment.
 
 After accepting the result, clear `active_assignment`, save the next step and run
 the continuation-state check before dependent work. Keep the latest host observation

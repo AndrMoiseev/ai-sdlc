@@ -11,17 +11,13 @@ import (
 	"strings"
 )
 
-var projectPathFields = []string{"source_roots", "test_roots", "exclude_paths", "statistics_exclude_paths", "class_directories"}
+var projectPathFields = []string{"source_roots", "exclude_paths", "class_directories"}
 var configurationFields = append(append([]string{}, projectPathFields...), "package_prefixes", "exclude_classes", "scope", "class_files", "artifacts")
-var artifactFields = []string{"path", "format", "tool", "version", "parser_version", "command", "source_root", "complete_mcc", "complete", "test_result", "limitations", "since", "until"}
+var artifactFields = []string{"path", "format", "tool", "version", "command", "limitations", "since", "until"}
 
-var fullFormats = map[string][]string{
+var artifactFormats = map[string][]string{
 	"dependencies": {"class-csv", "jdeps"},
-	"history":      {"git-history"},
-	"sizes":        {"scc"},
-	"kotlin":       {"kotlin-measurements"},
-	"complexity":   {"detekt-sarif"},
-	"coverage":     {"jacoco"},
+	"history":      {"git-history", "git-log"},
 }
 
 var windowsDrive = regexp.MustCompile(`^[A-Za-z]:`)
@@ -102,18 +98,26 @@ func validateConfiguration(value any) error {
 	if value, exists := config["artifacts"]; exists && object(value) == nil {
 		return fmt.Errorf("artifacts: expected an object")
 	}
+	if scope, ok := config["scope"]; ok {
+		if object(scope) == nil || len(unknownFields(object(scope), []string{"gradle_projects", "source_sets", "variant"})) > 0 {
+			return fmt.Errorf("scope: expected gradle_projects, source_sets or variant")
+		}
+	}
 	artifacts := object(config["artifacts"])
+	if unknown := keyDiff(artifacts, artifactFormats); len(unknown) > 0 {
+		return fmt.Errorf("Unknown artifacts: %s", pythonList(unknown))
+	}
 	for _, name := range keys(artifacts) {
 		artifact := object(artifacts[name])
 		if artifact == nil || len(unknownFields(artifact, artifactFields)) > 0 {
 			return fmt.Errorf("artifacts.%s: unsupported artifact fields", name)
 		}
-		for _, field := range []string{"path", "source_root"} {
-			if value, ok := artifact[field]; ok {
-				if _, err := projectPath(value, "artifacts."+name+"."+field); err != nil {
-					return err
-				}
-			}
+		path, err := projectPath(artifact["path"], "artifacts."+name+".path")
+		if err != nil || !strings.HasPrefix(filepath.Clean(path), "raw/") {
+			return fmt.Errorf("artifacts.%s.path: use a relative file path under raw/ in this audit", name)
+		}
+		if !contains(artifactFormats[name], str(artifact["format"])) {
+			return fmt.Errorf("artifacts.%s: unsupported format %s", name, display(artifact["format"]))
 		}
 		if command, exists := artifact["command"]; exists {
 			if items(command) == nil || !stringItems(items(command)) {
@@ -133,9 +137,9 @@ func stringItems(values []any) bool {
 	return true
 }
 
-func absoluteGradlePath(path string, allowRoot bool) bool {
+func absoluteGradlePath(path string) bool {
 	if path == ":" {
-		return allowRoot
+		return true
 	}
 	names, ok := strings.CutPrefix(path, ":")
 	if !ok || strings.ContainsAny(names, `/\`) {
@@ -179,17 +183,15 @@ func inspectConfiguration(value any, field string) error {
 	return nil
 }
 
-func validateCollectionScope(config record, root string) error {
+func validateCollectionScope(config record) error {
 	scope := object(config["scope"])
-	for _, field := range []string{"gradle_projects", "test_tasks"} {
-		values := items(scope[field])
-		if len(values) == 0 || !stringItems(values) {
-			return fmt.Errorf("scope.%s must list absolute Gradle paths", field)
-		}
-		for _, v := range values {
-			if !absoluteGradlePath(str(v), field == "gradle_projects") {
-				return fmt.Errorf("expected an absolute Gradle path in %s", field)
-			}
+	projects := items(scope["gradle_projects"])
+	if len(projects) == 0 || !stringItems(projects) {
+		return fmt.Errorf("scope.gradle_projects must list absolute Gradle paths")
+	}
+	for _, project := range projects {
+		if !absoluteGradlePath(str(project)) {
+			return fmt.Errorf("expected an absolute Gradle project path")
 		}
 	}
 	for _, field := range []string{"source_roots", "package_prefixes", "class_directories"} {
@@ -197,19 +199,11 @@ func validateCollectionScope(config record, root string) error {
 			return fmt.Errorf("provide %s for fresh collection", field)
 		}
 	}
-	for _, path := range stringsOf(config["test_roots"]) {
-		if !isDir(filepath.Join(root, filepath.FromSlash(path))) {
-			return fmt.Errorf("test_roots: directory does not exist: %s", path)
-		}
-	}
 	if _, exists := config["artifacts"]; exists {
 		return fmt.Errorf("supply artifacts only for focused import")
 	}
 	if sets, exists := scope["source_sets"]; exists && (len(items(sets)) == 0 || !stringItems(items(sets))) {
 		return fmt.Errorf("scope.source_sets must list Gradle source set names")
-	}
-	if host, exists := scope["detekt_project"]; exists && !absoluteGradlePath(str(host), true) {
-		return fmt.Errorf("scope.detekt_project must be an absolute Gradle project path")
 	}
 	return nil
 }
@@ -226,11 +220,14 @@ func configure(root string, args options, stdin io.Reader, stdout io.Writer) err
 		return err
 	}
 	path := filepath.Clean(args.get("output"))
-	output, err := reportOutput(path, root, false)
+	output, err := auditFile(root, path)
 	if err != nil {
 		return err
 	}
-	if filepath.Base(output) != "collection-input.json" || filepath.Dir(filepath.Dir(output)) != filepath.Join(root, "memory", "tech-debt", "audits") {
+	if _, err := auditDirectory(root, filepath.Dir(output)); err != nil {
+		return err
+	}
+	if filepath.Base(output) != "collection-input.json" {
 		return fmt.Errorf("Save audit configuration as collection-input.json inside its audit")
 	}
 	if collectionStarted(filepath.Dir(output)) {
@@ -283,11 +280,7 @@ func validatePolicy(value any, complete bool) (record, error) {
 	}
 	result := object(policy)
 	if complete {
-		points := object(object(result["recommendations"])["effect_points"])
-		if !(numeric(points["not_shown"]) < numeric(points["local"]) && numeric(points["local"]) < numeric(points["substantial"])) {
-			return nil, fmt.Errorf("analysis_policy.recommendations.effect_points: require not_shown < local < substantial")
-		}
-		points = object(object(result["investigation"])["family_points"])
+		points := object(object(result["investigation"])["family_points"])
 		if numeric(points["limited"]) > numeric(points["usable"]) {
 			return nil, fmt.Errorf("analysis_policy.investigation.family_points: limited must not exceed usable")
 		}
@@ -376,14 +369,18 @@ func policyCommand(root string, args options, stdout io.Writer) error {
 	var policy record
 	var err error
 	if args.has("collection") {
-		var collection record
-		collection, err = readObject(filepath.Clean(args.get("collection")))
-		if err == nil {
-			if _, found := collection["analysis_policy"]; !found {
-				return fmt.Errorf("'analysis_policy'")
-			}
-			policy, err = validatePolicy(collection["analysis_policy"], true)
+		paths, pathErr := collectionPaths(root, args.get("collection"))
+		if pathErr != nil {
+			return pathErr
 		}
+		collection, readErr := readObject(filepath.Join(paths.AuditDir, "collection.json"))
+		if readErr != nil {
+			return readErr
+		}
+		if _, found := collection["analysis_policy"]; !found {
+			return fmt.Errorf("missing analysis_policy")
+		}
+		policy, err = validatePolicy(collection["analysis_policy"], true)
 	} else if args.has("defaults") {
 		policy, err = loadPolicy("")
 	} else {
