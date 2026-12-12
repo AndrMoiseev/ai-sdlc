@@ -208,10 +208,20 @@ def check_shared(root):
         relative = "references" if entry.parent == root else "../sdd-shared/references"
         assert f"]({relative}/runtime-setup.md#базовые-проверки)" in read(entry), entry
     assert "базовые-проверки" in anchors(runtime)
+    preflight = read(runtime).split("## Базовые проверки\n", 1)[1].split("\n## ", 1)[0]
+    snippets = set(re.findall(r"`([^`\n]+)`", preflight))
+    commands = {s for s in snippets if s.startswith(("mise ", "uv ", "sdd ", "apm ", "git "))}
+    assert commands == {"mise ls --current --json", "mise exec -- sdd version"}, commands
+    assert {"apm.lock.yaml", "packages/aisdlc-core", "resolved_ref", "sdd-v<версия>", "SKILL.md"} <= snippets
+    assert snippets.isdisjoint({"resolved_commit", "deployed_file_hashes"})
     packages = SKILLS.parent / "packages"
     for bundle in ("aisdlc-core", "aisdlc-skills"):
         deps = yaml.safe_load(read(packages / bundle / "apm.yml"))["dependencies"]["apm"]
         assert {"path": "../../skills/sdd-shared"} in deps and {"path": "../../skills/sdd-setup"} in deps, bundle
+        if bundle == "aisdlc-core":
+            skills = {Path(dep["path"]).name for dep in deps
+                      if isinstance(dep, dict) and dep.get("path", "").startswith("../../skills/")}
+            assert skills <= snippets, skills - snippets
     schema = json.loads(read(root / "schemas/settings.schema.json"))["properties"]
     example = json.loads(read(root / "templates/settings.example.json"))
     assert example["schema_version"] == schema["schema_version"]["const"]
