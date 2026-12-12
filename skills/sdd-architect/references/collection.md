@@ -17,8 +17,8 @@ Keep numerical limits in the [analysis policy](analysis-policy.md).
 
 ## Fresh collection
 
-Use the project Gradle Wrapper, a project-selected JDK from mise, Git supplied
-by global mise and a non-shallow repository. Verify the selected production
+Use the project Gradle Wrapper, the JDK and Git selected by the project's
+mise configuration and a non-shallow repository. Verify the selected production
 `source_roots` contain Kotlin. Include relevant Java roots too. Set
 `scope.gradle_projects` to absolute Gradle paths, `package_prefixes` to application
 packages and `class_directories` to their production outputs. Confirm

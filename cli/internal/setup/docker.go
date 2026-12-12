@@ -32,22 +32,3 @@ func checkSystemTool(binary string) object {
 	evidence["remedy"] = "Install Docker Engine and its runtime dependencies with the distribution package manager"
 	return row
 }
-
-func checkDockerCLI(row object, execute miseExecute) {
-	evidence := asObject(row["evidence"])
-	if execute == nil {
-		row["status"], evidence["error"] = "unverified", "Verify mise on PATH first"
-		return
-	}
-	command := []string{"mise", "exec", "--", "docker", "--version"}
-	evidence["command"] = command
-	output, err := execute(command)
-	switch {
-	case err != nil:
-		row["status"], evidence["error"] = "failed", commandMessage(err)
-	case strings.TrimSpace(output) == "":
-		row["status"], evidence["error"] = "failed", "mise exec -- docker --version returned no output"
-	default:
-		row["status"], evidence["docker_cli"] = "satisfied", strings.TrimSpace(output)
-	}
-}

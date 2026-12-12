@@ -142,16 +142,21 @@ def check_setup(root):
     catalog = json.loads(read(assets / "required-tools.json"))
     embedded = SKILLS.parent / "cli/internal/setup/assets/required-tools.json"
     assert catalog == json.loads(read(embedded)), embedded
-    common = {"uv", "apm", "git", "scc", "rg", "rga", "node"}
+    common = {"uv": "uv", "apm": "apm", "git": "conda:git", "scc": "github:boyter/scc",
+              "rg": "ripgrep", "rga": "ripgrep-all"}
+    for name, provider in common.items():
+        assert catalog[name] == {"scope": "project", "request": f"{provider}@latest"}, name
+    assert catalog["node"] == {"scope": "project", "request": "node", "pin": True}
+    project = set(common) | {"node"}
     for platform, extra in {
         "darwin": ["limactl", "colima", "docker"],
         "linux": ["docker", "dockerd", "containerd", "runc"],
     }.items():
         selected = [name for name, tool in catalog.items() if platform in tool.get("os", [platform])]
-        assert common <= set(selected), (platform, selected)
-        assert [name for name in selected if name not in common] == extra, (platform, selected)
+        assert project <= set(selected), (platform, selected)
+        assert [name for name in selected if name not in project] == extra, (platform, selected)
     assert {name for name, tool in catalog.items() if tool["scope"] == "system"} == {"dockerd", "containerd", "runc"}
-    assert {name for name, tool in catalog.items() if tool["scope"] == "global"} == (common - {"node"}) | {"limactl", "colima", "docker"}
+    assert {name for name, tool in catalog.items() if tool["scope"] == "global"} == {"limactl", "colima", "docker"}
     assert all(tool["scope"] in {"system", "global", "project"} and
                (tool["scope"] == "system" or tool["request"]) for tool in catalog.values())
     common = yaml.safe_load(read(assets / "detekt.yml"))

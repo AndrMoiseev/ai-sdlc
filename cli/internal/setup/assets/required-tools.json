@@ -1,31 +1,32 @@
 {
   "uv": {
-    "scope": "global",
+    "scope": "project",
     "request": "uv@latest"
   },
   "apm": {
-    "scope": "global",
+    "scope": "project",
     "request": "apm@latest"
   },
   "git": {
-    "scope": "global",
+    "scope": "project",
     "request": "conda:git@latest"
   },
   "scc": {
-    "scope": "global",
+    "scope": "project",
     "request": "github:boyter/scc@latest"
   },
   "rg": {
-    "scope": "global",
+    "scope": "project",
     "request": "ripgrep@latest"
+  },
+  "rga": {
+    "scope": "project",
+    "request": "ripgrep-all@latest"
   },
   "node": {
     "scope": "project",
-    "request": "node@latest"
-  },
-  "rga": {
-    "scope": "global",
-    "request": "ripgrep-all@latest"
+    "request": "node",
+    "pin": true
   },
   "limactl": {
     "os": ["darwin"],

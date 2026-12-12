@@ -88,10 +88,15 @@ func (r collectionTools) run(tool string, args ...string) ([]byte, error) {
 }
 
 func (r collectionTools) git() (mise.Binary, error) {
-	return mise.GlobalBinary("git", func(args ...string) (string, error) {
+	run := func(args ...string) (string, error) {
 		out, err := r.run("mise", args...)
 		return string(out), err
-	})
+	}
+	tools, err := mise.ListProjectTools(r.root, run)
+	if err != nil {
+		return mise.Binary{}, err
+	}
+	return tools.Binary("git")
 }
 
 func (r collectionTools) javaHome() (string, error) {

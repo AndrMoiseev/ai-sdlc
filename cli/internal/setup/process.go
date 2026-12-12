@@ -67,6 +67,10 @@ func findExecutable(project, name string) string {
 
 type miseExecute func([]string) (string, error)
 
+func (execute miseExecute) run(args ...string) (string, error) {
+	return execute(append([]string{"mise"}, args...))
+}
+
 var miseVersion = regexp.MustCompile(`^(?:mise )?\d+\.\d+\.\d+(?:[-+]\S+)?(?:\s|$)`)
 
 func checkMise(project string) object {

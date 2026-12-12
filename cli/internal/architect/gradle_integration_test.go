@@ -65,7 +65,7 @@ func TestGradleMetricsCollection(t *testing.T) {
 		}
 		put(file, string(data))
 	}
-	put("mise.toml", "[tools]\njava='path:"+filepath.ToSlash(jdk)+"'\n")
+	put("mise.toml", "[tools]\njava='path:"+filepath.ToSlash(jdk)+"'\n'conda:git'='latest'\n")
 	put(".gitignore", ".gradle/\nbuild/\nmemory/\n")
 	put("modules.yaml", "basePackage: shop\nmodules:\n  orders: {}\n")
 	put("settings.gradle", "rootProject.name='shop'\ninclude 'lib'\n")
