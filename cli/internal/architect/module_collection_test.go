@@ -34,13 +34,17 @@ func TestCollectRequiresProjectDeclaration(t *testing.T) {
 	}
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	realHome, err := filepath.EvalSymlinks(home)
+	if err != nil {
+		t.Fatal(err)
+	}
 	paths, err := resolveAuditPaths(root, "2026-11-29T12-00-00Z")
 	if err != nil {
 		t.Fatal(err)
 	}
 	output := paths.AuditDir
-	if !within(output, home) || within(output, root) || !within(paths.Report, root) {
-		t.Fatalf("incorrect audit paths: %+v", paths)
+	if !within(output, realHome) || within(output, root) || !within(paths.Report, root) {
+		t.Fatalf("incorrect audit paths for HOME=%q (resolved to %q): %+v", home, realHome, paths)
 	}
 	if _, err := auditDirectory(root, filepath.Dir(paths.Report)); err == nil {
 		t.Fatal("accepted intermediate audit output in the project")
