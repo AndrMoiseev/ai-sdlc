@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"regexp"
 	"runtime"
 	"slices"
@@ -133,77 +134,114 @@ func checkRequiredTools(project string, execute miseExecute) []object {
 	order := fieldOrder{}
 	value, _ := decodeJSON(requiredTools, order)
 	requests := asObject(value)
+	var tools mise.ProjectTools
+	var listErr error
+	if execute != nil {
+		tools, listErr = mise.ListProjectTools(project, execute.run)
+	}
 	requirements := []object{}
 	for _, binary := range order[""] {
 		tool := asObject(requests[binary])
 		if platforms := stringsIn(tool["os"]); len(platforms) > 0 && !slices.Contains(platforms, runtime.GOOS) {
 			continue
 		}
-		request := asString(tool["request"])
+		versionArg := asString(tool["version_arg"])
+		if versionArg == "" {
+			versionArg = "--version"
+		}
 		switch tool["scope"] {
 		case "system":
 			requirements = append(requirements, checkSystemTool(binary))
-			continue
 		case "global":
-			versionArg := asString(tool["version_arg"])
-			if versionArg == "" {
-				versionArg = "--version"
-			}
-			requirements = append(requirements, checkGlobalTool(project, binary, request, versionArg, execute))
-			continue
-		}
-		evidence := object{}
-		row := object{"id": binary, "scope": "project", "title": "Project " + binary + " installed through mise", "required": true,
-			"tool_request": request, "use_command": []string{"mise", "use", "--path", project, request},
-			"status": "unverified", "version": nil, "evidence": evidence}
-		requirements = append(requirements, row)
-		if execute == nil {
-			evidence["error"] = "Verify mise on PATH first"
-			continue
-		}
-		err := func() error {
-			provider, err := execute([]string{"mise", "which", binary, "--plugin"})
-			if err != nil {
-				return err
-			}
-			provider = strings.TrimSpace(provider)
-			evidence["provider"] = provider
-			if err := checkBinary(execute, project, provider, binary); err != nil {
-				return err
-			}
-			version, err := execute([]string{"mise", "which", binary, "--version"})
-			if err != nil {
-				return err
-			}
-			version = strings.TrimSpace(version)
-			if version == "" {
-				return fmt.Errorf("mise returned no active version for %s", binary)
-			}
-			if version == "system" || strings.HasPrefix(version, "path:") {
-				return fmt.Errorf("install %s through project mise", binary)
-			}
-			row["version"] = version
-			output, err := execute([]string{"mise", "exec", "--", binary, "--version"})
-			if err != nil {
-				return err
-			}
-			evidence["output"] = strings.TrimSpace(output)
-			if evidence["output"] == "" {
-				return fmt.Errorf("%s --version returned no output", binary)
-			}
-			return nil
-		}()
-		if err != nil {
-			row["status"], evidence["error"] = "failed", commandMessage(err)
-		} else {
-			row["status"] = "satisfied"
+			requirements = append(requirements, checkGlobalTool(binary, asString(tool["request"]), versionArg, execute))
+		case "project":
+			row := checkProjectTool(project, binary, tool, versionArg, execute, tools, listErr)
+			requirements = append(requirements, row)
 		}
 	}
 	checkToolUpdates(requirements, execute)
 	return requirements
 }
 
-func checkGlobalTool(project, binary, request, versionArg string, execute miseExecute) object {
+var exactVersion = regexp.MustCompile(`^\d+\.\d+\.\d+(?:[-+][\w.-]+)?$`)
+
+func reportsVersion(output, version string) bool {
+	match, _ := regexp.MatchString(`(?:^|[^\p{L}\p{N}_.+-])v?`+regexp.QuoteMeta(version)+`(?:$|[^\p{L}\p{N}_.+-])`, output)
+	return match
+}
+
+func checkProjectTool(project, binary string, tool object, versionArg string, execute miseExecute, tools mise.ProjectTools, listErr error) object {
+	request := asString(tool["request"])
+	evidence := object{}
+	row := object{"id": binary, "scope": "project", "title": "Project " + binary + " installed through mise", "required": true,
+		"tool_request": request, "status": "unverified", "version": nil, "evidence": evidence}
+	if execute == nil {
+		evidence["error"] = "Verify mise on PATH first"
+		return row
+	}
+	if listErr != nil {
+		evidence["error"] = commandMessage(listErr)
+		return row
+	}
+	managed, err := tools.Binary(binary)
+	if err != nil {
+		// A missing binary has no "which" result. Use the declaration only
+		// to suggest a repair, never as evidence of a working installation.
+		provider, _, _ := strings.Cut(request, "@")
+		requested, requestErr := tools.RequestedVersion(provider)
+		if requestErr != nil {
+			evidence["error"] = commandMessage(requestErr)
+			return row
+		}
+		managed = mise.Binary{Provider: provider, RequestedVersion: requested}
+	}
+	checkProjectVersion(row, project, managed, tool["pin"] == true, versionArg, execute, err)
+	return row
+}
+
+func checkProjectVersion(row object, project string, managed mise.Binary, pin bool, versionArg string, execute miseExecute, lookupErr error) {
+	evidence := asObject(row["evidence"])
+	row["status"] = "failed"
+	requested := managed.RequestedVersion
+	row["requested_version"] = optionalText(requested)
+	if pin {
+		if !exactVersion.MatchString(requested) && exactVersion.MatchString(managed.Version) {
+			row["suggested_request"] = managed.Version
+			row["use_command"] = []string{"mise", "use", "--path", project, "--pin", managed.Provider + "@" + managed.Version}
+		}
+	} else if requested != "latest" {
+		row["suggested_request"] = "latest"
+		row["use_command"] = []string{"mise", "use", "--path", project, "--fuzzy", managed.Provider + "@latest"}
+	}
+	if lookupErr != nil {
+		evidence["error"] = commandMessage(lookupErr)
+		if requested == "latest" && !pin || pin && exactVersion.MatchString(requested) {
+			row["install_command"] = []string{"mise", "install", managed.Provider}
+		}
+		return
+	}
+	row["version"] = managed.Version
+	evidence["provider"], evidence["executable"] = managed.Provider, managed.Path
+	output, err := execute([]string{"mise", "exec", "--", managed.Path, versionArg})
+	output = strings.TrimSpace(output)
+	evidence["output"] = output
+	switch {
+	case err != nil:
+		evidence["error"] = commandMessage(err)
+	case output == "":
+		evidence["error"] = fmt.Sprintf("%s %s returned no output", row["id"], versionArg)
+	case !reportsVersion(output, managed.Version):
+		evidence["error"] = fmt.Sprintf("%s %s did not confirm mise version %s", row["id"], versionArg, managed.Version)
+	case pin && (!exactVersion.MatchString(requested) || requested != managed.Version):
+		evidence["error"] = "Pin the exact project version and verify the active version"
+	case !pin && requested != "latest":
+		evidence["error"] = "Request latest in the project mise configuration"
+	default:
+		row["status"] = "satisfied"
+	}
+}
+
+func checkGlobalTool(binary, request, versionArg string, execute miseExecute) object {
 	evidence := object{}
 	row := object{"id": binary, "required": true, "scope": "global", "title": binary + " installed through global mise",
 		"tool_request": request, "use_command": []string{"mise", "use", "--global", request},
@@ -213,23 +251,14 @@ func checkGlobalTool(project, binary, request, versionArg string, execute miseEx
 		evidence["error"] = "Verify mise on PATH first"
 		return row
 	}
-	managed, err := mise.GlobalBinary(binary, func(args ...string) (string, error) {
-		return execute(append([]string{"mise"}, args...))
-	})
+	managed, err := mise.GlobalBinary(binary, execute.run)
 	if err != nil {
 		evidence["error"] = err.Error()
 		return row
 	}
 	evidence["executable"], evidence["provider"] = managed.Path, managed.Provider
-	if binary == "docker" {
-		checkDockerCLI(row, execute)
-		if row["status"] == "satisfied" {
-			row["version"] = managed.Version
-		}
-		return row
-	}
 	argv := []string{managed.Path, versionArg}
-	process, err := runProcess(project, 10*time.Second, nil, argv)
+	process, err := runProcess(os.TempDir(), 10*time.Second, nil, argv)
 	switch {
 	case err != nil:
 		evidence["error"] = err.Error()
@@ -284,7 +313,11 @@ func checkToolUpdates(rows []object, execute miseExecute) {
 					continue
 				}
 				row["suggested_version"] = update.Latest
-				if update.Bump != "" {
+				if scope == "project" {
+					if row["requested_version"] != "latest" {
+						row["suggested_request"] = update.Latest
+					}
+				} else if update.Bump != "" {
 					row["requested_version"], row["suggested_request"] = update.Requested, update.Bump
 				}
 			}

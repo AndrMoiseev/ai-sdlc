@@ -4,8 +4,9 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/mise"
 )
 
 const typespecCompiler = "@typespec/compiler"
@@ -24,28 +25,31 @@ func typespec(args arguments) (object, error) {
 		return nil, errors.New(message)
 	}
 	result := object{"project_root": project, "package_dir": dir, "package": typespecCompiler, "status": "node_unavailable"}
-	mise := checkMise(dir)
-	execute := miseReader(dir, mise)
+	installation := checkMise(dir)
+	execute := miseReader(dir, installation)
 	if execute == nil {
-		result["error"] = asObject(mise["evidence"])["error"]
+		result["error"] = asObject(installation["evidence"])["error"]
 		return result, nil
 	}
 	err = func() error {
-		out, err := execute([]string{"mise", "which", "node"})
+		tools, err := mise.ListProjectTools(project, execute.run)
 		if err != nil {
 			return err
 		}
-		node := strings.TrimSpace(out)
-		if !filepath.IsAbs(node) || !isFile(node) {
-			return errors.New("mise did not resolve a Node executable")
+		node, err := tools.Binary("node")
+		if err != nil {
+			return err
 		}
 		runNode := func(args ...string) (string, error) {
-			output, err := execute(append([]string{"mise", "exec", "--", node}, args...))
+			output, err := execute(append([]string{"mise", "exec", "--", node.Path}, args...))
 			return strings.TrimSpace(output), err
 		}
 		version, err := runNode("--version")
 		if err != nil {
 			return err
+		}
+		if !exactVersion.MatchString(node.RequestedVersion) || node.RequestedVersion != node.Version || !reportsVersion(version, node.Version) {
+			return errors.New("Node.js must report the exact version pinned in project mise")
 		}
 		result["node_version"], result["status"] = version, "unverified"
 		installed, pnp := "", false
@@ -113,8 +117,7 @@ func typespec(args arguments) (object, error) {
 		if err != nil {
 			return err
 		}
-		verified, _ := regexp.MatchString(`(?:^|[^\p{L}\p{N}_.+-])v?`+regexp.QuoteMeta(version)+`(?:$|[^\p{L}\p{N}_.+-])`, output)
-		if !verified {
+		if !reportsVersion(output, version) {
 			return errors.New("Local tsp --version did not confirm the installed package version")
 		}
 		result["status"], result["version"] = "undeclared", version

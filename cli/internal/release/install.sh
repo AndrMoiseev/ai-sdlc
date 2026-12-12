@@ -111,9 +111,22 @@ fi
 
 mise=$(command -v mise || true)
 if [[ -z $mise && -x "$HOME/.local/bin/mise" ]]; then mise="$HOME/.local/bin/mise"; fi
-global_bin() {
-    local path
-    path=$("$mise" -C "$tmp" which "$1") && "$path" --version >/dev/null && printf '%s\n' "$path"
+export MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false
+project_request() {
+    local source
+    source=$("$mise" tool "$1" --config-source) || return 1
+    if [[ $source == "~/"* ]]; then source="$HOME/${source:2}"; fi
+    [[ $source == "$project/"* && $("$mise" tool "$1" --requested) == latest ]]
+}
+
+project_bin() {
+    local path version output
+    project_request "$1" || return 1
+    path=$("$mise" which "$1") || return 1
+    [[ $path == /* && -x $path && $("$mise" which --plugin "$1") == "$1" ]] || return 1
+    version=$("$mise" which --version "$1") || return 1
+    output=$("$mise" exec -- "$path" --version) || return 1
+    [[ -n $version && $output == *"$version"* ]] && printf '%s\n' "$path"
 }
 
 if [[ $mode == install ]]; then
@@ -121,13 +134,14 @@ if [[ $mode == install ]]; then
     if [[ -n $mise ]]; then
         "$mise" --version >/dev/null
         for tool in uv apm; do
-            global_bin "$tool" >/dev/null 2>&1 || missing+=("$tool")
+            project_bin "$tool" >/dev/null 2>&1 || missing+=("$tool@latest")
         done
     else
-        missing=(mise uv apm)
+        missing=(uv@latest apm@latest)
     fi
-    printf '\nProject: %s\nRelease: %s\nAgents: %s\nTools to install for your user account: %s\n' \
+    printf '\nProject: %s\nRelease: %s\nAgents: %s\nProject tools to configure or install: %s\n' \
         "$project" "$tag" "$targets" "${missing[*]:-none}"
+    if [[ -z $mise ]]; then echo "Install mise for your user account."; fi
     read -r -p 'Continue? [y/N] ' answer || die "Installation interrupted."
     case $answer in [yY]|[yY][eE][sS]) ;; *) echo 'Installation canceled.'; exit 0 ;; esac
 
@@ -155,22 +169,26 @@ if [[ $mode == install ]]; then
             fi ;;
     esac
     export PATH="$(dirname "$mise"):$PATH"
-    for tool in uv apm; do
-        if ! global_bin "$tool" >/dev/null 2>&1; then
-            "$mise" -C "$tmp" use --global "$tool@latest"
+    for request in "${missing[@]:-}"; do
+        [[ -n $request ]] || continue
+        tool=${request%@latest}
+        if project_request "$tool"; then
+            "$mise" install "$tool"
+        else
+            "$mise" use --path "$project" --fuzzy "$request"
         fi
-        global_bin "$tool" >/dev/null
     done
+    project_bin uv >/dev/null || die "Could not run project uv through mise."
 fi
-apm=$(global_bin apm)
+apm=$(project_bin apm) || die "Configure apm@latest in project mise and verify apm --version before updating SDD."
 version=${tag#sdd-v}
 options=version_prefix=sdd-v
 if [[ $version == *-rc.* ]]; then options+=,prerelease=true; fi
 "$mise" use --path "$project" --pin "github:$repo[$options]@$version"
 if [[ ! -e apm.yml && ! -e apm.yaml ]]; then
-    "$apm" init -y --target "$targets"
+    "$mise" exec -- "$apm" init -y --target "$targets"
 fi
-"$apm" install "$repo/packages/aisdlc-core#$tag" --target "$targets" --trust-bin
+"$mise" exec -- "$apm" install "$repo/packages/aisdlc-core#$tag" --target "$targets" --trust-bin
 
 actual=$("$mise" which --version sdd)
 [[ $actual == "$version" ]] || die "Expected SDD CLI $version, found $actual."
