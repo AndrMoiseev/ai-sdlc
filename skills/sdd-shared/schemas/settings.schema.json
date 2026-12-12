@@ -5,18 +5,19 @@
   "required": ["schema_version"],
   "properties": {
     "schema_version": {"const": 1, "type": "integer"},
+    "setup": {
+      "type": "object",
+      "properties": {
+        "completed_steps": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
     "subagents": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "roles": {
-          "type": "object",
-          "propertyNames": {"enum": ["sdd-spec.architect", "sdd-spec.explorer", "sdd-apply.explorer", "sdd-spec.reviewer", "sdd-spec.editor", "sdd-apply.executor", "sdd-apply.reviewer"]},
-          "additionalProperties": {"type": "string", "minLength": 1, "pattern": "^\\S(?:[\\s\\S]*\\S)?$"}
-        },
         "profiles": {
           "type": "object",
-          "propertyNames": {"type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?$"},
+          "propertyNames": {"enum": ["sdd-architect", "sdd-explorer", "sdd-spec-reviewer", "sdd-editor", "sdd-executor", "sdd-reviewer"]},
           "additionalProperties": {
             "type": "object",
             "required": ["cli"],

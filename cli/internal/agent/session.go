@@ -108,24 +108,11 @@ func (s Settings) readProfile(project, name, parentModel, parentEffort string) (
 }
 
 func Resolve(project, role string, opts object) (object, error) {
-	if !slices.Contains(Roles, role) {
+	name, ok := profileByRole[role]
+	if !ok {
 		return nil, fmt.Errorf("unknown SDD role %q", role)
 	}
 	project = absolute(project)
-	settings, err := ReadSettings(project)
-	if err != nil {
-		return nil, err
-	}
-	name, _ := settings.Roles[role].(string)
-	if name == "" {
-		var defaults struct {
-			Roles map[string]struct{ Agent string }
-		}
-		if err := json.Unmarshal(DefaultRoles, &defaults); err != nil {
-			return nil, err
-		}
-		name = defaults.Roles[role].Agent
-	}
 	for key, value := range opts {
 		if (key != "parent_model" && key != "parent_effort") || !cleanText(value) {
 			return nil, fmt.Errorf("invalid profile resolution input %q", key)
@@ -133,6 +120,10 @@ func Resolve(project, role string, opts object) (object, error) {
 	}
 	model, _ := opts["parent_model"].(string)
 	effort, _ := opts["parent_effort"].(string)
+	settings, err := ReadSettings(project)
+	if err != nil {
+		return nil, err
+	}
 	profile, definition, err := settings.readProfile(project, name, model, effort)
 	if err != nil {
 		return nil, err

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -19,12 +20,44 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-//go:embed defaults.json
-var DefaultRoles []byte
-
-var Roles = []string{"sdd-spec.architect", "sdd-spec.explorer", "sdd-apply.explorer", "sdd-spec.reviewer", "sdd-spec.editor", "sdd-apply.executor", "sdd-apply.reviewer"}
-
 type object = map[string]any
+
+//go:embed defaults.json
+var profileDefaults []byte
+
+// ProfilePreset groups all roles that share one launch configuration.
+type ProfilePreset struct {
+	Roles []string `json:"roles"`
+	Codex object   `json:"codex"`
+}
+
+var profilePresets, profileByRole = loadProfilePresets()
+
+func loadProfilePresets() (map[string]ProfilePreset, map[string]string) {
+	var presets map[string]ProfilePreset
+	if err := json.Unmarshal(profileDefaults, &presets); err != nil {
+		panic(err)
+	}
+	names := map[string]string{}
+	for name, preset := range presets {
+		for _, role := range preset.Roles {
+			if _, exists := names[role]; exists {
+				panic("duplicate SDD role: " + role)
+			}
+			names[role] = name
+		}
+	}
+	return presets, names
+}
+
+// ProfilePresets returns a snapshot for setup, independent of the resolver.
+func ProfilePresets() map[string]ProfilePreset {
+	presets := make(map[string]ProfilePreset, len(profilePresets))
+	for name, preset := range profilePresets {
+		presets[name] = ProfilePreset{Roles: slices.Clone(preset.Roles), Codex: maps.Clone(preset.Codex)}
+	}
+	return presets
+}
 
 func cleanText(v any) bool { s, ok := v.(string); return ok && s != "" && s == strings.TrimSpace(s) }
 func absolute(path string) string {
@@ -93,14 +126,10 @@ func fromJSON(b []byte) (any, error) {
 	}
 	return v, err
 }
-func mapping(m object, k, msg string) (object, error) {
-	if v, ok := m[k]; ok {
-		if o, ok := v.(map[string]any); ok {
-			return o, nil
-		}
-		return nil, errors.New(msg)
-	}
-	return object{}, nil
+func optionalObject(m object, key string) (object, bool) {
+	v, present := m[key]
+	o, ok := v.(object)
+	return o, !present || ok
 }
 
 const CodexCLI = "codex"
@@ -119,11 +148,12 @@ func (c Command) Fields() object {
 	return fields
 }
 
-// Settings holds role assignments and the command selected for each named profile.
+// Settings holds the effective project settings and the original file identity.
 type Settings struct {
-	Roles    object
-	Profiles map[string]Command
-	Source   object
+	Profiles       map[string]Command
+	CompletedSteps []string
+	Reconfigure    bool
+	Source         object
 }
 
 func (s Settings) Command(name string) Command {
@@ -178,66 +208,83 @@ func ParseCommand(fields object) (Command, error) {
 }
 
 func ReadSettings(root string) (Settings, error) {
-	var settings Settings
 	p := filepath.Join(root, ".sdd", "settings.json")
 	b, e := os.ReadFile(p)
 	if os.IsNotExist(e) {
-		return settings, nil
+		return Settings{}, nil
 	}
 	if e != nil {
-		return settings, e
+		return Settings{}, e
 	}
-	v, e := fromJSON(b)
-	if e != nil {
-		return settings, e
-	}
-	m, ok := v.(map[string]any)
-	if !ok {
-		return settings, errors.New("settings.json must contain an object")
-	}
-	if m["schema_version"] != json.Number("1") {
-		return settings, errors.New("settings.json requires schema_version: 1")
-	}
-	agents, e := mapping(m, "subagents", "subagents must be an object")
-	if e != nil {
-		return settings, e
-	}
-	for k := range agents {
-		if k != "roles" && k != "profiles" {
-			return settings, errors.New("unknown subagents field; supported: roles, profiles")
-		}
-	}
-	settings.Roles, e = mapping(agents, "roles", "subagents.roles must be an object")
-	if e != nil {
-		return settings, e
-	}
-	for role, name := range settings.Roles {
-		if !slices.Contains(Roles, role) {
-			return settings, fmt.Errorf("Unknown SDD role: %s", role)
-		}
-		if !cleanText(name) {
-			return settings, fmt.Errorf("Agent name for %s must be a nonempty string", role)
-		}
-	}
-	profiles, e := mapping(agents, "profiles", "subagents.profiles must be an object")
-	if e != nil {
-		return settings, e
-	}
-	settings.Profiles = make(map[string]Command, len(profiles))
-	for name, value := range profiles {
-		fields, ok := value.(object)
-		if !cleanText(name) || !ok {
-			return settings, fmt.Errorf("profile %q requires a name and a launch definition", name)
-		}
-		command, err := ParseCommand(fields)
-		if err != nil {
-			return settings, fmt.Errorf("profile %q: %w", name, err)
-		}
-		settings.Profiles[name] = command
-	}
+	settings := ParseSettings(fromJSON(b))
 	settings.Source = evidence(p, b)
 	return settings, nil
 }
+
+func completedSteps(m object) ([]string, bool) {
+	setup, ok := optionalObject(m, "setup")
+	if !ok {
+		return nil, false
+	}
+	raw, present := setup["completed_steps"]
+	if !present {
+		return nil, true
+	}
+	steps, ok := raw.([]any)
+	if !ok {
+		return nil, false
+	}
+	var completed []string
+	for _, row := range steps {
+		step, _ := row.(string)
+		if step == "" || slices.Contains(completed, step) {
+			return nil, false
+		}
+		completed = append(completed, step)
+	}
+	return completed, true
+}
+
+// ParseSettings accepts only the current format. A malformed file must never
+// activate even a subset of its launch commands.
+func ParseSettings(value any, decodeErr error) Settings {
+	m, _ := value.(object)
+	if decodeErr != nil || m["schema_version"] != json.Number("1") {
+		return Settings{Reconfigure: true}
+	}
+	completed, ok := completedSteps(m)
+	if !ok {
+		return Settings{Reconfigure: true}
+	}
+	defaults := Settings{Reconfigure: true, CompletedSteps: completed}
+	agents, ok := optionalObject(m, "subagents")
+	if !ok {
+		return defaults
+	}
+	for k := range agents {
+		if k != "profiles" {
+			return defaults
+		}
+	}
+	profiles, ok := optionalObject(agents, "profiles")
+	if !ok {
+		return defaults
+	}
+	commands := make(map[string]Command, len(profiles))
+	for name, value := range profiles {
+		if _, ok := profilePresets[name]; !ok {
+			return defaults
+		}
+		fields, _ := value.(object)
+		command, err := ParseCommand(fields)
+		if err != nil {
+			return defaults
+		}
+		commands[name] = command
+	}
+	return Settings{Profiles: commands, CompletedSteps: completed}
+}
+
 func definitions(project, user, name string) (object, object, error) {
 	for _, dir := range []string{filepath.Join(project, ".codex", "agents"), user} {
 		entries, e := os.ReadDir(dir)

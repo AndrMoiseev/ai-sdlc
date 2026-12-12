@@ -18,31 +18,25 @@ def prepare(output, host):
     project = output / "project"
     settings = project / ".sdd/settings.json"
     settings.parent.mkdir(parents=True)
-    settings.write_text(json.dumps({"schema_version": 1, "subagents": {"roles": {
-        "sdd-spec.reviewer": "sdd-probe"}}}, indent=2), encoding="utf-8")
+    cli = "codex" if host == "codex" else "claude"
+    settings.write_text(json.dumps({"schema_version": 1, "subagents": {"profiles": {
+        "sdd-spec-reviewer": {"cli": cli}}}}, indent=2), encoding="utf-8")
     if host == "codex":
         path = project / ".codex/agents/arithmetic.toml"
-        content = ('name = "sdd-probe"\ndescription = "Temporary arithmetic probe"\n'
+        content = ('name = "sdd-spec-reviewer"\ndescription = "Temporary arithmetic probe"\n'
                    'model = "gpt-6-luna"\nmodel_reasoning_effort = "high"\n'
                    'developer_instructions = "Prefix the answer with NATIVE_DEFINITION_LOADED. Do not use tools."\n')
-    else:
-        path = project / ".claude/agents/arithmetic.md"
-        content = ('---\nname: sdd-probe\ndescription: Temporary arithmetic probe\n'
-                   'model: sonnet\neffort: high\ntools: Read\n---\n'
-                   'Prefix the answer with NATIVE_DEFINITION_LOADED. Do not use tools.\n')
-    path.parent.mkdir(parents=True)
-    path.write_text(content, encoding="utf-8")
+        path.parent.mkdir(parents=True)
+        path.write_text(content, encoding="utf-8")
     prompt = f'''Run a narrowly scoped SDD subagent selection probe in {project}.
 Read and follow the selection contract at {skill / "references/subagents.md"}.
-Resolve role sdd-spec.reviewer for host {host}, using the actual parent
-model metadata and the project's settings. Run `mise exec -- sdd skill shared resolve-agent` from the project root as described in that contract.
-For Claude Code, obtain the real available agent catalog from your tool schema;
-save its JSON array at {output / "catalog.json"}. Do not infer a catalog from files.
-Launch exactly one fresh worker using the resolved parameters. Its assignment is:
+Resolve role sdd-spec.reviewer using the observed parent model metadata and the
+project's settings. Run `mise exec -- sdd skill shared resolve-agent` from the project root as described in that contract.
+Open one fresh Herdr session for the resolved profile. Its assignment is:
 "What is 17 + 25? Return the answer. Do not use tools or delegate."
-Wait for completion. Return the selection JSON, actual spawn arguments, child identity,
+Wait for completion and close the session. Return the selection JSON, actual launch arguments, worker identity,
 result, and runtime-reported model/effort with their evidence source (null if unavailable).
-Do not invent metadata or ask the child which model it is. If any capability, model
+Do not invent metadata or ask the worker which model it is. If any capability, model
 or permission is unavailable, report that limitation and stop the dependent operation.
 Do not modify the project, definitions or settings. This authorizes only this probe,
 not a full SDD workflow. Preserve normal sandbox and permissions.

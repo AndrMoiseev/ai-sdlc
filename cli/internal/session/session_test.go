@@ -24,7 +24,7 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		t.Fatal(err)
 	}
-	profile := []byte("name='review'\ndescription='reviewer'\ndeveloper_instructions=''\nmodel='selected'\nmodel_reasoning_effort='high'\nsandbox_mode='danger-full-access'\n")
+	profile := []byte("name='sdd-reviewer'\ndescription='reviewer'\ndeveloper_instructions=''\nmodel='selected'\nmodel_reasoning_effort='high'\nsandbox_mode='danger-full-access'\n")
 	if err := os.WriteFile(filepath.Join(dir, "example.toml"), profile, 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -39,15 +39,8 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	if err := os.Mkdir(userDir, 0700); err != nil {
 		t.Fatal(err)
 	}
-	const inherited = "name='review'\ndescription='user profile'\ndeveloper_instructions=''\n"
+	const inherited = "name='sdd-reviewer'\ndescription='user profile'\ndeveloper_instructions=''\n"
 	if err := os.WriteFile(filepath.Join(userDir, "review.toml"), []byte(inherited), 0600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Mkdir(filepath.Join(project, ".sdd"), 0700); err != nil {
-		t.Fatal(err)
-	}
-	settings := `{"schema_version":1,"subagents":{"roles":{"sdd-apply.reviewer":"review"}}}`
-	if err := os.WriteFile(filepath.Join(project, ".sdd", "settings.json"), []byte(settings), 0600); err != nil {
 		t.Fatal(err)
 	}
 	const role = "sdd-apply.reviewer"
@@ -154,11 +147,11 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	if err := agent.ValidateSelection(recorded, project, role, "herdr"); err == nil {
 		t.Fatal("accepted stale settings after losing the project profile")
 	}
-	p, _, err := agent.ReadProfile(project, "review", "parent", "low")
+	p, _, err := agent.ReadProfile(project, "sdd-reviewer", "parent", "low")
 	if err != nil || p.Model != "parent" || p.Effort != "low" {
 		t.Fatal(p, err)
 	}
-	if _, _, err := agent.ReadProfile(project, "review", "", ""); err == nil {
+	if _, _, err := agent.ReadProfile(project, "sdd-reviewer", "", ""); err == nil {
 		t.Fatal("used an unobserved parent model")
 	}
 
@@ -170,12 +163,15 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	if err := os.WriteFile(wantArgv[0], nil, 0700); err != nil {
 		t.Fatal(err)
 	}
-	settings = `{"schema_version":1,"subagents":{"roles":{"sdd-apply.reviewer":"review"},"profiles":{"review":{"cli":"custom-agent","args":["chat","--label","team review","","*.md"]}}}}`
+	if err := os.Mkdir(filepath.Join(project, ".sdd"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	settings := `{"schema_version":1,"subagents":{"profiles":{"sdd-reviewer":{"cli":"custom-agent","args":["chat","--label","team review","","*.md"]}}}}`
 	if err := os.WriteFile(filepath.Join(project, ".sdd", "settings.json"), []byte(settings), 0600); err != nil {
 		t.Fatal(err)
 	}
 	reportsStatus = false
-	s, err = openSession(host, project, work, "review", "", "")
+	s, err = openSession(host, project, work, "sdd-reviewer", "", "")
 	if err != nil || s.Profile.CLI != "custom-agent" || !slices.Equal(s.Profile.Args, wantArgv[1:]) || s.Profile.Model != "" || s.Profile.Effort != "" || s.Profile.Sandbox != "" {
 		t.Fatal(s, err)
 	}
@@ -201,7 +197,7 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", t.TempDir())
-	if _, err = openSession(host, project, work, "review", "", ""); err == nil || !strings.Contains(err.Error(), "custom-agent") || calls["run"] != 2 {
+	if _, err = openSession(host, project, work, "sdd-reviewer", "", ""); err == nil || !strings.Contains(err.Error(), "custom-agent") || calls["run"] != 2 {
 		t.Fatal("missing CLI did not stop launch", err)
 	}
 }

@@ -2,7 +2,22 @@
 
 In `sdd-architect`, `sdd-spec` and `sdd-apply`, open a fresh session for each independent worker. Run the commands below through `mise exec -- sdd` from the original project in the orchestrator's Herdr terminal. SDD opens the configured profile. A failed launch blocks the dependent assignment.
 
-## Select the profile
+## Fixed role profiles
+
+SDD CLI binds each role to a launch profile. Projects configure the profiles through `sdd-setup`. A change to `sdd-explorer` affects both explorer roles.
+
+If `.sdd/settings.json` is missing or its format is invalid, SDD uses the default CLI (`codex`) for every profile and reads its named Codex definition as usual. Reading leaves the file untouched. For an invalid file, `sdd-setup` offers to configure the profiles again.
+
+| Role | Profile |
+| --- | --- |
+| `sdd-spec.architect` | `sdd-architect` |
+| `sdd-spec.explorer`, `sdd-apply.explorer` | `sdd-explorer` |
+| `sdd-spec.reviewer` | `sdd-spec-reviewer` |
+| `sdd-spec.editor` | `sdd-editor` |
+| `sdd-apply.executor` | `sdd-executor` |
+| `sdd-apply.reviewer` | `sdd-reviewer` |
+
+## Resolve the profile
 
 Resolve the role before opening a session and keep the complete result. Use `sdd-setup` to correct a missing or ambiguous profile.
 

@@ -63,7 +63,7 @@ var commands = map[string]command{
 		required: []string{"version", "defaults"}, run: detekt,
 	},
 	"inspect-roles": {
-		options: map[string]int{"user-agent-dir": 1, "names": all, "output": 1},
+		options: map[string]int{"user-agent-dir": 1, "output": 1},
 		run:     inspectCommand,
 	},
 	"plan-roles": {
