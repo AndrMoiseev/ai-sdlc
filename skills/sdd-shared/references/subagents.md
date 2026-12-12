@@ -4,9 +4,20 @@ In `sdd-architect`, `sdd-spec` and `sdd-apply`, open a fresh session for each in
 
 ## Fixed role profiles
 
-SDD CLI binds each role to a launch profile. Projects configure the profiles through `sdd-setup`. A change to `sdd-explorer` affects both explorer roles.
+SDD CLI binds each role to a launch profile. Both explorer roles share one profile.
+Only `sdd-setup` writes these settings. For each profile the first explicit entry
+in `subagents.profiles` wins, in this order.
 
-If `.sdd/settings.json` is missing or its format is invalid, SDD uses the default CLI (`codex`) for every profile and reads its named Codex definition as usual. Reading leaves the file untouched. For an invalid file, `sdd-setup` offers to configure the profiles again.
+1. The current user's `~/.sdd/settings.json` applies across projects.
+2. The orchestrator's project supplies `.sdd/settings.json`.
+3. SDD CLI supplies the built-in profile.
+
+Choose the whole entry. The [settings schema](../schemas/settings.schema.json)
+allows `cli: codex` with `model` and `effort`, or another CLI with optional literal
+`args`. A null Codex model calls for the observed parent model. A null effort
+uses observed parent effort for the same model, or the model's own default.
+A missing file or invalid settings format contributes no profiles. Reading never
+writes a file. Use `sdd-setup` to review any invalid level.
 
 | Role | Profile |
 | --- | --- |
@@ -19,7 +30,7 @@ If `.sdd/settings.json` is missing or its format is invalid, SDD uses the defaul
 
 ## Resolve the profile
 
-Resolve the role before opening a session and keep the complete result. Use `sdd-setup` to correct a missing or ambiguous profile.
+Resolve the role before opening a session and keep the complete result. Check `definition.source` (`user`, `project` or `default`) and `definition.sha256`. The built-in profile has a null path.
 
 ```sh
 mise exec -- sdd skill shared resolve-agent --role sdd-spec.reviewer

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "SDD project settings v1",
+  "title": "SDD user and project settings v1",
   "type": "object",
   "required": ["schema_version"],
   "properties": {
@@ -24,10 +24,13 @@
             "additionalProperties": false,
             "properties": {
               "cli": {"type": "string", "pattern": "^(?!-|\\.{1,2}$)[^/\\s\\u0000-\\u001f\\u007f-\\u009f]+$"},
-              "args": {"type": "array", "items": {"type": "string", "pattern": "^[^\\u0000]*$"}}
+              "args": {"type": "array", "items": {"type": "string", "pattern": "^[^\\u0000]*$"}},
+              "model": {"type": ["string", "null"], "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$", "not": {"const": "inherit"}},
+              "effort": {"enum": [null, "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"]}
             },
             "if": {"properties": {"cli": {"const": "codex"}}},
-            "then": {"not": {"required": ["args"]}}
+            "then": {"required": ["model", "effort"], "not": {"required": ["args"]}},
+            "else": {"not": {"anyOf": [{"required": ["model"]}, {"required": ["effort"]}]}}
           }
         }
       }

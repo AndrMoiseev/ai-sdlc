@@ -1,11 +1,31 @@
 # Результат инспекции — `inspection.json`
 
-`sdd skill setup inspect-roles --output FILE` сохраняет снимок проекта, хоста, [профилей запуска](settings.md) и версии правил. Словарь `roles` показывает фиксированное имя профиля для каждой роли. Например, `roles["sdd-apply.explorer"]` равно `sdd-explorer`.
+`sdd skill setup inspect-roles --output FILE` сохраняет снимок проекта, обоих
+файлов настроек и версии правил. В `roles` каждой роли соответствует фиксированное
+имя [профиля запуска](settings.md). Профиль встречается в `agents` ровно один раз.
 
-В `agents` каждый профиль представлен один раз. Запись содержит текущий `cli`, заданные аргументы `args`, сведения об определении Codex в `codex` и пресет модели и effort в `profile_default`.
+Каждая строка `agents` в снимке и сводке содержит три эффективных значения.
+В примере пользователь наследует явно выбранный в проекте CLI.
 
-При несоответствии формата `.sdd/settings.json` снимок и сводка содержат `reconfigure_profiles: true`. В этом случае `agents` показывает значения по умолчанию для всех профилей. В `evidence.settings` сохраняется хэш исходного файла для проверки перед записью.
+```json
+{
+  "sdd-explorer": {
+    "user": {"cli": "opencode", "explicit": false, "source": "project"},
+    "project": {"cli": "opencode", "explicit": true, "source": "project"},
+    "default": {"cli": "codex", "model": null, "effort": null, "explicit": true, "source": "default"}
+  }
+}
+```
 
-Передайте путь к файлу и SHA-256 из [ответа inspect](response.md) в [запрос планирования](plan-request.md).
+Поле `source` указывает исходный уровень, а `explicit` показывает, задан ли профиль
+здесь явно. Колонка `user` определяет следующий запуск. Когда оба файла не задают
+этот профиль, `source` во всех колонках равен `default`.
+
+Массив `reconfigure_profiles` перечисляет уровни с неверным форматом.
+В `evidence.settings.user` и `evidence.settings.project` сохраняются пути и SHA-256
+файлов. При отсутствии файла хэш равен `null`.
+
+Передайте путь к файлу и SHA-256 из [ответа инспекции](response.md) в
+[запрос планирования](plan-request.md).
 
 [Все форматы SDD CLI](../../formats.md).

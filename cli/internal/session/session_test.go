@@ -18,31 +18,37 @@ import (
 // Only profile precedence and opening in another working directory need real
 // filesystem paths. All Herdr commands and terminal transitions use this fake.
 func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
-	project := t.TempDir()
-	work := t.TempDir()
-	dir := filepath.Join(project, ".codex", "agents")
-	if err := os.MkdirAll(dir, 0700); err != nil {
+	home, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
 		t.Fatal(err)
 	}
-	profile := []byte("name='sdd-reviewer'\ndescription='reviewer'\ndeveloper_instructions=''\nmodel='selected'\nmodel_reasoning_effort='high'\nsandbox_mode='danger-full-access'\n")
-	if err := os.WriteFile(filepath.Join(dir, "example.toml"), profile, 0600); err != nil {
+	project := t.TempDir()
+	t.Setenv("HOME", home)
+	work := filepath.Join(home, "work")
+	if err := os.Mkdir(work, 0700); err != nil {
 		t.Fatal(err)
+	}
+	writeProfile := func(root, profile string) {
+		t.Helper()
+		path := filepath.Join(root, agent.SettingsPath)
+		if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+			t.Fatal(err)
+		}
+		settings := `{"schema_version":1,"subagents":{"profiles":{"sdd-reviewer":` + profile + `}}}`
+		if err := os.WriteFile(path, []byte(settings), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeProfile(project, `{"cli":"codex","model":null,"effort":null}`)
+	writeProfile(home, `{"cli":"codex","model":"selected","effort":"high"}`)
+	if root, err := agent.ProjectRoot(work); err != nil || root != work {
+		t.Fatal("personal settings mistaken for a project", root, err)
 	}
 	if err := os.WriteFile(filepath.Join(project, "codex"), nil, 0700); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", project)
-	codexHome := t.TempDir()
-	t.Setenv("CODEX_HOME", codexHome)
 	t.Setenv("HC_TERMINAL_ID", "t1")
-	userDir := filepath.Join(codexHome, "agents")
-	if err := os.Mkdir(userDir, 0700); err != nil {
-		t.Fatal(err)
-	}
-	const inherited = "name='sdd-reviewer'\ndescription='user profile'\ndeveloper_instructions=''\n"
-	if err := os.WriteFile(filepath.Join(userDir, "review.toml"), []byte(inherited), 0600); err != nil {
-		t.Fatal(err)
-	}
 	const role = "sdd-apply.reviewer"
 	opts := map[string]any{"parent_model": "parent", "parent_effort": "low"}
 	selection, err := agent.Resolve(project, role, opts)
@@ -113,7 +119,7 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	}}
 	selected := selection["launch"].(agent.Profile)
 	s, err := openSession(host, project, work, selected.Name, "parent", "low")
-	if err != nil || s.Address != "t7" || s.Profile.Sandbox != "approve-for-me" {
+	if err != nil || s.Address != "t7" || s.Profile.Sandbox != "approve-for-me" || s.Definition["source"] != "user" || !reflect.DeepEqual(s.Definition, selection["definition"]) {
 		t.Fatal(s, err)
 	}
 	for _, op := range []string{"send-assignment", "inspect-session", "read-session-result", "interrupt-session", "close-session", "close-session"} {
@@ -141,11 +147,11 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	if _, _, err := agent.ReadProfile(project, "unknown", "", ""); err == nil {
 		t.Fatal("missing profile")
 	}
-	if err := os.Remove(filepath.Join(dir, "example.toml")); err != nil {
+	if err := os.Remove(filepath.Join(home, agent.SettingsPath)); err != nil {
 		t.Fatal(err)
 	}
 	if err := agent.ValidateSelection(recorded, project, role, "herdr"); err == nil {
-		t.Fatal("accepted stale settings after losing the project profile")
+		t.Fatal("accepted stale settings after losing the user profile")
 	}
 	p, _, err := agent.ReadProfile(project, "sdd-reviewer", "parent", "low")
 	if err != nil || p.Model != "parent" || p.Effort != "low" {
@@ -163,13 +169,7 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	if err := os.WriteFile(wantArgv[0], nil, 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Mkdir(filepath.Join(project, ".sdd"), 0700); err != nil {
-		t.Fatal(err)
-	}
-	settings := `{"schema_version":1,"subagents":{"profiles":{"sdd-reviewer":{"cli":"custom-agent","args":["chat","--label","team review","","*.md"]}}}}`
-	if err := os.WriteFile(filepath.Join(project, ".sdd", "settings.json"), []byte(settings), 0600); err != nil {
-		t.Fatal(err)
-	}
+	writeProfile(project, `{"cli":"custom-agent","args":["chat","--label","team review","","*.md"]}`)
 	reportsStatus = false
 	s, err = openSession(host, project, work, "sdd-reviewer", "", "")
 	if err != nil || s.Profile.CLI != "custom-agent" || !slices.Equal(s.Profile.Args, wantArgv[1:]) || s.Profile.Model != "" || s.Profile.Effort != "" || s.Profile.Sandbox != "" {
@@ -203,7 +203,7 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 }
 func TestCustomExecutableWithSpaces(t *testing.T) {
 	const exe = "/opt/my tools/agent"
-	profile := agent.Profile{Command: agent.Command{CLI: "agent"}}
+	profile := agent.Profile{CLI: "agent"}
 	if got := launchArguments(profile, exe, "/project"); !slices.Equal(got, []string{"/usr/bin/env", exe}) {
 		t.Fatal(got)
 	}

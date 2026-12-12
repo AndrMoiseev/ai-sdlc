@@ -7,14 +7,14 @@ import (
 	"strconv"
 )
 
-var steps = []string{"ktlint", "detekt", "roles"}
+var steps = []string{"ktlint", "detekt"}
 
 func progress(args arguments) (object, error) {
 	return projectProgress(".", args)
 }
 
 func projectProgress(root string, args arguments) (object, error) {
-	project, err := projectDirectory(root, "Expected a project directory")
+	project, _, err := settingsRoots(root)
 	if err != nil {
 		return nil, err
 	}
@@ -28,7 +28,7 @@ func projectProgress(root string, args arguments) (object, error) {
 		return nil, errors.New("Cannot complete a step outside the applicable scope")
 	}
 	codes := repeated(args, "check-exit-code")
-	if complete == "ktlint" || complete == "detekt" {
+	if complete != "" {
 		if len(codes) == 0 {
 			return nil, fmt.Errorf("Provide --check-exit-code for each project %s check", complete)
 		}
@@ -101,7 +101,7 @@ func projectProgress(root string, args arguments) (object, error) {
 	result := object{"completed_steps": completed, "pending_steps": pending, "next_step": next,
 		"failed_step": optionalText(failed), "stop": failed != "" || len(pending) == 0}
 	if reconfigure {
-		result["reconfigure_profiles"] = true
+		result["reconfigure_profiles"] = []string{"project"}
 	}
 	return result, nil
 }

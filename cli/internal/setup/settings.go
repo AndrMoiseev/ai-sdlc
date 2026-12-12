@@ -2,22 +2,21 @@ package setup
 
 import (
 	"encoding/json"
-	"slices"
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 )
 
-const settingsPath = ".sdd/settings.json"
-
-type projectSettings struct {
+type settingsDocument struct {
 	agent.Settings
+	root  string
 	path  string
+	raw   []byte
 	data  object
 	order fieldOrder
 }
 
-func settingsFile(project string) (*projectSettings, error) {
-	path, err := safeTarget(project, settingsPath)
+func settingsFile(root string) (*settingsDocument, error) {
+	path, err := safeTarget(root, agent.SettingsPath)
 	if err != nil {
 		return nil, err
 	}
@@ -25,11 +24,13 @@ func settingsFile(project string) (*projectSettings, error) {
 	if err != nil {
 		return nil, err
 	}
-	return parseSettings(path, raw), nil
+	file := parseSettings(path, raw)
+	file.root = root
+	return file, nil
 }
 
-func parseSettings(path string, raw []byte) *projectSettings {
-	s := &projectSettings{path: path, order: fieldOrder{}}
+func parseSettings(path string, raw []byte) *settingsDocument {
+	s := &settingsDocument{path: path, raw: raw, order: fieldOrder{}}
 	if raw == nil {
 		s.data = object{"schema_version": json.Number("1")}
 		s.order[""] = []string{"schema_version"}
@@ -44,14 +45,13 @@ func parseSettings(path string, raw []byte) *projectSettings {
 	}
 
 	// Only a reviewed profile plan may write these defaults. Preserve unrelated
-	// project fields when the file is still a readable JSON object.
+	// fields when the file is still a readable JSON object.
 	if s.data == nil {
 		s.data = object{}
 		s.order = fieldOrder{"": {"schema_version"}}
 	}
 	s.data["schema_version"] = json.Number("1")
 	s.data["subagents"] = object{"profiles": object{}}
-	s.CompletedSteps = slices.DeleteFunc(s.CompletedSteps, func(step string) bool { return step == "roles" })
 	if setup := asObject(s.data["setup"]); setup != nil {
 		if _, exists := setup["completed_steps"]; exists {
 			setup["completed_steps"] = s.CompletedSteps
@@ -62,23 +62,26 @@ func parseSettings(path string, raw []byte) *projectSettings {
 	return s
 }
 
-func (s *projectSettings) renderProfiles(commands map[string]agent.Command) (string, bool) {
+// A nil profile removes the setting at this level, restoring inheritance.
+func (s *settingsDocument) setProfile(name string, profile *agent.Profile) bool {
 	profiles := asObject(asObject(s.data["subagents"])["profiles"])
-	changed := s.Reconfigure
-	for name, command := range commands {
-		current := s.Command(name)
-		if current.CLI == command.CLI && slices.Equal(current.Args, command.Args) {
-			continue
-		}
-		if profiles == nil {
-			profiles = object{}
-			s.data["subagents"] = object{"profiles": profiles}
-		}
-		profiles[name] = command.Fields()
-		changed = true
+	current, explicit := s.Profiles[name]
+	if profile == nil {
+		delete(profiles, name)
+		delete(s.Profiles, name)
+		return explicit
 	}
-	if !changed {
-		return "", false
+	if explicit && equal(current.Fields(), profile.Fields()) {
+		return false
 	}
-	return jsonText(s.data, true, s.order) + "\n", true
+	if profiles == nil {
+		profiles = object{}
+		s.data["subagents"] = object{"profiles": profiles}
+	}
+	if s.Profiles == nil {
+		s.Profiles = make(map[string]agent.Profile)
+	}
+	profiles[name] = profile.Fields()
+	s.Profiles[name] = *profile
+	return true
 }

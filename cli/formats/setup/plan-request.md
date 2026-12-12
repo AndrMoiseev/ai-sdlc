@@ -1,26 +1,36 @@
 # Запрос skill setup plan-roles
 
-В JSON-файле для `sdd skill setup plan-roles --request FILE` задайте `inspection_file` (абсолютный путь либо путь от файла запроса), `inspection_sha256` из ответа `inspect-roles` и `agents`. Вместо ссылки и хэша можно передать полный снимок в `inspection`.
+В запросе `sdd skill setup plan-roles --request FILE` укажите `inspection_file`
+(абсолютный путь или путь от файла запроса), `inspection_sha256` из ответа
+инспекции и `agents`. Вместо ссылки и хэша можно передать полный снимок
+в `inspection`.
 
-В `agents` укажите `cli` для каждого профиля из [инспекции](inspection.md). Имена профилей фиксированы. CLI отклоняет запрос с полем `roles`, пропущенными или лишними профилями. Для `codex` добавьте решения по `model` и `effort`. Для другого CLI достаточно записи вида `{"cli":"opencode"}`. Необязательное поле `args` задаёт полный список аргументов, например `["chat","--label","code review"]`. Чтобы сохранить текущие аргументы, перенесите их из инспекции. Пропущенное поле и `[]` означают запуск без аргументов.
+В `agents` включите только изменяемые [профили](settings.md). Для каждого явно
+выберите `scope` со значением `user` или `project`. Уровень по умолчанию доступен
+только для чтения. Привязки ролей фиксированы. CLI отклоняет неизвестные имена,
+дополнительные поля и решения без уровня.
 
-В примере обе роли исследователя запускают `opencode`. Для полей Codex `keep` сохраняет существующее значение, `default` выбирает пресет профиля, `set` задаёт значение явно. `set` с `value: null` снимает явное поле модели или effort в профиле.
+| Действие | Содержимое | Результат |
+|---|---|---|
+| `set` | Полный объект `profile` | Закрепляет значение на выбранном уровне |
+| `inherit` | Только `scope` и `action` | Снимает явную настройку и возвращает наследование |
+
+В примере пользователь выбирает свой CLI для обеих ролей исследователя,
+настраивает исполнителя для команды и снимает личную настройку редактора.
 
 ```json
 {
   "inspection_file": "inspection.json",
   "inspection_sha256": "<sha256 из ответа inspect-roles>",
   "agents": {
-    "sdd-architect": {"cli": "codex", "model": {"action": "default"}, "effort": {"action": "default"}},
-    "sdd-explorer": {"cli": "opencode"},
-    "sdd-spec-reviewer": {"cli": "codex", "model": {"action": "default"}, "effort": {"action": "default"}},
-    "sdd-editor": {"cli": "codex", "model": {"action": "default"}, "effort": {"action": "default"}},
-    "sdd-executor": {"cli": "codex", "model": {"action": "default"}, "effort": {"action": "set", "value": "high"}},
-    "sdd-reviewer": {"cli": "codex", "model": {"action": "default"}, "effort": {"action": "default"}}
+    "sdd-explorer": {"scope": "user", "action": "set", "profile": {"cli": "opencode"}},
+    "sdd-executor": {"scope": "project", "action": "set", "profile": {"cli": "codex", "model": "gpt-6.1-sol", "effort": "high"}},
+    "sdd-editor": {"scope": "user", "action": "inherit"}
   }
 }
 ```
 
-В [плане записи](plan.md) поле `selected_agents` показывает параметры каждого профиля и роли, на которые они распространяются.
+[План записи](plan.md) содержит в `selected_agents` затронутые роли,
+уровень правки и ожидаемые значения всех трёх колонок.
 
 [Все форматы SDD CLI](../../formats.md).

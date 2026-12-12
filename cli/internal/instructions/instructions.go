@@ -16,7 +16,3 @@ func Read(path string) string {
 	}
 	return strings.ReplaceAll(string(b), "\r\n", "\n")
 }
-
-func AgentProfile() string {
-	return strings.TrimSpace(Read("references/agent-profile.md"))
-}

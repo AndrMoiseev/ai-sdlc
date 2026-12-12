@@ -393,7 +393,7 @@ func withLock(project, operation string, action func() error) error {
 	}
 	file, err := os.OpenFile(lock, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o666)
 	if errors.Is(err, os.ErrExist) {
-		return errors.New("Another setup owns .sdd/.setup.lock; inspect the owner before removing a stale lock")
+		return fmt.Errorf("Another setup owns %s; inspect the owner before removing a stale lock", lock)
 	}
 	if err != nil {
 		return err
@@ -410,23 +410,8 @@ func saveResult(result object, output, command string) (object, error) {
 	summary := result
 	switch command {
 	case "inspect-roles":
-		agents := object{}
-		for name, raw := range asObject(result["agents"]) {
-			profile := asObject(raw)
-			row := mapCopy(profile)
-			delete(row, "codex")
-			if profile["cli"] == agent.CodexCLI {
-				row = mapCopy(asObject(profile["codex"]))
-				delete(row, "sha256")
-				row["profile_default"] = profile["profile_default"]
-			}
-			row["cli"] = profile["cli"]
-			agents[name] = row
-		}
-		summary = object{"project_root": result["project_root"], "host": result["host"], "snapshot": result["snapshot"], "roles": result["roles"], "agents": agents}
-		if result["reconfigure_profiles"] == true {
-			summary["reconfigure_profiles"] = true
-		}
+		summary = mapCopy(result)
+		delete(summary, "evidence")
 	case "plan-roles":
 		summary = planSummary(result)
 	case "check-detekt":
@@ -439,6 +424,9 @@ func saveResult(result object, output, command string) (object, error) {
 	}
 	if inside(resolve(asString(summary["project_root"])), resolve(path)) {
 		return nil, errors.New("--output must be outside the project")
+	}
+	if home, err := agent.UserRoot(); err == nil && resolve(path) == filepath.Join(home, agent.SettingsPath) {
+		return nil, errors.New("--output cannot be the user settings file")
 	}
 	if !isDir(filepath.Dir(path)) {
 		return nil, errors.New("--output parent must be an existing workspace directory")
@@ -454,7 +442,12 @@ func saveResult(result object, output, command string) (object, error) {
 			break
 		}
 	}
-	file, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o666)
+	// Inspections and plans can contain personal arguments and whole settings files.
+	mode := os.FileMode(0o666)
+	if command == "inspect-roles" || command == "plan-roles" {
+		mode = 0o600
+	}
+	file, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, mode)
 	if errors.Is(err, os.ErrExist) {
 		return nil, errors.New("--output already exists; choose a new file")
 	}
