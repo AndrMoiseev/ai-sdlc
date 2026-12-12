@@ -13,9 +13,9 @@ decisions, review authorization and execution.
 
 ## Resources
 
-1. Resolve the installed package and check API compatibility using the
-   [runtime contract](references/runtime-setup.md).
-2. Select the required interface in [API v2](references/api.md).
+1. Select the required interface in [API v2](references/api.md).
+2. When using shared formats or roles, follow the
+   [requirements for that operation](references/runtime-setup.md#использование-общего-пакета).
 3. For document reads, load the [document format](references/document-format.md)
    and the operation-specific section it names. For agent launches, read
    [Herdr session profiles](references/subagents.md). For worker coordination, read
