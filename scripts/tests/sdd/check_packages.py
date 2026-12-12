@@ -57,11 +57,10 @@ def check_package(root):
     meta = frontmatter(entry)
     assert meta["name"] == root.name and 0 < len(meta["description"]) <= 1024, entry
     assert list(root.rglob("SKILL.md")) == [entry], entry
-    if root.name != "sdd-shared":
-        implicit = root.name == "sdd-apply"
-        assert meta["disable-model-invocation"] is (not implicit), entry
+    if root.name in {"sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect"}:
+        assert meta["disable-model-invocation"] is True, entry
         policy = yaml.safe_load(read(root / "agents/openai.yaml"))["policy"]
-        assert policy["allow_implicit_invocation"] is implicit, root
+        assert policy["allow_implicit_invocation"] is False, root
 
     for path in root.rglob("*"):
         assert path.name not in {"__pycache__", ".pytest_cache", "node_modules", ".venv"}, path
