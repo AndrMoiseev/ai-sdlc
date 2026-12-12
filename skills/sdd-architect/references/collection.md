@@ -1,6 +1,6 @@
 # Collect or import measurements
 
-## Collection in the default full cycle
+## Collection for a full audit
 
 Use this reference during configuration and collection in the [workflow](workflow.md).
 Explorer researches the current checkout; the orchestrator saves this audit's configuration
@@ -34,7 +34,7 @@ contribute to project totals and remain identifiable in the source inventory.
 
 ## Prepare audit configuration
 
-The orchestrator owns `<report-dir>/collection-input.json` for every route.
+The orchestrator owns `<report-dir>/collection-input.json` for every audit route.
 Explorer proposes its contents. Project settings, including `.sdd/` and build
 configuration, remain read-only for both roles. Their modification belongs to
 user-initiated `sdd-setup`, even when the user would approve an audit-time edit.
