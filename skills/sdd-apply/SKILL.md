@@ -1,14 +1,24 @@
 ---
 name: sdd-apply
-description: Execute an approved sdd-spec plan when the user explicitly authorizes implementation. Supports starting, resuming, and accepting implementation work. Plan approval alone does not authorize execution. Not for drafting specifications or OpenSpec workflows.
-disable-model-invocation: false
+description: Start, resume, or accept implementation work on an approved sdd-spec plan. Use only on explicit user invocation or an authorized handoff from sdd-spec. Plan approval alone does not authorize execution. Not for drafting specifications or OpenSpec workflows.
+disable-model-invocation: true
 ---
 
 # SDD Apply
 
+Use this skill only when the user explicitly invokes or selects `sdd-apply`, or when
+an active `sdd-spec` links directly to this `SKILL.md` and passes the user's explicit
+instruction to execute the plan. A request to implement a plan alone does not
+invoke this skill. Follow-up messages can continue the active workflow.
+
 Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
 
-Start only when the user explicitly authorizes execution of the approved plan, either directly or through a verified handoff from sdd-spec. Plan approval alone does not authorize execution. An invocation to inspect progress also grants no execution permission. Reuse an existing applicable execution instruction without asking again; follow the [shared approval contract](../sdd-shared/references/document-format-review.md#опциональное-ревью-и-разрешение-на-реализацию). Keep normative SDD documents unchanged.
+Before starting or resuming implementation, verify the user's explicit authorization
+to execute the approved plan, including the instruction and its source for a handoff.
+Neither plan approval nor a request to inspect progress authorizes execution.
+Reuse an existing applicable execution instruction without asking again under the
+[shared approval contract](../sdd-shared/references/document-format-review.md#опциональное-ревью-и-разрешение-на-реализацию).
+Keep normative SDD documents unchanged.
 
 Before starting or resuming, exclude transient execution files from Git using
 the [runtime setup policy](references/runtime-setup.md#transient-execution-files).
