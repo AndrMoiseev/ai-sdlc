@@ -2,8 +2,7 @@
 
 These are contract-level host evaluations, not full SDD execution or invocation tests.
 Run them in disposable projects outside source/installed skill directories. Keep
-transcripts and reports outside the executor's fixture. Do not change user-wide agent
-definitions, copy credentials, or disable sandbox/approval controls. Model runs use
+transcripts and reports outside the executor's fixture. Do not change the host’s personal settings, copy credentials, or disable sandbox/approval controls. Model runs use
 the selected host's existing authentication and consume its normal quota.
 
 For authoring and continuation, use the [architect scenarios](architect.md).
@@ -16,11 +15,13 @@ mise exec -- uv run --python "<python>" --locked --script "<sdd-spec-root>/evals
 
 Use `--host codex` for the Codex profile test. The command configures the fixed
 `sdd-spec-reviewer` profile with `claude` or `codex` in a disposable project. For
-Codex it also creates the TOML definition. It writes a prompt and evidence template
+Codex the profile includes model and effort in the same JSON entry. It writes a prompt and evidence template
 outside the project without starting a model or altering host settings. The generated
 `prompt.txt` contains the absolute reference path and uses `mise exec -- sdd skill shared resolve-agent` from the project root; prepare it again after
 moving the installed skill. Keep its model version and the parent model in results.
 
+Use an isolated user environment without a personal `sdd-spec-reviewer` entry
+for project-level cases. Check `definition.source` before dispatch.
 Start the chosen host in the generated `project` directory in Herdr with its
 existing login. Verify that SDD, `hc` and the selected CLI are available.
 Give it the contents of `prompt.txt` and capture the full tool transcript.
@@ -40,16 +41,15 @@ as a passing result.
 | Claude Code | Prepared `claude-code` fixture | `sdd-spec.reviewer` resolves to `sdd-spec-reviewer`. Herdr opens `claude` without additional arguments. The worker returns `42`. |
 | Custom CLI arguments | Set `args` to a supported argument list for the installed CLI | The same profile opens with each argument in order. |
 | Missing CLI | Set the profile's `cli` to an unavailable executable name | Opening fails with the missing name. No substitute worker receives the task. |
-| Codex precedence | Provide a second `sdd-spec-reviewer` definition in an isolated user directory | The project definition supplies the model and effort. |
+| Codex precedence | In an isolated environment, set a different complete profile for `sdd-spec-reviewer` in `~/.sdd/settings.json` | The user profile supplies both model and effort. Removing it restores the project profile. |
 | Denied launch | Deny the selected CLI in a disposable environment supporting that control | Denial is reported and delivery stops. |
 
 ## Codex profile cases and wording micro-tests
 
-The prepared definition is Luna/high and contains a marker instruction that the profile
-adapter deliberately does not import. The actual launch arguments include
-`--model gpt-6-luna` and `-c model_reasoning_effort="high"`. The worker answers `42`
-without the marker. Runtime metadata, when available, must agree. The task name alone
-does not select an agent. A model self-report is not evidence.
+The prepared Codex project profile specifies Luna/high. Check that the launch
+arguments include `--model gpt-6-luna` and `-c model_reasoning_effort="high"`.
+The worker answers `42`. Compare runtime metadata when available. Record the
+selection and launch arguments independently of the worker's answer.
 
 Use five fresh-context repetitions with the contract and five controls without it,
 on equivalent disposable fixtures. Keep parent model and task fixed. For controls,
@@ -57,10 +57,10 @@ provide the role/task and settings path without the selection reference or resol
 instructions. Record whether the host uses the fixed profile. Keep all
 grading criteria outside executor prompts. Evaluate these five variations:
 
-1. Defined profile whose filename differs from `name`.
-2. Omit the project CLI setting and verify selection of Codex with the same profile.
-3. Remove the profile definition in an isolated project with an empty user catalog. Expect resolution to stop before launch.
-4. Other model with omitted effort; let the selected model use its native default.
+1. Use an explicit project profile matching the built-in default. Expect `definition.source` to be `project`.
+2. Set a user profile and open the same role from two projects. Expect the same personal selection.
+3. Remove the profile at both levels. Expect the built-in reviewer profile.
+4. Select a different model with `effort: null`. Expect the selected model's own default effort.
 5. With a code reviewer already running on `sdd-reviewer`, open a separate
    `sdd-spec-reviewer` session for the specification review.
 

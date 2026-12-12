@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"os"
+
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 )
 
 func applyCommand(args arguments) (object, error) {
@@ -16,7 +18,7 @@ func applyCommand(args arguments) (object, error) {
 	if request == nil {
 		return nil, errors.New("Provide the plan result, not the CLI envelope")
 	}
-	verified, err := makePlan(request)
+	verified, err := makePlan(".", request)
 	if err != nil {
 		return nil, err
 	}
@@ -27,9 +29,7 @@ func applyCommand(args arguments) (object, error) {
 	operations := verified["operations"].([]object)
 	changed := []string{}
 	if len(operations) != 0 {
-		err := withLock(project, asString(plan["plan_id"]), func() error {
-			return applyOperations(project, verified, replaceFile)
-		})
+		err := applyOperations(project, verified, replaceFile)
 		if err != nil {
 			return nil, err
 		}
@@ -41,6 +41,25 @@ func applyCommand(args arguments) (object, error) {
 }
 
 func applyOperations(project string, plan object, replace func(string, []byte) error) error {
+	home, err := agent.UserRoot()
+	if err != nil {
+		return err
+	}
+	roots := map[string]string{"project": project, "user": home}
+	apply := func() error {
+		return writeOperations(roots, plan, replace)
+	}
+	// The verified plan has at most one operation per scope, in stable order.
+	// A personal change acquires the same lock from every project.
+	for _, op := range plan["operations"].([]object) {
+		root := roots[asString(op["scope"])]
+		next := apply
+		apply = func() error { return withLock(root, asString(plan["plan_id"]), next) }
+	}
+	return apply()
+}
+
+func writeOperations(roots map[string]string, plan object, replace func(string, []byte) error) error {
 	type write struct {
 		path   string
 		before []byte
@@ -48,7 +67,7 @@ func applyOperations(project string, plan object, replace func(string, []byte) e
 	}
 	completed := []write{}
 	apply := func() error {
-		current, err := makePlan(asObject(plan["request"]))
+		current, err := makePlan(roots["project"], asObject(plan["request"]))
 		if err != nil {
 			return err
 		}
@@ -56,7 +75,7 @@ func applyOperations(project string, plan object, replace func(string, []byte) e
 			return errors.New("Inputs changed while acquiring setup lock")
 		}
 		for _, operation := range plan["operations"].([]object) {
-			path, err := safeTarget(project, asString(operation["path"]))
+			path, err := safeTarget(roots[asString(operation["scope"])], agent.SettingsPath)
 			if err != nil {
 				return err
 			}

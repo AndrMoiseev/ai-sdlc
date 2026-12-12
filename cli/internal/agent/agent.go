@@ -16,8 +16,6 @@ import (
 	"strings"
 	"unicode"
 	"unicode/utf8"
-
-	"github.com/BurntSushi/toml"
 )
 
 type object = map[string]any
@@ -25,39 +23,35 @@ type object = map[string]any
 //go:embed defaults.json
 var profileDefaults []byte
 
-// ProfilePreset groups all roles that share one launch configuration.
-type ProfilePreset struct {
-	Roles []string `json:"roles"`
-	Codex object   `json:"codex"`
-}
+var defaultProfiles, profileByRole = loadProfiles()
 
-var profilePresets, profileByRole = loadProfilePresets()
-
-func loadProfilePresets() (map[string]ProfilePreset, map[string]string) {
-	var presets map[string]ProfilePreset
+func loadProfiles() (map[string]Profile, map[string]string) {
+	var presets map[string]struct {
+		Roles   []string
+		Profile object
+	}
 	if err := json.Unmarshal(profileDefaults, &presets); err != nil {
 		panic(err)
 	}
-	names := map[string]string{}
+	profiles := make(map[string]Profile, len(presets))
+	roles := map[string]string{}
 	for name, preset := range presets {
+		profile, err := ParseProfile(preset.Profile)
+		if err != nil {
+			panic(fmt.Errorf("default profile %s: %w", name, err))
+		}
+		profiles[name] = profile
 		for _, role := range preset.Roles {
-			if _, exists := names[role]; exists {
+			if _, exists := roles[role]; exists {
 				panic("duplicate SDD role: " + role)
 			}
-			names[role] = name
+			roles[role] = name
 		}
 	}
-	return presets, names
+	return profiles, roles
 }
 
-// ProfilePresets returns a snapshot for setup, independent of the resolver.
-func ProfilePresets() map[string]ProfilePreset {
-	presets := make(map[string]ProfilePreset, len(profilePresets))
-	for name, preset := range profilePresets {
-		presets[name] = ProfilePreset{Roles: slices.Clone(preset.Roles), Codex: maps.Clone(preset.Codex)}
-	}
-	return presets
-}
+func RoleProfiles() map[string]string { return maps.Clone(profileByRole) }
 
 func cleanText(v any) bool { s, ok := v.(string); return ok && s != "" && s == strings.TrimSpace(s) }
 func absolute(path string) string {
@@ -134,81 +128,124 @@ func optionalObject(m object, key string) (object, bool) {
 
 const CodexCLI = "codex"
 
-// Command describes the executable and literal arguments selected for a profile.
-type Command struct {
-	CLI  string   `json:"cli"`
-	Args []string `json:"args,omitempty"`
-}
-
-func (c Command) Fields() object {
-	fields := object{"cli": c.CLI}
-	if len(c.Args) > 0 {
-		fields["args"] = c.Args
+// Fields is the complete profile as stored in either settings file.
+func (p Profile) Fields() object {
+	fields := object{"cli": p.CLI}
+	if p.CLI == CodexCLI {
+		fields["model"], fields["effort"] = nil, nil
+		if p.Model != "" {
+			fields["model"] = p.Model
+		}
+		if p.Effort != "" {
+			fields["effort"] = p.Effort
+		}
+	} else if len(p.Args) > 0 {
+		fields["args"] = p.Args
 	}
 	return fields
 }
 
-// Settings holds the effective project settings and the original file identity.
+// Each file contributes whole profiles. Absence is distinct from an explicit
+// profile with exactly the same parameters as the lower level.
 type Settings struct {
-	Profiles       map[string]Command
+	Profiles       map[string]Profile
 	CompletedSteps []string
 	Reconfigure    bool
 	Source         object
 }
 
-func (s Settings) Command(name string) Command {
-	if command, ok := s.Profiles[name]; ok {
-		return command
+const SettingsPath = ".sdd/settings.json"
+
+func UserRoot() (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
 	}
-	return Command{CLI: CodexCLI}
+	if !filepath.IsAbs(home) {
+		return "", errors.New("expected an absolute home directory for SDD user settings")
+	}
+	return absolute(home), nil
 }
 
-// ParseCommand validates the JSON fields shared by setup and session launch.
-func ParseCommand(fields object) (Command, error) {
+type ProfileSetting struct {
+	Profile
+	Source string
+}
+
+// ProfileLevels supplies both the setup table and the launch decision.
+func ProfileLevels(name string, user, project Settings) map[string]ProfileSetting {
+	preset, ok := defaultProfiles[name]
+	if !ok {
+		return nil
+	}
+	selected := ProfileSetting{preset, "default"}
+	levels := map[string]ProfileSetting{"default": selected}
+	if profile, ok := project.Profiles[name]; ok {
+		selected = ProfileSetting{profile, "project"}
+	}
+	levels["project"] = selected
+	if profile, ok := user.Profiles[name]; ok {
+		selected = ProfileSetting{profile, "user"}
+	}
+	levels["user"] = selected
+	return levels
+}
+
+// ParseProfile validates the same settings for setup, resolution and launch.
+func ParseProfile(fields object) (Profile, error) {
 	name, _ := fields["cli"].(string)
 	if name == "" || name == "." || name == ".." || strings.HasPrefix(name, "-") ||
 		strings.ContainsRune(name, '/') || strings.ContainsFunc(name, func(r rune) bool {
 		return unicode.IsSpace(r) || unicode.IsControl(r)
 	}) {
-		return Command{}, fmt.Errorf("expected one executable name from PATH, got %q", name)
+		return Profile{}, fmt.Errorf("expected one executable name from PATH, got %q", name)
+	}
+	if name == CodexCLI {
+		model, hasModel := fields["model"]
+		effort, hasEffort := fields["effort"]
+		if len(fields) != 3 || !hasModel || !hasEffort ||
+			(model != nil && (!cleanText(model) || model == "inherit")) || (effort != nil && !cleanText(effort)) {
+			return Profile{}, errors.New("codex requires only cli, model and effort; use null for inheritance")
+		}
+		profile := Profile{CLI: name}
+		profile.Model, _ = model.(string)
+		profile.Effort, _ = effort.(string)
+		return profile, ValidateModelSettings(profile.Model, profile.Effort)
 	}
 	for key := range fields {
 		if key != "cli" && key != "args" {
-			return Command{}, fmt.Errorf("unknown launch field %q", key)
+			return Profile{}, fmt.Errorf("unknown launch field %q", key)
 		}
 	}
-	command := Command{CLI: name}
+	profile := Profile{CLI: name}
 	raw, present := fields["args"]
 	if !present {
-		return command, nil
-	}
-	if name == CodexCLI {
-		return Command{}, errors.New("args is only supported for custom CLIs")
+		return profile, nil
 	}
 	switch values := raw.(type) {
 	case []string:
-		command.Args = slices.Clone(values)
+		profile.Args = slices.Clone(values)
 	case []any:
 		for i, value := range values {
 			arg, ok := value.(string)
 			if !ok {
-				return Command{}, fmt.Errorf("args[%d] must be a string", i)
+				return Profile{}, fmt.Errorf("args[%d] must be a string", i)
 			}
-			command.Args = append(command.Args, arg)
+			profile.Args = append(profile.Args, arg)
 		}
 	default:
-		return Command{}, errors.New("args must be an array of strings")
+		return Profile{}, errors.New("args must be an array of strings")
 	}
-	for i, arg := range command.Args {
+	for i, arg := range profile.Args {
 		if strings.IndexByte(arg, 0) >= 0 {
-			return Command{}, fmt.Errorf("args[%d] contains NUL", i)
+			return Profile{}, fmt.Errorf("args[%d] contains NUL", i)
 		}
 	}
-	return command, nil
+	return profile, nil
 }
 
 func ReadSettings(root string) (Settings, error) {
-	p := filepath.Join(root, ".sdd", "settings.json")
+	p := filepath.Join(root, SettingsPath)
 	b, e := os.ReadFile(p)
 	if os.IsNotExist(e) {
 		return Settings{}, nil
@@ -270,62 +307,17 @@ func ParseSettings(value any, decodeErr error) Settings {
 	if !ok {
 		return defaults
 	}
-	commands := make(map[string]Command, len(profiles))
+	parsed := make(map[string]Profile, len(profiles))
 	for name, value := range profiles {
-		if _, ok := profilePresets[name]; !ok {
+		if _, ok := defaultProfiles[name]; !ok {
 			return defaults
 		}
 		fields, _ := value.(object)
-		command, err := ParseCommand(fields)
+		profile, err := ParseProfile(fields)
 		if err != nil {
 			return defaults
 		}
-		commands[name] = command
+		parsed[name] = profile
 	}
-	return Settings{Profiles: commands, CompletedSteps: completed}
-}
-
-func definitions(project, user, name string) (object, object, error) {
-	for _, dir := range []string{filepath.Join(project, ".codex", "agents"), user} {
-		entries, e := os.ReadDir(dir)
-		if os.IsNotExist(e) {
-			continue
-		}
-		if e != nil {
-			return nil, nil, e
-		}
-		var found, source object
-		for _, file := range entries {
-			if file.IsDir() || !strings.EqualFold(filepath.Ext(file.Name()), ".toml") {
-				continue
-			}
-			path := filepath.Join(dir, file.Name())
-			b, e := os.ReadFile(path)
-			if e != nil {
-				return nil, nil, e
-			}
-			m := object{}
-			if _, e = toml.Decode(string(bytes.TrimPrefix(b, []byte{0xef, 0xbb, 0xbf})), &m); e != nil {
-				return nil, nil, fmt.Errorf("Invalid agent TOML %s: %v", path, e)
-			}
-			if m["name"] == name {
-				if found != nil {
-					return nil, nil, fmt.Errorf("Duplicate agent name '%s' in %s", name, dir)
-				}
-				found = m
-				source = evidence(path, b)
-				source["name"] = name
-			}
-		}
-		if found != nil {
-			if !cleanText(found["description"]) {
-				return nil, nil, fmt.Errorf("%v: description is required", source["path"])
-			}
-			if _, ok := found["developer_instructions"].(string); !ok {
-				return nil, nil, fmt.Errorf("%v: developer_instructions is required", source["path"])
-			}
-			return found, source, nil
-		}
-	}
-	return nil, nil, nil
+	return Settings{Profiles: parsed, CompletedSteps: completed}
 }

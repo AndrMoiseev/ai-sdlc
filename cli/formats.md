@@ -15,7 +15,7 @@
 - [Результат инспекции — `inspection.json`](formats/setup/inspection.md)
 - [Запрос skill setup plan-roles](formats/setup/plan-request.md)
 - [План записи настроек — `plan.json`](formats/setup/plan.md)
-- [Настройки проекта — `.sdd/settings.json`](formats/setup/settings.md)
+- [Профили запуска пользователя и проекта](formats/setup/settings.md)
 
 ## Документы изменения и рефакторинга
 

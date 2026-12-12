@@ -1,6 +1,7 @@
 package setup
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -13,93 +14,80 @@ func TestProfileDecisionsOnly(t *testing.T) {
 	if _, err := parseArguments("inspect-roles", commands["inspect-roles"], []string{"--names", "other"}); err == nil {
 		t.Fatal("inspection accepted a project-supplied profile name")
 	}
-	names := keys(agent.ProfilePresets())
-	choices := object{}
-	for _, name := range names {
-		choices[name] = object{"cli": "my-agent"}
+	if _, err := parseArguments("progress", commands["progress"], []string{"--complete", "roles"}); err == nil {
+		t.Fatal("one user's choice must not mark profiles complete for the next user")
 	}
-	request := object{"inspection": object{}, "agents": choices}
-	if _, err := profileDecisions(request, names); err != nil {
-		t.Fatal(err)
-	}
-	request["roles"] = object{"sdd-spec.explorer": "sdd-editor"}
-	if _, err := profileDecisions(request, names); err == nil {
-		t.Fatal("accepted project role assignments")
-	}
-	delete(request, "roles")
-	choices["other"] = object{"cli": "my-agent"}
-	if _, err := profileDecisions(request, names); err == nil {
-		t.Fatal("accepted an extra profile")
-	}
-	delete(choices, "other")
-	delete(choices, "sdd-explorer")
-	if _, err := profileDecisions(request, names); err == nil {
-		t.Fatal("accepted a missing profile")
+	for _, bad := range []object{
+		{"action": "set", "profile": object{"cli": "tool"}},
+		{"scope": "default", "action": "inherit"},
+		{"scope": "user", "action": "inherit", "profile": nil},
+		{"scope": "project", "action": "set"},
+		{"scope": "user", "action": "set", "profile": object{"cli": "my-agent", "args": "chat --quiet"}},
+		{"scope": "user", "action": "set", "profile": object{"cli": "codex", "model": "selected", "effort": "invalid"}},
+		{"scope": "project", "action": "set", "profile": object{"cli": "tool"}, "roles": object{}},
+	} {
+		if _, _, err := profileDecision(bad); err == nil {
+			t.Fatal("accepted", bad)
+		}
 	}
 }
 
 func TestSettingsForReconfiguration(t *testing.T) {
-	defaults := map[string]agent.Command{}
-	for name := range agent.ProfilePresets() {
-		defaults[name] = agent.Command{CLI: agent.CodexCLI}
+	const name = "sdd-reviewer"
+	s := parseSettings(agent.SettingsPath, nil)
+	if s.setProfile(name, nil) || s.Reconfigure || s.Source != nil {
+		t.Fatal("inheriting should not create settings")
 	}
-	s := parseSettings(settingsPath, nil)
-	if _, changed := s.renderProfiles(defaults); changed || s.Reconfigure || s.Source != nil {
-		t.Fatal("a new project needs no format warning", s)
+	preset := agent.ProfileLevels(name, agent.Settings{}, agent.Settings{})["default"].Profile
+	if !s.setProfile(name, &preset) || s.setProfile(name, &preset) || !s.setProfile(name, nil) {
+		t.Fatal("explicit preset and inheritance must be different decisions")
 	}
 	for _, raw := range []string{
 		"", "{", "[]", "\xff", `{"schema_version":42}`, `{"schema_version":1,"setup":false}`,
-		`{"schema_version":1,"setup":{"completed_steps":["roles","roles"]}}`,
+		`{"schema_version":1,"setup":{"completed_steps":["ktlint","ktlint"]}}`,
 		`{"schema_version":1,"subagents":{"extra":true,"profiles":{"sdd-reviewer":{"cli":"custom"}}}}`,
 	} {
-		s := parseSettings(settingsPath, []byte(raw))
+		s := parseSettings(agent.SettingsPath, []byte(raw))
 		if !s.Reconfigure || s.Source["sha256"] != digest([]byte(raw)) || len(s.CompletedSteps) != 0 {
 			t.Fatalf("expected defaults and original evidence for %q, got %+v", raw, s)
 		}
-		after, changed := s.renderProfiles(defaults)
-		if !changed {
-			t.Fatal("choosing all defaults should replace incompatible settings")
-		}
+		after := jsonText(s.data, true, s.order)
 		fresh := parseSettings(s.path, []byte(after))
-		if _, changed := fresh.renderProfiles(defaults); changed || fresh.Reconfigure || len(fresh.Profiles) != 0 {
-			t.Fatal("default settings are not reusable", fresh)
+		if fresh.Reconfigure || len(fresh.Profiles) != 0 {
+			t.Fatal("unusable replacement", after)
 		}
 	}
 }
 
-// Setup writes project settings and native Codex TOML separately. A real
-// temporary project catches mismatches between those files and the resolver.
+// Only a file round trip checks that setup and launch use the same two paths
+// when the home or project changes between calls.
 func TestSwitchSharedProfileCLI(t *testing.T) {
-	project, user := t.TempDir(), t.TempDir()
-	t.Setenv("CODEX_HOME", user)
+	project, home := resolve(t.TempDir()), resolve(t.TempDir())
+	t.Setenv("HOME", home)
 	const shared = "sdd-explorer"
 	const role = "sdd-apply.explorer"
-	choices := object{}
-	for name := range agent.ProfilePresets() {
-		choices[name] = object{"cli": "other-agent"}
-	}
-	planFor := func(decision object) (object, error) {
-		snapshot, err := inspectProject(project, filepath.Join(user, "agents"))
-		if err != nil {
-			return nil, err
-		}
-		roles := asObject(snapshot["roles"])
-		if len(roles) != 7 || roles[role] != shared || roles["sdd-spec.explorer"] != shared || len(asObject(snapshot["agents"])) != 6 {
-			t.Fatal("unexpected role profiles", snapshot)
-		}
-		choices[shared] = decision
-		return makePlan(object{"inspection": snapshot, "agents": choices})
-	}
-	apply := func(decision object, wantWrites int) object {
+	inspect := func() object {
 		t.Helper()
-		plan, err := planFor(decision)
+		files, err := readProfileFiles(project)
 		if err != nil {
 			t.Fatal(err)
 		}
+		return files.inspection()
+	}
+	planFor := func(choices object) object {
+		t.Helper()
+		plan, err := makePlan(project, object{"inspection": inspect(), "agents": choices})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return plan
+	}
+	apply := func(decision object, writes int) object {
+		t.Helper()
+		plan := planFor(object{shared: decision})
 		row := asObject(asObject(planSummary(plan)["selected_agents"])[shared])
-		if row["cli"] != decision["cli"] || !slices.Equal(stringsIn(row["args"]), stringsIn(decision["args"])) ||
-			!slices.Equal(stringsIn(row["roles"]), []string{"sdd-spec.explorer", role}) ||
-			len(plan["operations"].([]object)) != wantWrites {
+		if !slices.Equal(stringsIn(row["roles"]), []string{role, "sdd-spec.explorer"}) ||
+			row["scope"] != decision["scope"] || len(plan["operations"].([]object)) != writes {
 			t.Fatal(row, plan["operations"])
 		}
 		if err := applyOperations(project, plan, replaceFile); err != nil {
@@ -107,93 +95,142 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		}
 		return plan
 	}
-	args := []string{"chat", "--label", "team review", "", "*.md", "--label", "team review"}
-	custom := object{"cli": "my-agent", "args": args}
+	checkRow := func(user, local, cli string) {
+		t.Helper()
+		snapshot := inspect()
+		roles := asObject(snapshot["roles"])
+		if len(roles) != 7 || roles[role] != shared || roles["sdd-spec.explorer"] != shared || len(asObject(snapshot["agents"])) != 6 {
+			t.Fatal(roles)
+		}
+		row := asObject(asObject(snapshot["agents"])[shared])
+		for level, source := range map[string]string{"user": user, "project": local, "default": "default"} {
+			cell := asObject(row[level])
+			if cell["source"] != source || cell["explicit"] != (level == source) {
+				t.Fatal(row)
+			}
+		}
+		profile, definition, err := agent.ReadProfile(project, shared, "parent", "low")
+		if err != nil || definition["source"] != user || profile.CLI != cli || asObject(row["user"])["cli"] != cli {
+			t.Fatal(row, profile, definition, err)
+		}
+	}
+	checkRow("default", "default", "codex")
+	snapshot := inspect()
+	set := func(scope string, profile object) object {
+		return object{"scope": scope, "action": "set", "profile": profile}
+	}
+	inherit := func(scope string) object { return object{"scope": scope, "action": "inherit"} }
+	for _, request := range []object{
+		{"inspection": snapshot, "agents": object{}},
+		{"inspection": snapshot, "agents": object{"other": inherit("user")}},
+		{"inspection": snapshot, "agents": object{shared: inherit("project")}, "roles": object{}},
+	} {
+		if _, err := makePlan(project, request); err == nil {
+			t.Fatal("accepted invalid request", request)
+		}
+	}
+	custom := set("user", object{"cli": "my-agent", "args": []string{"chat", "--label", "team review", "", "*.md"}})
 	apply(custom, 1)
-	unchanged := apply(custom, 0)
-	request := asObject(unchanged["request"])
-	snapshot := asObject(request["inspection"])
-	asObject(snapshot["roles"])[role] = "sdd-editor"
-	if _, err := makePlan(request); err == nil {
-		t.Fatal("accepted a modified role binding from an inspection")
+	apply(custom, 0)
+	checkRow("user", "default", "my-agent")
+	if _, err := os.Stat(filepath.Join(project, ".sdd")); !os.IsNotExist(err) {
+		t.Fatal("wrote to project", err)
 	}
-	if _, err := os.Stat(filepath.Join(project, ".codex")); !os.IsNotExist(err) {
-		t.Fatal("custom CLI should require only project settings", err)
+	if p, _, err := agent.ReadProfile(t.TempDir(), shared, "", ""); err != nil || p.CLI != "my-agent" {
+		t.Fatal(p, err)
 	}
-	selection, err := agent.Resolve(project, role, object{"parent_model": "parent", "parent_effort": "high"})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(asObject(selection["resolution"])) != 0 {
-		t.Fatal("custom profile recorded parent model settings")
-	}
-	// Registration uses exactly the public JSON returned to the orchestrator.
-	record, err := decodeJSON([]byte(jsonText(selection, false, nil)), nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := agent.ValidateSelection(asObject(record), project, role, "herdr"); err != nil {
-		t.Fatal(err)
-	}
-	for _, explorer := range []string{role, "sdd-spec.explorer"} {
-		result, err := agent.Resolve(project, explorer, object{})
+	var recorded object
+	for _, explorer := range []string{"sdd-spec.explorer", role} {
+		selection, err := agent.Resolve(project, explorer, object{"parent_model": "parent", "parent_effort": "high"})
+		if err != nil || len(asObject(selection["resolution"])) != 0 {
+			t.Fatal(selection, err)
+		}
+		p := selection["launch"].(agent.Profile)
+		if p.Name != shared || p.CLI != "my-agent" || !slices.Equal(p.Args, []string{"chat", "--label", "team review", "", "*.md"}) {
+			t.Fatal(p)
+		}
+		raw, err := decodeJSON([]byte(jsonText(selection, false, nil)), nil)
 		if err != nil {
-			t.Fatal(explorer, err)
+			t.Fatal(err)
 		}
-		profile := result["launch"].(agent.Profile)
-		if profile.Name != shared || profile.CLI != "my-agent" || !slices.Equal(profile.Args, args) {
-			t.Fatal(explorer, result, err)
+		recorded = asObject(raw)
+		if err := agent.ValidateSelection(recorded, project, explorer, "herdr"); err != nil {
+			t.Fatal(err)
 		}
 	}
-	apply(object{"cli": "my-agent", "args": []any{}}, 1)
-	apply(object{"cli": "my-agent"}, 0)
-	if err := agent.ValidateSelection(asObject(record), project, role, "herdr"); err == nil {
-		t.Fatal("registered a worker after changing only the arguments")
-	}
-	if _, err := planFor(object{"cli": "my-agent", "args": "chat --quiet"}); err == nil {
-		t.Fatal("accepted a command line as args")
-	}
-	codex := object{"cli": "codex", "model": object{"action": "set", "value": "selected"},
-		"effort": object{"action": "set", "value": "high"}}
-	apply(codex, 2)
-	profile, _, err := agent.ReadProfile(project, shared, "", "")
-	if err != nil || profile.CLI != "codex" || profile.Model != "selected" || profile.Effort != "high" {
-		t.Fatal(profile, err)
-	}
-	if err := agent.ValidateSelection(asObject(record), project, role, "herdr"); err == nil {
-		t.Fatal("registered a worker after switching the profile CLI")
-	}
-	apply(object{"cli": "my-agent"}, 1)
-	profile, _, err = agent.ReadProfile(project, shared, "parent", "low")
-	if err != nil || profile.CLI != "my-agent" || len(profile.Args) != 0 || profile.Model != "" || profile.Effort != "" {
-		t.Fatal(profile, err)
+	apply(set("user", object{"cli": "my-agent", "args": []string{}}), 1)
+	apply(set("user", object{"cli": "my-agent"}), 0)
+	if err := agent.ValidateSelection(recorded, project, role, "herdr"); err == nil {
+		t.Fatal("registered a worker after its personal launch arguments changed")
 	}
 
-	// A previously completed step must still offer setup when the format no
-	// longer matches. Only applying the normal plan may replace the file.
-	const incompatible = `{"schema_version":1,"extra":42,"setup":{"completed_steps":["ktlint","roles"]},"subagents":{"unexpected":true,"profiles":{"sdd-explorer":{"cli":"custom"}}}}`
-	path := filepath.Join(project, settingsPath)
+	stale := planFor(object{shared: inherit("user")})
+	codex := set("project", object{"cli": "codex", "model": "selected", "effort": "high"})
+	if plan := apply(codex, 1); len(stringsIn(plan["warnings"])) != 1 {
+		t.Fatal("missing user override warning")
+	}
+	checkRow("user", "project", "my-agent")
+	if err := applyOperations(project, stale, replaceFile); err == nil {
+		t.Fatal("accepted changed project settings")
+	}
+	stale = planFor(object{shared: inherit("project")})
+	t.Setenv("HOME", t.TempDir())
+	checkRow("project", "project", "codex")
+	if _, err := makePlan(project, asObject(stale["request"])); err == nil {
+		t.Fatal("reused another user's inspection")
+	}
+	t.Setenv("HOME", home)
+	apply(inherit("user"), 1)
+	if err := applyOperations(project, stale, replaceFile); err == nil {
+		t.Fatal("accepted changed user settings")
+	}
+	checkRow("project", "project", "codex")
+	p, _, err := agent.ReadProfile(project, shared, "", "")
+	if err != nil || p.Model != "selected" || p.Effort != "high" {
+		t.Fatal(p, err)
+	}
+	apply(inherit("project"), 1)
+	checkRow("default", "default", "codex")
+
+	mixed := planFor(object{shared: custom, "sdd-executor": codex})
+	if len(mixed["operations"].([]object)) != 2 {
+		t.Fatal(mixed)
+	}
+	failUser := func(path string, b []byte) error {
+		if path == filepath.Join(home, agent.SettingsPath) {
+			return errors.New("user write failed")
+		}
+		return replaceFile(path, b)
+	}
+	if err := applyOperations(project, mixed, failUser); err == nil || !equal(inspect(), asObject(mixed["request"])["inspection"]) {
+		t.Fatal("incomplete rollback", err)
+	}
+	if err := applyOperations(project, mixed, replaceFile); err != nil {
+		t.Fatal(err)
+	}
+	checkRow("user", "default", "my-agent")
+
+	// An invalid file disables only its own level. Another scope's write cannot repair it.
+	const incompatible = `{"schema_version":1,"extra":42,"setup":{"completed_steps":["ktlint"]},"subagents":{"unexpected":true,"profiles":{"sdd-explorer":{"cli":"custom"}}}}`
+	path := filepath.Join(project, agent.SettingsPath)
 	if err := os.WriteFile(path, []byte(incompatible), 0600); err != nil {
 		t.Fatal(err)
 	}
-	status, err := projectProgress(project, arguments{"complete": {{"roles"}}})
-	if err != nil || status["reconfigure_profiles"] != true || !slices.Equal(stringsIn(status["completed_steps"]), []string{"ktlint"}) {
+	status, err := projectProgress(project, arguments{"complete": {{"detekt"}}, "check-exit-code": {{"0"}}})
+	if err != nil || !equal(status["reconfigure_profiles"], []string{"project"}) || !equal(status["completed_steps"], []string{"ktlint"}) {
 		t.Fatal(status, err)
 	}
-	plan, err := planFor(codex)
-	if err != nil || asObject(asObject(plan["request"])["inspection"])["reconfigure_profiles"] != true {
-		t.Fatal(plan, err)
+	if !equal(inspect()["reconfigure_profiles"], []string{"project"}) {
+		t.Fatal(inspect())
 	}
-	if b, err := os.ReadFile(path); err != nil || string(b) != incompatible {
-		t.Fatal("setup changed settings before apply", err)
-	}
-	profile, _, err = agent.ReadProfile(project, shared, "", "")
-	if err != nil || profile.CLI != agent.CodexCLI || profile.Model != "selected" {
-		t.Fatal(profile, err)
+	checkRow("user", "default", "my-agent")
+	apply(inherit("user"), 1)
+	if raw, err := os.ReadFile(path); err != nil || string(raw) != incompatible {
+		t.Fatal("unselected file changed", err)
 	}
 	apply(codex, 1)
 	file, err := settingsFile(project)
-	if err != nil || file.Reconfigure || file.Command(shared).CLI != agent.CodexCLI ||
+	if err != nil || file.Reconfigure || file.Profiles[shared].CLI != agent.CodexCLI ||
 		!slices.Equal(file.CompletedSteps, []string{"ktlint"}) || !equal(file.data["extra"], 42) {
 		t.Fatal(file, err)
 	}

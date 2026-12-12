@@ -1,8 +1,8 @@
 {
-  "sdd-architect": {"roles": ["sdd-spec.architect"], "codex": {"model": null, "effort": null}},
-  "sdd-explorer": {"roles": ["sdd-spec.explorer", "sdd-apply.explorer"], "codex": {"model": null, "effort": null}},
-  "sdd-spec-reviewer": {"roles": ["sdd-spec.reviewer"], "codex": {"model": "gpt-6.1-sol", "effort": "high"}},
-  "sdd-editor": {"roles": ["sdd-spec.editor"], "codex": {"model": "gpt-6-luna", "effort": "high"}},
-  "sdd-executor": {"roles": ["sdd-apply.executor"], "codex": {"model": "gpt-6.1-sol", "effort": "high"}},
-  "sdd-reviewer": {"roles": ["sdd-apply.reviewer"], "codex": {"model": "gpt-6-astra", "effort": "high"}}
+  "sdd-architect": {"roles": ["sdd-spec.architect"], "profile": {"cli": "codex", "model": null, "effort": null}},
+  "sdd-explorer": {"roles": ["sdd-spec.explorer", "sdd-apply.explorer"], "profile": {"cli": "codex", "model": null, "effort": null}},
+  "sdd-spec-reviewer": {"roles": ["sdd-spec.reviewer"], "profile": {"cli": "codex", "model": "gpt-6.1-sol", "effort": "high"}},
+  "sdd-editor": {"roles": ["sdd-spec.editor"], "profile": {"cli": "codex", "model": "gpt-6-luna", "effort": "high"}},
+  "sdd-executor": {"roles": ["sdd-apply.executor"], "profile": {"cli": "codex", "model": "gpt-6.1-sol", "effort": "high"}},
+  "sdd-reviewer": {"roles": ["sdd-apply.reviewer"], "profile": {"cli": "codex", "model": "gpt-6-astra", "effort": "high"}}
 }

@@ -3,7 +3,8 @@
   "subagents": {
     "profiles": {
       "sdd-explorer": {"cli": "claude"},
-      "sdd-executor": {"cli": "codex"},
+      "sdd-executor": {"cli": "codex", "model": "gpt-6.1-sol", "effort": "high"},
+      "sdd-architect": {"cli": "codex", "model": null, "effort": null},
       "sdd-reviewer": {"cli": "my-agent", "args": ["chat", "--label", "code review"]}
     }
   }
