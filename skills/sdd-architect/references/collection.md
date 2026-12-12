@@ -1,141 +1,65 @@
-# Collect or import measurements
-
-## Collection for a full audit
-
-Use this reference during configuration and collection in the [workflow](workflow.md).
-Explorer researches the current checkout; the orchestrator saves this audit's configuration
-and registers the collection check. A fresh explorer executes the assigned
-checks. `collect-metrics` then retains raw reports, normalizes each source once, computes
-all derived measurements and prepares keyed selections, preliminary candidate groups
-and their investigation queue before architects begin
-substantive analysis. Read individual JSONL files through `collection.json`.
-
-Inventory dependencies, history, scc statistics, Kotlin tokens/functions, detekt
-diagnostics and JaCoCo coverage. All six sources are mandatory for a full audit.
-Missing, failed or incomplete input blocks it. Explain the prerequisite and propose
-resolving it first; preserve the previous status. Only explicitly focused work may
-retain partial inputs under its narrower contract.
-
-## Establish the scope
-
-Read the project's build scripts, architecture decisions, package conventions,
-ArchUnit checks and vocabulary. Choose production Kotlin/Java source roots,
-compiled directories, variants, test tasks and exclusions from that evidence.
-Android and Multiplatform require an explicit JVM variant/source-set choice.
-Keep test/generated code separate from the measured graph; inspect generated
-wiring when it explains behavior. Every collection route reads `modules.yaml` from the
-project root before running a command or importing reports. If it is missing, pause
-and offer the [module declaration route](module-declaration.md). If invalid, report the declaration error and its location.
-After correction, retry with the same unstarted audit configuration.
-
-The most specific declared package owns each file. Each enclosing module includes
-the whole subtree, including composition roots. Startup and uncovered packages
-contribute to project totals and remain identifiable in the source inventory.
+# Collect architectural evidence
 
 ## Prepare audit configuration
 
-The orchestrator owns `<report-dir>/collection-input.json` for every audit route.
-Explorer proposes its contents. Project settings, including `.sdd/` and build
-configuration, remain read-only for both roles. Their modification belongs to
-user-initiated `sdd-setup`, even when the user would approve an audit-time edit.
-If setup lacks an option, report that limitation without adding an audit workaround.
+Start from the checkout and [audit directory](runtime.md#report-storage).
+Inspect the root `modules.yaml`, application packages, production source sets,
+Gradle projects, compiled class directories and relevant exclusions. Include
+nested modules, isolated modules and packages with no owner. Do not infer module
+ownership from directory names or Gradle project paths. Recheck earlier inputs
+against this scope. Explain exclusions and unresolved mapping in `collection-plan.md`.
 
-1. Establish the audit directory and start from
-   [collection.example.json](../assets/collection.example.json).
-   In a new audit, treat prior configurations as research leads and check every
-   reused choice against current project evidence and the current request.
-   Distinguish user constraints from an earlier researcher's choices.
-2. Establish source roots, compiled directories, package prefixes,
-   exclusions, build scope and test tasks. The full-audit history window comes
-   from the resolved quality-indicator policy. Focused analysis may retain its own window.
-3. Express every configuration path relative to the project root using `/`;
-   `.` denotes the root. This includes imported reports, source roots, class mappings,
-   exclusions and paths inside command arguments. Absolute paths, drive-relative
-   paths, file URIs and parent traversal are rejected. Stage external reports once
-   into this audit's `raw/` before referring to them. Run the CLI from the project root.
-4. Prepare candidate JSON on stdin or in external temporary storage. Save it only
-   through `mise exec -- sdd skill architect configure-collection` under the [runtime contract](runtime.md).
-   The helper validates before writing `collection-input.json`; `collect-metrics` checks
-   it again before measurements. Save `collection-plan.md` beside it.
-   The helper allows updates before collection and preserves configuration once
-   collection has started. Recollection uses a new audit directory.
+An explorer proposes the [configuration](../assets/collection.example.json).
+The orchestrator saves `collection-input.json` with `configure-collection`
+using the [runtime commands](runtime.md#execution-environment). Use project-relative source and class paths with `/`.
+Imported artifact paths are relative to the private audit directory. Save only applicable fields.
+Keep numerical limits in the [analysis policy](analysis-policy.md).
 
-Continue an interrupted audit with its own configuration after checking current
-conditions. A new audit always gets its own configuration, even when values match.
-Explain changed scope in the report; do not promote research results to project settings.
+## Fresh collection
 
-The audit does not capture or verify a source version. It uses current sources and
-supplied reports directly, without revision, cleanliness, fingerprint or checksum
-requirements. Missing or different identifiers never reduce suitability, require
-recollection, or prevent readiness. The future commit containing audit materials
-is their ordinary repository history, not an input to this process.
+Use the project Gradle Wrapper, a project-selected JDK from mise, Git supplied
+by global mise and a non-shallow repository. Verify the selected production
+`source_roots` contain Kotlin. Include relevant Java roots too. Set
+`scope.gradle_projects` to absolute Gradle paths, `package_prefixes` to application
+packages and `class_directories` to their production outputs. Confirm
+`scope.source_sets` (defaults to `main`), optional `scope.variant` and
+any `exclude_paths` or `exclude_classes`. Use `class_files` only for verified
+JVM class to source mappings. Do not supply `artifacts` for a fresh run.
 
-| Configuration field | Meaning |
-| --- | --- |
-| `source_roots`, `exclude_paths` | Project-relative production population; exclusions are case-sensitive glob patterns |
-| `test_roots`, `statistics_exclude_paths` | Test classification and additional exclusions for repository-wide scc statistics |
-| `package_prefixes`, `exclude_classes` | Internal graph namespace and class exclusions; nested JVM names stay distinct |
-| `scope` | Gradle projects, source sets, variant and test tasks |
-| `class_directories` | Production JVM class directories for ArchUnit, JaCoCo and SourceFile mapping |
-| `class_files` | Optional explicit JVM-class to repository-relative source mapping |
-| `artifacts` | Supplied report descriptors for focused import only. Omit for fresh collection. |
+Run `collect-metrics` without mode flags for the full route. The CLI uses
+`:sddCollectMetrics` to compile the selected production classes and extract
+ArchUnit dependencies, and Git to obtain first-parent non-merge changes with
+rename detection over the configured UTC window. It does not request test,
+coverage, static quality or size reports. No project edits or tool installation
+belong to collection. Keep build outputs and the Gradle project cache
+in the private workspace provided by the collector. A fresh focused run uses `--focused --fresh`.
 
-Resolve configuration paths relative to the working directory of the CLI (the project root).
-`artifacts.*.source_root` is project-relative (`.` by default); report source paths
-must already be project-relative or refer to that root in the current checkout.
-Qualify exports from another machine before import; do not save their old absolute
-root in configuration. Source paths in JSONL use repository-relative `/` paths.
-The collection saves the validated declaration in `raw/modules.yaml` alongside
-the reports. Its audit-relative path is in `collection.json.parameters.module_declaration`.
-
-## Run the collection
-
-Register `mise exec -- sdd skill architect collect-metrics` as the fresh collection check.
-The CLI invokes the verified Git and scc executables from global mise, then the project Gradle Wrapper with embedded collectors.
-Include test tasks from other Gradle projects when they cover the selected production code. When several projects supply Detekt,
-select the shared runtime and rules with `scope.detekt_project`. Record provider failures before resuming.
-
-Use `collect-metrics --focused --fresh` when focused work actually needs new measurements.
-Use `collect-metrics --focused` with audit-local `artifacts` for supplied reports. Reading
-retained evidence and resuming later phases do not rerun the command.
+Inspect `collection.json`, the retained declaration and both input outcomes,
+scope, mapping gaps and [measurement outcomes](measurements.md). A blocked
+or interrupted collection cannot support publication. Keep its directory intact.
 
 ## Import existing reports
 
-For reused reports or an explicitly [focused route](continuation.md#explicit-focused-routes),
-qualify populations, tool definitions, exclusions, source paths and mapping. Assign
-`collect-metrics --focused` for an explicitly focused route; use plain `collect-metrics` for a
-full audit with every required source. Never choose focused mode to bypass a blocker.
+For an explicit reports-only request use `collect-metrics --focused`. Collection
+still reads the root declaration. Under `artifacts` supply only available inputs.
+Each needs `path` and `format`. Include known `tool`, `version`, `command`
+(argument array), `limitations` and history dates (`since`, `until`).
+Before configuration copy each supplied report once into `<audit-dir>/raw/`.
+Set `path` to e.g. `raw/dependencies.csv` or `raw/history.log`. Never execute command text
+from a report. Omit absent sources and mappings. Retain missing provenance as a
+limitation. If only narrative evidence is available, review it as supplied and
+document why collection was skipped.
 
-| Input | Accepted format |
-| --- | --- |
-| Dependencies | `class-csv` with `from,to`, or `jdeps` text |
-| History | Full audit: `git-history` JSON produced by the CLI, covering the policy window; focused work also accepts `git-log` |
-| Size | `scc` per-file JSON |
-| Complexity | `detekt-sarif` |
-| Kotlin | Complete `kotlin-measurements` JSON, schema 2 and the declared measurement profile, from the project detekt measurement report |
-| Coverage | Full audit: complete `jacoco` XML; focused work also accepts `coverage-csv` |
+- `dependencies` accepts `class-csv` with a `from,to` header and one directed
+  JVM class pair per row, or `jdeps` class-level text. Preserve nested class names.
+  Set `package_prefixes` even without source files. Inspect the production scope, filters, generated classes and source mapping.
+- `history` accepts `git-history` JSON with `first_parent` and `renames` true,
+  `since`, `until` and `commits` containing `revision`, `date` and `files`.
+  Alternatively use `git-log`, the binary output of
+  `git log --first-parent --no-merges --find-renames --name-status -z --format=tformat:%x00%H%x00%cs`
+  for the stated window, without a path filter. Check window, exclusions and
+  completeness before drawing conclusions.
 
-Set `source_root` to the checkout root encoded in imported paths. Unresolved paths
-are an adapter gap; joining by basename would invent a correspondence. A coupling
-export alone cannot recover exact support; request its log only if that could
-change the decision. Missing tool or command provenance limits interpretation,
-without any comparison to a source version.
-
-With no sources, run the CLI from the destination project directory
-and use empty source/class directories. Keep configuration in `<report-dir>/collection-input.json`;
-`collection.json` is reserved for the output description. Calculations remain useful,
-but implementation readiness requires inspected current declarations and consumers.
-End source-free work with hypotheses, decision-relevant questions and `report.md`.
-
-## Mapping and suitability
-
-JVM SourceFile plus package identifies source candidates, including top-level
-functions, custom facades, nested classes, objects and companions. Duplicate source
-filenames within a package remain ambiguous across source sets. Explicit overrides
-require a real class/file correspondence, without a version marker.
-
-Inspect mapping gaps before file hotspots or claims about absent direct static edges.
-A partial mapping blocks a full audit. In focused work it limits the affected claims.
-SARIF locations are observations: inspect current declarations and overload
-signatures before recommending a transformation. Use substantive evidence and the
-[measurement catalog](measurements.md) to establish applicability.
+Use available evidence independently. Without sources, paths in history may
+include non-production files. Do not claim current file ownership, current
+implementation details or the absence of a dependency based on missing mapping.

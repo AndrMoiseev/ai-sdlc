@@ -8,10 +8,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
-	"time"
 	"unicode/utf8"
 )
 
@@ -435,55 +433,46 @@ func isFile(path string) bool {
 	return err == nil && stat.Mode().IsRegular()
 }
 
-var auditDate = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}(?:\.\d{1,6})?Z$`)
-
-func reportOutput(path, repository string, directory bool) (string, error) {
-	path, err := resolve(path)
-	if err != nil {
-		return "", err
-	}
-	for _, part := range strings.Split(filepath.ToSlash(path), "/") {
-		if contains([]string{".agents", ".claude", ".codex", "skills"}, part) {
-			return "", fmt.Errorf("Write reports outside skill collections")
-		}
-	}
-	if repository == "" {
-		return "", fmt.Errorf("A project repository is required for report output")
-	}
-	root, err := resolve(repository)
-	if err != nil {
-		return "", err
-	}
-	audits := filepath.Join(root, "memory", "tech-debt", "audits")
-	if !within(path, audits) || path == audits || (!directory && filepath.Dir(path) == audits) {
-		return "", fmt.Errorf("Write outputs inside <project-root>/memory/tech-debt/audits/<date-time>/")
-	}
-	relative, err := filepath.Rel(audits, path)
-	if err != nil {
-		return "", err
-	}
-	audit := strings.Split(filepath.ToSlash(relative), "/")[0]
-	if !auditDate.MatchString(audit) {
-		return "", fmt.Errorf("Audit directory needs a UTC date-time: YYYY-MM-DDTHH-mm-ss[.ffffff]Z")
-	}
-	if _, err := time.Parse("2006-01-02T15-04-05.999999Z", audit); err != nil || strings.HasPrefix(audit, "0000-") {
-		return "", fmt.Errorf("Invalid audit date-time: %s", audit)
-	}
-	return path, nil
+func writeText(path string, data []byte, exclusive bool) error {
+	return writeFile(path, data, exclusive, 0700, 0600)
 }
 
-func writeText(path string, data []byte, exclusive bool) error {
-	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+func writeFile(path string, data []byte, exclusive bool, dirMode, fileMode os.FileMode) error {
+	resolved, err := resolve(path)
+	if err != nil {
+		return err
+	}
+	if resolved != filepath.Clean(path) {
+		return fmt.Errorf("audit output redirected by a symlink: %s", path)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), dirMode); err != nil {
 		return fileError(err)
 	}
 	flags := os.O_WRONLY | os.O_CREATE | os.O_TRUNC
 	if exclusive {
 		flags = os.O_WRONLY | os.O_CREATE | os.O_EXCL
 	}
-	file, err := os.OpenFile(path, flags, 0666)
+	file, err := os.OpenFile(path, flags, fileMode)
 	if err != nil {
 		return fileError(err)
 	}
 	_, err = file.Write(data)
 	return errors.Join(fileError(err), fileError(file.Close()))
+}
+
+func truthy(value any) bool {
+	switch value := value.(type) {
+	case nil:
+		return false
+	case string:
+		return value != ""
+	case bool:
+		return value
+	case []any:
+		return len(value) > 0
+	case map[string]any:
+		return len(value) > 0
+	default:
+		return numeric(value) != 0
+	}
 }

@@ -1,42 +1,60 @@
 package architect
 
 import (
-	"encoding/json"
 	"strings"
 	"testing"
 	"time"
 )
 
 func TestHistoryTracksRenamesAcrossCommits(t *testing.T) {
-	// A -z numstat puts the old and new paths in separate fields, even with tabs in the name.
 	old, current := "src/Old.kt", "src/New\tname.kt"
-	log := strings.Join([]string{"", "new", "2026-11-28", "\n1\t0\t", old, current, "-\t-\ticon.png",
-		"", "empty", "2026-11-27", "", "first", "2026-11-26", "\n5\t0\t" + old, ""}, "\x00")
-	config := record{"source_roots": []any{"src"}}
-	data, err := historyReport([]byte(log), config, time.Time{}, time.Time{})
+	log := strings.Join([]string{"", "new", "2026-11-28", "\nR100", old, current, "M", "info/picture:100%20.png",
+		"", "empty", "2026-11-27", "", "first", "2026-11-26", "\nA", old, ""}, "\x00")
+	data, err := historyReport([]byte(log), time.Time{}, time.Time{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	var result struct {
-		Commits []struct {
-			Changes map[string]struct {
-				Added  *int
-				Binary bool
-			}
-			ProductionFiles int `json:"production_files"`
+	for format, text := range map[string]string{"git-history": string(data), "git-log": log} {
+		commits, err := parseHistory(text, record{"format": format})
+		if err != nil || len(commits) != 3 {
+			t.Fatalf("invalid %s: %v %v", format, commits, err)
 		}
+		requireFields(t, commits[0], record{"files": []string{"info/picture:100%20.png", current}})
+		requireFields(t, commits[1], record{"files": []string{}})
+		requireFields(t, commits[2], record{"files": []string{current}})
 	}
-	if err := json.Unmarshal(data, &result); err != nil {
-		t.Fatal(err)
+	if _, err := gitChanges(strings.TrimSuffix(log, "\x00")); err == nil {
+		t.Fatal("accepted truncated history")
 	}
-	if len(result.Commits) != 3 {
-		t.Fatalf("wrong commit count: %s", data)
+}
+
+func TestCoChangeUsesWholeCommitAndDistinctOwners(t *testing.T) {
+	sources := map[string]record{
+		"a": {"package": "shop.orders"}, "b": {"package": "shop.orders"}, "c": {"package": "shop.pricing"},
 	}
-	newest, empty, first := result.Commits[0], result.Commits[1], result.Commits[2]
-	change := first.Changes[current]
-	if change.Added == nil || *change.Added != 5 || first.ProductionFiles != 1 ||
-		newest.ProductionFiles != 1 || !newest.Changes["icon.png"].Binary ||
-		len(empty.Changes) != 0 {
-		t.Fatalf("unexpected history: %s", data)
+	owners := map[string][]string{"a": {"orders"}, "b": {"orders"}, "c": {"pricing"}}
+	analysis := measurementAnalysis{
+		rows: map[string][]record{}, outcomes: map[string]record{"source-files/file": {"status": "complete"}},
+		classEdges: edgeWeights{{"A", "C"}: 1},
+		commits: []record{
+			{"files": []string{"a", "b", "c", "docs"}}, // Too big even though only three files are in scope.
+			{"files": []string{"a", "b", "c"}},
+			{"files": []string{"b", "c"}},
+			{"files": []string{"a"}},
+		},
+	}
+	analysis.emitHistory(sources, map[string]string{"A": "a", "C": "c"}, owners, 1, 3, true)
+	pairs := analysis.rows["coupling/module-pair"]
+	if len(pairs) != 1 {
+		t.Fatal(pairs)
+	}
+	requireFields(t, pairs[0], record{"left": "orders", "right": "pricing", "shared": 2,
+		"left_frequency": 3, "right_frequency": 2, "value": 80})
+	pairs = analysis.rows["implicit-coupling/file-pair"]
+	if len(pairs) != 2 {
+		t.Fatalf("direct edge must exclude a/c: %v", pairs)
+	}
+	for _, pair := range pairs {
+		requireFields(t, pair, record{"status": "measured_subset", "mapping_complete": false})
 	}
 }

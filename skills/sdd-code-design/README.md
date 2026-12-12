@@ -89,12 +89,10 @@ and operations. It distinguishes a contradictory choice from an unresolved
 decision and from a detail the implementer can choose. Existing code can supply
 integration evidence; missing future code does not prevent document-based findings.
 
-[sdd-architect](../sdd-architect/README.md) uses this route after selecting candidates
-from metrics or a known risk/change scenario. The diagnosis follows the relevant
-contracts, consumers and tests, including a rarely changed dependency that may
-own the cause. It returns evidence, applicable heuristics, mechanisms, feasible
-options and acceptance checks. The architect decides recommendation readiness and
-priority across candidates. A diagnosis can also conclude that no change is justified.
+For an existing design, inspect the relevant contracts, consumers and tests,
+including rarely changed dependencies that may explain the problem. Identify the
+mechanism, evidence, feasible options and acceptance checks. A diagnosis can also
+conclude that the current design is justified.
 
 For interface changes, the diagnosis compares what consumers must know or do before
 and after, including obligations beyond method signatures. For suspected redundant
@@ -189,7 +187,7 @@ not copy the external implementation or introduce a runtime dependency.
 - Added project heuristics derived from review and a workflow for comparing them with shared guidance.
 - Added a refactoring workflow for proposed design and implementation, integrated into SDD authoring, execution and focused reviews. It uses separate structural and preservation criteria and the caller's existing test-evolution rules.
 - Added semantic-layer diagnosis, paired policy and representation-change scenarios, and safeguards for moving reads and effects. Sources and adaptation boundaries are recorded above.
-- Added focused code diagnosis for selected refactoring candidates and an explicit handoff from `sdd-architect`; this workflow is a fork addition.
+- Added focused code diagnosis for selected refactoring candidates; this workflow is a fork addition.
 - Added consumer-obligation comparison and hypothetical removal of suspected indirection to focused diagnosis, adapted from [Matt Pocock's codebase-design](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/SKILL.md).
 - Moved the five standalone example documents into per-topic `examples/` directories, with filenames identifying the language and relevant framework. The original C# files retain their exact contents.
 - Added idiomatic Kotlin/JVM counterparts for API design, encapsulation, decomposition, evolution, and outside-in TDD, retaining the applicable C# example structure. Framework-independent, JUnit 5, and Ktor examples are separated for selective loading.

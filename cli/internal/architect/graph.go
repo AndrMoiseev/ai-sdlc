@@ -1,8 +1,6 @@
 package architect
 
 import (
-	"fmt"
-	"math"
 	"slices"
 	"sort"
 	"strings"
@@ -121,6 +119,14 @@ func components(forward, reverse adjacency) [][]string {
 	return result
 }
 
+func pathSet(paths []string) map[string]bool {
+	result := map[string]bool{}
+	for _, path := range paths {
+		result[path] = true
+	}
+	return result
+}
+
 func dependencyLayers(nodes []string, edges edgeWeights) []record {
 	remaining := pathSet(nodes)
 	result := []record{}
@@ -157,7 +163,7 @@ func ratioValue(numerator, denominator int) any {
 
 var graphNodeMetrics = []string{"fan-in", "fan-out", "incoming-weight", "outgoing-weight", "reachable-in", "reachable-out", "visibility-in", "visibility-out"}
 
-func emitGraph(analysis *measurementAnalysis, level string, edges edgeWeights, declaredNodes []string, depth int) map[string]record {
+func emitGraph(analysis *measurementAnalysis, level string, edges edgeWeights, declaredNodes []string, depth int) {
 	emit := func(metric string, row record) {
 		if depth > 0 {
 			row["depth"] = depth
@@ -166,7 +172,6 @@ func emitGraph(analysis *measurementAnalysis, level string, edges edgeWeights, d
 	}
 	forward, reverse := newAdjacency(declaredNodes, edges, false), newAdjacency(declaredNodes, edges, true)
 	count := len(forward)
-	nodes := map[string]record{}
 	for pair, weight := range edges {
 		emit("dependencies", record{"from": pair.from, "to": pair.to, "value": weight})
 	}
@@ -181,10 +186,8 @@ func emitGraph(analysis *measurementAnalysis, level string, edges edgeWeights, d
 			incomingWeight += weight
 		}
 		values := []any{len(reverse[node]), len(forward[node]), incomingWeight, outgoingWeight, incoming, outgoing, ratioValue(incoming, count), ratioValue(outgoing, count)}
-		nodes[node] = record{}
 		for index, metric := range graphNodeMetrics {
 			value := values[index]
-			nodes[node][metric] = value
 			row := measurementNumber(value, "")
 			row["node"] = node
 			if strings.HasPrefix(metric, "visibility") {
@@ -222,7 +225,6 @@ func emitGraph(analysis *measurementAnalysis, level string, edges edgeWeights, d
 	for _, row := range dependencyLayers(keys(forward), edges) {
 		emit("dependency-layers", row)
 	}
-	return nodes
 }
 
 func moduleAtDepth(path []string, depth int) string {
@@ -272,50 +274,6 @@ func emitModuleGraphs(analysis *measurementAnalysis, edges edgeWeights, declarat
 			return name, name != ""
 		})
 		emitGraph(analysis, "module", projected, keys(nodes), depth)
-	}
-}
-
-func emitMartin(analysis *measurementAnalysis, sources map[string]record, nodes map[string]record, policy record) {
-	counts := map[string][3]int{}
-	for _, row := range sources {
-		packageName := str(row["package"])
-		count := counts[packageName]
-		if row["types"] == nil {
-			count[2]++
-		} else {
-			count[0] += integer(row["types"])
-			count[1] += integer(row["abstract"])
-		}
-		counts[packageName] = count
-	}
-	minimum := integer(object(object(policy["measurements"])["martin"])["minimum_types"])
-	for packageName, count := range counts {
-		incoming, outgoing := integer(nodes[packageName]["incoming-weight"]), integer(nodes[packageName]["outgoing-weight"])
-		var metrics []any
-		status := "not_applicable"
-		reason := fmt.Sprintf("Requires at least %d measured types and nonzero package weight", minimum)
-		switch {
-		case count[0] >= minimum && incoming+outgoing > 0:
-			instability := float64(outgoing) / float64(incoming+outgoing)
-			abstractness := float64(count[1]) / float64(count[0])
-			metrics = []any{incoming, outgoing, instability, abstractness, math.Abs(abstractness + instability - 1)}
-			status = "measured"
-			if count[2] > 0 {
-				status = "measured_subset"
-			}
-		case count[2] > 0 && count[0] < minimum && incoming+outgoing > 0:
-			status, reason = "unknown", "Type population is incomplete"
-		}
-		for index, name := range []string{"ca", "ce", "instability", "abstractness", "distance"} {
-			var value any
-			if metrics != nil {
-				value = metrics[index]
-			}
-			row := measurementNumber(value, reason)
-			row["package"], row["types"], row["abstract_types"], row["status"] = packageName, count[0], count[1], status
-			identifier := name + "/package"
-			analysis.rows[identifier] = append(analysis.rows[identifier], row)
-		}
 	}
 }
 

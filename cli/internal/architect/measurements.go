@@ -8,7 +8,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 )
 
@@ -34,7 +33,7 @@ func measurementCatalog() map[string]measurement {
 			}
 		}
 	}
-	define("source-files type-count abstract-type-count", "file", "", "sources")
+	define("source-files", "file", "", "sources")
 	define("class-files", "class", "", "mapping")
 	graph := func(names, key string) {
 		define(names, "class package", key, "dependencies")
@@ -46,24 +45,10 @@ func measurementCatalog() map[string]measurement {
 	graph("cyclic-components dependency-layers", "members")
 	define("cohesion", "module", "", "dependencies")
 	define("external-affinity", "package", "", "dependencies")
-	define("ca ce instability abstractness distance", "package", "", "sources dependencies")
 	define("changes", "commit", "", "history")
-	define("change-frequency added-lines deleted-lines churn", "file", "", "history")
-	define("change-frequency added-lines deleted-lines churn", "package module", "", "history sources")
-	define("activity recent-activity", "package module", "", "sources history")
 	define("coupling", "file-pair", "left right", "history")
 	define("coupling", "module-pair", "depth left right", "history sources")
 	define("implicit-coupling", "file-pair", "left right", "history dependencies sources")
-	define("code-lines total-lines", "file", "", "sizes")
-	define("cyclomatic-complexity cognitive-complexity method-length", "function", "file region declaration", "complexity")
-	define("function-count parameter-list", "declaration", "file region declaration", "complexity")
-	define("cyclomatic-complexity", "file", "", "complexity")
-	define("line-coverage branch-coverage", "file", "", "coverage")
-	define("line-coverage branch-coverage", "package module", "", "coverage sources")
-	define("crap-file", "file", "", "complexity coverage")
-	define("crap-sum crap-mean crap-above-threshold", "package module", "", "complexity coverage sources")
-	define("hotspot-in-frequency hotspot-out-frequency hotspot-in-churn", "file", "", "dependencies history mapping")
-	define("changes-per-code", "file", "", "history sizes")
 	return result
 }
 
@@ -87,6 +72,11 @@ func selectionReference(name, field, identity string) record {
 }
 
 func readJSONL(directory, path string) ([]record, error) {
+	return readJSONLPrefix(directory, path, -1)
+}
+
+// A progress check only needs the selected prefix, even in a very large audit.
+func readJSONLPrefix(directory, path string, limit int) ([]record, error) {
 	directory, err := resolve(directory)
 	if err != nil {
 		return nil, err
@@ -105,7 +95,7 @@ func readJSONL(directory, path string) ([]record, error) {
 	defer file.Close()
 	var result []record
 	reader := bufio.NewReader(file)
-	for {
+	for limit < 0 || len(result) < limit {
 		line, err := reader.ReadBytes('\n')
 		if len(bytes.TrimSpace(line)) > 0 {
 			value, err := parseJSONValue(line)
@@ -122,9 +112,10 @@ func readJSONL(directory, path string) ([]record, error) {
 			if !errors.Is(err, io.EOF) {
 				return nil, fileError(err)
 			}
-			return result, nil
+			break
 		}
 	}
+	return result, nil
 }
 
 // keyText follows the catalog's sorted JSON key format, including separators.
@@ -260,14 +251,16 @@ func metricRows(collection record, directory, name string) ([]record, record, er
 
 func sortedMeasurementRows(identifier string, rows []record) error {
 	fields := catalog[identifier].key
-	seen := map[string]bool{}
+	byKey := make(map[string]record, len(rows))
 	for _, row := range rows {
 		key := keyText(pick(row, fields))
-		if seen[key] {
+		if byKey[key] != nil {
 			return fmt.Errorf("Duplicate measurement key: %s", identifier)
 		}
-		seen[key] = true
+		byKey[key] = row
 	}
-	sort.Slice(rows, func(i, j int) bool { return keyText(pick(rows[i], fields)) < keyText(pick(rows[j], fields)) })
+	for i, key := range keys(byKey) {
+		rows[i] = byKey[key]
+	}
 	return nil
 }

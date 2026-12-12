@@ -7,15 +7,13 @@ import (
 )
 
 func evidenceCommand(root string, args options, stdout io.Writer) error {
-	basis, err := reportOutput(args.get("collection"), root, false)
+	paths, err := collectionPaths(root, args.get("collection"))
 	if err != nil {
 		return err
 	}
-	directory := filepath.Dir(basis)
-	if filepath.Base(basis) != "collection.json" || filepath.Dir(directory) != filepath.Join(root, "memory", "tech-debt", "audits") {
-		return fmt.Errorf("Select collection.json in its audit directory")
-	}
-	output, err := reportOutput(args.get("output"), root, false)
+	directory := paths.AuditDir
+	basis := filepath.Join(directory, "collection.json")
+	output, err := auditFile(root, args.get("output"))
 	if err != nil {
 		return err
 	}
@@ -82,6 +80,9 @@ func groupEvidence(collection record, directory, identity string) (record, error
 		signals = []record{}
 	}
 	var refs []record
+	for _, ref := range items(group["context"]) {
+		refs = append(refs, object(ref))
+	}
 	for _, signal := range signals {
 		for _, ref := range items(signal["references"]) {
 			refs = append(refs, object(ref))
@@ -108,14 +109,14 @@ func selectedEvidence(collection record, directory, query string, paths []string
 	switch query {
 	case "files":
 		measurements, outputs := []record{}, record{}
-		for _, name := range []string{"source-files/file", "change-frequency/file", "line-coverage/file"} {
+		for _, name := range []string{"source-files/file", "coupling/file-pair", "implicit-coupling/file-pair"} {
 			rows, outcome, err := metricRows(collection, directory, name)
 			if err != nil {
 				return nil, err
 			}
 			outputs[name] = outcome
 			for _, row := range rows {
-				if files[str(row["file"])] {
+				if files[str(row["file"])] || files[str(row["left"])] || files[str(row["right"])] {
 					measurements = append(measurements, record{"reference": reference(name, row), "row": row})
 				}
 			}
@@ -133,16 +134,15 @@ func selectedEvidence(collection record, directory, query string, paths []string
 		}
 		commits := []record{}
 		for _, row := range rows {
-			var changes []record
-			for _, item := range items(row["changes"]) {
-				change := object(item)
-				if files[str(change["file"])] {
-					changes = append(changes, change)
+			var changes []string
+			for _, file := range stringsOf(row["files"]) {
+				if files[file] {
+					changes = append(changes, file)
 				}
 			}
 			if len(changes) == 2 {
 				commits = append(commits, record{"reference": reference(name, row), "date": row["date"],
-					"changeset_size": row["changeset_size"], "changes": changes, "included_in_coupling": numeric(row["changeset_size"]) <= numeric(limit)})
+					"changeset_size": row["changeset_size"], "files": changes, "included_in_coupling": numeric(row["changeset_size"]) <= numeric(limit)})
 			}
 		}
 		result["output"], result["maximum_changeset_size"], result["commits"] = outcome, limit, commits

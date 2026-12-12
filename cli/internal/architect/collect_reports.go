@@ -18,21 +18,18 @@ import (
 )
 
 // Each invocation has its own provider outputs; only a successful run supplies reports.
-func collectReports(root string, config, policy record) (record, map[string][]byte, error) {
-	if err := validateCollectionScope(config, root); err != nil {
+func collectReports(root, work string, config, policy record, sources map[string]record) (record, map[string][]byte, error) {
+	if err := validateCollectionScope(config); err != nil {
 		return nil, nil, err
 	}
-	sources, err := inventory(config, root)
-	if err != nil {
-		return nil, nil, err
-	}
-	var kotlin []string
-	for _, path := range keys(sources) {
-		if sources[path]["language"] == ".kt" {
-			kotlin = append(kotlin, path)
+	hasKotlin := false
+	for _, source := range sources {
+		if source["language"] == ".kt" {
+			hasKotlin = true
+			break
 		}
 	}
-	if len(kotlin) == 0 {
+	if !hasKotlin {
 		return nil, nil, fmt.Errorf("no production Kotlin sources in collection scope")
 	}
 	runtimePolicy := object(policy["runtime"])
@@ -42,41 +39,28 @@ func collectReports(root string, config, policy record) (record, map[string][]by
 	if err != nil {
 		return nil, nil, err
 	}
-	runMise := func(args ...string) (string, error) {
-		out, err := tools.run("mise", args...)
-		return string(out), err
-	}
-	git, err := mise.GlobalBinary("git", runMise)
+	git, err := tools.git()
 	if err != nil {
 		return nil, nil, err
 	}
-	scc, err := mise.GlobalBinary("scc", runMise)
-	if err != nil {
-		return nil, nil, err
-	}
-	params := object(object(policy["measurements"])["quality_indicators"])
-	history, err := tools.history(git.Path, config, integer(params["history_days"]))
-	if err != nil {
-		return nil, nil, err
-	}
-	sizes, err := tools.run(scc.Path, "--by-file", "--format", "json", ".")
+	params := object(object(policy["measurements"])["history"])
+	until := todayUTC()
+	since := until.AddDate(0, 0, -integer(params["history_days"]))
+	command := []string{"git", "log", "--first-parent", "--no-merges", "--find-renames", "--name-status", "-z", "--format=tformat:%x00%H%x00%cs",
+		"--since=" + since.Format(time.DateOnly) + "T00:00:00Z", "--until=" + until.Format(time.DateOnly) + "T23:59:59Z"}
+	history, err := tools.history(git.Path, command[1:], since, until)
 	if err != nil {
 		return nil, nil, err
 	}
 	specs := record{
-		"history":      record{"format": "git-history", "tool": "git"},
-		"sizes":        record{"format": "scc", "tool": "scc"},
-		"dependencies": record{"format": "class-csv", "tool": "ArchUnit"},
-		"complexity":   record{"format": "detekt-sarif", "tool": "detekt"},
-		"kotlin":       record{"format": "kotlin-measurements", "tool": "detekt"},
-		"coverage":     record{"format": "jacoco", "tool": "JaCoCo", "complete": true, "test_result": "passed"},
+		"history":      record{"format": "git-history", "tool": "git", "version": git.Version, "command": command},
+		"dependencies": record{"format": "class-csv", "tool": "ArchUnit", "command": []string{"gradlew", ":sddCollectMetrics"}},
 	}
-	reports, err := tools.gradleReports(config, kotlin, javaHome, integer(runtimePolicy["stderr_tail_characters"]), specs)
+	reports, err := tools.gradleReports(config, javaHome, work, integer(runtimePolicy["stderr_tail_characters"]))
 	if err != nil {
 		return nil, nil, err
 	}
 	reports["history"] = history
-	reports["sizes"] = sizes
 	return specs, reports, nil
 }
 
@@ -101,6 +85,13 @@ func (r collectionTools) run(tool string, args ...string) ([]byte, error) {
 		return nil, fmt.Errorf("%s %s: %w: %s", tool, strings.Join(args, " "), err, processDiagnostic(err))
 	}
 	return out, nil
+}
+
+func (r collectionTools) git() (mise.Binary, error) {
+	return mise.GlobalBinary("git", func(args ...string) (string, error) {
+		out, err := r.run("mise", args...)
+		return string(out), err
+	})
 }
 
 func (r collectionTools) javaHome() (string, error) {
@@ -151,7 +142,7 @@ func (r collectionTools) javaHome() (string, error) {
 	return "", fmt.Errorf("java must be supplied by a project-configured mise tool")
 }
 
-func (r collectionTools) history(git string, config record, days int) ([]byte, error) {
+func (r collectionTools) history(git string, args []string, since, until time.Time) ([]byte, error) {
 	shallow, err := r.run(git, "rev-parse", "--is-shallow-repository")
 	if err != nil {
 		return nil, err
@@ -159,36 +150,22 @@ func (r collectionTools) history(git string, config record, days int) ([]byte, e
 	if strings.TrimSpace(string(shallow)) != "false" {
 		return nil, fmt.Errorf("full Git history required")
 	}
-	until := todayUTC()
-	since := until.AddDate(0, 0, -days)
-	log, err := r.run(git, "log", "--first-parent", "--no-merges",
-		"--find-renames", "--numstat", "-z", "--format=tformat:%x00%H%x00%cs",
-		"--since="+since.Format(time.DateOnly)+"T00:00:00Z", "--until="+until.Format(time.DateOnly)+"T23:59:59Z")
+	log, err := r.run(git, args...)
 	if err != nil {
 		return nil, err
 	}
-	return historyReport(log, config, since, until)
+	return historyReport(log, since, until)
 }
 
-func (r collectionTools) gradleReports(config record, kotlin []string, javaHome string, tailLength int, specs record) (map[string][]byte, error) {
-	work, err := os.MkdirTemp("", "sdd-metrics-")
+func (r collectionTools) gradleReports(config record, javaHome, work string, tailLength int) (map[string][]byte, error) {
+	script, err := assets.ReadFile("assets/metrics.init.gradle")
 	if err != nil {
 		return nil, err
 	}
-	defer os.RemoveAll(work)
-	for _, name := range []string{"metrics.init.gradle", "detekt-plugins.json", "detekt-measurements-1.jar", "detekt-measurements-2.jar"} {
-		raw, err := assets.ReadFile("assets/" + name)
-		if err != nil {
-			return nil, err
-		}
-		if err = os.WriteFile(filepath.Join(work, name), raw, 0600); err != nil {
-			return nil, err
-		}
-	}
-	if err = saveJSONTo(filepath.Join(work, "scope.json"), config); err != nil {
+	if err = os.WriteFile(filepath.Join(work, "metrics.init.gradle"), script, 0600); err != nil {
 		return nil, err
 	}
-	if err = os.WriteFile(filepath.Join(work, "sources.txt"), []byte(strings.Join(kotlin, "\n")), 0600); err != nil {
+	if err = saveJSONTo(filepath.Join(work, "scope.json"), config); err != nil {
 		return nil, err
 	}
 	collector, err := modules.CollectorPath()
@@ -198,6 +175,7 @@ func (r collectionTools) gradleReports(config record, kotlin []string, javaHome 
 	ctx, cancel := context.WithTimeout(context.Background(), r.timeout)
 	defer cancel()
 	cmd := gradle.Command(ctx, r.root, filepath.Join(work, "metrics.init.gradle"), ":sddCollectMetrics")
+	cmd.Args = append(cmd.Args, "--project-cache-dir", filepath.Join(work, "cache"), "-Pkotlin.project.persistent.dir="+filepath.Join(work, "kotlin"))
 	cmd.Env = append(cmd.Environ(), "JAVA_HOME="+javaHome, "SDD_METRICS_DIR="+work, "SDD_METRICS_ROOT="+r.root, "SDD_METRICS_COLLECTOR="+collector)
 	cmd.WaitDelay = 2 * time.Second
 	tail := gradle.LogTail{Limit: min(tailLength, math.MaxInt/utf8.UTFMax) * utf8.UTFMax}
@@ -209,16 +187,12 @@ func (r collectionTools) gradleReports(config record, kotlin []string, javaHome 
 		log := []rune(tail.String())
 		return nil, fmt.Errorf("Gradle metrics: %w\n%s", err, string(log[max(0, len(log)-tailLength):]))
 	}
-	reports := map[string][]byte{}
-	for _, name := range []string{"dependencies", "kotlin", "complexity", "coverage"} {
-		file := name + artifactExtensions[str(object(specs[name])["format"])]
-		reports[name], err = os.ReadFile(filepath.Join(work, file))
-		if err != nil {
-			return nil, fmt.Errorf("missing %s report: %w", name, err)
-		}
+	facts, err := os.ReadFile(filepath.Join(work, "dependencies.csv"))
+	if err != nil {
+		return nil, fmt.Errorf("missing dependencies report: %w", err)
 	}
-	reports["dependencies"], err = modules.DependencyReport(reports["dependencies"])
-	return reports, err
+	dependencies, err := modules.DependencyReport(facts)
+	return map[string][]byte{"dependencies": dependencies}, err
 }
 
 func processDiagnostic(err error) string {

@@ -32,7 +32,22 @@ func TestCollectRequiresProjectDeclaration(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	output := filepath.Join(root, "memory", "tech-debt", "audits", "2026-11-29T12-00-00Z")
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	paths, err := resolveAuditPaths(root, "2026-11-29T12-00-00Z")
+	if err != nil {
+		t.Fatal(err)
+	}
+	output := paths.AuditDir
+	if !within(output, home) || within(output, root) || !within(paths.Report, root) {
+		t.Fatalf("incorrect audit paths: %+v", paths)
+	}
+	if _, err := auditDirectory(root, filepath.Dir(paths.Report)); err == nil {
+		t.Fatal("accepted intermediate audit output in the project")
+	}
+	if _, err := auditDirectory(filepath.Join(root, "other"), output); err == nil {
+		t.Fatal("accepted an audit for a different checkout")
+	}
 	config := filepath.Join(output, "collection-input.json")
 	if err := saveJSONTo(config, record{"modules": record{}}); err != nil {
 		t.Fatal(err)
@@ -67,6 +82,9 @@ func TestCollectRequiresProjectDeclaration(t *testing.T) {
 	if err := collectCommand(root, args, io.Discard); err != nil {
 		t.Fatal(err)
 	}
+	if exists(filepath.Join(root, "memory")) {
+		t.Fatal("collection wrote audit materials to the checkout")
+	}
 	manifest, err := readObject(filepath.Join(output, "collection.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -74,6 +92,27 @@ func TestCollectRequiresProjectDeclaration(t *testing.T) {
 	snapshot, err := os.ReadFile(filepath.Join(output, str(object(manifest["parameters"])["module_declaration"])))
 	if err != nil || string(snapshot) != shopDeclaration {
 		t.Fatalf("collection declaration differs from project input: %v", err)
+	}
+	// Only the real checkout can expose a project-relative link that actually
+	// reads a private file via a symlink. A failed check must leave no report.
+	if err := os.Symlink(config, filepath.Join(root, "notes")); err != nil {
+		t.Fatal(err)
+	}
+	draft := filepath.Join(output, "report-draft.md")
+	if err := os.WriteFile(draft, []byte("[notes](../../../../notes)"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := publishReport(paths); err == nil || !strings.Contains(err.Error(), "shared project file") || exists(filepath.Join(root, "memory")) {
+		t.Fatal("published a private link or created the report directory before validation")
+	}
+	if err := os.WriteFile(draft, []byte("# Modules\n\n[tree](#modules)"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := publishReport(paths); err != nil {
+		t.Fatal(err)
+	}
+	if err := publishReport(paths); err == nil {
+		t.Fatal("overwrote the project report")
 	}
 }
 
@@ -122,10 +161,10 @@ func TestCollectedMeasurementsAtEveryDeclaredDepth(t *testing.T) {
 			"shop.shared.Shared,shop.sales.wiring.Wire",
 			"shop.Main,shop.sales.orders.internal.rules.impl.Rule",
 		}, "\n"),
-		"history": "--abc--2026-11-28--test\n2\t0\tRule.kt\n1\t0\tInvoice.kt\n--def--2026-11-29--test\n1\t0\tOrder.kt\n1\t0\tShared.kt\n",
+		"history": "\x00abc\x002026-11-28\x00\nM\x00Rule.kt\x00M\x00Invoice.kt\x00\x00def\x002026-11-29\x00\nM\x00Order.kt\x00M\x00Shared.kt\x00",
 	}
-	artifacts := record{"dependencies": record{"status": "complete", "format": "class-csv"}, "history": record{"status": "complete"}}
-	analysis, err := prepareMeasurements(record{"package_prefixes": []string{"shop"}}, declaration, files, classes, nil, raw, artifacts, policy, nil, ".")
+	artifacts := record{"dependencies": record{"status": "complete", "format": "class-csv"}, "history": record{"status": "complete", "format": "git-log"}}
+	analysis, err := prepareMeasurements(record{"package_prefixes": []string{"shop"}}, declaration, files, classes, nil, raw, artifacts, policy, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,9 +181,6 @@ func TestCollectedMeasurementsAtEveryDeclaredDepth(t *testing.T) {
 	rule := "sales.orders.internal.rules"
 	requireFields(t, row("source-files/file", record{"file": "Rule.kt"}), record{"module_path": []string{"sales", "sales.orders", rule}})
 	requireFields(t, row("source-files/file", record{"file": "Legacy.kt"}), record{"module_path": []string(nil)})
-	requireFields(t, row("activity/module", record{"module": "sales"}), record{"value": 2})
-	requireFields(t, row("added-lines/module", record{"module": "sales"}), record{"value": 4})
-	requireFields(t, row("activity/module", record{"module": rule}), record{"value": 1})
 	requireFields(t, row("coupling/module-pair", record{"depth": 1, "left": "sales", "right": "shared"}),
 		record{"left_frequency": 2, "right_frequency": 1, "shared": 1, "value": 66})
 	requireFields(t, row("coupling/module-pair", record{"depth": 2, "left": "sales.invoices", "right": "sales.orders"}),
@@ -176,7 +212,7 @@ func TestCollectedMeasurementsAtEveryDeclaredDepth(t *testing.T) {
 		}
 		var scope []string
 		for _, group := range analysis.selections["candidate-groups"] {
-			for _, seed := range group["seed_signals"].([]record) {
+			for _, seed := range group["signals"].([]record) {
 				if object(seed["key"])["signal"] == signal {
 					scope = stringsOf(object(group["scope"])["files"])
 				}
@@ -190,56 +226,35 @@ func TestCollectedMeasurementsAtEveryDeclaredDepth(t *testing.T) {
 	requireFields(t, row("dependencies/module", record{"depth": 3, "from": "sales.orders", "to": rule}), record{"value": 1})
 }
 
-func TestSubtreeQualityAndRepositoryStatistics(t *testing.T) {
+func TestSubtreeArchitectureIndicators(t *testing.T) {
 	declaration, files := shopSources(t)
 	policy, err := loadPolicy("")
 	if err != nil {
 		t.Fatal(err)
 	}
-	parameters := object(object(policy["measurements"])["quality_indicators"])
-	parameters["clone_tokens"], parameters["history_minimum_shared"], parameters["history_minimum_average"] = 2, 1, 1
-	tokens := map[string]string{"Rule.kt": "abcd", "Invoice.kt": "ab", "Order.kt": "o", "Wire.kt": "w", "Shared.kt": "cd", "Main.kt": "m", "Legacy.kt": "l"}
-	var sizes []record
-	for file, sequence := range tokens {
-		var values []any
-		for index, token := range sequence {
-			values = append(values, record{"type": "identifier", "text": string(token), "start": index})
-		}
-		files[file]["tokens"] = values
-		sizes = append(sizes, record{"Location": file, "Lines": 1, "Code": 1, "Comment": 0, "Blank": 0})
+	history := record{"format": "git-history", "since": "2000-01-01", "until": todayUTC().Format("2006-01-02")}
+	artifacts := record{"history": history}
+	pair := func(a, b string, shared int) record {
+		return record{"left": a, "right": b, "average_frequency": 7, "shared": shared, "value": shared * 100 / 7, "live_production": true}
 	}
-	asOf, _ := isotime("2026-11-29")
-	commits := []record{
-		{"date": "2026-11-28", "changes": record{"Rule.kt": record{}, "Invoice.kt": record{}}},
-		{"date": "2026-11-29", "changes": record{"Order.kt": record{}, "Shared.kt": record{}}},
-	}
-	edges := edgeWeights{{"Rule.kt", "Invoice.kt"}: 1, {"Main.kt", "Rule.kt"}: 1, {"Rule.kt", "Shared.kt"}: 1}
-	project, results, err := qualityIndicators(files, edges, declaration, nil, map[sourceLine]bool{{"Rule.kt", 1}: true, {"Invoice.kt", 1}: false}, commits, parameters, asOf)
+	analysis := &measurementAnalysis{classEdges: edgeWeights{{"r", "i"}: 1, {"i", "r"}: 1, {"m", "r"}: 1, {"r", "s"}: 1, {"r2", "s"}: 1},
+		rows: map[string][]record{"coupling/file-pair": {pair("Rule.kt", "Invoice.kt", 7), pair("Rule.kt", "Shared.kt", 6), pair("Order.kt", "Shared.kt", 1)}}}
+	mappings := map[string]string{"m": "Main.kt", "r": "Rule.kt", "r2": "Rule.kt", "i": "Invoice.kt", "s": "Shared.kt"}
+	result, err := architectureIndicators(nil, declaration, files, mappings, artifacts, policy, analysis)
 	if err != nil {
 		t.Fatal(err)
 	}
-	requireFields(t, project, record{"files": 7})
-	sales := object(results["sales"])
-	requireFields(t, sales, record{"files": 4, "tokens": 8})
-	requireFields(t, object(sales["duplication"]), record{"tokens": 4})
-	requireFields(t, object(sales["history"]), record{"observations": 2, "coupled_files": 2})
-	requireFields(t, object(object(sales["coverage"])["line"]), record{"numerator": 1, "denominator": 2})
-	requireFields(t, object(sales["boundary"]), record{"incoming_edges": 1, "outgoing_edges": 1, "cross_module_coupled_tokens": 1, "cross_module_duplicate_tokens": 2})
-	rule := object(results["sales.orders.internal.rules"])
-	requireFields(t, object(rule["duplication"]), record{"tokens": 0})
-	requireFields(t, object(rule["boundary"]), record{"cross_module_coupled_tokens": 4, "cross_module_duplicate_tokens": 4})
-	requireFields(t, object(results["sales.wiring"]), record{"files": 1})
-	requireFields(t, object(results["empty"]), record{"files": 0, "Q": nil})
-	scc, err := encodeJSON([]record{{"Name": "Kotlin", "Files": sizes}}, false)
-	if err != nil {
-		t.Fatal(err)
+	requireFields(t, object(result["project"]), record{"internal_edges": 4, "cyclic_files": 2, "internal_pairs": 2})
+	modules := object(result["modules"])
+	requireFields(t, object(modules["sales"]), record{"internal_edges": 2, "incoming_edges": 1, "outgoing_edges": 1, "internal_pairs": 1, "boundary_pairs": 1})
+	requireFields(t, object(modules["sales.orders.internal.rules"]), record{"internal_edges": 0, "incoming_edges": 2, "outgoing_edges": 2, "boundary_pairs": 2, "cyclic_files": 1})
+	requireFields(t, object(modules["empty"]), record{"internal_edges": 0, "boundary_pairs": 0})
+	rendered, err := renderStatus(result, keys(modules))
+	if err != nil || !strings.Contains(rendered, "| sales | 2 | 1 | 1 | 2 |") {
+		t.Fatalf("rendered status: %s %v", rendered, err)
 	}
-	full, stats, _, err := projectStatistics(string(scc), nil, declaration, files, ".", ".")
-	if err != nil {
-		t.Fatal(err)
-	}
-	requireFields(t, object(full["total"]), record{"Files": 7})
-	for name, count := range map[string]int{"sales": 4, "sales.orders": 2, "sales.orders.internal.rules": 1, "sales.wiring": 1, "empty": 0} {
-		requireFields(t, object(object(stats[name])["total"]), record{"Files": count, "Code": count})
+	delete(mappings, "r")
+	if _, err := architectureIndicators(nil, declaration, files, mappings, artifacts, policy, analysis); err == nil {
+		t.Fatal("Unmapped dependency endpoint")
 	}
 }

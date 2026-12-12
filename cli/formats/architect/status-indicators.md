@@ -1,7 +1,6 @@
-# Пояснения к показателям — `status-indicators.md`
+# Пояснения к сводке
 
-`sdd skill architect show-project-status` сохраняет `memory/tech-debt/status-indicators.md` вместе со сводкой. Документ описывает, как читать показатели, их единицы и ограничения.
-
-[Описание в проекте](../../internal/architect/assets/status-indicators.md).
+`~/.sdd/architect/<ключ>/status-indicators.md` содержит [правила подсчёта и ограничения](../../internal/architect/assets/status-indicators.md).
+CLI публикует файл вместе со [сводкой](status-md.md) и [данными](status-json.md).
 
 [Все форматы SDD CLI](../../formats.md).

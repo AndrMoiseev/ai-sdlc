@@ -12,13 +12,12 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
 
-var selectionNames = []string{"rankings", "signals", "candidate-groups", "investigation-queue"}
+var selectionNames = []string{"signals", "candidate-groups", "investigation-queue"}
 
 const moduleDeclarationSnapshot = "raw/modules.yaml"
 
 var artifactExtensions = map[string]string{
-	"jdeps": ".txt", "class-csv": ".csv", "git-log": ".log", "scc": ".json", "detekt-sarif": ".sarif",
-	"jacoco": ".xml", "coverage-csv": ".csv", "kotlin-measurements": ".json", "git-history": ".json",
+	"jdeps": ".txt", "class-csv": ".csv", "git-log": ".log", "git-history": ".json",
 }
 
 func pickDefault(value record, key string, fallback any) any {
@@ -39,15 +38,16 @@ func saveJSONTo(path string, value any) error {
 }
 
 func collectCommand(root string, args options, stdout io.Writer) error {
-	selected, err := resolve(args.get("output"))
+	paths, err := auditDirectory(root, args.get("output"))
 	if err != nil {
 		return err
 	}
+	output := paths.AuditDir
 	configPath, err := resolve(args.get("config"))
 	if err != nil {
 		return err
 	}
-	if configPath != filepath.Join(selected, "collection-input.json") {
+	if configPath != filepath.Join(output, "collection-input.json") {
 		return fmt.Errorf("Use collection-input.json from the selected audit directory")
 	}
 	if !isDir(root) {
@@ -68,14 +68,10 @@ func collectCommand(root string, args options, stdout io.Writer) error {
 		return err
 	}
 	config := object(doc.value)
-	if err := validateConfigPaths(config, root); err != nil {
+	if err := validateConfigPaths(config, root, output); err != nil {
 		return err
 	}
 	policy, err := loadPolicy(root)
-	if err != nil {
-		return err
-	}
-	output, err := reportOutput(selected, root, true)
 	if err != nil {
 		return err
 	}
@@ -100,8 +96,8 @@ func collectCommand(root string, args options, stdout io.Writer) error {
 		"candidate_groups": object(object(description["selections"])["candidate-groups"])["records"], "gaps": len(description["gaps"].([]record))}, false)
 }
 
-func validateConfigPaths(config record, root string) error {
-	for _, field := range []string{"source_roots", "test_roots", "class_directories"} {
+func validateConfigPaths(config record, root, output string) error {
+	for _, field := range []string{"source_roots", "class_directories"} {
 		for _, path := range items(config[field]) {
 			if _, err := resolveProjectPath(path, root, field); err != nil {
 				return err
@@ -116,12 +112,8 @@ func validateConfigPaths(config record, root string) error {
 	artifacts := object(config["artifacts"])
 	for _, name := range keys(artifacts) {
 		artifact := object(artifacts[name])
-		for _, field := range []string{"path", "source_root"} {
-			if value, found := artifact[field]; found {
-				if _, err := resolveProjectPath(value, root, "artifacts."+name+"."+field); err != nil {
-					return err
-				}
-			}
+		if _, err := rawArtifactPath(output, name, artifact["path"]); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -169,8 +161,19 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 	if err := writeText(snapshot, rawDeclaration, true); err != nil {
 		return block(err.Error())
 	}
+	sources, sourceError := inventory(config, root)
+	classRoot := root
 	if full || fresh {
-		specs, reports, err := collectReports(root, config, policy)
+		if sourceError != nil {
+			return block(sourceError.Error())
+		}
+		work, err := os.MkdirTemp(output, "build-")
+		if err != nil {
+			return block(err.Error())
+		}
+		defer os.RemoveAll(work)
+		classRoot = filepath.Join(work, "outputs")
+		specs, reports, err := collectReports(root, work, config, policy, sources)
 		if err != nil {
 			return block(err.Error())
 		}
@@ -183,7 +186,7 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 			if err := writeText(file, reports[name], true); err != nil {
 				return block(err.Error())
 			}
-			relative, err := filepath.Rel(root, file)
+			relative, err := filepath.Rel(output, file)
 			if err != nil {
 				return block(err.Error())
 			}
@@ -191,18 +194,14 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 		}
 		config["artifacts"] = specs
 	}
-	sources, sourceError := inventory(config, root)
-	mappings, mappingGaps := mapClasses(config, root, sources)
+	mappings, mappingGaps := mapClasses(config, classRoot, sources)
 	configArtifacts := object(config["artifacts"])
-	if unknown := keyDiff(configArtifacts, fullFormats); len(unknown) > 0 {
+	if unknown := keyDiff(configArtifacts, artifactFormats); len(unknown) > 0 {
 		return nil, fmt.Errorf("Unknown artifacts: %s", pythonList(unknown))
 	}
 	if full {
-		if missing := keyDiff(fullFormats, configArtifacts); len(missing) > 0 {
+		if missing := keyDiff(artifactFormats, configArtifacts); len(missing) > 0 {
 			return block("Missing configured sources: " + strings.Join(missing, ", "))
-		}
-		if sourceError != nil {
-			return block(sourceError.Error())
 		}
 		if len(mappingGaps) > 0 {
 			var gaps []any
@@ -218,14 +217,14 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 			return block("Compile production code and configure its JVM class directories")
 		}
 	}
-	raw, retained := map[string]string{}, map[string]string{}
-	for _, name := range keys(fullFormats) {
+	raw := map[string]string{}
+	for _, name := range keys(artifactFormats) {
 		spec := object(configArtifacts[name])
 		if spec == nil {
 			artifacts[name] = record{"status": "unavailable", "reason": "No source configured"}
 			continue
 		}
-		metadata, text, err := retainArtifact(name, spec, root, output, retained)
+		metadata, text, err := readArtifact(name, spec, output)
 		artifacts[name] = metadata
 		if err != nil {
 			metadata["status"], metadata["reason"] = "error", err.Error()
@@ -236,7 +235,7 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 			raw[name] = text
 		}
 	}
-	analysis, err := prepareMeasurements(config, declaration, sources, mappings, mappingGaps, raw, artifacts, policy, sourceError, root)
+	analysis, err := prepareMeasurements(config, declaration, sources, mappings, mappingGaps, raw, artifacts, policy, sourceError)
 	if err != nil {
 		return nil, err
 	}
@@ -251,15 +250,15 @@ func collect(config, policy record, declaration *modules.Declaration, rawDeclara
 		if len(failed) > 0 {
 			return block("Invalid measurement sources: " + strings.Join(failed, ", "))
 		}
-		quality, err := prepareQuality(config, declaration, sources, mappings, raw, artifacts, policy, root, analysis)
+		indicators, err := architectureIndicators(config, declaration, sources, mappings, artifacts, policy, analysis)
 		if err != nil {
 			return block(err.Error())
 		}
-		path := "metrics/quality-indicators.json"
-		if err := saveJSONTo(filepath.Join(output, filepath.FromSlash(path)), quality); err != nil {
+		path := "metrics/architecture-indicators.json"
+		if err := saveJSONTo(filepath.Join(output, filepath.FromSlash(path)), indicators); err != nil {
 			return nil, err
 		}
-		description["quality_indicators"] = record{"path": path, "status": "complete"}
+		description["architecture_indicators"] = record{"path": path, "status": "complete"}
 	}
 	for _, name := range keys(catalog) {
 		rows := analysis.rows[name]
@@ -292,7 +291,18 @@ func writeJSONL(path string, rows []record) error {
 	return writeText(path, []byte(result.String()), false)
 }
 
-func retainArtifact(name string, spec record, root, output string, retained map[string]string) (record, string, error) {
+func rawArtifactPath(output, name string, value any) (string, error) {
+	path, err := resolveProjectPath(value, output, "artifacts."+name+".path")
+	if err != nil {
+		return "", err
+	}
+	if !within(path, filepath.Join(output, "raw")) {
+		return "", fmt.Errorf("artifacts.%s.path must refer to raw/ in this audit", name)
+	}
+	return path, nil
+}
+
+func readArtifact(name string, spec record, output string) (record, string, error) {
 	metadata := record{}
 	for _, field := range artifactFields[1:] {
 		if value, found := spec[field]; found {
@@ -300,13 +310,13 @@ func retainArtifact(name string, spec record, root, output string, retained map[
 		}
 	}
 	format := str(spec["format"])
-	if !contains(fullFormats[name], format) && !(name == "history" && format == "git-log") && !(name == "coverage" && format == "coverage-csv") {
+	if !contains(artifactFormats[name], format) {
 		return metadata, "", fmt.Errorf("Unsupported %s format: %s", name, display(spec["format"]))
 	}
 	if _, found := spec["path"]; !found {
 		return metadata, "", fmt.Errorf("'path'")
 	}
-	path, err := resolveProjectPath(spec["path"], root, "artifacts."+name+".path")
+	path, err := rawArtifactPath(output, name, spec["path"])
 	if err != nil {
 		return metadata, "", err
 	}
@@ -314,54 +324,12 @@ func retainArtifact(name string, spec record, root, output string, retained map[
 	if err != nil {
 		return metadata, "", fileError(err)
 	}
-	raw, err := resolve(filepath.Join(output, "raw"))
-	if err != nil {
-		return metadata, "", err
-	}
-	if !within(raw, output) {
-		return metadata, "", fmt.Errorf("Raw report directory leaves the selected report")
-	}
-	target := retained[path]
-	if within(path, raw) {
-		target = path
-	} else if target == "" {
-		target, err = resolve(filepath.Join(raw, name+artifactExtensions[format]))
-		if err != nil {
-			return metadata, "", err
-		}
-		if !within(target, output) {
-			return metadata, "", fmt.Errorf("Raw report path leaves the selected report")
-		}
-		if exists(target) {
-			return metadata, "", fmt.Errorf("Raw report output already exists: %s", target)
-		}
-		if err := writeText(target, data, true); err != nil {
-			return metadata, "", err
-		}
-	}
-	retained[path] = target
-	relative, _ := filepath.Rel(output, target)
+	relative, _ := filepath.Rel(output, path)
 	metadata["path"], metadata["status"], metadata["collected_at"] = filepath.ToSlash(relative), "complete", isoNow()
-	metadata["source_root"] = pickDefault(metadata, "source_root", ".")
 	if err := validUTF8(data); err != nil {
 		return metadata, "", err
 	}
 	text := strings.TrimPrefix(string(data), "\ufeff")
-	if name == "kotlin" {
-		parsed, err := parseJSONValue([]byte(text))
-		if err != nil {
-			return metadata, "", err
-		}
-		report := object(parsed)
-		if report == nil {
-			return metadata, "", fmt.Errorf("Expected a Kotlin measurement report object")
-		}
-		for _, field := range []struct{ source, target string }{{"tool", "tool"}, {"tool_version", "version"}, {"parser_version", "parser_version"}, {"plugin_version", "plugin_version"}} {
-			if value, found := report[field.source]; found {
-				metadata[field.target] = value
-			}
-		}
-	}
 	return metadata, text, nil
 }
 
@@ -438,10 +406,7 @@ func mapClasses(config record, root string, sources map[string]record) (map[stri
 	}
 	explicit := object(config["class_files"])
 	for _, name := range keys(explicit) {
-		path, err := relativeSourcePath(str(explicit[name]), root)
-		if err != nil {
-			return nil, []record{{"reason": err.Error()}}
-		}
+		path := filepath.ToSlash(filepath.Clean(str(explicit[name])))
 		if sources[path] == nil {
 			return nil, []record{{"reason": fmt.Sprintf("Explicit mapping is outside source inventory: %s -> %s", name, path)}}
 		}

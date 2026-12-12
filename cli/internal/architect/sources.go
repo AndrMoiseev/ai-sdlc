@@ -13,23 +13,12 @@ import (
 
 var sourceComments = regexp.MustCompile(`"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|/\*[\s\S]*?\*/|//[^\n]*`)
 var sourcePackage = regexp.MustCompile(`(?m)^\s*package\s+([\pL\pN_.]+)`)
-var sourceDeclaration = regexp.MustCompile(`\b(?:(abstract)\s+)?(class|interface|object)\s+[\pL\pN_]+`)
 
 func sourceDescription(text, language string) record {
 	clean := sourceComments.ReplaceAllString(text, " ")
-	result := record{"package": "", "types": nil, "abstract": nil, "language": language}
+	result := record{"package": "", "language": language}
 	if found := sourcePackage.FindStringSubmatch(clean); len(found) > 0 {
 		result["package"] = found[1]
-	}
-	if language == ".kt" {
-		declarations := sourceDeclaration.FindAllStringSubmatch(clean, -1)
-		abstract := 0
-		for _, declaration := range declarations {
-			if declaration[1] != "" || declaration[2] == "interface" {
-				abstract++
-			}
-		}
-		result["types"], result["abstract"] = len(declarations), abstract
 	}
 	return result
 }

@@ -60,10 +60,8 @@ The C# files retain the upstream text. The Kotlin and Go files are additions in 
 
 For an explicit request to diagnose a proposed design or implemented code, including
 a scoped review requested by an SDD role, use [focused diagnosis](workflows/diagnose-code.md).
-Select its work product explicitly. The code branch also accepts hotspots and
-candidates selected by `sdd-architect` for a known risk or upcoming change.
-It owns the scoped inspection and rule selection; return its findings before the
-caller decides which recommendations to prioritize. A general PR review uses the
+Select its work product explicitly. For code, keep the inspection and rule
+selection within the requested scope. A general PR review uses the
 separate route below.
 
 ### Project heuristics

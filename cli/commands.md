@@ -156,7 +156,17 @@ sdd skill setup apply-roles --plan /work/requests/plan.json
 
 ## skill architect
 
-Команды работают с каталогом конкретного аудита `memory/tech-debt/audits/<дата-время>/`. Ниже `AUDIT` обозначает этот путь, `COLLECTION` — его [манифест collection.json](formats/architect/collection.md). Для каждого нового аудита `sdd-architect` определяет область сбора по текущему проекту. [Конфигурация сбора, отчёты и схемы](formats.md#архитектурный-аудит).
+Запускайте команды из корня рабочей копии. Команда `sdd skill architect audit-paths [--id ID]`
+возвращает идентификатор `id` и три абсолютных пути без создания файлов. Без `--id`
+CLI берёт текущее время UTC. Для продолжения передайте прежний идентификатор,
+например `2026-11-14T14-30-00Z`.
+
+- `audit_dir` (далее `AUDIT`) хранит всё рабочее содержимое аудита в `~/.sdd/architect/<ключ>/audits/<id>/`.
+  Ключ равен SHA-256 канонического абсолютного пути рабочей копии. `COLLECTION` обозначает `AUDIT/collection.json`.
+- `status_dir` обозначает личный каталог `~/.sdd/architect/<ключ>/` с последней сводкой.
+- `report` указывает на единственный файл аудита в проекте, `memory/tech-debt/audits/<id>/report.md`.
+
+[Конфигурация сбора, отчёты и схемы](formats.md#архитектурный-аудит).
 
 ### Измерения
 
@@ -166,16 +176,16 @@ sdd skill architect configure-collection [--input FILE] --output AUDIT/collectio
 sdd skill architect collect-metrics --config AUDIT/collection-input.json --output AUDIT [--focused] [--fresh]
 sdd skill architect read-evidence --collection COLLECTION --output FILE
     (--group ID | --files PATH ... | --co-change PATH1 PATH2 | --dependencies PATH ...)
-sdd skill architect rank-recommendations --collection COLLECTION --recommendations FILE --output FILE [--markdown FILE]
+sdd skill architect publish-report --report-dir AUDIT
 sdd skill architect show-project-status --collection COLLECTION
 ```
 
 1. `read-policy` по умолчанию читает пороги из настроек текущего проекта. Флаг `--defaults` выбирает встроенные значения, `--collection` — политику сохранённого сбора. Для отдельного числового значения задайте ключ через точки. Для всего объекта укажите новый `--output` внутри каталога аудита. Например, `sdd skill architect read-policy --defaults --get signals.cycle.minimum_members`.
 2. `configure-collection` принимает конфигурацию **конкретного аудита** из файла или stdin и сохраняет её под именем [collection-input.json](formats/architect/collection-input.md). Обновление возможно до начала сбора.
-3. `collect-metrics` читает `modules.yaml` из корня проекта. Если файла нет, команда просит создать его и завершает работу до запуска сборки или импорта. По умолчанию выполняется полный сбор для выбранных исходников и тестов. `--focused` импортирует существующие отчёты, `--focused --fresh` заново собирает отчёты для ограниченного аудита. Модульные показатели охватывают каждое объявленное поддерево. CLI выводит путь к `collection.json` и число доступных результатов и пробелов. Манифест указывает на копию декларации, измерения и выборки. Для повторного сбора нужен новый каталог аудита. [Формат манифеста](formats/architect/collection.md)
+3. `collect-metrics` читает `modules.yaml` из корня проекта. Если файла нет, команда просит создать его и завершает работу до запуска сборки или импорта. По умолчанию команда собирает зависимости рабочих JVM-классов через Gradle и историю совместных изменений из Git. `--focused` импортирует существующие отчёты, `--focused --fresh` заново собирает отчёты для ограниченного аудита. Модульные показатели охватывают каждое объявленное поддерево. CLI выводит путь к `collection.json` и число доступных результатов и пробелов. Манифест указывает на копию декларации, измерения и выборки. Для повторного сбора нужен новый каталог аудита. [Формат манифеста](formats/architect/collection.md)
 4. `read-evidence` извлекает свидетельства из завершённого сбора в новый файл того же аудита. Выберите ровно один запрос: группу кандидатов по ID, список файлов, совместные изменения двух разных файлов или связи зависимостей для перечисленных файлов. Пути исходников задавайте от корня проекта.
-5. `rank-recommendations` сопоставляет карточки рекомендаций со свидетельствами и политикой завершённого сбора. Результат записывает в новый JSON, а с `--markdown` также в отдельный новый Markdown-файл.
-6. `show-project-status` **публикует** `status.json`, `status.md` и `status-indicators.md` в `memory/tech-debt/`. Для этого нужны завершённый полный сбор, успешные источники и расчёты, `AUDIT/report.md` и `memory/tech-debt/plan/plan.md`.
+5. `publish-report` проверяет `AUDIT/report-draft.md` и записывает [итоговый отчёт](formats/architect/report.md) в проект без перезаписи. Ссылки на личные материалы запрещены.
+6. `show-project-status` обновляет `status.json`, `status.md` и `status-indicators.md` в личном `status_dir`. Для этого нужны завершённый полный сбор, оба источника, рассчитанные показатели архитектуры и опубликованный отчёт.
 
 Для команд измерения код 2 означает ошибку синтаксиса или выполнения. При остановке сбора причину можно также найти в `collection.json`, если он уже создан.
 
@@ -187,7 +197,7 @@ sdd skill architect check-audit-state --report-dir AUDIT
 sdd skill architect write-audit-state --report-dir AUDIT [--input FILE]
 ```
 
-`read-audit-state` проверяет структуру [state.json](formats/architect/state.md) и печатает документ. `check-audit-state` дополнительно сверяет поручения, результаты, наблюдения хоста и обязательные файлы аудита. Возвращает `valid` и `issues`, при расхождениях — код 1. `write-audit-state` читает новый документ из `--input` либо stdin, проверяет его и сохраняет в `AUDIT/state.json`. Для фазы `complete` CLI также сверяет свидетельства завершения. Ошибки данных и файлов дают 1, неверный синтаксис команды — 2.
+`read-audit-state` проверяет структуру [state.json](formats/architect/state.md) и печатает документ. `check-audit-state` дополнительно сверяет поручения, результаты, наблюдения хоста и обязательные файлы аудита. Возвращает `valid` и `issues`, при расхождениях даёт код 1. Во время исследования сверяет пройденную часть очереди и указывает в `investigation` следующую группу или причину остановки. `write-audit-state` читает новый документ из `--input` либо stdin, проверяет его и сохраняет в `AUDIT/state.json`. Для фазы `complete` CLI также сверяет свидетельства завершения. Ошибки данных и файлов дают 1, неверный синтаксис команды — 2.
 
 ## skill spec
 

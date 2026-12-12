@@ -1,9 +1,9 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "report": "2026-11-15T12-00-00Z",
   "route": "full",
   "phase": "configuration",
-  "objective": "Audit the current Kotlin project and deliver the report, tech debt plan and project status.",
+  "objective": "Identify potential module boundary changes and new modules. Deliver a brief report and architectural indicators.",
   "constraints": [],
   "basis": {
     "source_paths": [],
@@ -14,11 +14,11 @@
   },
   "assignments": [],
   "active_assignment": null,
-  "plan": {"path": null, "matched_tasks": [], "added_tasks": [], "remaining": []},
+  "investigation": null,
   "remaining": [],
   "blockers": [],
   "next_step": {
-    "action": "Read the current tech debt plan and prepare configuration research.",
+    "action": "Check modules.yaml and prepare the collection scope.",
     "assignment": null,
     "prerequisite": null
   }
