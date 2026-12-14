@@ -115,7 +115,9 @@ func dispatch(name string, args mapping, stdout io.Writer) (any, error) {
 	case "validate":
 		return validate(".", args)
 	case "initialize":
-		return initialize(args)
+		return initialize(args, validate)
+	case "initialize-from-spec2":
+		return initialize(args, validateSpec2)
 	}
 	directory, err := fieldString(args, "directory")
 	if err != nil {
@@ -184,19 +186,20 @@ type operationArguments struct {
 }
 
 var argumentsByOperation = map[string]operationArguments{
-	"validate":             {"instruction", "change work_kind"},
-	"initialize":           {"instruction", "change work_kind isolation"},
-	"list-available-tasks": {"directory", ""},
-	"resolve-agent":        {"directory kind", "parent_model parent_effort"},
-	"read":                 {"directory", "view"},
-	"audit":                {"directory", ""},
-	"read-object":          {"directory reference", ""},
-	"read-explorer-basis":  {"directory kind", "task_id stage"},
-	"event":                {"directory event", ""},
-	"render-dashboard":     {"directory", ""},
-	"recover-lock":         {"directory", ""},
-	"serve-dashboard":      {"directory", "port"},
-	"stop-dashboard":       {"directory", ""},
+	"validate":              {"instruction", "change work_kind"},
+	"initialize":            {"instruction", "change work_kind isolation"},
+	"initialize-from-spec2": {"instruction isolation", "change work_kind"},
+	"list-available-tasks":  {"directory", ""},
+	"resolve-agent":         {"directory kind", "parent_model parent_effort"},
+	"read":                  {"directory", "view"},
+	"audit":                 {"directory", ""},
+	"read-object":           {"directory reference", ""},
+	"read-explorer-basis":   {"directory kind", "task_id stage"},
+	"event":                 {"directory event", ""},
+	"render-dashboard":      {"directory", ""},
+	"recover-lock":          {"directory", ""},
+	"serve-dashboard":       {"directory", "port"},
+	"stop-dashboard":        {"directory", ""},
 }
 
 func validateOperationArguments(operation string, args mapping) error {
