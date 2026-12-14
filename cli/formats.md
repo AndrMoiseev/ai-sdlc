@@ -19,6 +19,12 @@
 
 ## Документы изменения и рефакторинга
 
+### Комплект sdd-spec2
+
+- [Один документ](../skills/sdd-spec2/templates/compact/spec.md) или [спецификация](../skills/sdd-spec2/templates/split/spec.md), [дизайн](../skills/sdd-spec2/templates/split/design.md) и [план](../skills/sdd-spec2/templates/split/tasks.md)
+- [Журнал решений, состояние и ссылки на критерии](../skills/sdd-spec2/references/trace.md)
+- [Команды записи и сверки](commands.md#skill-spec2)
+
 ### Изменение
 
 - [Предложение изменения — `proposal.md`](formats/documents/proposal.md)
@@ -108,7 +114,7 @@
 
 ## Запросы операций apply
 
-[`audit`](formats/apply/operations/audit.md) · [`list-available-tasks`](formats/apply/operations/available.md) · [`render-dashboard`](formats/apply/operations/dashboard.md) · [`event`](formats/apply/operations/event.md) · [`read-explorer-basis`](formats/apply/operations/explorer_basis.md) · [`help`](formats/apply/operations/help.md) · [`initialize`](formats/apply/operations/initialize.md) · [`read`](formats/apply/operations/read.md) · [`read-object`](formats/apply/operations/read_object.md) · [`recover-lock`](formats/apply/operations/recover_lock.md) · [`resolve-agent`](formats/apply/operations/resolve_agent.md) · [`serve-dashboard`](formats/apply/operations/serve.md) · [`stop-dashboard`](formats/apply/operations/stop_server.md) · [`validate`](formats/apply/operations/validate.md)
+[`audit`](formats/apply/operations/audit.md) · [`list-available-tasks`](formats/apply/operations/available.md) · [`render-dashboard`](formats/apply/operations/dashboard.md) · [`event`](formats/apply/operations/event.md) · [`read-explorer-basis`](formats/apply/operations/explorer_basis.md) · [`help`](formats/apply/operations/help.md) · [`initialize`](formats/apply/operations/initialize.md) · [`initialize-from-spec2`](formats/apply/operations/initialize-from-spec2.md) · [`read`](formats/apply/operations/read.md) · [`read-object`](formats/apply/operations/read_object.md) · [`recover-lock`](formats/apply/operations/recover_lock.md) · [`resolve-agent`](formats/apply/operations/resolve_agent.md) · [`serve-dashboard`](formats/apply/operations/serve.md) · [`stop-dashboard`](formats/apply/operations/stop_server.md) · [`validate`](formats/apply/operations/validate.md)
 
 ## События исполнения
 

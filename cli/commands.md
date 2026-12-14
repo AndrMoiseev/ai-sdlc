@@ -18,6 +18,7 @@ mise exec -- sdd skill shared check-plan --change add-export
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
 | Управление агентскими сессиями | [agent](#agent) |
 | Измерения и состояние аудита | [skill architect](#skill-architect) |
+| Журнал решений, состояние и сверка комплекта `sdd-spec2` | [skill spec2](#skill-spec2) |
 | Ревью спецификации и материалы исследователя | [skill spec](#skill-spec) |
 | Выполнение плана | [skill apply](#skill-apply) |
 | Проверка комплекта, роли и контрольные точки | [skill shared](#skill-shared) |
@@ -199,6 +200,30 @@ sdd skill architect write-audit-state --report-dir AUDIT [--input FILE]
 
 `read-audit-state` проверяет структуру [state.json](formats/architect/state.md) и печатает документ. `check-audit-state` дополнительно сверяет поручения, результаты, наблюдения хоста и обязательные файлы аудита. Возвращает `valid` и `issues`, при расхождениях даёт код 1. Во время исследования сверяет пройденную часть очереди и указывает в `investigation` следующую группу или причину остановки. `write-audit-state` читает новый документ из `--input` либо stdin, проверяет его и сохраняет в `AUDIT/state.json`. Для фазы `complete` CLI также сверяет свидетельства завершения. Ошибки данных и файлов дают 1, неверный синтаксис команды — 2.
 
+## skill spec2
+
+Из корня проекта работайте с изменением в `sdd/changes/ID/`.
+
+```text
+sdd skill spec2 append-event --change ID --request FILE
+sdd skill spec2 save-state --change ID --request FILE
+sdd skill spec2 check --change ID [--stage brief|requirements|acceptance|design|plan]
+```
+
+Первая команда принимает событие в JSON. Она присваивает ему `id` и
+`recorded_by`, добавляет строку в `state/journal.jsonl` и выводит её содержимое.
+Отмена и замена требуют ссылки `supersedes` на существующее решение.
+Вторая команда принимает полный снимок YAML и заменяет `state/state.yaml`
+без обращения к журналу. [Формат и примеры обоих запросов](../skills/sdd-spec2/references/trace.md).
+
+`check` читает оба файла, `spec.md` и вынесенные части дизайна и плана.
+Без `--stage` полнота проверяется до этапа из состояния включительно.
+В отчёте JSON возвращаются имена документов, требования, следующие локальные
+номера, решения, задачи, связи с событиями и открытые вопросы. При исполнении
+используется уровень `plan`. Непустой список вопросов препятствует запуску
+исполнения, но позволяет проверить черновик. Успех даёт код 0, ошибка данных
+или операции — код 1 и поле `error`, ошибка аргументов или вывода — код 2.
+
 ## skill spec
 
 ### Инструкции для ревью
@@ -229,7 +254,9 @@ sdd skill spec render-simplicity-instructions --model kimi-k3
 
 ## skill apply
 
-Команда работает с исполнением утверждённого плана. Имя операции следует за `sdd skill apply`. Параметр `--request FILE` указывает JSON-файл с аргументами операции. Для текущего каталога операций и типов событий файла не требуется:
+Команда выполняет план из `sdd-spec` или `sdd-spec2` по поручению пользователя. Для `state.yaml` в корне изменения используйте `validate` и `initialize`. Для `state/state.yaml` используйте `initialize-from-spec2`. Если есть оба файла или нет ни одного, запуск останавливается.
+
+Имя операции следует за `sdd skill apply`. Параметр `--request FILE` указывает JSON-файл с аргументами операции. Каталог операций и типов событий можно открыть без файла.
 
 ```sh
 sdd skill apply help
@@ -245,6 +272,7 @@ sdd skill apply read --request /work/requests/read.json
 | [`help`](formats/apply/operations/help.md) | Возвращает каталог или описание одной операции либо события. |
 | [`validate`](formats/apply/operations/validate.md) | Проверяет документы, утверждение плана и поручение на исполнение. Возвращает основание для запуска. |
 | [`initialize`](formats/apply/operations/initialize.md) | Повторяет проверку и создаёт состояние и панель нового исполнения. Для допуска задач нужна изоляция рабочих деревьев. Существующее исполнение продолжают через `read` и событие `resume`. |
+| [`initialize-from-spec2`](formats/apply/operations/initialize-from-spec2.md) | Принимает план `sdd-spec2` в `spec.md` или `tasks.md` без отдельного утверждения. При незакрытом вопросе останавливается до создания состояния исполнения. |
 | [`read`](formats/apply/operations/read.md) | По умолчанию выводит компактное состояние, включая ревизию, блокировки и статусы задач. С `view=full` возвращает манифест со ссылками на объекты. |
 | [`read-object`](formats/apply/operations/read_object.md) | Читает один объект по ссылке из манифеста с проверкой его целостности. |
 | [`audit`](formats/apply/operations/audit.md) | Проверяет объекты, всю цепочку событий и индекс их идентификаторов. |

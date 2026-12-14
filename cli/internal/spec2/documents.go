@@ -1,0 +1,202 @@
+package spec2
+
+import (
+	"fmt"
+	"math"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/text"
+)
+
+const slug = `[a-z][a-z0-9]*(-[a-z0-9]+)*`
+
+var (
+	changeID          = regexp.MustCompile(`^` + slug + `$`)
+	elementID         = regexp.MustCompile(`^(REQ|DEC|TASK)-` + slug + `$`)
+	localAcceptance   = regexp.MustCompile("^`AC-([1-9][0-9]*)`[ \\t]+\\S")
+	removedAcceptance = regexp.MustCompile("^`AC-([1-9][0-9]*)`$")
+)
+
+type Report struct {
+	Stage          string              `json:"stage"`
+	Documents      []string            `json:"documents"`
+	Requirements   map[string][]string `json:"requirements"`
+	NextAcceptance map[string]string   `json:"next_acceptance"`
+	Decisions      []string            `json:"decisions"`
+	Tasks          []Task              `json:"tasks"`
+	OpenQuestions  map[string]string   `json:"open_questions"`
+	ByEvent        map[string][]string `json:"by_event"`
+	LastEvent      string              `json:"last_event"`
+	Review         string              `json:"review,omitempty"`
+	Checks         string              `json:"checks,omitempty"`
+}
+
+type Task struct {
+	ID           string         `json:"id" yaml:"-"`
+	Title        string         `json:"title" yaml:"-"`
+	Covers       []string       `json:"covers" yaml:"covers"`
+	DependsOn    []string       `json:"depends_on" yaml:"depends_on"`
+	Verification []Verification `json:"verification" yaml:"verification"`
+}
+
+type Verification struct {
+	Criteria        []string `json:"criteria" yaml:"criteria"`
+	TestDescription string   `json:"test_description" yaml:"test_description"`
+}
+
+type documentSet struct {
+	*Report
+	elements       map[string]string // ID -> source file
+	acceptance     map[string]string // active full name -> requirement
+	planReferences map[string]string // inline AC reference -> task
+}
+
+func heading(title string) (id, name string, err error) {
+	if !strings.HasPrefix(title, "REQ-") && !strings.HasPrefix(title, "DEC-") && !strings.HasPrefix(title, "TASK-") {
+		return "", "", nil
+	}
+	id, name, ok := strings.Cut(title, ". ")
+	if !ok || !elementID.MatchString(id) || blank(name) {
+		return "", "", fmt.Errorf("expected a heading such as 'REQ-export. Title', got %q", title)
+	}
+	return id, strings.TrimSpace(name), nil
+}
+
+func (d *documentSet) addSection(file, id, title string) error {
+	if first, exists := d.elements[id]; exists {
+		return fmt.Errorf("duplicate %s (first in %s)", id, first)
+	}
+	d.elements[id] = file
+	kind, _, _ := strings.Cut(id, "-")
+	expected := "spec.md"
+	switch kind {
+	case "REQ":
+		d.Requirements[id] = []string{}
+		d.NextAcceptance[id] = "AC-1"
+	case "DEC":
+		if slices.Contains(d.Documents, "design.md") {
+			expected = "design.md"
+		}
+		d.Decisions = append(d.Decisions, id)
+	case "TASK":
+		if slices.Contains(d.Documents, "tasks.md") {
+			expected = "tasks.md"
+		}
+		d.Tasks = append(d.Tasks, Task{ID: id, Title: title})
+	}
+	if file != expected {
+		return fmt.Errorf("place %s in %s", id, expected)
+	}
+	return nil
+}
+
+func (d *documentSet) parse(file string, source []byte) error {
+	if !utf8.Valid(source) || blank(string(source)) {
+		return fmt.Errorf("expected nonempty UTF-8 Markdown")
+	}
+	root := goldmark.DefaultParser().Parse(text.NewReader(source))
+	var id string
+	level, highest := 0, 0
+	var used map[int]bool
+	reserve := func(match []string, active bool) error {
+		if match == nil || !strings.HasPrefix(id, "REQ-") {
+			return fmt.Errorf("%s: expected a local AC-number under a requirement", id)
+		}
+		number, err := strconv.Atoi(match[1])
+		if err != nil || number == math.MaxInt || used[number] {
+			return fmt.Errorf("%s: duplicate or invalid AC-%s", id, match[1])
+		}
+		used[number] = true
+		highest = max(highest, number)
+		d.NextAcceptance[id] = fmt.Sprintf("AC-%d", highest+1)
+		if active {
+			full := "AC-" + strings.TrimPrefix(id, "REQ-") + "-" + match[1]
+			d.Requirements[id] = append(d.Requirements[id], full)
+			d.acceptance[full] = id
+		}
+		return nil
+	}
+	// Only top-level blocks count. Quoted examples and fenced Markdown do
+	// not define requirements, criteria or tasks.
+	for node := root.FirstChild(); node != nil; node = node.NextSibling() {
+		if strings.HasPrefix(id, "TASK-") && node.Kind() != ast.KindHeading {
+			// Prose can cite criteria, but coverage comes only from the YAML.
+			ast.Walk(node, func(child ast.Node, entering bool) (ast.WalkStatus, error) {
+				if entering && child.Kind() == ast.KindCodeSpan {
+					ref := string(child.Text(source))
+					if strings.HasPrefix(ref, "AC-") {
+						d.planReferences[ref] = id
+					}
+				}
+				return ast.WalkContinue, nil
+			})
+		}
+		switch n := node.(type) {
+		case *ast.Heading:
+			next, title, err := heading(strings.TrimSpace(string(n.Lines().Value(source))))
+			if err != nil {
+				return err
+			}
+			if next != "" || n.Level <= level {
+				id = next
+				level = n.Level
+			}
+			if next != "" {
+				if err := d.addSection(file, id, title); err != nil {
+					return err
+				}
+				highest, used = 0, map[int]bool{}
+			}
+		case *ast.List:
+			if !strings.HasPrefix(id, "REQ-") {
+				continue
+			}
+			for item := n.FirstChild(); item != nil; item = item.NextSibling() {
+				first := item.FirstChild()
+				if first == nil {
+					continue
+				}
+				line := strings.TrimSpace(string(first.Lines().Value(source)))
+				if strings.HasPrefix(line, "`AC-") {
+					if err := reserve(localAcceptance.FindStringSubmatch(line), true); err != nil {
+						return err
+					}
+				}
+			}
+		case *ast.Paragraph:
+			line := strings.TrimSpace(string(n.Lines().Value(source)))
+			if strings.HasPrefix(line, "Удалённые критерии") {
+				rest, ok := strings.CutPrefix(line, "Удалённые критерии — ")
+				if !ok {
+					return fmt.Errorf("%s: expected 'Удалённые критерии — `AC-2`.'", id)
+				}
+				for _, local := range strings.Split(strings.TrimSuffix(rest, "."), ",") {
+					if err := reserve(removedAcceptance.FindStringSubmatch(strings.TrimSpace(local)), false); err != nil {
+						return err
+					}
+				}
+			}
+		case *ast.FencedCodeBlock:
+			if !strings.HasPrefix(id, "TASK-") || string(n.Language(source)) != "yaml" {
+				continue
+			}
+			task := &d.Tasks[len(d.Tasks)-1]
+			if task.Covers != nil {
+				return fmt.Errorf("%s: duplicate task block", id)
+			}
+			if err := decodeYAML(n.Lines().Value(source), task); err != nil {
+				return fmt.Errorf("%s: %w", id, err)
+			}
+			if task.Covers == nil {
+				return fmt.Errorf("%s: missing covers", id)
+			}
+		}
+	}
+	return nil
+}

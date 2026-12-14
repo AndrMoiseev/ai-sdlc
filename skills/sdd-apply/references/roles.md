@@ -1,6 +1,6 @@
 # Worker contract
 
-Read your role instructions and generated packet. Use original REQ/AC, approved
+Read your role instructions and generated packet. Use original REQ/AC, the admitted
 design, project instructions and exact checks; the packet gives their paths,
 owned files, prior commits, blockers and rejected approaches.
 The author's conversation, grading answers and unrelated task history are not inputs.
@@ -9,7 +9,14 @@ Read documents at `HEAD` of the packet's `project_root` repository, using `sourc
 to locate them. This is the main working branch, even when your task worktree has
 an older HEAD. Uncommitted edits are not document inputs. The packet's task and
 registered checks retain the admitted scope; return changed scope to the
-orchestrator for explicit `revised_plan` reconciliation while preserving work.
+orchestrator and preserve work. Only `sdd-spec` supports `revised_plan`.
+
+For `sdd-spec2`, start with `sources["spec.md"]`. Use separate design, plan
+and context paths when present. Find `AC-export-2` under `REQ-export` as
+`AC-2`. Read `task.verification` for each expected result and `checks` for
+the concrete commands or procedures. Inspect `spec_review` for remaining
+remarks and `spec_checks` for the specification checks. Neither replaces
+execution evidence or code review.
 
 For refactoring, the packet's `refactoring` context contains scope, original local
 acceptance records, preserves, contributes_to, test_changes, relevant design

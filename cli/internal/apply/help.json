@@ -8,6 +8,7 @@
       "read-explorer-basis",
       "help",
       "initialize",
+      "initialize-from-spec2",
       "read",
       "read-object",
       "recover-lock",
@@ -129,6 +130,19 @@
         "Execution requires verified worktree isolation; unavailable isolation blocks execution.",
         "Existing executions use resume; initialization never overwrites state.",
         "instruction contains actual user text and source."
+      ]
+    },
+    "initialize-from-spec2": {
+      "operation": "initialize-from-spec2",
+      "summary": "Check an sdd-spec2 plan and start a new execution with the original documents.",
+      "required": ["instruction", "isolation"],
+      "optional": ["change", "work_kind"],
+      "defaults": {"work_kind": "change"},
+      "rules": [
+        "Run at the project root. Use only for sdd/changes with state/state.yaml and no root state.yaml.",
+        "Supply instruction.text and instruction.source for the actual execution request, and isolation: true after verifying task worktrees.",
+        "Resolve all open questions before initialization. No document approval or specification review is required.",
+        "Register checks for every covered criterion via checks_register.additional before starting each task. Existing executions use resume."
       ]
     },
     "read": {
@@ -425,7 +439,8 @@
         "ci": []
       },
       "rules": [
-        "Bind additional commands/procedures to the task acceptance criteria; keep required project checks."
+        "Bind additional commands/procedures to the task acceptance criteria; keep required project checks.",
+        "For sdd-spec2, provide additional checks with a project-relative location covering every task criterion. Use setup_required and check_setup for a future check."
       ],
       "additional": {
         "id": "unique check ID",

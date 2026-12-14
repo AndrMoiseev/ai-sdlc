@@ -86,7 +86,7 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Helper()
 		plan := planFor(object{shared: decision})
 		row := asObject(asObject(planSummary(plan)["selected_agents"])[shared])
-		if !slices.Equal(stringsIn(row["roles"]), []string{role, "sdd-spec.explorer"}) ||
+		if !slices.Equal(stringsIn(row["roles"]), []string{role, "sdd-spec.explorer", "sdd-spec2.explorer"}) ||
 			row["scope"] != decision["scope"] || len(plan["operations"].([]object)) != writes {
 			t.Fatal(row, plan["operations"])
 		}
@@ -99,7 +99,8 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Helper()
 		snapshot := inspect()
 		roles := asObject(snapshot["roles"])
-		if len(roles) != 7 || roles[role] != shared || roles["sdd-spec.explorer"] != shared || len(asObject(snapshot["agents"])) != 6 {
+		if len(roles) != 11 || roles[role] != shared || roles["sdd-spec.explorer"] != shared ||
+			roles["sdd-spec2.explorer"] != shared || len(asObject(snapshot["agents"])) != 7 {
 			t.Fatal(roles)
 		}
 		row := asObject(asObject(snapshot["agents"])[shared])
@@ -140,7 +141,7 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Fatal(p, err)
 	}
 	var recorded object
-	for _, explorer := range []string{"sdd-spec.explorer", role} {
+	for _, explorer := range []string{"sdd-spec.explorer", "sdd-spec2.explorer", role} {
 		selection, err := agent.Resolve(project, explorer, object{"parent_model": "parent", "parent_effort": "high"})
 		if err != nil || len(asObject(selection["resolution"])) != 0 {
 			t.Fatal(selection, err)
@@ -209,6 +210,33 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Fatal(err)
 	}
 	checkRow("user", "default", "my-agent")
+
+	// Reuse the two populated settings files to catch accidental changes to
+	// other profiles or writes by the resolver, including on the personal level.
+	const judge = "sdd-judge"
+	before := asObject(inspect()["agents"])
+	judgePlan := planFor(object{judge: set("project", object{"cli": "codex", "model": "chosen-judge", "effort": "low"})})
+	if err := applyOperations(project, judgePlan, replaceFile); err != nil {
+		t.Fatal(err)
+	}
+	after := inspect()
+	for name, previous := range before {
+		if name != judge && !equal(previous, asObject(after["agents"])[name]) {
+			t.Fatalf("judge change affected %s", name)
+		}
+	}
+	cell := asObject(asObject(asObject(after["agents"])[judge])["user"])
+	selection, err := agent.Resolve(project, "sdd-spec2.judge", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	launch := selection["launch"].(agent.Profile)
+	if launch.Name != judge || launch.Model != "chosen-judge" || launch.Effort != "low" ||
+		cell["model"] != launch.Model || cell["effort"] != launch.Effort ||
+		cell["source"] != "project" || asObject(selection["definition"])["source"] != cell["source"] ||
+		!equal(after, inspect()) {
+		t.Fatal("profile inspection and read-only launch resolution disagree", cell, selection)
+	}
 
 	// An invalid file disables only its own level. Another scope's write cannot repair it.
 	const incompatible = `{"schema_version":1,"extra":42,"setup":{"completed_steps":["ktlint"]},"subagents":{"unexpected":true,"profiles":{"sdd-explorer":{"cli":"custom"}}}}`

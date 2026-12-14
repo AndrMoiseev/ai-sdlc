@@ -21,6 +21,7 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/session"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/setup"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/simplicity"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/spec2"
 )
 
 var version = "dev"
@@ -93,6 +94,11 @@ var root = group("sdd", commands{
 			"check-audit-state":    architect.Run,
 			"write-audit-state":    architect.Run,
 		}),
+		"spec2": group("sdd skill spec2", commands{
+			"append-event": spec2.Run,
+			"save-state":   spec2.Run,
+			"check":        spec2.Run,
+		}),
 		"spec": group("sdd skill spec", commands{
 			"render-simplicity-instructions": simplicity.Run,
 			"create-explorer-directory":      explorer.Run,
@@ -102,20 +108,21 @@ var root = group("sdd", commands{
 			"recover-explorer-result":        explorer.Run,
 		}),
 		"apply": group("sdd skill apply", commands{
-			"validate":             apply.Run,
-			"initialize":           apply.Run,
-			"read":                 apply.Run,
-			"audit":                apply.Run,
-			"read-object":          apply.Run,
-			"list-available-tasks": apply.Run,
-			"resolve-agent":        apply.Run,
-			"read-explorer-basis":  apply.Run,
-			"event":                apply.Run,
-			"recover-lock":         apply.Run,
-			"render-dashboard":     apply.Run,
-			"serve-dashboard":      apply.Run,
-			"stop-dashboard":       apply.Run,
-			"help":                 apply.Run,
+			"validate":              apply.Run,
+			"initialize":            apply.Run,
+			"initialize-from-spec2": apply.Run,
+			"read":                  apply.Run,
+			"audit":                 apply.Run,
+			"read-object":           apply.Run,
+			"list-available-tasks":  apply.Run,
+			"resolve-agent":         apply.Run,
+			"read-explorer-basis":   apply.Run,
+			"event":                 apply.Run,
+			"recover-lock":          apply.Run,
+			"render-dashboard":      apply.Run,
+			"serve-dashboard":       apply.Run,
+			"stop-dashboard":        apply.Run,
+			"help":                  apply.Run,
 		}),
 		"shared": group("sdd skill shared", commands{
 			"check-documents":              runCheck,

@@ -51,7 +51,9 @@ evidence, approvals and final response requirements.
 
 ## Explorer evidence
 
-For explorer work, hand off the saved assignment and actual result references
+For direct research in `sdd-spec2`, the architect assigns the question, reads
+the answer and preserves the findings, primary sources and limits in the change.
+For file-based explorer work, hand off the saved assignment and actual result references
 under [the explorer contract](explorer.md). At the step defined by the calling
 workflow, the orchestrator forwards the machine summary, current basis and primary
 evidence references to the assigned assessor. Explorer conversation is not evidence

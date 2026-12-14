@@ -10,6 +10,7 @@ import (
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/check"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/spec2"
 )
 
 func workRoot(kind string) string {
@@ -51,7 +52,7 @@ func discoverWork(project string, kind, change any) (string, string, error) {
 			if info, err := os.Stat(root); err != nil || !info.IsDir() {
 				continue
 			}
-			hasPlan := existingFile(filepath.Join(root, "tasks.md"))
+			hasPlan := existingFile(filepath.Join(root, "tasks.md")) || candidateKind == "change" && spec2.HasPlan(root)
 			if kind != nil && change == nil && !hasPlan {
 				continue
 			}
@@ -66,7 +67,7 @@ func discoverWork(project string, kind, change any) (string, string, error) {
 	return str(candidates[0]["work_kind"]), str(candidates[0]["change_id"]), nil
 }
 
-func validate(projectRoot string, args mapping) (mapping, error) {
+func selectWork(projectRoot string, args mapping, fromSpec2 bool) (mapping, error) {
 	absolute, err := filepath.Abs(projectRoot)
 	if err != nil {
 		return nil, err
@@ -76,7 +77,8 @@ func validate(projectRoot string, args mapping) (mapping, error) {
 		return nil, fileError(err, absolute)
 	}
 	instruction := object(args["instruction"])
-	if !truth(instruction["text"]) || !truth(instruction["source"]) {
+	if !truth(instruction["text"]) || !truth(instruction["source"]) ||
+		fromSpec2 && (!meaningful(instruction["text"]) || !meaningful(instruction["source"])) {
 		return nil, reject("execution_instruction", "Record the user's explicit execution instruction and its source; plan approval alone does not authorize execution")
 	}
 	kind, exists := args["work_kind"]
@@ -101,11 +103,32 @@ func validate(projectRoot string, args mapping) (mapping, error) {
 	if err != nil {
 		return nil, err
 	}
-	plan := filepath.Join(changeRoot, "tasks.md")
+	if err := checkPlanState(changeRoot, fromSpec2, existingFile); err != nil {
+		return nil, err
+	}
+	return mapping{"schema_version": 2, "project_root": project, "work_kind": kind, "change_id": change, "change_root": changeRoot, "instruction": instruction}, nil
+}
+
+func checkPlanState(root string, fromSpec2 bool, exists func(string) bool) error {
+	original := exists(filepath.Join(root, "state.yaml"))
+	nested := exists(filepath.Join(root, "state", "state.yaml"))
+	if original == nested || nested != fromSpec2 {
+		return reject("plan_format", fmt.Sprintf("%s: state.yaml=%t, state/state.yaml=%t. Expected exactly one state file. Use initialize for state.yaml or initialize-from-spec2 for state/state.yaml", root, original, nested))
+	}
+	return nil
+}
+
+func validate(projectRoot string, args mapping) (mapping, error) {
+	basis, err := selectWork(projectRoot, args, false)
+	if err != nil {
+		return nil, err
+	}
+	kind := workKind(basis)
+	plan := filepath.Join(str(basis["change_root"]), "tasks.md")
 	if !existingFile(plan) {
 		return nil, reject("missing_plan", "Return to sdd-spec for an approved plan")
 	}
-	report, exit := check.Run(project, change, "plan", str(kind))
+	report, exit := check.Run(str(basis["project_root"]), str(basis["change_id"]), "plan", kind)
 	reportRaw, err := jsonBytes(report, "")
 	if err != nil {
 		return nil, err
@@ -134,38 +157,14 @@ func validate(projectRoot string, args mapping) (mapping, error) {
 			return nil, reject("state_recovery", "Recover sdd-spec checkpoint first")
 		}
 	}
-	records, err := check.TaskRecords(plan, str(kind))
+	records, err := check.TaskRecords(plan, kind)
 	if err != nil {
 		return nil, err
 	}
-	basis := mapping{"schema_version": 2, "project_root": project, "work_kind": kind, "change_id": change, "change_root": changeRoot, "instruction": instruction}
-	normative, err := filepath.Rel(project, changeRoot)
-	if err != nil {
+	if err := admitSource(basis, str(checkpoint["head"])); err != nil {
 		return nil, err
 	}
-	unmerged, err := gitText(project, "ls-files", "--unmerged")
-	if err != nil {
-		return nil, err
-	}
-	if unmerged != "" {
-		return nil, reject("unmerged_index", "Resolve the existing Git conflict before execution")
-	}
-	source, err := gitStatus(project, []string{filepath.ToSlash(filepath.Join(normative, "execution"))}, false)
-	if err != nil {
-		return nil, err
-	}
-	if !truth(source["branch"]) {
-		return nil, reject("git_failed", "Execution requires a named branch")
-	}
-	for _, ident := range []string{"GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"} {
-		if _, err := gitText(project, "var", ident); err != nil {
-			return nil, err
-		}
-	}
-	if source["head"] != checkpoint["head"] || len(stringArray(source["dirty_paths"])) != 0 {
-		return nil, reject("checkpoint_changed", "Checkpoint changed during admission; inspect and retry")
-	}
-	basis["head"], basis["branch"], basis["tasks"] = source["head"], source["branch"], []any{}
+	basis["tasks"] = []any{}
 	if kind == "refactoring" {
 		basis["acceptance"], basis["verification"] = []any{}, []any{}
 	}
@@ -181,6 +180,83 @@ func validate(projectRoot string, args mapping) (mapping, error) {
 	return basis, nil
 }
 
+func validateSpec2(projectRoot string, args mapping) (mapping, error) {
+	basis, err := selectWork(projectRoot, args, true)
+	if err != nil {
+		return nil, err
+	}
+	if workKind(basis) != "change" {
+		return nil, reject("work_kind", "sdd-spec2 plans belong in sdd/changes")
+	}
+	if args["isolation"] != true {
+		return nil, reject("isolation_required", "Execution requires verified task worktree isolation")
+	}
+	root := str(basis["change_root"])
+	head, err := gitText(root, "rev-parse", "HEAD")
+	if err != nil {
+		return nil, err
+	}
+	report, err := spec2.Check(root, "plan")
+	if err != nil {
+		return nil, reject("spec2_check", err.Error())
+	}
+	if len(report.OpenQuestions) != 0 {
+		return nil, reject("open_questions", fmt.Sprintf("Resolve all open questions before execution: %v", report.OpenQuestions))
+	}
+	// Ignored documents can be present in a clean tree but unavailable to task worktrees.
+	files := append([]string{"ls-files", "--error-unmatch", "--", "state/state.yaml", "state/journal.jsonl"}, report.Documents...)
+	if _, err := gitBytes(root, files...); err != nil {
+		return nil, err
+	}
+	if err := admitSource(basis, head); err != nil {
+		return nil, err
+	}
+	tasks := make([]any, 0, len(report.Tasks))
+	for index, task := range report.Tasks {
+		verification := make([]any, 0, len(task.Verification))
+		for _, check := range task.Verification {
+			verification = append(verification, mapping{"criteria": check.Criteria, "test_description": check.TestDescription})
+		}
+		tasks = append(tasks, mapping{"id": task.ID, "number": index + 1, "title": task.Title,
+			"depends_on": task.DependsOn, "covers": task.Covers, "verification": verification})
+	}
+	basis["document_paths"], basis["tasks"] = report.Documents, tasks
+	basis["spec_review"], basis["spec_checks"] = report.Review, report.Checks
+	return basis, nil
+}
+
+func admitSource(basis mapping, head string) error {
+	project := str(basis["project_root"])
+	normative, err := filepath.Rel(project, str(basis["change_root"]))
+	if err != nil {
+		return err
+	}
+	unmerged, err := gitText(project, "ls-files", "--unmerged")
+	if err != nil {
+		return err
+	}
+	if unmerged != "" {
+		return reject("unmerged_index", "Resolve the existing Git conflict before execution")
+	}
+	source, err := gitStatus(project, []string{filepath.ToSlash(filepath.Join(normative, "execution"))}, false)
+	if err != nil {
+		return err
+	}
+	if !truth(source["branch"]) {
+		return reject("git_failed", "Execution requires a named branch")
+	}
+	for _, ident := range []string{"GIT_AUTHOR_IDENT", "GIT_COMMITTER_IDENT"} {
+		if _, err := gitText(project, "var", ident); err != nil {
+			return err
+		}
+	}
+	if source["head"] != head || len(stringArray(source["dirty_paths"])) != 0 {
+		return reject("checkpoint_changed", "Checkpoint changed during admission; inspect and retry")
+	}
+	basis["head"], basis["branch"] = source["head"], source["branch"]
+	return nil
+}
+
 func newTask(plan mapping) mapping {
 	return mapping{"plan": plan, "status": "pending", "attempt": 0, "evidence": []any{}, "verification_results": []any{},
 		"reviews": []any{}, "commits": []any{}, "blockers": []any{}, "review_limit": 3, "review_rounds_started": 0,
@@ -189,8 +265,8 @@ func newTask(plan mapping) mapping {
 		"roles": []any{}, "paths": []any{}}
 }
 
-func initialize(args mapping) (any, error) {
-	basis, err := validate(".", args)
+func initialize(args mapping, readPlan func(string, mapping) (mapping, error)) (any, error) {
+	basis, err := readPlan(".", args)
 	if err != nil {
 		return nil, err
 	}
