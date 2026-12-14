@@ -5,7 +5,7 @@
 > A pattern language for forming physical accounts, deriving usable consequences, constructing observations and revising the physical assumptions.
 
 - **Author:** Anatoly Levenchuk, with AI-assisted development and review
-- **Version:** 24 October 2026
+- **Version:** 22 November 2026
 - **Status:** Eternal alpha: a usable repertoire that remains open to correction and extension.
 - **License:** © 2026 Anatoly Levenchuk. Original framework text: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). Cited sources retain their own terms.
 - **Publication:** [FPF Library repository](https://github.com/ailev/FPF)
@@ -63,9 +63,11 @@ To cite this edition: Anatoly Levenchuk, *Physical Thinking DPF*, [FPF Library r
 
 Bring the physical question from your work. A useful answer may need a physical account, a consequence derived from it, and an observation that distinguishes what remains unresolved. The worked connections below show how one method's result becomes another's input, where an existing result lets you enter, and which changed condition sends you back.
 
-Use the Table of Contents and each pattern's title and Problem frame for other questions or direct help. The bodies explain their methods, prerequisites, examples and return conditions. The physical theory and mathematics stated for a case belong to that application, not to every method.
+When you are to build the physical account, start with what the recipient will decide or explain. Trace each needed quantity to the body, region or exchange it describes and to the time it concerns. Try holding a proposed summary fixed while changing the arrangement or preparation. If the answer can change, keep the distinction responsible or bound its influence. For uses promised together, determine which observations must concern the same body or preparation and which require deliberately different preparations. Keep the shared history or the controlled difference on which their combined interpretation depends. Check that obtaining one observation still permits the others the work requires. A known law, record or bound may already settle the commissioned question.
 
-You can ask an assisting agent: “Explain this and give me your comments in the language of my work, without framework jargon.” Ask it to show what the quantities and operations mean, where the physical premises enter, and what the result lets you do next.
+Use the Table of Contents and each pattern's title and Problem frame for other questions or direct help. The bodies explain their methods, prerequisites, examples and return conditions. Each case states the physical theory and mathematics it uses.
+
+You can ask an assisting agent, “Explain this and give me your comments in the language of my work, without framework jargon.” For an assigned calculation, use or obtain the calculation itself and establish its physical meaning. A capable assistant may derive how long a sensor takes to respond under a given heat-transfer law. If the missing work is to choose the appropriate law or measurement, entrust that choice to a contributor with the required physical grounds and access. To practise constructing the physical account, start from the actual question, available facts and permitted operations before looking at a completed model. Choose the boundaries, quantities and couplings yourself, then ask which admissible change would challenge that choice.
 
 ### PH-PREDICT-AND-DISTINGUISH - Develop a physical prediction and the test it needs
 
@@ -77,11 +79,11 @@ You can ask an assisting agent: “Explain this and give me your comments in the
 
 #### From an unknown resistance to a useful comparison
 
-**1. Carry the remaining freedom into candidate laws.** The work needs the distance a body travels while slowing from 1 m/s to 0.5 m/s through a medium. Stipulate an effective inertia of 1 kg, no other force along the motion, and an instantaneous resistance at fixed material conditions. PHY.4 uses an isotropic comparison and a passive response to constrain the resistance's direction. Those conditions leave its speed dependence unresolved. A force magnitude of 1 N at 1 m/s admits both `D=b*v`, with b=1 N·s/m, and `D=c*v²`, with c=1 N·s²/m². These are two candidate laws, not all possibilities allowed by that information.
+**1. Carry the remaining freedom into candidate laws.** The work needs the distance a body travels while slowing from 1 m/s to 0.5 m/s through a medium. Stipulate an effective inertia of 1 kg, no other force along the motion, and an instantaneous resistance at fixed material conditions. PHY.4 uses an isotropic comparison and a passive response to constrain the resistance's direction. Those conditions leave its speed dependence unresolved. Among the laws compatible with a force magnitude of 1 N at 1 m/s are `D=b*v`, with b=1 N·s/m, and `D=c*v²`, with c=1 N·s²/m².
 
-**2. Consume each law in the requested prediction.** PHY.6 combines resistance with `m*dv/dt=-D(v)` and `dx/dt=v`. MMP.10 formulates those relations with the preparation; C.29.2 obtains the requested consequence. Eliminating time gives `dx/dv=-m*v/D(v)`. Over the stated speed interval, the linear law gives a distance of 0.5 m, while the quadratic law gives `ln(2)` m, about 0.693 m. With only 0.6 m available, the two accounts give different answers. With more than 0.7 m available, both satisfy this requirement under their premises, so this difference alone supplies no reason for another test.
+**2. Consume each law in the requested prediction.** PHY.6 combines resistance with `m*dv/dt=-D(v)` and `dx/dt=v`. MMP.10 formulates those relations with the preparation; C.29.2 obtains the requested consequence. Eliminating time gives `dx/dv=-m*v/D(v)`. Over the stated speed interval, the linear law gives a distance of 0.5 m, while the quadratic law gives `ln(2)` m, about 0.693 m. With only 0.6 m available, the two accounts give different answers. At a clearance of 0.8 m, both predicted distances fit. This answers a clearance question restricted to those two laws. Under the initial evidence, a cubic law with `D=k*v³`, calibrated to the same 1 N at 1 m/s, is also admissible. Integrating the same equation gives 1 m for that law. The 1 m prediction refutes a guarantee of 0.8 m for every law admitted by the initial conditions. The actual distance remains open. A positive guarantee in a narrower class would need grounds for the additional restriction and a bound valid throughout that class.
 
-**3. Make a consequential difference observable.** If the 0.6 m question still matters, PHY.10 consumes the two response laws to select a comparison at maintained speed 0.5 m/s. They predict 0.5 N and 0.25 N. A supplied calibrated force arrangement with indication error bounded by 0.02 N gives non-overlapping ranges [0.48,0.52] N and [0.23,0.27] N. An indication of 0.25 N would be compatible with the quadratic candidate and incompatible with the linear candidate under these conditions. If the required readout is unavailable, [PHY.9](16-phy-9---construct-a-measuring-interaction-for-a-physical-dis.md) takes the predicted force difference as the distinction its measuring interaction must expose; the distance result remains conditional meanwhile.
+**3. Make a consequential difference observable.** To distinguish the two named laws, PHY.10 can compare their predictions at a maintained speed of 0.5 m/s. The linear law predicts 0.5 N and the quadratic law 0.25 N. With a calibrated force indication whose error is bounded by 0.02 N, their ranges are [0.48,0.52] N and [0.23,0.27] N. An indication of 0.25 N would distinguish these two under those conditions. If this force readout is needed and unavailable, [PHY.9](16-phy-9---construct-a-measuring-interaction-for-a-physical-dis.md) helps construct it. For the wider clearance question, other response laws can give the same measured forces and different travel distances. An adequately accurate distance measurement can settle clearance for the measured run. To promise clearance for other runs, establish a bound on the distance integral or justify transfer of the observations to their conditions.
 
 **4. Check the physical transfer, then reopen only what changed.** The maintained-speed comparison informs coasting only if the instantaneous-response and material premises cover both preparations. [PHY.5](10-phy-5---choose-an-effective-physical-description-by-scales-a.md) examines a consequential wake or relaxation time if that transfer is doubtful; memory can require another state in the evolution rather than a changed coefficient. If the medium's material condition changes between force comparisons, recover its effect before treating the later indication as a test of the original candidates. Their conditional integrals remain correct; their applicability to the changed run has reopened. Neither result establishes behavior at zero speed or in a new physical regime.
 
@@ -97,7 +99,7 @@ You can ask an assisting agent: “Explain this and give me your comments in the
 
 #### From persistent motion to a justified diffusion calculation
 
-**1. Keep the preparation with the microscopic law.** In [PHY.8:5.3](13-phy-8---infer-macroscopic-physical-behavior-from-microscopic.md#phy853---derive-transport-from-persistent-microscopic-motion), particles start at the origin on an unbounded line, with either direction equally likely. Each moves at speed v>0 and reverses direction at independent Poisson events of rate alpha>0. These are supplied physical premises; a fitted position histogram would not establish the reversal mechanism or its time scale.
+**1. Keep the preparation with the microscopic law.** In [PHY.8:5.3](13-phy-8---infer-macroscopic-physical-behavior-from-microscopic.md#phy853---derive-transport-from-persistent-microscopic-motion), particles start at the origin on an unbounded line, with either direction equally likely. Each moves at speed v>0 and reverses direction at the events of a Poisson process of rate alpha>0. These are supplied physical premises; a fitted position histogram would not establish the reversal mechanism or its time scale.
 
 **2. Turn those premises into the collective evolution.** PHY.6 balances transport and transitions between the two directions. With n the total position-probability density and j its current, the resulting relations are
 
@@ -107,7 +109,7 @@ You can ask an assisting agent: “Explain this and give me your comments in the
 
 The ideal point preparation leaves probability atoms at x=±v\*t for particles that have not yet reversed; these density equations are understood in the distributional sense. PHY.8 connects their solution to the observable needed here: mean-square displacement at a specified time. The current carries directional persistence even though the mean position stays zero.
 
-**3. Decide whether the faster response can be omitted.** PHY.5 compares the observation time with the current's relaxation time `1/(2*alpha)` and checks the spatial variation. When the reduction is justified, [MMP.9](../mmp/23-mmp-9---derive-a-reduced-mathematical-model-of-state-evoluti.md) supplies the mathematical reduction: replace the relaxed current by `j approximately -D*partial_x n`, with `D=v²/(2*alpha)`, to obtain a diffusion equation. The question still decides whether its consequence is accurate enough.
+**3. Decide whether the faster response can be omitted.** PHY.5 compares the observation time with the current's relaxation time `1/(2*alpha)` and checks the spatial variation. When the reduction is justified, [MMP.9](../mmp/23-mmp-9---derive-a-reduced-mathematical-model-of-state-evoluti.md) supplies the mathematical reduction: replace the relaxed current by `j approximately -D*partial_x n`, with `D=v²/(2*alpha)`, to obtain a diffusion equation. Compare the resulting error with the allowance for the requested observable and time.
 
 For v=2 cm/s and alpha=1/s, PHY.8's full account gives
 
@@ -117,7 +119,7 @@ while diffusion gives `2*D*t`. At 20 s these are about 78 and 80 cm². The relat
 
 **4. Return through the consequence that changed.** Ask instead for the spread at 0.1 s. The full result is about 0.03746 cm²; diffusion gives 0.4 cm². Restore the current response for this early question. A finer computation of the same diffusion equation cannot recover what its reduction removed. A question about arrival at a boundary would need the corresponding boundary conditions and its own comparison; agreement on mean-square displacement does not supply that answer.
 
-A simulation used to obtain these timed predictions must implement the stated reversals and their physical time. An artificial sampler that reproduces a position distribution supplies a different result. If the conditional prediction already serves the work, no new measurement is mandatory; if the physical mechanism or preparation is the consequential uncertainty, that becomes the next physical question.
+A simulation used to obtain these timed predictions must implement the stated reversals and their physical time. An artificial sampler that reproduces a position distribution supplies a different result. The conditional prediction can finish the work. If uncertainty about the mechanism or preparation could change the answer, examine that physical premise.
 
 ### PH-LIMIT - Use a physical bound before designing a mechanism
 
@@ -150,15 +152,15 @@ Generated by the skill's splitter: one file per section, in reading order.
 ### Part A - Construct and constrain a physical account
 
 - [PHY.4 - Constrain an Unknown Physical Law by Transforming the Situation](09-phy-4---constrain-an-unknown-physical-law-by-transforming-th.md) (220 lines)
-- [PHY.5 - Choose an Effective Physical Description by Scales and Couplings](10-phy-5---choose-an-effective-physical-description-by-scales-a.md) (242 lines)
+- [PHY.5 - Choose an Effective Physical Description by Scales and Couplings](10-phy-5---choose-an-effective-physical-description-by-scales-a.md) (246 lines)
 - [PHY.6 - Construct Physical Evolution from Balances and Response Laws](11-phy-6---construct-physical-evolution-from-balances-and-respo.md) (252 lines)
-- [PHY.7 - Obtain Motion from a Physical Variational Principle](12-phy-7---obtain-motion-from-a-physical-variational-principle.md) (238 lines)
+- [PHY.7 - Obtain Motion from a Physical Variational Principle](12-phy-7---obtain-motion-from-a-physical-variational-principle.md) (240 lines)
 - [PHY.8 - Infer Macroscopic Physical Behavior from Microscopic Alternatives](13-phy-8---infer-macroscopic-physical-behavior-from-microscopic.md) (263 lines)
 
 ### Part B - Compare, observe and act
 
 - [PHY.1 - Construct Physical Similarity Across Changed Conditions](14-phy-1---construct-physical-similarity-across-changed-conditi.md) (239 lines)
-- [PHY.2 - Construct a Physical Analogue from Interactions](15-phy-2---construct-a-physical-analogue-from-interactions.md) (234 lines)
+- [PHY.2 - Construct a Physical Analogue from Interactions](15-phy-2---construct-a-physical-analogue-from-interactions.md) (220 lines)
 - [PHY.9 - Construct a Measuring Interaction for a Physical Distinction](16-phy-9---construct-a-measuring-interaction-for-a-physical-dis.md) (230 lines)
 - [PHY.10 - Construct a Physical Test That Separates Rival Accounts](17-phy-10---construct-a-physical-test-that-separates-rival-acco.md) (229 lines)
 - [PHY.3 - Derive a Physical Limit from Permitted Transformations](18-phy-3---derive-a-physical-limit-from-permitted-transformatio.md) (210 lines)

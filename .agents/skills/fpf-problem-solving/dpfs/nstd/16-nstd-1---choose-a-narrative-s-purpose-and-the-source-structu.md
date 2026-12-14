@@ -4,42 +4,42 @@
 
 > **Type:** DPF pattern body
 
-> **Primary EntityOfConcern:** selecting source structures and a narrative purpose that serve the intended reader. The optional intake below records one application of this method.
+> **Purpose:** select from the source the events, relations and distinctions the intended reader needs.
 
 ### NSTD.1:1 - Problem frame
 
-Use this pattern when a writer, narrator, teacher, architect, researcher, commentator, story designer, or tool starts with a message, lesson, theme, persuasive effect, desired memory, live commentary line, or future scenario before naming the source structures that must survive the narrative rendering.
+Use this method when you need to choose which source relations a narrative must preserve for its intended use, or to assess those choices in an existing account. A lesson, an argument, a live commentary, a fictional scene and a future scenario can require different selections.
 
-First useful move: name the reader's question, point to the available material and choose the relations or events the reader needs. Draft a short account, then compare it with that material. Refine the purpose or selection when the comparison exposes a gap. A few sentences can carry these choices; a completed intake form is not required.
+Recover the reader’s question and the result the commission calls for before treating a draft as the plan. Select the relations or events that the source supports for that use. A short draft can expose an omission, suggest a better sequence or reveal another question. Revise your selection and the role of a passage within the choices the brief leaves to you. Preserve requirements assigned to a particular part, including any exercise the learner receives on its own. If you were entrusted with choosing the overall purpose, you may revise it too. Otherwise identify what the new question settles and what the original commission still requires. A changed commission needs the decision of whoever holds it.
 
-What goes wrong if missed: the desired effect determines what the source is said to contain. Readers may remember the account but miss a relevant relation, mistake uncertainty for fact or be unable to find the material needed to check it.
+If the desired effect determines what the source is said to contain, a reader may remember the story but lose an important relation, mistake uncertainty for fact or lack the material needed to check a claim.
 
-What this buys: a useful account whose selected content supports its purpose and whose unresolved claims remain visible.
+The result identifies the material that supports the account’s purpose and any claim the available material leaves open.
 
-Use `NSTD.4` when viewpoint or voice is the difficulty, and `NSTD.7` when generation needs planning or inspection. Use `C.35` only when the generated result is intended to inform architecture work. A separate evidence, ethics or publication question needs its own applicable method; merely drafting an explanation does not open all of those questions.
+Use `NSTD.4` for a question about viewpoint or voice and `NSTD.7` for planning or assessing generated text. Use `C.35` when a generated result will inform architecture work. If the intended use raises a question about evidence, ethics or publication, obtain the relevant result for that question.
 
 ### NSTD.1:2 - Problem
 
-Narrative purpose is useful because a narrative rendering is made for someone and for some use. But ordinary purpose language is often too broad: "make it inspiring", "tell the story", "explain the architecture", "make learners care". Those phrases do not say which structures must be preserved, which distinctions may be coarsened, and which downstream use is blocked.
+“Make it inspiring” can be enough direction for an expressive sketch. It leaves open which relations an explanation of an architecture must preserve, which details can be simplified for a lesson, or what a reviewer must be able to check. Clarify the purpose to the degree the reader’s intended use requires.
 
 ### NSTD.1:3 - Forces
 
 | Force | Tension |
 | --- | --- |
-| Reader usefulness vs source discipline | A narrative needs a purpose, but the purpose cannot replace selected source structures. |
-| Motivation vs authority | Motivation helps attention, but it does not create evidence, assurance, ethics clearance, or work permission. |
+| The reader’s use and the available material | The purpose guides selection. The material determines which subject claims the account can support. |
+| Attention and authority | A motivating account may keep readers interested. A claim about evidence, assurance, ethical clearance or permission to act needs its own grounds. |
 | Domain vocabulary and distinct claims | Narrative terms help design; claims about evidence, ethics or authority still need their own grounds. |
 | Drafting and source comparison | A quick draft can clarify the purpose; comparing it with the source reveals omissions and unsupported connections. |
 
 ### NSTD.1:4 - Solution
 
-Start with a useful reader question and the available material. Select what the account must preserve, choose a provisional order and try a short narrative. Compare it with the source for omitted relations, unsupported additions and misleading connections. Stop when that account serves the intended use, or name the missing source relation that prevents it.
+Start with the reader’s question and the available material. Select what the account must preserve and examine how an existing or proposed sequence presents it. Use a short draft when it helps expose an omission or an unsupported connection. The answer can be a suitable selection, a finished account for the intended use, or a precise limit on what the material establishes. For a subject explanation, ask which claim the reader has to justify and which choices must be theirs. Take those requirements to the subject sources through EXD.Reference:3. A chronology may fully answer a request to recount an incident. If the commission was to explain its cause, the time order supplies part of the account and suitable causal grounds are still needed.
 
-For example, a paragraph states that a valve opens when pressure exceeds a threshold. An operator asks why the valve opened. The first useful account names that condition and the observed pressure, if available. If only the opening was observed, say that the threshold crossing is still unestablished.
+Suppose an automatic valve is designed to open when pressure exceeds a threshold. An operator asks why it opened on one occasion. The rule explains one possible mechanism. A time-matched pressure reading and evidence that the automatic mechanism triggered the opening can establish that explanation for this event. If the only observation is an open valve, report its state and leave the cause open. Manual opening can produce the same observation.
 
-When selecting the relations presupposes an account that is not yet available, use NSTD.9 to construct and compare it from the material. Its result can change which events, participants or meanings belong in the selection. A supplied diagram, chronology or interpretation is a usable input when its grounds fit; it need not be reconstructed. For a story or hypothetical scenario whose events are still open, NSTD.10 supplies their construction under the selected premises. Return to the reader's purpose after either result: a discovered ambiguity or a new possibility may change what the narrative should make available.
+When the reader needs an interpretation the material does not yet supply, use NSTD.9 to construct or compare accounts of the events, participants and meanings. Use an adequate diagram, chronology or interpretation directly. For fiction or a hypothetical scenario with undecided events, use NSTD.10 to develop what could happen under the selected premises. A discovered ambiguity or new possibility can change what the account needs to make available to this reader.
 
-Use the following optional intake when another worker must continue the task, several alternatives must be compared or a maintained collection needs the same fields. Include only fields that change that use. The filled records later in this section illustrate richer cases; they are not the minimum entry cost.
+The optional intake below can preserve the choices needed by a collaborator, a comparison of alternatives or a maintained collection. Include the details that change that use. The examples show how the same fields can serve different tasks.
 
 ```text
 NarrativePurposeIntake@Context:
@@ -52,7 +52,7 @@ NarrativePurposeIntake@Context:
   renderingMediationMode: direct-source-structure | architecture-mediated | mixed
   architectureMediationRef?:
   sourceDefinitionOrConstraintRef?:
-  renderingContribution?:
+  renderingContribution?: proposed or assigned work on the account, or which part a contributor actually supplied, as needed
   narrativeVoiceOrViewpoint?:
   generatedDraftInspectionRef?:
   intendedReaderOrListener:
@@ -65,50 +65,50 @@ NarrativePurposeIntake@Context:
   refreshCondition?:
 ```
 
-Use `unfoldingStructureRefs?` only when one selected source structure is governed as a constraint-governed unfolding structure by `A.22.CGUS`, `E.18.3`, or a local FPF block. Use `demonstrativeSliceRefs?` only for the slice the narrative renders for the reader; the slice is not the whole selected structure.
+Use `unfoldingStructureRefs?` when `A.22.CGUS`, `E.18.3` or a local FPF block defines a constraint-governed structure selected for this account. Use `demonstrativeSliceRefs?` for the particular path the narrative presents. The wider structure can also contain alternatives, returns and stops.
 
-The intake supports these decisions when they matter:
+Use the following prompts where a choice remains open.
 
-1. Identify the material and selected relations or events, explaining their relevance to the reader's purpose. State whether they concern past, live, proposed or fictional events when that changes the account.
-2. If the account depends on an architecture description, decision or observation record, keep the needed return to that material. A direct explanation of source claims needs no architecture account.
-3. Name the writer's contribution and intended reader in ordinary project terms. Use `NSTD.4` when voice or viewpoint changes what the reader can recover; use `NSTD.7` for a generated draft. A precise system-role classification or assignment uses `A.2` or `A.2.1`. A claimed dated production Work additionally needs the A.13 and A.15.1 grounds for that claim. None of those precise claims is required merely to ask a teacher or agent for an explanation.
-4. Relate the purpose to the selected structure and reader use. Revise the purpose or the selection together when either proves unsuitable.
-5. Inspect what the draft leads this reader to infer from the selected material. When a particular inference would change the intended understanding or action, locate its basis in the wording, representation, source or an observed reader response. Apply `F.19:4.4` to choose the smallest useful correction. The optional `likelyMisreading?` field records that inference with its ground when another worker needs it.
-6. Give the source or further question to return to when an omitted relation or stronger claim becomes necessary.
+1. Start with a difference the reader needs to recognize, an experience the work should invite or a choice the reader will face. Select material and relations that bear on it. For a factual or hypothetical account, make past events, live observations and proposals distinguishable wherever that matters. For fiction, keep the premises the brief fixes and make the creative choices it leaves open.
+2. If the narrative uses an architecture description, decision or observation, let the reader find the source whose structure or claim matters to that use. A direct explanation can refer straight to the subject material.
+3. Identify who will use the account and what needs to be known about its preparation. A role in `renderingContribution` can identify whom the plan considers eligible to prepare part of the account. To decide who can deliver it under the actual conditions, consider the access, time and skill the work requires. An agreed assignment can identify who is to prepare a particular part. To say who supplied a finished passage, trace the passage to the actual contributor and identify any tool that helped produce it. A finished text can warrant a judgement about its content while leaving its author open. Use `NSTD.4` for a consequential choice of voice or viewpoint and `NSTD.7` for planning or inspecting generated text. Use `A.2` or `A.2.1` for a precise system-role or assignment claim. Use A.13 and A.15.1 when the claim needs precise attribution of a dated Work occurrence.
+4. Test the selection against the reader’s purpose. Hold a reported part fixed and change how it fits the whole. Then try holding the summary fixed while changing a detail it leaves out. If either change alters the requested answer or the grounds the reader needs, include the relevant relationship, establish it from a usable source or mark the limit. Stop when the selected material suffices. Revisit these choices if the purpose or material changes.
+5. Read the draft with the listener's or reader's purpose in mind. What would a reader who followed it successfully be ready to understand or do? Compare that result with the original purpose, including any question about a whole, its parts or the relation between them. This can reveal a change of subject even when readers report no difficulty. If the work depends on a particular reading, establish what that reader understood and what else they knew or used. Apply `F.19:4.4` to a proposed warning. The optional `likelyMisreading?` field can preserve a consequential inference and its grounds for a collaborator.
+6. Identify where to find an omitted relation or what still needs investigation if the reader requires a stronger conclusion.
 
-For a difficult intake, these four questions can expose the unresolved choice. Stop once the useful choice is clear; they are not four required documents.
+For a difficult selection, use whichever of these questions could settle it.
 
 | Pass | Question | Output |
 | --- | --- | --- |
-| Source pass | What selected source material or source pack is being rendered, and which selected source structures must remain recoverable for the declared use? | Source-basis refs or source-pack refs, selected source structure refs, and source-return condition. |
-| Use pass | Who will use the narrative, for what work or understanding, and which distinctions must they recover? | Reader or listener, reader-interest hypothesis, intended use and the distinctions it requires. |
-| Mediation pass | Is the work direct source-structure rendering, architecture-mediated rendering, or mixed? What temporal posture changes source obligations? | Rendering mediation mode, temporal posture, architecture mediation refs, and live telemetry or source-return refs. |
-| Reliance question | Which claim or feature of this account creates a consequential reliance question for its intended reader? | Apply `F.19:4.4` to a grounded difficulty; repair the claim or expression and supply any condition, source or decision the use needs. |
+| Source | Which material is the account drawing on, and which relations does the reader need to recover? | Identify the material, the selected relations and when a reader will need to return to the source. |
+| Use | Who will use the narrative, for what work or understanding, and which distinctions does that use require? | Name the intended reader or listener, the expected interest or purpose and the needed distinctions. |
+| Mediation | Does the writer use subject material directly, an architecture description or both? Does the account concern past, live, planned or hypothetical events? | Identify the source used, its relation to the account, and the observations or later corrections needed for its claims. |
+| Reliance | Which claim or feature could change what the intended reader can infer or do? | Use `F.19:4.4` for a grounded difficulty. Identify the relevant condition, source or decision and revise the wording when that is the needed remedy. |
 
-A draft can help discover the needed selection. Before relying on it, explain which relations or events matter without using their accidental prominence in that draft as the reason. If the reader's purpose is still unclear, ask a question or offer a small orientation account that helps settle it. Broader claims about completeness or fidelity remain open.
+A draft can reveal a useful selection. Check its relations against the reader’s purpose and the available sources before relying on them. If the purpose is unclear, ask what the reader needs or offer a short account that helps identify it. Qualify any broader claim about completeness or fidelity on its own grounds.
 
 Use these contrasts when the purpose remains unclear:
 
-- Admissible: "This route helps new FPF readers reconstruct why `EntityOfConcern`, forces, and neighboring-pattern exits matter during pattern use." The selected structures are named and the use is reconstructive.
-- Below floor for the declared reconstruction lesson: "Make the seminar inspiring so people like FPF." Motivation can help learners continue, but this purpose does not yet identify the source relations they must reconstruct or use. An expressive-only event can have a different sufficient aim.
-- Argument explanation: "Help reviewers understand the argument for this proposal." Select its premises, inferences and grounds as the material to explain, together with the consequential uncertainty or competing position.
+- **Reconstructing a procedure.** “Help new FPF readers recognize why the EntityOfConcern, forces and neighboring-pattern exits matter in use.” This purpose identifies relations the learner should be able to reconstruct.
+- **Motivating a class.** “Make the seminar inspiring so people want to use FPF” gives an expressive aim. For a reconstruction lesson, also identify what learners need to reconstruct and do with the result.
+- **Explaining an argument.** To help reviewers understand a proposal, select its premises, inferences and grounds. Include an uncertainty or rival position when it affects the argument.
 
-For prospective or fictional material, select the relevant canon, premises, design constraints or future-state hypotheses. The narrative may add proposed events within those constraints. If a turn conflicts with them, change the turn or explicitly change the premise; excitement alone does not resolve the conflict. A formal source pack is useful when maintaining canon or comparing alternatives requires it.
+For fiction or a proposed real scenario, select the relevant canon, premises, design constraints or hypotheses. The narrative can develop events under those conditions. If a proposed event conflicts with a fixed condition, change the event. Change an author-controlled premise explicitly if the task permits. For a real scenario, establish the grounds for any claim that the proposed events could occur. A maintained source collection can help compare alternatives or preserve canon.
 
-When the narrative selects part of a constraint-governed unfolding structure, identify that wider structure and the chosen part. The selected structure may be `ConstraintGovernedUnfoldingStructure@Context`, an `E.18.3` transformation-flow unfolding structure, a P2S local block, an improvement-loop block, or a narrative-ordering block under `A.6.3.NAR`. The writer may choose one `DemonstrativeUnfoldingSlice@Context` for the reader's use. Identify omitted branches, alternatives, loops, constraints or exits when losing them would change the reader's understanding or next action. The slice is not the whole selected structure and not a work order.
+When the narrative follows one path through a constraint-governed unfolding structure, identify the wider structure and the path shown. Possible sources include `A.22.CGUS`, an `E.18.3` transformation flow, a P2S or improvement-loop block, and an ordering block under `A.6.3.NAR`. A writer can select one `DemonstrativeUnfoldingSlice@Context` of a `ConstraintGovernedUnfoldingStructure@Context`. Show omitted branches, returns, constraints or exits when the reader needs them to interpret this path or act. Identify whether the path shows an actual occurrence, an admissible possibility or a prescribed way to proceed.
 
-Use role-specific intake prompts when the worker is stuck.
+These questions address common difficulties in selecting sources.
 
 | Worker situation | Prompt | Expected answer |
 | --- | --- | --- |
-| Teacher or trainer | "After the narrative, what should learners reconstruct from source without relying on my story?" | Source spine, reconstruction task, and source-return condition. |
-| Architect or analyst | "Which structure, trade-off, candidate, telemetry, or decision memory must survive the narrative?" | Architecture or source-structure refs plus rendering mediation mode. |
-| Scientist or researcher | "Which mechanism, calculation, failed attempt, source uncertainty, or unresolved tension is being rendered?" | Mechanism or event support, uncertainty, evidence owner, and source return. |
-| Story designer | "Which canon, premise, agency, continuity, or causal plot constraint governs this route?" | Bounded source pack and non-publication boundary when needed. |
-| Live commentator | "Which observation, inference, prediction, and later official source must stay distinguishable?" | Temporal posture, uncertainty markers, and refresh condition. |
+| Teacher or trainer | “What should learners be able to reconstruct or do, and what help may they use?” | Identify the source relations, a task that uses them and when to return to the source. |
+| Architect or analyst | “Which structure, trade-off, candidate, observation or earlier decision does the account need to convey?” | Identify the subject or architecture source, what it establishes and how the narrative draws on it. |
+| Scientist or researcher | “Which mechanism, calculation, attempt, source uncertainty or unresolved tension does the account concern?” | Identify the relevant calculation, proof or evidence, what remains uncertain and where a stronger claim could be checked. |
+| Story designer | “Which events, character choices and constraints must hold under the selected canon or premises?” | Identify the relevant premises and any limit on publishing or reusing the result for the intended purpose. |
+| Live commentator | “What was observed, what is being inferred or predicted and what can the official account later settle?” | Locate the observations in time and identify any uncertainty and subsequent correction. |
 | Tool builder | "What material and relations must the output preserve, and how will a reader or operator detect a consequential omission or invention?" | A generation plan and source-comparison question under `NSTD.7`; add production-history or responsibility details when the intended use requires them. |
 
-Mood, audience reaction, style or genre can be part of a legitimate purpose. When source fidelity or learning is also intended, those aims leave the needed source selection unanswered. Resolve that question before claiming fidelity or learning; `NSTD.4` and `NSTD.5` can help realize the expressive aim.
+Mood, genre, style or an audience reaction can be a narrative aim. If fidelity or learning also matters, select the source relations the audience needs. Use `NSTD.4` or `NSTD.5` to develop the expression. An actual claim about learning needs evidence of the learner’s performance.
 
 Examples of the optional intake for different uses:
 
@@ -121,12 +121,12 @@ NarrativePurposeIntake@FPFLearningRoute:
   sourceStructureSelectionRationale: learners must reconstruct how a practitioner chooses and uses a pattern
   sourceTemporalPosture: prospective planned learning route over current source corpus
   renderingMediationMode: direct-source-structure unless architecture-of-FPF explanation is opened
-  renderingContribution: teacher or course designer
+  renderingContribution: proposed roles for selecting a route that learners can reconstruct — teacher or course designer
   intendedReaderOrListener: new FPF author or reviewer
-  readerInterestOrUseHypothesis: learner needs usable entry, not complete monolith memory
+  readerInterestOrUseHypothesis: the learner wants to use an appropriate pattern for a case
   intendedReaderOrListenerUse: reconstruct one pattern-use route and apply it to a new case
-  narrativePurpose: orient attention and sequence learning tasks around source-returnable pattern use
-  sourceReturn: FPF source patterns and teaching publication-carrier relation
+  narrativePurpose: help learners locate the applicable conditions and use the source method in a case
+  sourceReturn: the applicable FPF patterns and, for this teaching publication, its relation to those sources
   refreshCondition: FPF edition, learner telemetry, or route evaluation changes
 ```
 
@@ -137,12 +137,12 @@ NarrativePurposeIntake@HomotopyExplanation:
   sourceStructureSelectionRationale: learner needs an intuitive route that preserves formal boundaries
   sourceTemporalPosture: retrospective or atemporal explanation over existing mathematical material
   renderingMediationMode: direct-source-structure unless a teaching architecture is explicitly used
-  renderingContribution: teacher, explainer, or tool-assisted author
+  renderingContribution: proposed roles for linking the intuitive diagram to the formal statement — teacher, explainer or tool-assisted author
   intendedReaderOrListener: learner who must later distinguish intuition from proof
   readerInterestOrUseHypothesis: learner needs recoverable dependency order and analogy boundary
   intendedReaderOrListenerUse: use examples and return to formal statements without treating metaphor as theorem
   narrativePurpose: make abstractions followable while preserving proof-status boundary
-  sourceReturn: mathematical source or proof owner
+  sourceReturn: the relevant mathematical definition, argument or qualified source for the proof
   refreshCondition: source correction, learner failure, or changed learning objective
 ```
 
@@ -153,13 +153,13 @@ NarrativePurposeIntake@LiveCommentary:
   sourceStructureSelectionRationale: listener needs orientation during an unfolding event stream
   sourceTemporalPosture: live unfolding source with later refresh
   renderingMediationMode: direct-source-structure
-  renderingContribution: commentator or live analyst
+  renderingContribution: proposed roles for giving the account as play unfolds — commentator or live analyst
   narrativeVoiceOrViewpoint: live commentator voice following the unfolding event under `NSTD.4`
   intendedReaderOrListener: listener following the event and later checking the official event record
   readerInterestOrUseHypothesis: listener needs distinction between observation, inference, prediction, and official correction
   intendedReaderOrListenerUse: follow the event without treating provisional interpretation as fact
   narrativePurpose: maintain orientation and attention under uncertainty
-  sourceReturn: event source owner, official record, recording, telemetry
+  sourceReturn: the event observations, relevant recording or telemetry, and official source for the result
   refreshCondition: official correction, telemetry, or post-event evidence changes
 ```
 
@@ -170,7 +170,7 @@ NarrativePurposeIntake@FictionalContinuationProbe:
   sourceStructureSelectionRationale: the chosen action must remain intelligible under the characters' established commitments and the consequences of earlier events
   sourceTemporalPosture: prospective fictional source structure
   renderingMediationMode: direct-source-structure unless fictional organization or technology architecture is live
-  renderingContribution: story designer or tool-assisted writer
+  renderingContribution: proposed roles for developing the sequence under the selected premises — story designer or tool-assisted writer
   intendedReaderOrListener: private reviewer of storycraft plan
   readerInterestOrUseHypothesis: reviewer needs to see whether continuity and agency survive the route
   intendedReaderOrListenerUse: private design critique, not publication
@@ -184,7 +184,9 @@ NarrativePurposeIntake@FictionalContinuationProbe:
 #### NSTD.1:4.1 - When claim identity matters
 
 
-Use the precise construction in `A.6.3.NAR:4.0.1` when the receiving use needs identifiable source and narrative claims for citation, dispute, consequential cross-scheme use or another stated reliance requirement. Recover source episteme X, narrative episteme Y and the construction between them; preserve the same EntityOfConcern and test any correspondence on which it depends. Public distribution by itself does not require this fuller account. A permission, evidence or assurance claim still needs its own grounds.
+Use `A.6.3.NAR:4.0.1` when citation, dispute or another consequential use needs identifiable source and narrative claims. Identify source episteme X, narrative episteme Y and the construction that relates them. Preserve their common EntityOfConcern and check the correspondence on which the claimed use depends. When the two expressions use different representation languages, show how each is read and which source claims the narrative preserves under those readings. Establish publication permission, evidence or assurance when the intended claim or action requires it.
+
+When the narrative concerns the same incident as its source, identify which source supports each factual connection. A report of one team can also appear in a narrative about an entire service. To attribute an outcome to the service, establish which contributions actually came together in that delivery, or use a sufficient record of the service outcome. When the conclusion concerns another service, use A.6.4 to identify the change of EntityOfConcern and establish the correspondence and evidence that support the new claim. A change in the language used to tell the same incident can preserve its EntityOfConcern. A faithful rendering can finish the assignment to tell what happened to the first team.
 
 ### NSTD.1:5 - Archetypal Grounding
 
@@ -193,7 +195,7 @@ Use the precise construction in `A.6.3.NAR:4.0.1` when the receiving use needs i
 #### NSTD.1:5.1 - Worked slice: FPF seminar from source spine to narrative route
 
 
-A seminar author receives the request: "Tell a motivating story about FPF so people want to use it." To turn that aim into a lesson, the author chooses what learners should be able to do: recognize a situation, select a suitable pattern and apply its conditions. The following record shares those choices with another teacher; a sole author could develop them in the draft itself.
+A seminar author is asked to tell a motivating story about trying FPF. What decision might make a practitioner want to open a pattern? The author chooses a team that has to decide who can take on its next order.
 
 ```text
 NarrativePurposeIntake@FPFSeminarOrientation:
@@ -204,32 +206,32 @@ NarrativePurposeIntake@FPFSeminarOrientation:
     - Solution as admissible move under conditions
     - neighboring-pattern exits
     - quality and improvement loop entry
-  sourceStructureSelectionRationale: the learner needs to recognize the method's applicable conditions, first operation, result and next useful move
+  sourceStructureSelectionRationale: the story needs a decision its audience cares about and a reason the selected method could help
   sourceTemporalPosture: prospective planned learning route over current FPF source corpus
   renderingMediationMode: direct-source-structure
-  renderingContribution: seminar author
+  renderingContribution: the seminar author selected the team's decision about its next order as the opening
   intendedReaderOrListener: new FPF practitioner; team lead evaluating local adoption
   readerInterestOrUseHypothesis: reader wants a first usable route through FPF without learning every pattern first
-  intendedReaderOrListenerUse: reconstruct one pattern-use route and choose the next governing pattern
-  narrativePurpose: orient attention and motivation toward source-returnable pattern use
+  intendedReaderOrListenerUse: decide whether this method is worth trying on a question in their own work
+  narrativePurpose: show how consulting a pattern could change a consequential decision
   sourceReturn: selected FPF pattern body and relation record
   additionalClaimQuestion: none unless the seminar makes assurance, policy, or affected-party claims
-  refreshCondition: FPF edition or selected-source pattern changes; learner reconstruction test fails
+  refreshCondition: pattern conditions or audience work change, or the story loses its connection to the reader’s decision
 ```
 
-The record above makes the choices available to another teacher; the writer can develop them while composing. A short opening can ask learners to choose a pattern for a difficulty they recognize. The next passage explains how its conditions, forces and neighboring exits affect that choice, then the exercise returns to the selected pattern. The account connects a memorable question with the source contribution needed to answer it.
+The story opens as the team accepts an order completed with a specialist. The lead is ready to assign the next one to the team. A colleague opens the capability pattern and asks which choices the team made this time and who will be available for the next order. The lead finds an earlier job in which the team made the needed choice itself. They can now assign that work and arrange help for the one decision the specialist still makes. The audience has a reason to try the pattern wherever a good delivery leaves the next assignment in doubt.
 
-Evaluation through `NSTD.6` later asks whether learners can choose a pattern for another case, explain the conditions affecting that choice and return to its body for the needed method. A response that repeats the opening question without using those conditions identifies a missing contribution to the lesson; the teacher returns to source selection, explanation or practice as appropriate.
+For the motivating story, examine whether its audience can recognize the decision at stake and see what using a pattern might change for them. A reader can have good reason to leave the pattern aside. If the question is whether readers actually chose to try it, use evidence of their choices. A seminar can also be asked to teach application. For that additional purpose, have learners use the pattern to produce the result their task requires. Supply the pattern or the case when the later work supplies it. Leave selection to the learner when that choice belongs to the later work. Assess the result with the help the learner had.
 
-If an LLM produces a seminar draft, the intake keeps three positions separate:
+For a seminar draft produced with an LLM, specify the relevant contributions separately.
 
 ```text
-renderingContribution: course-author or generator-operator role; recover the actual system, role assignment, and Work separately when those claims are made
+renderingContribution: the generator supplied a draft. Attribute selection of passages or revision of the draft to a particular participant when the production history establishes it
 narrativeVoiceOrViewpoint: teacher-facing explanatory voice under NSTD.4
 generatedDraftInspectionRef: the NSTD.7 case that identifies the generated draft, source comparison and acceptance for its intended use; C.35 applies only when the result informs architecture work
 ```
 
-One person may operate the tool, choose the voice and decide how to use the result. The output still needs comparison with the selected material.
+The same participant may operate the tool, choose the voice and be authorized to select the result. To judge fidelity, compare the draft with the selected material or use an adequate comparison already made.
 
 
 
@@ -258,14 +260,14 @@ NarrativePurposeIntake@ArchitectureDecisionStory:
   refreshCondition: candidate set, selected architecture, decision, or actual-structure feedback changes
 ```
 
-The team uses this account to recover the selected structure and the reasons for preserving or varying its parts. Return a missing design choice to the architecture work. Use `NSTD.6`, applying `C.2.8`, when the question is what structure the reader can recover; use `C.33` for the adequacy of the architecture description and `C.34` for correspondence with realized structure. `E.17` governs publication when it is needed. `NSTD.1` connects the narrative purpose with those selected structures and the team's use.
+The account is intended to let the implementers recover the selected structure and reasons for preserving or varying its parts. For an unresolved design choice, use the available architecture result or obtain the missing decision from the responsible work. Use `NSTD.6` with `C.2.8` to assess what the team could recover, or examine an observed reading for what it did recover. Use `C.33` for architecture-description adequacy, `C.34` for correspondence with the realized structure and `E.17` if the account is to be published.
 
 
 
 #### NSTD.1:5.3 - Worked slice: franchise continuation probe
 
 
-For a continuation-style storycraft probe using a well-known space-opera franchise such as `Star Wars`, select the canon, premise and continuity constraints relevant to the proposed scene. A draft can help reveal which of those choices remain unclear. In this example the use is a private critique; a later publication would raise separate rights questions.
+For a private critique of a continuation in a familiar space-opera setting such as `Star Wars`, select the canon, premises and continuity constraints relevant to the proposed scene. A draft can show which choices remain unsettled. A proposal to publish raises its own rights question.
 
 The request "Write a surprising sequel that feels epic" leaves those choices open. For the private critique, the writer chooses a continuation premise that preserves a character's established motivation and the consequences of earlier events. A new event may extend the story; if it conflicts with the chosen continuity, revise the event or explain the changed premise. Ordering and suspense alone cannot repair that conflict.
 
@@ -276,36 +278,36 @@ The request "Write a surprising sequel that feels epic" leaves those choices ope
 
 | Worker | First source-selection move | Common hidden overread | Repair when that difficulty occurs |
 | --- | --- | --- | --- |
-| Teacher | Name the source spine and reconstruction task. | Learner interest means learning occurred. | Add source-return question and later `NSTD.6` row. |
-| Architect | Name selected structures, candidates, residuals, and actual-structure feedback. | Explanatory story is the architecture decision. | Route decision authority to architecture decision owners. |
-| Scientist | Name mechanism, calculation, uncertainty, and proof or evidence boundary. | Story coherence is evidence closure. | Add evidence owner and source-return condition. |
-| Story designer | Name source pack, continuity, agency, and non-use boundary. | Dramatic surprise authorizes source violation. | Reopen source-pack selection before ordering. |
-| Live commentator | Name event stream, provisional interpretation, and later official return. | Live causal claim is settled fact. | Mark uncertainty and telemetry return. |
+| Teacher | Identify the source relations and the task that calls for them. | A report of interest is treated as demonstrated learning. | Use a question or a performance that calls for the relation, with suitable existing evidence or a new observation where needed. Use `NSTD.6` for the assessment. |
+| Architect | Identify the selected structure, candidates, exceptions and evidence about the actual organization. | An explanatory story is treated as an authorized architecture decision. | Check the earlier decision and its authority, or refer a new decision to its authorized owner if one is needed. |
+| Scientist | Identify the mechanism, calculation or event at issue and the available evidence or proof. | A coherent story is treated as settling a scientific question. | Use the relevant source result and identify where the evidence leaves the claim open. |
+| Story designer | Identify the premises, continuity and character agency that matter to this scene. | A surprise conflicts with a fixed premise. | Revise the event or explicitly change a premise the author is free to change. |
+| Live commentator | Identify the observed events, provisional interpretation and available official return. | A live inference is presented as an established cause. | Name its grounds and uncertainty. Use the later official or observational source for the issue it can settle. |
 | AI-agent operator | Name material, required relations and the proposed use. | Fluent prose silently adds a cause or drops a constraint. | Inspect and repair through `NSTD.7` and `NSTD.6`; apply `C.35` only for an architecture use. |
 
 
 
 #### NSTD.1:5.5 - Match the source return to the intended use
 
-Across these cases, the source return follows what the reader needs to recover. The seminar returns to a pattern's working conditions; the mathematical explanation to definitions, constraints and proof; live commentary to observations and subsequent official corrections; fictional continuation to its selected premises. A desired effect cannot establish the support that the intended use needs. When that use changes, revisit the source selection: an orientation may become a claim needing investigation, or a private story critique may become a publication needing separate consideration of rights.
+The relevant source depends on the question. A seminar can return to the pattern’s working conditions, a mathematics lesson to definitions and proof, a match report to dated observations and later official corrections, and a fictional continuation to its premises. Reconsider the selection when the use changes. A brief orientation may become a request to investigate a cause, or a private critique may become a publication requiring permission.
 
 
 ### NSTD.1:6 - Bias-Annotation
 
-A writer can select only the material that supports a desired conclusion. Compare the proposed account with relevant omitted relations and alternatives, then repair its selection or qualify its use. The converse mistake is to demand a completed source-and-role dossier before a simple explanation. Start with the useful account and add documentation only when another use consumes it.
+Check whether the proposed account omits a material counterexample or a serious alternative. If so, revise the selection or qualify the conclusion. Document sources and roles to the degree the receiving work needs. A short explanation can use an adequate source directly.
 
 ### NSTD.1:7 - Conformance Checklist
 
 | Check | Passing condition |
 | --- | --- |
-| `CC-NSTD1-1` | The reader purpose and selected material are connected; the draft is compared with the source before the intended reliance. |
-| `CC-NSTD1-2` | Source-structure selection rationale explains why these structures are needed for the reader or listener use. |
+| `CC-NSTD1-1` | The selection serves the reader’s purpose. Where reliance on the account requires fidelity, an adequate comparison identifies what it preserves from the source. |
+| `CC-NSTD1-2` | The selection serves the reader’s question. Where the question depends on how parts fit together, the source and account support that connection at the scale needed for the answer. Details that the account combines can share the answer and any grounds the reader needs. |
 | `CC-NSTD1-3` | Past, live, proposed or fictional status and any intervening description are clear wherever they change interpretation. |
-| `CC-NSTD1-4` | Writing contribution, narrative viewpoint and intended reader are distinguishable when needed. Precise system-role, assignment or dated Work claims receive their own grounds only when asserted. |
+| `CC-NSTD1-4` | A reader can identify what the record says about preparation, the viewpoint expressed and the intended audience. Where attribution matters, the account identifies the actual contribution and its grounds. A role can identify an eligible contributor. Specific assignment and dated Work claims have their own grounds. |
 | `CC-NSTD1-5` | The intended use supplies enough direction to choose or improve the account, including an expressive aim when that is the task. |
-| `CC-NSTD1-6` | A correction of a misleading inference has the independent ground, plausible reader and useful contribution required by `F.19:4.4`; any recorded difficulty keeps that ground. |
+| `CC-NSTD1-6` | A correction aimed at a plausible misleading inference has grounds and a useful consequence under `F.19:4.4`. Preserve those grounds when another use relies on them. |
 | `CC-NSTD1-7` | Additional evidence, ethics, authority or production-history claims have the grounds their actual use requires. |
-| `CC-NSTD1-8` | The reader can find the relevant source and knows when to revisit it if currentness or hidden distinctions affect the use. |
+| `CC-NSTD1-8` | The intended reader can locate the relevant source or its qualified result when omitted distinctions or changed conditions matter. |
 
 ### NSTD.1:8 - Common Anti-Patterns and How to Avoid Them
 
@@ -313,16 +315,16 @@ A writer can select only the material that supports a desired conclusion. Compar
 | --- | --- | --- |
 | Desired conclusion selects its own evidence | The account suppresses a relevant conflicting relation. | Compare the draft with the needed source relations and alternatives; change its selection or qualify the conclusion. |
 | Unexplained selection | Neither the writer nor reader can say why a relation was included or omitted. | Recover that choice from the intended use and source; revise the selection where it fails. |
-| Motivation as truth support | A moving narrative is treated as stronger evidence. | Use the claim's subject grounds and keep motivation as reader-use support. Use `A.10` when the source-to-use account is implicit or must remain replayable. |
-| Unstated limit that changes reliance | A reader uses an incident chronology as its causal explanation. | State which causal claim is unresolved and where to obtain the needed account. |
+| Treating motivation as evidence | A moving narrative is taken to establish a subject claim. | Use the evidence for that claim and assess the motivational effect on its own grounds. Use `A.10` when the source-to-use connection is unclear or must remain reproducible. |
+| An unstated limit changes reliance | A reader uses a chronology as a causal explanation. | State which facts establish the sequence, which causal claim remains open, and any relevant source for the stronger conclusion. |
 
 ### NSTD.1:9 - Consequences
 
-The reader's purpose and the source relations guide drafting together. The cost is selecting and comparing the needed content; a maintained intake adds documentation only when later coordination or comparison uses it.
+The reader’s purpose and the source relations guide selection together. The cost lies in identifying and comparing the material that could change the account. Record further details when a collaborator or later comparison needs them.
 
 ### NSTD.1:10 - Rationale
 
-Narrative design begins from audience, communicative aim and available material. Relating those choices prevents the desired effect from silently determining what the source is said to contain. A narrative is the resulting account; the structure-to-narrative construction explains how it draws on the selected source.
+Audience, purpose and source material jointly shape a narrative. The author can choose what to foreground and still answer to the source for factual claims. Examining the construction from source to narrative shows what was selected, related, omitted or given a new order.
 
 ### NSTD.1:11 - SoTA-Echoing
 
@@ -331,14 +333,14 @@ Narrative design begins from audience, communicative aim and available material.
 #### NSTD.1:11.1 - Operational comparison against domain vocabulary
 
 
-Narratology distinguishes story, discourse and presentation; cognitive accounts examine event models, perspective and memory; NLG separates content planning, discourse planning and realization. Use these distinctions to ask different practical questions: what material to select, what order to present, what the reader is likely to infer, and what wording to produce. Their terms retain their disciplinary meanings; FPF supplies additional distinctions only where a claim needs them.
+Narratology distinguishes the story’s selected and organized events, the discourse through which it is told and its presentation. Cognitive studies examine event models, perspective and memory. Natural language generation distinguishes content planning, discourse planning and realization. These traditions help pose different questions about selecting material, ordering it, anticipating a possible reading or producing wording. Use their terms in their own domains and FPF distinctions where the claim needs them.
 
 For an incident explanation, selecting only events that support the desired conclusion can produce a fluent but misleading story. Selecting the reader's question together with the relevant events, including an unresolved alternative, yields a draft that can be compared with its source. This DPF combines the source-selection and communication distinctions above for that use. The extra comparison costs effort, so keep it to relations that could change the account or its use. A free fictional invention has a different source obligation: preserve its chosen premises rather than pretend to report an actual event.
 
-Hoffmann's "The Tensions of Scientific Storytelling" shows that scientific story construction can organize attempts, mechanisms, and unresolved tensions for readers; Schmid's `Narratology: An Introduction` and Chihaia's `Introductions to Narratology: Theory, Practice and the Afterlife of Structuralism` show that presentation and audience-facing narrative traditions differ by source tradition; Castricato et al.'s "Towards a Formal Model of Narratives" supports explicit narrator-to-reader information flow, reader story-model evolution, and uncertainty; Dahlstrom and Ho's "Ethical Considerations of Using Narrative to Communicate Science" warns that communicative purpose can become persuasion risk. The DPF uses audience and purpose to guide source selection, and makes temporal posture, mediation and participant distinctions explicit when they affect the narrative's use. When a purpose, reader-use, science-storytelling, teaching, future-scenario, or persuasion-risk claim depends on a cited source basis, name that source basis and keep the claim within its boundary.
+Hoffmann’s “The Tensions of Scientific Storytelling” examines how a scientific account can organize attempts, mechanisms and unresolved questions. Schmid’s *Narratology: An Introduction* and Chihaia’s *Introductions to Narratology: Theory, Practice and the Afterlife of Structuralism* offer source-specific accounts of presentation and narratological traditions. Castricato et al.’s “Towards a Model-Theoretic View of Narratives” models a narrator’s information, changes in a reader’s story model and uncertainty. Dahlstrom and Ho’s “Ethical Considerations of Using Narrative to Communicate Science” examines the ethical issues of persuasion. Use these works for their respective claims about scientific communication, interpretation, modeling and influence. Where timing, intervening sources or participant roles change the narrative’s use, make those conditions explicit.
 
 ### NSTD.1:12 - Relations
 
-Uses `A.6.3.NAR` to define the Core narrative relation, `A.16.1` when the first honest material is only a pre-articulation narrative cue, `C.2.LS` when language-state facets or thresholds shape the intake, `G.2` for SoTA harvesting and synthesis across traditions, `C.2.8` for reader-relative structural amount and `C.33` for architecture-description adequacy, `NSTD.4` for load-bearing voice or viewpoint, `NSTD.7` for automated narrative construction and inspection, with `C.35` only for a result entering architecture work, `NSTD.6` for declared-use narrative evaluation, `D.1` through `D.5` when affected parties or persuasion are live, `A.10` for evidence, `B.3` for assurance, `E.10` and `F.18` for durable wording or naming repairs, and `G.11` for source and telemetry refresh. Support-map entry: open `Architecture and Narrative Work Bridge` when `renderingMediationMode` is `architecture-mediated` or `mixed`; open `Source Use And Refresh Map` when a cited source basis is relied on or stale; open `NSTD.Reference:11 — Working meanings and direct source returns` when a local narrative term threatens to become ontology; open `Name And Edition Route` only for DPF-prefix or edition questions.
+Use `A.6.3.NAR` for the source-to-narrative relation. `A.16.1` can preserve an early cue, `C.2.LS` can clarify an action-changing language distinction, and `G.2` can support synthesis across research traditions. For recoverable source structure see `C.2.8`, and for architecture-description adequacy see `C.33`. Use `NSTD.4` for voice or viewpoint, `NSTD.7` for generated narratives and `NSTD.6` for evaluation. `C.35` applies to a generated result used in architecture work. Use `D.1`–`D.5` for a consequential affected-party or persuasion question, `A.10` for a source connection that is unclear or must remain reproducible, `B.3` for assurance, `E.10` or `F.18` for wording or naming, and `G.11` for currentness. The Architecture and Narrative Work Bridge explains architecture mediation. The Source Use And Refresh Map identifies research grounds. NSTD.Reference:11 distinguishes working terms, and the Name And Edition Route locates the document or edition.
 
 ### NSTD.1:End

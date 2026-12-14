@@ -109,13 +109,13 @@ Identify every proposed component change and the proposed whole-configuration ch
 
 The neighboring general patterns do not by themselves settle the composition question. `A.22` can identify a selected structure whose relation organization changes; `C.27.TA` can identify temporal aspects; `A.14` and `C.13` define structural mereology and a `Γ_m` construction trace. None of those results by itself says that several actual changes compose one actual change. A materialized `Γ_m.sum` trace is a C.2.1 episteme about identified entity-part relations, assembly, and direct identity or reidentification conditions.
 
-One independently identified change of a selected configuration can therefore remain a valid configuration transformation. If the use needs no positive composition or transformation-holon claim, continue with that transformation and the neighboring-object guidance in `4.3`-`4.8`. If it does need such a claim, retain the identified changes and stop with **missing transformation-composition governor**; a proposed local compound claim also stops with **missing derivation substrate** when no admitted constructor semantics supplies it. Neither stop says that composition is false or that any change is partless.
+A change of a selected configuration can be identified in its own right. If that answers the question, continue at §4.3. For a claim about composition, apply the governing construction to the proposed component changes and the identified change of the whole. Report the composition it establishes, the condition its facts fail or the facts still needed for its test. If the construction rule is missing, keep the independently identified changes and return **missing transformation-composition governor**. A proposed local compound claim also requires an admitted derivation substrate. Return **missing derivation substrate** when that basis is absent. Either gap leaves the composition question open.
 
 ##### A.3.4:4.2.3 - Apply A.1 only after composition is independently established
 
 Membership in `U.Transformation` supplies no holonhood. To apply A.1 to one change as a whole, independently identify the candidate, constituents, constructive part relations and assembly under a governing construction rule. Recognition of an individual occurrence supplies none of those missing construction facts. This pattern defines no transformation-composition rule; where that needed governor or derivation substrate is absent, positive A.1 classification on that basis stops. The stop does not disprove the existence of a whole or its parts.
 
-When an independently admitted construction supplies one whole transformation, apply A.1 without changing its test. A.1 requires the candidate, constituents, constructive part relations and assembly, reidentification rule, composition-grounded whole-level characteristic, and possible participation in a larger constructive assembly. Recover those facts from their governing patterns.
+When an independently admitted construction supplies one whole transformation, apply A.1 without changing its test. A.1 requires the candidate, constituents, constructive part relations and assembly, reidentification rule, composition-grounded characteristic of the whole, and possible participation in a larger constructive assembly. Recover those facts from their governing patterns.
 
 A.1 distinguishes satisfaction of its criterion from recognition, assertion, assurance and receiving-work disposition; use its account when those separate claims matter.
 
@@ -143,7 +143,7 @@ In the earlier case record, `P14-REL-2026` is absent; at that epistemic stage, k
 
 When the use needs the following contributions, keep their different objects and criteria recoverable:
 
-| Layer | Object to keep distinct | Where to check it |
+| Claim or use | Object to keep distinct | Where to check it |
 | --- | --- | --- |
 | actual bounded change | one `U.Transformation` | A.3.4 identifies the continuing subject, extent, boundary conditions, before/during/after facts, and continuity rule |
 | facts about the changed subject | relation occurrences and characteristic-state facts that hold | each subject pattern defines the participants, obtaining rule, and identity |
@@ -210,7 +210,7 @@ Keep these objects separate:
 - when claim content changes, the earlier specification episteme and the later specification episteme are distinct C.2.1 identities; `EpistemeEditionRelation` relates them only when its historical-continuation predicate obtains;
 - dated editing or review is a `U.Work` occurrence admitted under `A.15.1`;
 - edition succession alone establishes no transformation of one continuing episteme. Open A.3.4 only for a separately continuing subject—such as a physical or digital carrier independently identified under its domain identity rule (with expression bearing governed by `E.24.PUB`) or a claim-bearing constituent organization—after naming its boundary, before/during/after facts, and continuity rule; otherwise stop without a transformation claim;
-- if revision `U.Work` first constitutes the later episteme, open a separate `A.15.PROD` first-existence question: name the `productIdentitySpecification` episteme, the named applicability predicate or filled local claim that applies it to the candidate basis, subject context, and boundary, the `identityClosingWork`, and the work-to-change and change-to-identity predicates or local compound claims.
+- if revision `U.Work` first constitutes the later episteme, open a separate `A.15.PROD` first-existence question: name the `productIdentitySpecification` episteme, the named applicability predicate or filled local claim that applies it to the candidate basis, subject context, and boundary, the contributing Work occurrence or occurrences, and the work-to-change and change-to-identity predicates or local compound claims. Establish a composite `identityClosingWork` when that particular attribution is made.
 
   If the product-identity specification is claimed to continue an earlier identity-rule specification, test their separate C.2.1 `EpistemeEditionRelation`. When that relation is unestablished, leave continuity unresolved and evaluate the later identity-rule specification's applicability independently; call it non-continuing only when the applicable continuity rule supports that conclusion.
 
@@ -251,11 +251,11 @@ A proof constructs a formal object and shows that a morphism preserves an invari
 
 #### A.3.4:5.5 - Architecture change
 
-An architecture team performs dated architecture `U.Work`. During the same interval, a selected structure undergoes a separately identified transformation: an interlevel conflict decreases while a key architecture characteristic stays within bounds. **Result:** the work and transformation are both present, but this sketch does not connect them. If that connection is needed, name both participants and apply the routes and stops in `4.2.4`. Characteristic evaluation, decision, and publication remain separate.
+An architecture team performs dated architecture `U.Work`. During the same interval, a selected structure undergoes a separately identified transformation: fewer requests from constituent services now miss the response deadline for the whole service, while peak load stays within bounds. **Result:** the work and transformation are both present, but this sketch does not connect them. If that connection is needed, name both participants and apply the routes and stops in `4.2.4`. Characteristic evaluation, decision, and publication remain separate.
 
 #### A.3.4:5.6 - Functional transformer in a flow
 
-When a sentence says that a system *transforms input to output* or *implements an algorithm*, recover the subject and the claim it makes. Identify the continuing changed subject for an actual-transformation claim. Use A.3 for an acting-system claim, and A.13 followed by A.15.1 for a dated Work claim. Identify participant, port or operation bindings when the sentence uses them, and use E.18 when it claims a position in a transformation flow. A Method or MethodDescription is needed only for the corresponding way-of-doing claim.
+When a sentence says that a system *transforms input to output* or *implements an algorithm*, recover the subject and the claim it makes. Identify the continuing changed subject for an actual-transformation claim. Use A.3 for an acting-system claim, and A.13 followed by A.15.1 for a dated Work claim. Identify participant, port or operation bindings when the sentence uses them, and use E.18 when it claims a position in a transformation flow. For dated Work, identify the Method enacted. Facts about a physical change can suffice to establish that change. Identify a MethodDescription when the conclusion relies on its claims.
 
 Examples:
 
@@ -271,7 +271,7 @@ The mounting transformation changes the frame-to-pump and frame-to-motor attachm
 
 No current FPF relation in this case says that the mounting, wiring, fluid-connection, and configuration changes compose one transformation. Keep all four changes and stop before a part or whole-transformation claim. The result from `4.2.1` is `missing transformation-composition governor`; a proposed local compound claim also lacks an admitted derivation substrate.
 
-Positive A.1 classification on that basis stops as well, because no accepted composition result supplies a whole candidate and all six constructive components required by A.1. The point at which a separate PumpSkid 7 identity rule first becomes true remains an entity-identity inception question; production completion, commissioning work, evidence, acceptance, and any B.2 whole-reidentification claim also remain separate.
+A claim that the four changes form one compound transformation still needs the composition rule in §4.2.1. To decide whether PumpSkid 7 now exists as an assembled unit, use the product’s own identity rule. If it requires the specified mounts, terminal connections and sealed flanges to be in place together, inspect those connections on the same assembly. Their condition can settle the unit’s identity even while the composition of the four changes is open. A dated completion, commissioning or acceptance claim uses the conditions for that further result.
 
 ### A.3.4:6 - Bias-Annotation
 

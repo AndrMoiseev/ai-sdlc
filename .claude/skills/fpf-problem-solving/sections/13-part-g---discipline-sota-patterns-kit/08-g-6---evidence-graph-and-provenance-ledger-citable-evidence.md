@@ -53,7 +53,7 @@ Create an `EvidenceGraph` only after the relied-on claim or bounded use and its 
 | Represented claim or object | Subject pattern before G.6 represents it |
 | --- | --- |
 | Reusable method, generic participants, parameters, effects, and conditions | `A.3.1` for the exact `U.Method`; `A.3.2` for its `U.MethodDescription` |
-| Independently admitted dated Work and refs to its performers; optional obtaining F.6 relation and assignment occurrence refs when the path expressly relies on that attribution; enactment, resources, and direct participation or binding facts | `A.13` to identify each performer of the Work and `A.15.1` for independent Work admission; `F.6` and `A.2.1` only when the path represents the claim that the Work was performed under the stated assignment; the exact direct participation or resource relation; and `A.6.1` for operation-application bindings |
+| Dated Work, contributions attributed to particular Systems, enactment, resources and participation | `A.15.1` for independent Work admission. Use `A.13` for each System credited at the scale of the performance claim. Use `F.6` and `A.2.1` when the path attributes a contribution under a stated assignment. Cite the direct participation or resource relation and `A.6.1` for operation-application bindings as applicable. |
 | Production or inception of an entity or episteme | one exact local A.15.PROD claim when its entry condition is met, or a direct subject predicate under its own pattern |
 | Measurement result and its measurement-specific basis | `C.16` |
 | Acceptance-clause application or other runtime evaluation result | `G.4` or the exact formal, conformance, diagnostic, causal, comparison, selection, gate, or decision governor |
@@ -70,7 +70,7 @@ If the subject pattern or relation cannot be recovered, record an unresolved gap
 
 Do not add a local `U.EvidenceRole` or turn proof, measurement, benchmark, source, or status labels into system-role kinds. For any claim that a producer, verifier, laboratory, issuer, or maintainer participates, recover the exact direct relation, the participants it declares, and the place each actual participant fills. Other nearby facts—for example, a local system-role kind, assignment, Work occurrence, responsibility, authority, or permission—are separate and may be cited only when they independently obtain; none establishes participation. Do not infer that a passive laboratory or produced entity performs Work merely because the path cites it.
 
-**Work recovery and compact citation.** Before G.6 represents dated `U.Work`, its subject account must already identify each performer of that Work under A.13 and establish the independent admission of that Work under `A.15.1`. Include an assignment occurrence and obtaining F.6 relation only when the graph path or receiving use expressly relies on the claim that the Work was performed under a stated assignment; any present attribution must use the same obtaining A.13 assignment. If a required Work or performer ref is absent, record a Work gap. If a required F.6 ref is absent or unresolved, retain the Work node and record an attribution gap rather than suppressing the Work. G.6 neither re-admits the Work nor retests assignment species, occurrence identity, holder, classification, predicate duration, or interval coverage. Merely listing an assignment beside Work establishes no relation between them.
+**Work recovery and compact citation.** Cite dated `U.Work` on its independent A.15.1 admission. Identify under A.13 the System or Systems credited at the scale of each performance claim carried by the path. A dated record can establish a shift’s inspection while the identity of the member who inspected a page remains unknown. If a required attribution is unresolved, record that gap and retain the independently established Work node and the uses it supports. If the occurrence itself lacks sufficient grounds, record the Work gap. Include an assignment occurrence and obtaining F.6 relation when the path attributes a contribution under that assignment. G.6 uses these subject results without re-admitting the Work or retesting the assignment’s identity, holder, classification and interval coverage. Co-listing an assignment and a Work occurrence supplies no ground for attributing one to the other.
 
 #### G.6:4.2 - EvidenceGraph as a representation
 
@@ -106,7 +106,7 @@ RepresentedNodeRecord:
   RepresentationRef
 ```
 
-Node records use the object kinds and subject patterns in §4.1. Every cited Work occurrence uses the independently established performer and A.15.1 Work refs specified there; add F.6 refs only when the path relies on the claim that the Work was performed under a stated assignment. Co-listing creates no relation among the cited objects.
+Node records use the object kinds and subject patterns in §4.1. Each cited Work occurrence uses its independently established A.15.1 reference. Include the A.13 references for the contributions credited on this path and F.6 references for any claimed performance under a particular assignment. Co-listing creates no relation among the cited objects.
 
 An asserted edge is also a projection:
 
@@ -129,6 +129,8 @@ G.6 defines no fallback core edge vocabulary. Legacy or display labels such as `
 #### G.6:4.3 - PathId and PathSliceId
 
 A `PathId` identifies one claim-local path inside an `EvidenceGraph`. A `PathSliceId` identifies the same path under a declared time window, reference plane, bounded context, edition, bridge, policy, or selected object/relation subset.
+
+To choose the contents of a slice, work back from the inference its recipient must replay. Suppose an archive needs to establish that an index takes readers to the intended passages of a translated catalogue. The translator approved the text of edition 2 and the indexer checked the references against edition 1. Both approvals can be traced. For joint use, recover what connects the indexed references to the passages the reader will see. An established correspondence covering those references may suffice across editions. If it covers only some of them, carry that scope into the citation. To answer the narrower question of which text the translator approved, the translator's record alone may suffice.
 
 Use this compact record:
 
@@ -193,7 +195,7 @@ Retain independent results and their qualified paths. For an affected branch, re
 | Current phrase or artifact | Required recovery before G.6 representation |
 | --- | --- |
 | method, protocol, algorithm, clause, or policy | exact reusable declaration; when the path cites dated Work, recover it separately under §4.1; when it cites actual operation bindings, recover them under A.6.1 |
-| work trace, run, test, audit, measurement, or evaluation | independently admitted dated Work ref and refs to the performers identified under A.13 as described in §4.1; enacted Method, resources, exact direct participation facts, and A.6.1 binding facts remain separate; expose an assignment occurrence and obtaining F.6 relation only when the path expressly relies on the claim that the Work was performed under a stated assignment |
+| work trace, run, test, audit, measurement, or evaluation | independently admitted dated Work ref and A.13 refs for the contributions the path attributes at the indicated scale (§4.1). Enacted Method, resources, exact direct participation facts, and A.6.1 binding facts remain separate; expose an assignment occurrence and obtaining F.6 relation only when the path expressly relies on the claim that the Work was performed under a stated assignment |
 | produced carrier, model, report, or episteme | exact produced entity and either its subject-specific direct production relation, when the subject pattern declares one, or the one local A.15.PROD production-work or inception claim that the current use needs |
 | reading, score, verdict, estimate, aggregate, diagnosis, or outcome | exact domain result and direct governor; distinct C.2.1 episteme when durably stated |
 | publication, view, export, or graph rendering | exact source relation, E.17 source-backed face, E.24.PUB publication occurrence, and C.29 representation correspondence when each is current |
@@ -210,7 +212,7 @@ Selector, benchmark, assurance, refresh or telemetry patterns may require additi
 
 #### G.6:5.1 - Measurement, acceptance, and decision
 
-In this constructed case, a measurement team performs dated C.16 measurement Work with bindings for the pressure measurand, detector, calibration, model, input quantities and uncertainty propagation. A distinct C.2.1 episteme states the pressure measurement result.
+How could another reader trace a decision back through an evaluation to the observation it relied on? Identify the work that supplied each result, the claim stating it and the relation by which the next piece of work used it. In this pressure example, a measurement team performs dated C.16 measurement Work with bindings for the pressure measurand, detector, calibration, model, input quantities and uncertainty propagation. A distinct C.2.1 episteme states the pressure measurement result.
 
 An evaluation team later performs G.4 `EvaluationWork`, applying one declared acceptance clause through exact A.6.1 bindings and obtaining `unknown`; another C.2.1 episteme states that verdict.
 
@@ -220,19 +222,19 @@ G.6 may give this chain one `PathId` only after the measurement, work, binding, 
 
 #### G.6:5.2 - Resource aggregation
 
-An engine programme has several C.16 resource measurements, dated test-run Work occurrences, exact phase and overlap relations, and a shared warm-up allocation rule. An aggregation team performs dated B.1.6 aggregation Work, applies `ProgrammeResourcePolicy-v3` and obtains a typed resource vector with propagated uncertainty; a distinct C.2.1 episteme states it. The path uses the independently established performer and Work refs.
+To trace a total, find out which contributions the aggregation actually used and how its rule treated overlaps. For example, an engine programme has several C.16 resource measurements, dated test-run Work occurrences, exact phase and overlap relations, and a shared warm-up allocation rule. An aggregation team performs dated B.1.6 aggregation Work, applies `ProgrammeResourcePolicy-v3` and obtains a typed resource vector with propagated uncertainty; a distinct C.2.1 episteme states it. The path uses the independently established performer and Work refs.
 
 The G.6 path cites every measurement result and episteme, the work-set and overlap relations, the edition-pinned policy, aggregation work, aggregation result, sources, and representation refs. Epoch labels alone do not establish work-part relations. Warm-up energy allocation and uncertainty propagation are performed in the aggregation work; an emissions verdict remains a separate result.
 
 #### G.6:5.3 - Produced model and benchmark use
 
-A training team performs dated training Work with identified application bindings. When the account asserts inception or completion, it also cites one local A.15.PROD claim. An evaluation team separately performs benchmark-evaluation Work, applies its declared method and dataset edition and obtains a result under the benchmark's direct governor. A C.2.1 episteme states that result. The path cites independently established performer refs for both Work occurrences. E.17 governs the model card's source-backed face and return to the selected claims, E.24.PUB their actual audience availability, and C.29 any consumed representation correspondence. G.11 supplies currentness when later use depends on edition or freshness.
+When a published benchmark cites a trained model, what establishes how the model was produced and what the later test measured? In this case a training team performs dated training Work with identified application bindings. When the account asserts inception or completion, it also cites one local A.15.PROD claim. An evaluation team separately performs benchmark-evaluation Work, applies its declared method and dataset edition and obtains a result under the benchmark's direct governor. A C.2.1 episteme states that result. The path cites independently established performer refs for both Work occurrences. E.17 governs the model card's source-backed face and return to the selected claims, E.24.PUB their actual audience availability, and C.29 any consumed representation correspondence. G.11 supplies currentness when later use depends on edition or freshness.
 
 A G.6 `PathSliceId` may cite that dependency chain for replication. The graph does not infer training from the model's presence, participation from a roster, evaluation from the protocol, superiority from the score, or deployment permission from the model card.
 
 #### G.6:5.4 - Dashboard status cue
 
-A dashboard cell shows `Ready`. F.10 governs the status-use classification; A.10 recovers the source and provenance for bounded reliance, with query Work, currentness, and a live rival explanation when those facts affect the claim. G.6 is entered only when a downstream audit or release package needs a stable path through those already established relations. The visible cue, graph path, and ledger row establish neither gate passage nor release.
+For the `Ready` entry in F.10:5.4, a release auditor asks which inspection supported the status for lot L. Follow the displayed entry to the signed check for that lot and drawing revision. If the dashboard was rebuilt from an earlier export, check which edition the query actually read. An auditor who must be able to repeat the lookup can cite the established query, source and status relations together with one G.6 path identifier. The applicable release rule supplies the grounds for any shipping decision.
 
 #### G.6:5.5 - One calibration basis, several receiving paths
 
@@ -258,11 +260,11 @@ The resulting G.6 account identifies the affected paths and their exact dependen
 
 | ID | Check | Repair if missing |
 | --- | --- | --- |
-| `CC-G6-01` Exact use | Is one relied-on claim or bounded downstream use named? | Name it, or stay in local A.10 source recovery. |
+| `CC-G6-01` Exact use | Can the recipient replay the named claim or bounded use at its stated scope, or see which necessary relation remains open? | Work back to its premises under §4.3. Use A.10 for a single local source-to-use account. |
 | `CC-G6-02` Object projection | Does every node cite an exact independently governed object, kind, governor, qualification, and representation ref? | Recover the object or record an unresolved gap; do not mint a graph-only world object. |
 | `CC-G6-03` Relation prerequisite | Does every asserted edge cite one exact direct relation, its actual participants, governor, obtaining claim, and context? | Establish the direct relation first or remove the edge from the relied-on path. |
 | `CC-G6-04` No fallback edge | Are legacy or display labels prevented from acting as universal relations? | Replace each with the exact formal, measurement, work, production, publication, representation, provenance, temporal, status-use, or later-use relation. |
-| `CC-G6-05` Work boundary | For each represented Work, does the path cite its independently admitted A.15.1 Work ref and its refs to the performers identified under A.13? Are assignment occurrence and F.6 refs included only when the path expressly relies on the claim that the Work was performed under a stated assignment, with a missing attribution recorded as a gap rather than loss of the Work node? Are Method, MethodDescription, resources, direct participation, and A.6.1 bindings separate? | Use A.13 and A.15.1 for the already-established performer and Work. Cite A.2.1/F.6 only when the path expressly relies on that attribution, A.6.1 for actual operation bindings, and the exact direct relation for every other participant claim. |
+| `CC-G6-05` Work boundary | For each represented Work, does the path cite its independently admitted A.15.1 Work ref and the A.13 refs needed for any particular performance the path attributes? Are assignment occurrence and F.6 refs included only when the path expressly relies on the claim that the Work was performed under a stated assignment, with a missing attribution recorded as a gap rather than loss of the Work node? Are Method, MethodDescription, resources, direct participation, and A.6.1 bindings separate? | Use A.13 and A.15.1 for the already-established performer and Work. Cite A.2.1/F.6 only when the path expressly relies on that attribution, A.6.1 for actual operation bindings, and the exact direct relation for every other participant claim. |
 | `CC-G6-06` Result boundary | Are produced entity, subject result, result episteme, carrier, outcome, assurance, and later action distinct and independently identified under exact predicates? | Handle each through the exact predicates and assertions located in A.15.PROD, the domain result pattern, C.2.1, E.17/E.24.PUB/C.29, B.3, or the later-action source. |
 | `CC-G6-07` Source and representation | Are source publication, carrier, copy/transform chain, and C.29 correspondence explicit when current? | Recover those relations before treating the graph rendering as source truth. |
 | `CC-G6-08` Time and crossing | Are bounded context, plane, window, bridge/loss, edition, policy, source order, and G.11 currentness visible where they limit use? | Add the exact refs or narrow/block the path slice. |
@@ -276,7 +278,7 @@ The resulting G.6 account identifies the affected paths and their exact dependen
 | --- | --- | --- |
 | Edge as fact | Drawing or storing an edge is mistaken for an obtaining relation. | Establish the exact direct relation under its governor, then cite it through a representation record. |
 | Universal evidence edge | `verifiedBy`, `validatedBy`, `measuredBy`, `producedByWork`, or `evidences` absorbs several relation families. | Replace the label with the exact formal, measurement, work, production, source, use, or other direct relation. |
-| MethodDescription as run trace | Generic declarations acquire actual participants, time, or results by graph membership. | Cite one independently admitted dated Work ref and refs to its performers identified under A.13 through §4.1. Keep Method enactment, resources, direct participation, and A.6.1 bindings separate; expose an assignment occurrence and F.6 relation only when the path expressly relies on the claim that the Work was performed under a stated assignment. |
+| MethodDescription as run trace | Generic declarations acquire actual participants, time, or results by graph membership. | Cite the independently admitted dated Work needed for the claim. Follow §4.1 for contributions the path attributes to a particular performer. Keep Method enactment, resources, direct participation, and A.6.1 bindings separate; expose an assignment occurrence and F.6 relation only when the path expressly relies on the claim that the Work was performed under a stated assignment. |
 | Generic result node | Measurement, evaluation, aggregation, episteme, outcome, and decision collapse. | Keep each local result under its domain governor and each durable assertion under C.2.1. |
 | Provenance as result or assurance | A path or ledger row is read as truth, currentness, safety, permission, or acceptance. | Use A.10, G.11, and B.3 under their entry conditions, and state the exact local result under its applicable predicate and pattern. |
 | Citation as actual use | A downstream record cites a path and is assumed to have used it. | Establish the exact premise, reference, argument, or decision-use relation; recover dated Work separately under §4.1 when the claim asserts that occurrence. |
@@ -325,7 +327,7 @@ Start source return at the changed row's named fields, rule, case and checklist 
 
 * **Builds on:** `A.10` for source recovery, provenance, bounded reliance and graph-edge discipline; `A.10.1` for source-change discovery and affected-use reach; `A.2.4` for first-use evidence/status classification; `C.2.1` for claim and result epistemes; `C.29` for representation correspondence.
 * **Coordinates with:** `A.13` and `A.15.1` for the already identified performers and independently admitted Work; `F.6` and `A.2.1` only when the receiving path expressly relies on the claim that the Work was performed under a stated assignment; `A.6.1` for actual operation bindings; the exact pattern for each participation relation; `A.15.PROD` for production or inception when current; `C.16` for measurement results; `G.4` for runtime evaluation results; `B.1.6` for work-resource aggregation results; `C.28` for causal use; `F.10` for status use; `F.9` for bridge and loss; `E.18` and `E.18.2` for transformation-flow structure; `G.11` for currentness; `B.3` for assurance; `E.17` for source-backed faces and return to source; `E.24.PUB` for obtaining publication occurrences; and the pattern that defines each exact formal, diagnostic, conformance, comparison, selection, acceptance, gate, permission, commitment, or decision claim cited by a path.
-* **Used by:** selector, benchmark, replication, audit, refresh, assurance, maturity, and release patterns that need stable provenance-path citation, including `G.5`, `G.9`, and `G.11`.
+* **Used by:** selector, benchmark, replication, audit, refresh, assurance, method-family admission, and release patterns that need stable provenance-path citation, including `G.5`, `G.9`, and `G.11`.
 * **Does not govern:** any represented work occurrence, participation, production, local result, result episteme, outcome, source publication, representation correspondence, currentness result, assurance, later use, or stronger conclusion named in `NotCarried`.
 
 ### G.6:End

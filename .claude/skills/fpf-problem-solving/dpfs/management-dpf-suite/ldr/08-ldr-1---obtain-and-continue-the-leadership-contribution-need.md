@@ -4,9 +4,9 @@
 
 ### LDR.1:1 - Problem frame
 
-Use this pattern when joint work needs an explanation, challenge, role conversation, allocation of help or other leadership contribution that is missing or depends on one initiator. Begin with the next piece of receiving work and ask what a participant needs to be able to do differently. The first useful result is a capable, feasible arrangement for supplying that contribution; follow it into actual performance.
+Use this pattern when joint work needs an explanation, challenge, role conversation, allocation of help or other leadership contribution that is missing or depends on one initiator. Begin with the next piece of receiving work and ask what a participant needs to be able to do differently. The first useful result is a capable, feasible arrangement for supplying that contribution. Follow the contribution into performance when the receiver needs the work done or needs to know how it went.
 
-For example, a reviewer needs an unsupported claim returned to its author, but a novice facilitator suppresses the objection. The missing contribution is to preserve the objection and obtain a qualified answer. It is not a general need for more inspirational leadership.
+For example, a reviewer needs an unsupported claim returned to its author, but a novice facilitator suppresses the objection. The missing contribution is to preserve the objection and obtain a qualified answer.
 
 A competent current participant may already be able and authorized to help. Use that arrangement directly. If a file is inaccessible, restore access; if a technical choice is unsettled, obtain the relevant professional answer. A leadership conversation is useful when it helps obtain or use such a contribution, not as a substitute for it.
 
@@ -28,7 +28,7 @@ Candour helps expose errors and consequences. Employment, status or dependence o
 
 #### LDR.1:4.1 - Find the contribution through the receiving work
 
-Recover a representative next task, the result it needs and what currently prevents it. When people cannot yet say what to undertake together, use LDR.5 to form the direction and participation needed for that next task. For an established task, ask the participants what help would change their next action. Useful answers include:
+Recover a representative next task, the result it needs and what currently prevents it. When the participants cannot yet say what to undertake together, use LDR.5 to form the direction and participation needed for that next task. For an established task, work out what help would change the participants’ next action. Use what the work already shows. Ask those affected when the remaining question concerns an unvoiced obstacle or the help they would accept. Possible contributions include:
 
 - making the intended result and its grounds understandable;
 - bringing an unvoiced concern into the decision;
@@ -39,7 +39,7 @@ Recover a representative next task, the result it needs and what currently preve
 - preparing a proposal that others can examine and begin;
 - allowing another capable participant to continue without the initiator.
 
-These are recognition cues, not a required classification. State the actual contribution in the vocabulary of the work: “Help the authors distinguish the obsolete source and return the unsupported claim before review,” rather than “improve engagement.”
+State the actual contribution in the vocabulary of the work: “Help the authors distinguish the obsolete source and return the unsupported claim before review,” rather than “improve engagement.”
 
 Locate the cause only as far as the current choice needs. If a permission or tool failure is already established, ask its responsible provider for the missing condition. If the observed non-use has several plausible causes, OCE.10 supplies the organization-specific investigation; do not infer unwillingness from absence of performance. A voluntary community may need a question about participation, not an employer's assignment.
 
@@ -49,11 +49,11 @@ Name the receiving occasion and a small observation that would reveal whether th
 
 Choose the conversation or practical assistance by the needed result. A short brief can connect familiar contributions before work. If people have lost or never formed a direction they can undertake, LDR.5 addresses that prior question. A huddle can adjust a shared plan after a change. A role conversation can clarify a participant's responsibility and help. A debrief can examine a completed episode. A disputed whole arrangement needs LDR.2; an unanswered substantive question needs B.5.SD; a proposal not yet connected to its first use needs LDR.4.
 
-Identify the actual contributions required to perform the selected method. Facilitation, subject expertise, decision authority, resource allocation, coaching and peer help can come from different providers. One person may supply several when capable and authorized. Select willing, capable participants with time and access for this occasion. A job title, an available calendar slot or general fluency is insufficient evidence of a difficult professional contribution.
+Identify the actual contributions required to perform the selected method. Facilitation, subject expertise, decision authority, resource allocation, coaching and peer help can come from different providers. One performer may supply several when capable and authorized. Select willing, capable participants with time and access for this occasion. A job title, an available calendar slot or general fluency is insufficient evidence of a difficult professional contribution.
 
 Compare the available arrangements against the same result and period. Begin with competent ordinary coordination, including its existing assistance and follow-through. Compare an additional helper, another provider, supported development, autonomous qualified AI or a changed scope only when the alternatives matter. Include preparation, participants' consultation, representation, inquiry, allocation, execution, continuing help, checking, waiting and displaced work. Include overlaps: do not allocate the same time twice to contributions that require the mentor's separate attention. Qualify any combined or concurrent performance under the performer's actual capacity and the required guarantees.
 
-Suppose competent current help supplies all three discussions required in six weeks. That arrangement is sufficient if those are the only required results. Preparing a second facilitator may be justified by future volunteer rotation, but it adds provider preparation, practice, feedback and later observation. If the expert remains reserved as fallback, credit no saved expert availability. Decide whether the additional continuation evidence is worth the added burden; retain competent help if not.
+Suppose competent current help supplies all three discussions required in six weeks. That arrangement is sufficient if those are the only required results. Preparing a second facilitator may be justified by future volunteer rotation, but it adds provider preparation, practice, feedback and later observation. If the same windows remain reserved for the expert as fallback, those windows are still committed. Decide whether the additional continuation evidence is worth the added burden; retain competent help if not.
 
 C.11.DUA supplies the appraisal of an additional inquiry or optional change. Ask what a plausible answer would change before commissioning another assessment. When present evidence already supports the next contribution, perform it. When no feasible competent arrangement exists, narrow, defer or decline the unsupported work; do not turn a hopeful development plan into present capacity.
 
@@ -65,7 +65,7 @@ If the help changes a person's work, examine a representative task together with
 
 Account for displaced work. Reserving four hours for practice in a forty-hour week requires a feasible thirty-six-hour delivery allocation, another contributor, an accepted later result or some other actual adjustment. Obtain the affected receiver's contribution to that adjustment; a mentor's advice does not revise another team's promise.
 
-Use OCE.4 to design necessary organizational contribution relations, OCE.6 to establish actual assignments and enabling conditions, and OCE.5 only if a continuing position is needed. A one-off contribution does not require a new office. In a voluntary association, use the participant's own agreement and the association's actual decision rules. A participant needing employer time or permission to share material obtains it from the relevant provider.
+Use OCE.4 to design necessary organizational contribution relations, OCE.6 to establish actual assignments and enabling conditions, and OCE.5 only if a continuing position is needed. In a voluntary association, use the participant's own agreement and the association's actual decision rules. A participant needing employer time or permission to share material obtains it from the relevant provider.
 
 Agree the purpose of the conversation, what can be disclosed, who may use observations and how concerns can be raised. Keep a learning conversation distinct from an employment, clinical or disciplinary determination. The relevant professional or institutional procedure governs those determinations. Permission to facilitate does not confer access to protected material or authority to decide its subject.
 
@@ -81,11 +81,15 @@ A conversation is complete when it supplies its receiving contribution, not mere
 
 **After an episode, examine what happened.** Reconstruct the relevant actions and results from available evidence. Distinguish an observed event from a proposed explanation. Identify what helped, what failed, what remains uncertain and a useful change for another episode. Obtain the contribution that can make that change and name the next observation. Protect the ability to report errors; blaming a person before understanding the work can conceal the missing condition. Retain an adequate successful practice instead of inventing an improvement to justify the debrief.
 
+Sometimes the debrief concerns what the leader tends to notice. Start with what informed a particular choice at the time. Compare it with another account of the same episode that could bring a missed cue into view. Establish when the cue arose, whether it was available through a channel the leader could use, and what difference noticing it could have made. One established miss can justify a local repair. To learn whether the leader regularly overlooks a channel, choose comparable episodes independently of what they remember noticing. Use the available records and participants’ accounts to establish which cues were available and which actually informed the choices in those episodes.
+
+Suppose a coordinator assumed that a shift handover had an owner. A later conversation points to a request for cover in the shared handover notes. If the request was already there and the coordinator relied only on the meeting, consulting that entry at the next handover could reveal a missing assignment in time to arrange cover. If access began after the meeting, decide how future requests can reach the coordinator in time. If the coordinator saw the request and had already arranged cover, the question may concern how the next shift learns who is coming. Try a change where it could alter a real decision and weigh its benefit against the effort and false alarms it brings.
+
 A short conversation may settle an objection or a contribution conflict. Use a fuller method only for the result still missing. A facilitated session that promises an explanation is subject to B.5.SD's construction; one that promises accepted commitments is subject to LDR.2.
 
 ##### LDR.1:4.4.1 - Relate a person's aims to the role they can undertake
 
-When accepting, sustaining or changing a role is the missing contribution, keep the result expected of the role separate from the person's own purpose. Ask what the person wants to achieve or protect through participation and what they understand the assignment to require. They may value mastery, income, belonging, a useful public contribution or a bounded amount of work. These examples do not constitute a psychological classification. Use the answer the person actually gives and keep private matters outside the work unless they choose to make them relevant.
+When accepting, sustaining or changing a role is the missing contribution, keep the result expected of the role separate from the person's own purpose. Ask what the person wants to achieve or protect through participation and what they understand the assignment to require. They may value mastery, income, belonging, a useful public contribution or a bounded amount of work. Use the answer the person actually gives and keep private matters outside the work unless they choose to make them relevant.
 
 Compare the two accounts through a real next episode. What would the role require the person to do, what discretion would they have, what would others rely on, and what would happen to their other commitments? A mismatch can justify a clearer explanation, changed scope, different allocation, practical support, a development opportunity or another performer. Generate the alternative that changes the mismatch. If the expected work is necessary and the person legitimately declines it, obtain another contribution or revise the promise. If an effective assignment governs the work, use its actual decision and challenge route rather than disguising that obligation as personal enthusiasm.
 
@@ -93,15 +97,15 @@ Turn the supported choice into a contribution the person can explain and attempt
 
 A goal conversation can use a familiar local practice, including suitable OKRs, without adopting a universal target regime. Make clear which result others may rely on, which attempt is exploratory, how the goal will be revisited and how observations may affect the person. The [Google re:Work account](https://rework.withgoogle.com/intl/en/guides/set-goals-with-okrs) is a historical company practice: it combines organizational, team and individual goals, makes progress visible and distinguishes OKRs from employee evaluation. It does not support the proposition that every goal must be individual, unattainable or detached from joint priorities.
 
-Obtain the decisions that make the agreed opportunity real. Review it at an interval where the next observation can still change the work; a calendar ritual without a receiving choice adds little. Use observed performance and the actual assignment to adjust the person's responsibility and support. If the person's purpose, receiving work or available conditions change, reconsider the affected arrangement. Keeping a willing person in an obsolete role is not successful continuation.
+Obtain the decisions that make the agreed opportunity real. Review it at an interval where the next observation can still change the work; a calendar ritual without a receiving choice adds little. Use observed performance and the actual assignment to adjust the person's responsibility and support. If the person's purpose, receiving work or available conditions change, reconsider the affected arrangement.
 
 #### LDR.1:4.5 - Obtain human development when that additional result is worthwhile
 
 When a human cannot yet supply a needed contribution, identify the target person, the particular operation, the later situation and the evidence needed to rely on performance. HCD.1 establishes capability demand. HCD.3 asks whether the limitation is changeable through human development or calls for another remedy. HCD.4 relates the target to the person's simultaneous work profile. Use their actual answers rather than translating every failed episode into a learning deficit.
 
-Obtain a qualified learning provider. Through HCD.7, establish that the provider can diagnose the particular operation and can supply preparation, instruction, observation, feedback and assessment at the required time. A respected manager or subject expert is not automatically a capable teacher of this operation. If the provider's own capability is missing, HCD.8 addresses its development; another capable provider may be a better immediate answer.
+Establish what the person can learn using the material and opportunities already available. Obtain the help the remaining work requires. A subject specialist can settle what counts as an error, a colleague can observe the attempt and a qualified assessor can judge it where the assignment requires that decision. One provider can supply several contributions. Use HCD.7 to establish who can provide each needed contribution in time. If a provider still needs to learn the work, compare developing that capability through HCD.8 with obtaining help elsewhere.
 
-Construct the learning opportunity around the target. Let the learner see a demonstration with reasons, attempt relevant cases, receive feedback on the missed operation and practise a consequential variation. Observe a new attempt without supplying the very step whose independent performance is being claimed. Explain how these activities address the actual difficulty. A generic course may be a suitable part of that arrangement, but course attendance does not supply the target evidence.
+Construct the learning opportunity around the target. A demonstration can show how to perform an unfamiliar operation and why it works. Feedback on an attempt can help a learner locate and practise a missed step. Choose the activity that addresses the difficulty. If the learner must devise a way forward without a proposed answer, give them that opportunity first. If their role is to decide after receiving advice or options, give them that support and let them make and justify the choice that is theirs. Judge what the person can do with the support permitted in the later work. A generic course may be a suitable part of that arrangement, but course attendance does not supply the target evidence.
 
 Arrange later work in which the contribution can be used, with access, time, tools and help. Agree the allowed use of learning observations. If failure is punished under the ordinary performance system, recover a protected opportunity or another feasible arrangement before relying on candid practice. [OCE.18](../oce/34-oce-18---arrange-capability-development-and-receiving-work-i.md) supplies the additional connection for a career transition into receiving work; a development target alone is no appointment.
 
@@ -109,15 +113,15 @@ Human development may be unnecessary when a qualified colleague, external servic
 
 #### LDR.1:4.6 - Continue with the stated help, and change the arrangement when needed
 
-Arrange the next contribution: when it is needed, who can supply it, what assistance remains and where an issue beyond that performer's competence or authority goes. Retain a useful example or explanation where the next participant can find it. Use the existing work product or communication channel; a new record has value only if somebody needs it.
+Arrange the next contribution: when it is needed, who can supply it, what assistance remains and where an issue beyond that performer's competence or authority goes. Keep a useful example or explanation in a work product or communication channel the next participant can reach. Create a new record only if that participant or another user needs it.
 
-If continuation without the initiator matters, observe a later comparable episode with another capable participant. State the retained help. A performance in which the initiator supplies the decisive question does not establish independence in asking that question. It can still be a useful assisted result. Rotate responsibilities only among willing, capable and properly supported performers; rotation alone does not develop them.
+For a prospective assignment, establish what the next performer can contribute with the support actually available. Comparable earlier work may answer that question. For a claim that the work continued after a handover, establish what happened under the new arrangement. State the retained help. A performance in which the initiator supplies the decisive question does not establish independence in asking that question. It can still be a useful assisted result. Rotate responsibilities only among willing, capable and properly supported performers; rotation alone does not develop them.
 
 After a failure, identify the missing contribution. Revise the learning target or instruction for a human limitation, obtain workplace support for an unavailable condition, repair a tool, secure a qualified subject method or revise the promise. Repeating the same conversation is useful only if its contribution remains the actual gap.
 
-The selected leadership Method can itself be inadequate. If capable participants with sufficient means, effective authority and a qualified subject method still cannot obtain the required contribution, examine the way the leadership work is being performed. Give A.3.1.QM the identified Method or candidate account, the receiving result, situation and allowed variation, its claimed contribution, and the available evidence about performance and local connections. Its bounded qualification can retain a usable Method, reject its use or expose an unresolved connection without demanding a new trial when current evidence suffices. Revise the failed operation or choose an adequate alternative, then qualify the affected contribution before relying on it. Where this repair needs an organization-change contribution to be constructed or specified, OCE.15 supplies that subject work. Ordinary joint work and independent-community cases need no organizational-change branch merely to question their leadership Method.
+The selected leadership Method can itself be inadequate. If capable participants with sufficient means, effective authority and a qualified subject method still cannot obtain the required contribution, examine the way the leadership work is being performed. If the assignment is to design how participants obtain a missing result, use C.39 to work back from the receiver’s decision. Choose the contributions and the rule or working relationship that makes their combined result usable. Establish how to tell whether that arrangement works. A participant using a supplied procedure may perform the contribution successfully. Credit for designing the procedure depends on who chose those connections. Give A.3.1.QM the identified Method or candidate account, the receiving result, situation and allowed variation, its claimed contribution, and the available evidence about performance and local connections. Its bounded qualification can retain a usable Method, reject its use or expose an unresolved connection without demanding a new trial when current evidence suffices. Revise the failed operation or choose an adequate alternative, then qualify the affected contribution before relying on it. Where this repair needs an organization-change contribution to be constructed or specified, OCE.15 supplies that subject work. Ordinary joint work and independent-community cases need no organizational-change branch merely to question their leadership Method.
 
-Return what was performed, what it enabled and what remains unavailable. Keep separate the agreement, performed work, bounded capability evidence and cultural-continuation claim. C.36 governs the latter; C.28 governs a causal-effect claim. One successful episode supports only the continuation warranted by that episode and its conditions.
+Return the arrangement, performance or capability finding that the receiver requested, with the grounds for relying on it. Keep separate the agreement, performed work, bounded capability evidence and cultural-continuation claim. C.36 governs the latter; C.28 governs a causal-effect claim. One successful episode supports only the continuation warranted by that episode and its conditions.
 
 #### LDR.1:4.7 - Reconstruct the arrangement when an AI can perform the contribution
 
@@ -145,13 +149,13 @@ If the learner instead needs the mentor to form the question, the discussion con
 
 #### LDR.1:5.2 - An ordinary brief around a disputed source
 
-Suppose an engineer and an electrical peer are preparing an evidence package. Their ordinary brief already identifies source revisions, the receiver's acceptance boundary and the person who can answer a missing-source question. They need no new leadership programme.
+Suppose an engineer and an electrical peer are preparing an evidence package. Their ordinary brief already identifies source revisions, the receiver's acceptance boundary and the person who can answer a missing-source question.
 
 A rehearsal exposes confusing old and current version labels. In the debrief, the peer shows how the obsolete revision could be mistaken for the current one. The tool owner receives a concrete display-repair request. A qualified coach supplies practice in challenging an unsupported claim; the line manager provides its time without breaking the current service allocation.
 
 In the next episode the peer raises the missing-source question without the initiating facilitator. The source owner investigates. The engineer and peer return claims that remain unsupported to their authors before completing the evidence package. This is useful continuation with the stated support. It establishes neither enduring culture nor general leadership mastery.
 
-If the only problem had been a broken access link, restoring the link would have been sufficient. The brief helps discover that distinction; it does not oblige the group to continue with coaching.
+If the only problem had been a broken access link, restoring the link would have been sufficient. The brief can show whether coaching would add anything.
 
 #### LDR.1:5.3 - An experienced engineer can perform a role but does not want its present terms
 
@@ -175,14 +179,14 @@ A conforming use of this method makes the following questions answerable at the 
 
 - Which receiving task needs help, and what contribution changes its next action?
 - If taking or changing a role is the difficulty, how do the person's purposes, actual assignment and needed work fit, and which goal is exploratory or relied on?
-- Can an existing competent arrangement already supply that result?
+- Can an existing competent arrangement supply that result?
 - Who supplies facilitation, subject expertise, authority, time allocation and learning where each is needed?
 - Do the contributions fit together in the relevant time windows, including displaced work?
 - If human development is selected, what target, qualified provider, practice and later observation justify it?
-- What was actually performed, with which help, and what continuation remains warranted?
+- Which arrangement can the receiver rely on? If the question concerns an actual contribution, continuing practice or independent capability, what establishes that result for the people, work and help in view?
 - If an AI changes the arrangement, which real work or guarantee remains and which old activity can be removed?
 
-These questions examine the same contribution as the Solution. They are not a requirement to create a separate report for a routine brief.
+A routine brief can answer the relevant questions in the ordinary exchange.
 
 ### LDR.1:8 - Common Anti-Patterns and How to Avoid Them
 
@@ -208,7 +212,7 @@ The receiving contribution is the stable object across different titles and orga
 
 For obtaining useful leadership work, the selected line combines task-specific contributions, competent teamwork and supported development only when its additional result matters. The serious alternative is already competent ordinary coordination, including resource allocation, assistance and feedback. It is sufficient for many cases; this method adds no value merely by renaming it. LDR.1:4.1–LDR.1:4.6 add value where a missing contribution, provider condition or continuation claim would otherwise remain implicit. The case deliberately accepts extra work for another participant's bounded performance.
 
-**Adapt** the relational emphasis in CCL's [2026 leadership account](https://www.ccl.org/articles/leading-effectively-articles/what-is-leadership-a-definition/): contributions can be produced through several participants rather than inferred from one position. Its direction, alignment and commitment model is a conceptual source, not the ontology of every leadership practice or evidence that this method is effective.
+**Adapt** the relational emphasis in CCL's [2026 leadership account](https://www.ccl.org/articles/leading-effectively-articles/what-is-leadership-a-definition/): contributions can be produced through several participants rather than inferred from one position. Its concepts help identify direction, alignment and commitment in the work. This is one way to examine leadership. An effectiveness claim about the adapted method needs evidence from its use.
 
 **Adapt** AHRQ TeamSTEPPS [briefs](https://www.ahrq.gov/teamstepps-program/curriculum/team/tools/briefs.html), [huddles](https://www.ahrq.gov/teamstepps-program/curriculum/team/tools/huddle.html) and [debriefs](https://www.ahrq.gov/teamstepps-program/curriculum/team/tools/debrief.html) in LDR.1:4.4: prepare familiar joint work, update its arrangement when conditions change and examine a completed episode. Healthcare permissions and evidence do not automatically transfer to editorial or engineering work. These teamwork practices remain adequate alternatives.
 
@@ -218,9 +222,9 @@ Reopen the arrangement when the receiving work, support, capability evidence or 
 
 ### LDR.1:12 - Relations
 
-LDR.5 forms joint direction and participation when the next receiving work remains unsettled. LDR.2 supplies a feasible accepted whole when contributions conflict. B.5.SD obtains the connected answer a discussion promises. LDR.4 prepares a proposal through decision and first useful performance. None is mandatory when the ordinary contribution is already adequate.
+LDR.5 forms joint direction and participation when the next receiving work remains unsettled. LDR.2 supplies a feasible accepted whole when contributions conflict. B.5.SD obtains the connected answer a discussion promises. LDR.4 prepares a proposal through decision and first useful performance. Use an adequate ordinary contribution directly.
 
-[FPF A.3.1.QM — Qualify a Method for Its Intended Contribution](../../../sections/05-part-a---kernel-architecture-cluster/23-a-3-1-qm---qualify-a-method-for-its-intended-contribution.md) qualifies the leadership Method or candidate account for its bounded receiving use and examines independently decidable local connections. Return the actual failed contribution and conditions; obtaining a competent person does not settle the Method's suitability. OCE.15 constructs or specifies the organization-change contribution only when that is the receiving question.
+[FPF A.3.1.QM — Qualify a Method for Its Intended Contribution](../../../sections/05-part-a---kernel-architecture-cluster/23-a-3-1-qm---qualify-a-method-for-its-intended-contribution.md) qualifies the leadership Method or candidate account for its bounded receiving use and examines independently decidable local connections. Return the actual failed contribution and conditions; obtaining a competent person does not settle the Method's suitability. OCE.15 constructs or specifies the organization-change contribution only when that is the receiving question. For an assignment to construct a missing connection between contributions, use C.39:4.1–4.3 from the receiving work back to the conditions the participants must supply.
 
 [Human Capability Development (HCD)](../../human-capability-engineering-dpf-suite/hcd/_index.md), through HCD.1, HCD.3, HCD.4, HCD.7 and HCD.8, supplies the human demand, target, work profile, learning-provider conditions and development of a missing provider capability. It does not qualify an AI or constitute an organization's capability.
 

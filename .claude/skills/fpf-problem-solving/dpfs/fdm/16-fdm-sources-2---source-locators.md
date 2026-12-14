@@ -18,7 +18,7 @@
 [DUTY]: ../../sections/05-part-a---kernel-architecture-cluster/16-a-2-8---u-commitment-individual-duties-to-act-or-refrain.md
 [PER]: ../../sections/05-part-a---kernel-architecture-cluster/17-a-2-8-per---granted-permission-exercise-and-non-prohibition.md
 [ACT]: ../../sections/05-part-a---kernel-architecture-cluster/18-a-2-9-u-speechact-communicative-work-and-its-intended-use.md
-[MWA]: ../../sections/09-part-c---kernel-extension-specifications/82-c-32-mwa---synthesize-an-architecture-account-of-methods-and.md
+[MWA]: ../../sections/09-part-c---kernel-extension-specifications/83-c-32-mwa---synthesize-an-architecture-account-of-methods-and.md
 [FIBO]: https://spec.edmcouncil.org/fibo/index.html
 [ACTUS]: https://www.actusfrf.org/techspecs
 [ACTUS-SPEC]: https://raw.githubusercontent.com/actusfrf/actus-techspecs/master/actus-techspecs.tex
@@ -31,4 +31,4 @@
 [FIN2]: ../management-dpf-suite/fin/15-fin-2---assess-liquidity-and-funding-needs-by-date.md
 [FIN10]: ../management-dpf-suite/fin/23-fin-10---design-financing-instruments-and-terms.md
 
-The [Architectural Reference](_index.md#financial-domain-modeling-principles-framework-architectural-reference) explains the connected language and the consequences of these sources for its use.
+The [Architectural Reference](_index.md#financial-domain-modeling-principles-framework-architectural-reference) explains how to connect these sources when a financial question needs their different contributions.

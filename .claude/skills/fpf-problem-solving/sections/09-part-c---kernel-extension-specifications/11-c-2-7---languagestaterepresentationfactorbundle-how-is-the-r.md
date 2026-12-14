@@ -41,13 +41,13 @@ A local alias such as `EncodingBasis` shall identify the factors and readings it
 #### C.2.7:4.1 - Minimal factor readings
 | Factor | Question it answers | Typical values |
 |---|---|---|
-| `LocalityDistribution` | Is the representation concentrated in local units or distributed across many units? | local / mixed / distributed |
-| `Sparsity` | How concentrated are activation, representation use, or descriptive marks? | sparse / mixed / dense |
+| `LocalityDistribution` | Which units distinguish the represented value on the declared encoding basis? Does one unit suffice, or is a combination needed? | local / mixed / distributed |
+| `Sparsity` | What share of the declared units is active or used for the value being represented? | sparse / mixed / dense |
 | `Symbolicity` | How explicit are the symbolic structures and tokens? | symbolic / mixed / subsymbolic |
 
 Before comparing factors, identify the representation and the units being described. A model-side code and its written summary need not have the same factors.
 
-For example, one scheme represents four states by four distinct units, with one unit active at a time. Another represents 28 states by the unordered pairs of eight units, with two units active at a time. An individual unit identifies the state in the first scheme; a pair identifies it in the second. The active-unit fractions are equal, `1/4 = 2/8`, although locality differs. These fractions do not define a universal sparse/dense threshold.
+For example, one scheme represents four states by four distinct units, with one unit active at a time. Another represents 28 states by the unordered pairs of eight units, with two units active at a time. Which unit is active identifies the state in the first scheme. Which pair is active identifies it in the second. The active-unit fractions are equal, `1/4 = 2/8`, although locality differs. These fractions do not define a universal sparse/dense threshold. Suppose the recipient routes pairs containing unit 2 to one queue and all other pairs to another. Reading unit 2 alone decides the route. Identifying the exact state still requires the pair. Select the value the recipient needs to recover before attributing locality to its code.
 
 In the second scheme, `[0,1,0,0,0,0,1,0]` and the list of active positions `{2,7}` express the same code: positions 2 and 7 are active and the other six are inactive. Suppose decoder D1 assigns that pair to state S. Both inscriptions then denote S. If decoder D2 assigns the same pair to state T, the interpretation has changed despite the unchanged list. The shorter inscription alone changes neither the underlying code nor its factors.
 
@@ -75,11 +75,11 @@ Representation organization, articulation and closure are assessed under their o
 Authors may add extra local representation factors only if the extension is published as a factor addition rather than as a new master factor that erases the core factor bundle.
 
 ### C.2.7:5 - Archetypal Grounding
-**Tell.** A model-state cue can use a highly distributed representation and be obtained from an identified recorded state; a symbolic note can be low articulation if its semantics are still vague.
+A model-state cue can use a highly distributed representation and be obtained from an identified recorded state; a symbolic note can be low articulation if its semantics are still vague.
 
-**Show (System).** An operator decision aid may mix sparse alert codes and symbolic method-description text.
+Suppose a decision aid uses the eight-position code above. Lights 2 and 7 together denote one alarm state. The operator looks up the pair, then reads the procedure for that state. On a panel where each light announces an independent fault, the same two lit positions could call for two separate checks. The codebook tells the operator which reading applies here.
 
-**Show (Episteme).** A researcher can describe a distributed activation pattern in a symbolic hypothesis. Assess the model-side code and the hypothesis's expression separately; the new expression alone establishes neither the hypothesis's articulation nor its warrant.
+A researcher can describe a distributed activation pattern in a symbolic hypothesis. Assess the model-side code and the hypothesis's expression separately; the new expression alone establishes neither the hypothesis's articulation nor its warrant.
 
 ### C.2.7:6 - Bias-Annotation
 The pattern resists inferring a stage or progression from one representation factor alone.
@@ -119,7 +119,7 @@ The triple is an FPF starting choice for :4.1.1, with bounded external compariso
 The pair code in :4.1 is distributed. Publishing its unit order and complete decoding rule can make its interpretation highly articulated without changing the code's locality. A symbolic wrapper with an unspecified decoder would leave that interpretation unresolved.
 
 #### C.2.7:13.2 - Symbolic but still low-articulation
-A glossary-like note may be fully symbolic while still low in `AE` because the meaning needed by its receiving use remains unclear.
+A shift card tells the dispatcher to send the alert to `R2`. Two crew lists use that code, one for North and one for West. The symbol is legible on the card. To direct the call, the dispatcher needs the list in force for this shift and its entry for `R2`.
 
 #### C.2.7:13.3 - Mixed representation publication
 An operator decision aid may display alert codes beside text explaining a back-end model. Assess the alert code, the text and the model-side code on their stated units. A text summary of a distributed model does not inherit the model's distribution merely by describing it. If one bundle reports several components, identify which readings concern which component.
@@ -127,7 +127,7 @@ An operator decision aid may display alert codes beside text explaining a back-e
 ### C.2.7:14 - Authoring and Review Guidance
 
 #### C.2.7:14.1 - Author prompt
-To publish a representation-factor bundle, ask separately:
+What must the recipient distinguish, and which units and decoding rule are available to them? Select the questions below that bear on that use.
 
 - how local or distributed is the representation?
 - how sparse or dense is it?

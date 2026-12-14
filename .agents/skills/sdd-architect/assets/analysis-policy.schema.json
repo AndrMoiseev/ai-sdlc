@@ -18,49 +18,6 @@
             }
           }
         },
-        "complexity": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "cyclomatic_minimum": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "cognitive_minimum": {
-              "type": "integer",
-              "minimum": 0
-            }
-          }
-        },
-        "shape": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "method_length_minimum": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "function_count_minimum": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "parameter_list_minimum": {
-              "type": "integer",
-              "minimum": 0
-            }
-          }
-        },
-        "boundary": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "distance_minimum": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
-            }
-          }
-        },
         "coupling": {
           "type": "object",
           "additionalProperties": false,
@@ -79,54 +36,6 @@
               "minimum": 1
             }
           }
-        },
-        "hotspot": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "top_count": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "minimum_score": {
-              "type": "number",
-              "minimum": 0
-            },
-            "minimum_frequency": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "minimum_visibility": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
-            }
-          }
-        },
-        "coverage": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "minimum_frequency": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "maximum_line_coverage": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
-            }
-          }
-        },
-        "crap": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "minimum_value": {
-              "type": "number",
-              "minimum": 0
-            }
-          }
         }
       }
     },
@@ -134,23 +43,6 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "quality_indicators": {
-          "type": "object", "additionalProperties": false,
-          "properties": {
-            "cognitive_complexity": {"type": "number", "exclusiveMinimum": 0},
-            "function_tokens": {"type": "integer", "minimum": 1},
-            "class_tokens": {"type": "integer", "minimum": 1},
-            "file_tokens": {"type": "integer", "minimum": 1},
-            "clone_tokens": {"type": "integer", "minimum": 1},
-            "duplication_reference": {"type": "number", "exclusiveMinimum": 0},
-            "small_group_files": {"type": "integer", "minimum": 2},
-            "history_days": {"type": "integer", "minimum": 1},
-            "history_maximum_files": {"type": "integer", "minimum": 1},
-            "history_minimum_shared": {"type": "integer", "minimum": 1},
-            "history_minimum_average": {"type": "number", "exclusiveMinimum": 0},
-            "history_minimum_coupling": {"type": "number", "minimum": 0, "maximum": 1}
-          }
-        },
         "history": {
           "type": "object",
           "additionalProperties": false,
@@ -159,17 +51,7 @@
               "type": "integer",
               "minimum": 1
             },
-            "recent_days": {
-              "type": "integer",
-              "minimum": 0
-            }
-          }
-        },
-        "martin": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "minimum_types": {
+            "history_days": {
               "type": "integer",
               "minimum": 1
             }
@@ -195,198 +77,6 @@
               "maximum": 1
             }
           }
-        },
-        "changes_per_code": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "minimum_frequency": {
-              "type": "integer",
-              "minimum": 0
-            },
-            "minimum_code_lines": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "code_line_unit": {
-              "type": "integer",
-              "minimum": 1
-            }
-          }
-        },
-        "crap": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "complexity_exponent": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "uncovered_exponent": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            }
-          }
-        }
-      }
-    },
-    "evidence": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "limited_weight_cap": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "weights": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "cycle": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "modularity": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "regression_risk": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "change_cost_reduction": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            },
-            "coupling": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "modularity": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "regression_risk": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "change_cost_reduction": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            },
-            "hotspot": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "modularity": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "regression_risk": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "change_cost_reduction": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            },
-            "complexity": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "modularity": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "regression_risk": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "change_cost_reduction": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            },
-            "shape": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "modularity": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "regression_risk": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "change_cost_reduction": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            },
-            "coverage": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "modularity": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "regression_risk": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "change_cost_reduction": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            },
-            "crap": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "modularity": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "regression_risk": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "change_cost_reduction": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            },
-            "boundary": {
-              "type": "object",
-              "additionalProperties": false,
-              "properties": {
-                "modularity": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "regression_risk": {
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "change_cost_reduction": {
-                  "type": "integer",
-                  "minimum": 0
-                }
-              }
-            }
-          }
         }
       }
     },
@@ -395,6 +85,10 @@
       "additionalProperties": false,
       "properties": {
         "candidate_group_limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "idea_limit": {
           "type": "integer",
           "minimum": 1
         },
@@ -409,52 +103,6 @@
             "limited": {
               "type": "integer",
               "minimum": 1
-            }
-          }
-        }
-      }
-    },
-    "recommendations": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "report_limit": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "effect_points": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "not_shown": {
-              "type": "integer",
-              "const": 0
-            },
-            "local": {
-              "type": "integer",
-              "minimum": 1
-            },
-            "substantial": {
-              "type": "integer",
-              "minimum": 1
-            }
-          }
-        },
-        "criterion_weights": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "modularity": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "regression_risk": {
-              "type": "number",
-              "exclusiveMinimum": 0
-            },
-            "change_cost_reduction": {
-              "type": "number",
-              "exclusiveMinimum": 0
             }
           }
         }

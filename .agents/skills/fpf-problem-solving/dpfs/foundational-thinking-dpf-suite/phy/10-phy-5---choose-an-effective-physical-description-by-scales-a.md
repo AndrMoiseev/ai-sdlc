@@ -8,13 +8,13 @@
 
 Use this pattern when a physical question leaves you uncertain which motions, interactions or material details its description must retain. Resolving every microscopic change may be impractical. Omitting a fast motion or a small interaction may change the answer that matters.
 
-Begin with one consequence: a response over a stated interval, a propagation speed, an accumulated exchange, or a distribution of outcomes. Choose one proposed omission and follow how it could affect that consequence. A simpler account with a justified range of use, or a reason to restore the omitted contribution, is a useful first result.
+Begin with the consequence the work needs, such as a response over a stated interval, an accumulated exchange or a distribution of outcomes. Choose a proposed omission and follow its effect on that consequence. When several results will be used together, establish whether they still describe a compatible physical situation after the omission.
 
 An *effective physical description* here describes the physical behavior needed at chosen scales without resolving every underlying process. Unresolved processes can still contribute through response coefficients, constraints, dependence on earlier states or fluctuations. The method helps choose and examine that description across physical branches.
 
 You need to identify the physical participants, explain the interactions relevant to the question and compare their characteristic sizes or rates. A qualitative separation can direct the next construction. The examples add their own mathematical preparation: elementary differential equations for the motor, waves for the discrete chain, and covariance for thermal motion.
 
-When a known physical account already answers the question under the intended conditions, use it. PHY.1 supplies similarity between changed arrangements; PHY.2 constructs an analogue from physical interactions. MMP.9 supplies mathematical reduction once the governing relations and retained quantities have been chosen. Use this pattern for the physical choice of those quantities, relations and conditions.
+When a known physical account answers the question under the intended conditions, use it. PHY.1 supplies similarity between changed arrangements; PHY.2 constructs an analogue from physical interactions. MMP.9 supplies mathematical reduction once the governing relations and retained quantities have been chosen. Use this pattern for the physical choice of those quantities, relations and conditions.
 
 ### PHY.5:2 - Problem
 
@@ -40,7 +40,9 @@ The task is to retain the physical influence required by the intended result, wh
 
 #### PHY.5:4.1 - Choose the physical consequence and its resolution
 
-State what the answer will let someone interpret, choose or do. Identify the relevant quantity and how it is used: an instantaneous value, a time integral, a spatial average, a peak, a correlation or a probability can require different descriptions of the same situation.
+State what the answer will be used to interpret, choose or do. Identify the relevant quantity. An instantaneous value, a time integral, a spatial average, a peak, a correlation or a probability can require different descriptions of the same situation.
+
+Work back from that use to the region, material or interacting bodies whose behavior matters. Vary their arrangement at a fixed proposed aggregate. Vary their surroundings with a chosen part in the same local state. Follow any change that reaches the requested consequence. This helps decide both where to place the physical boundary and what can be averaged within it. A law or bound covering the admissible arrangements can justify that choice without resolving every part. For several outputs used together, recover the relation their interpretation requires. Two readings of one history must be attributable to that history. A comparison of deliberately different preparations requires the specified difference and comparable conditions for the quantities being compared. A destructive reading may require another specimen and grounds for what the two observations jointly establish.
 
 Include the preparation, forcing, spatial range and observation interval when they affect that answer. For example, the first moment after switching can include a motion that has already decayed when a later reading is taken. A question about a wave's arrival concerns a propagating disturbance and the wavelengths present in it.
 
@@ -54,9 +56,9 @@ Obtain the governing physical relations at the detail needed for this comparison
 
 Derive characteristic sizes or rates from these relations and the proposed regime. Compare contributions to the same physical change. For time scales, compare relaxation with the fastest relevant forcing and with the interval of use. For spatial scales, compare a variation length with the scale of material structure or transport. An energy comparison may determine which states can be appreciably excited.
 
-Inspect the coupled arrangement. A coupling can change a relaxation rate or create a collective mode. For a proposed rapidly adjusting state, ask whether small departures from its proposed response actually decay while the retained variables change. A response near loss of stability can become slow even though one component, considered alone, relaxes rapidly.
+Inspect the coupled arrangement. A coupling can change a relaxation rate or create a collective mode. For a proposed rapidly adjusting state, ask whether small departures from its proposed response decay while the retained variables change. A response near loss of stability can become slow even though one component, considered alone, relaxes rapidly.
 
-Scaling the equations as in PHY.1 makes these comparisons explicit. Keep the physical reason for each scale: a narrow gap, driving period or relaxation distance can matter more than the size of the whole apparatus.
+Scaling the equations as in PHY.1 can put these scales on a common basis. A narrow gap, driving period or relaxation distance can matter more than the size of the whole apparatus. These comparisons concern lengths or times in a physical account. To choose which bodies and couplings belong in the account, follow their influence on the required consequence. A model of the whole can retain a fast local effect, and dividing the apparatus into smaller parts can still leave that effect unrepresented.
 
 #### PHY.5:4.3 - Choose how unresolved processes enter the retained account
 
@@ -89,7 +91,7 @@ Maintain the relevant exchanges and constraints through the approximation. Recov
 
 #### PHY.5:4.5 - Judge the influence on the requested answer
 
-Follow the approximation through to the actual output. A small state error can grow under differentiation, accumulation, feedback or a sensitive later choice. MATH.20 supplies bounds. If the consequence is obtained in another mathematical account, C.29.1 establishes what transfers between the accounts.
+Follow the approximation through to the requested output. A small state error can grow under differentiation, accumulation, feedback or a sensitive later choice. MATH.20 supplies bounds. If the consequence is obtained in another mathematical account, C.29.1 establishes what transfers between the accounts.
 
 Examine conditions suggested by the construction itself. An omitted initial transient matters when the reading moves into it. A spatial approximation becomes suspect when the wavelength approaches the unresolved structure. A weak loss can determine a resonant response. A nearly unstable mode can defeat the earlier time-scale separation. Use the conditions that affect the proposed account.
 
@@ -103,7 +105,7 @@ Return the answer with the conditions needed to use it. These may be expressed i
 
 Choose what the work now permits: use the simpler computation, interpret a measurement, change a drive, retain a fluctuation model, or restore an interaction. If several accounts provide complementary consequences, retain their respective uses. When a choice among available descriptions matters, C.11 supplies the comparison, including whether more inquiry is worth its cost. Use G.5 when the retained set itself must be stated: distinguish alternatives for later choice from descriptions used together for a named result. E.23 supports improvement when the chosen characteristics can judge a change.
 
-For a new question or failed prediction, return to the influence whose omission is implicated. Change the physical variables, coupling, preparation or range, then redo the affected reduction and interpretation. B.5.MPC.R helps separate a physical-account failure from a mathematical or computational one.
+When the question changes, ask whether the existing reduction preserves the newly required quantity and resolution. If it does, reuse it. A discrepancy can concern the physical assumptions, the reduction, the computation or the observation. Follow the dependence that can distinguish these explanations before restoring an omitted interaction. A new experiment can test the reduction under its preparation. To explain a past reading, connect the result to the preparation and readout of that earlier event. B.5.MPC.R develops the comparison.
 
 The result can also change the method of work. A team may calculate a slow response with one model and delegate a short transient to another. B.1.5.CM describes those contributions and their joins; A.3.1.CC examines the claims needed for the combination. Each result retains the physical conditions that make it usable by the next participant.
 
@@ -143,9 +145,11 @@ Let `B(s)` denote the current-departure bound above. Since the initial speed dif
 
 For the stated values, this speed-departure bound at 0.05 s is about 0.026064 rad/s, hence less than 0.02607 rad/s. An allowed error of 0.03 rad/s therefore permits the reduced calculation for that speed reading. The integral carries the earlier transient into the answer; the small current departure at the final instant alone would not give this bound.
 
-**Changed work.** If the next question concerns torque immediately after switching, the bound includes the initial current departure. Use the electrical transient. If the drive varies on the electrical relaxation time, recompute its departure instead of extending the slow-drive approximation. These returns change which physical response is retained.
+**Changed work.** For motor torque at the switching instant, use the initial current or a sufficient bound on it. For torque during the initial interval, retain or bound the electrical transient at the resolution the question requires. If the drive varies on the electrical relaxation time, recompute its departure instead of extending the slow-drive approximation. These returns change which physical response is retained.
 
 #### PHY.5:5.2 - Decide when a chain can be treated as a continuous medium
+
+A physicist deciding how much spatial detail a model must keep starts from the observable. Which wave patterns will the apparatus excite, and how accurately must the model predict the motion of a crest or the travel of a wave packet? Compare the predictions of the discrete and continuous models across the relevant wavelengths. Use the reference speed specified for the error allowance. The following chain gives different corrections for crest and packet speeds even though the continuous model gives them the same value.
 
 Consider an infinite ideal one-dimensional chain with identical masses m, spacing a and linear springs of stiffness kappa. Each mass moves a small distance u_j from its reference position. The balance is
 
@@ -157,7 +161,7 @@ For waves with wavenumber q in `0<q*a<pi`, substitution of a sinusoidal wave giv
 
 For wavelengths long compared with a, expanding the neighboring displacements gives the continuum equation `u_tt=c^2*u_xx` with `c=a*sqrt(kappa/m)`. It predicts both phase and group speed c. The chain's phase speed divided by c is `sin(q*a/2)/(q*a/2)`; its group speed divided by c is `cos(q*a/2)`. Expanding those ratios gives `v_phase/c = 1-(q*a)^2/24+O((q*a)^4)` and `v_group/c = 1-(q*a)^2/8+O((q*a)^4)`, exposing their different first corrections.
 
-At q\*a=0.2 these ratios are about 0.99833 and 0.99500. A half-percent allowance for these speeds accommodates this ideal comparison, subject to the question's waveform and other physical premises. The group-speed difference is already larger than the phase-speed difference.
+At q\*a=0.2 these ratios are about 0.99833 and 0.99500. Both deviations are less than 0.5% of the continuum speed c, subject to the waveform and other physical premises. If the allowance is 0.5% of the chain’s group speed, that comparison fails: the relative deviation is about 0.502%.
 
 **Changed work.** A disturbance containing wavelengths near the shortest traveling waves of the chain probes q\*a near pi. The chain's group speed tends to zero, while the continuum account keeps c. A question about that disturbance's propagation requires retaining the discrete dispersion or an adequate extension. Making the computation of the uncorrected continuum equation more accurate cannot recover the omitted physical dependence.
 
@@ -185,11 +189,11 @@ Time-scale separation is especially convenient and can dominate the choice too e
 
 ### PHY.5:7 - Conformance Checklist
 
-- The intended consequence specifies the physical quantity, relevant preparation, range and interval.
+- The intended use determines which physical participants, quantities, preparation, ranges and intervals the account covers. Consequences combined for one decision are compatible under the stated physical conditions.
 - The comparison uses the coupled physical arrangement and explains the characteristic scales.
 - Each omitted process retains any mean response, constraint, delayed influence or fluctuation needed by that consequence.
 - The approximation follows from stated physical relations or remains an identified hypothesis.
-- A bound or comparison reaches the actual requested output, including a relevant initial or boundary contribution.
+- A bound or comparison reaches the requested output, including a relevant initial or boundary contribution.
 - A changed condition that can defeat the selected description leads back to the implicated physical choice.
 - Existing results are used when sufficient; further inquiry is selected for what it could change.
 
@@ -215,13 +219,13 @@ This method organizes the choice by physical consequence and coupling. Comparing
 
 Effective-theory construction supplies a useful way to retain selected influences and improve an approximation systematically. Projection and coarse-graining show why unresolved motion can remain as memory and fluctuations. The observable-specific limit shows why their adequacy is judged at the receiving physical result.
 
-MMP.9 owns the mathematical elimination; PHY.1 uses an effective account to compare changed physical arrangements; PHY.2 uses it when constructing an analogue. The contribution here is choosing and revising the physical resolution and remaining influence of unresolved processes. The motor, chain and Brownian particle demonstrate that contribution in different comparisons.
+MMP.9 supplies the method for mathematical elimination; PHY.1 uses an effective account to compare changed physical arrangements; PHY.2 uses it when constructing an analogue. The contribution here is choosing and revising the physical resolution and remaining influence of unresolved processes. The motor, chain and Brownian particle demonstrate that contribution in different comparisons.
 
 ### PHY.5:11 - SoTA-Echoing
 
 [Stewart's introduction to effective field theory](https://ocw.mit.edu/courses/8-851-effective-field-theory-spring-2013/e4ebfd74257683c3efa47b240196c505_WB8r7CU7clk.pdf) (MIT, 2013, lecture transcript pp. 2-4) is a historical teaching source for selecting relevant degrees of freedom, scales and an improvable leading description. This pattern adapts that construction beyond its quantum-field setting. It retains the need to identify an expansion and its range; improvement by further terms remains conditional on that expansion being useful.
 
-[Dalton and coauthors, Memory and Friction: From the Nanoscale to the Macroscale](https://doi.org/10.1146/annurev-physchem-082423-031037) (2025; [accessible manuscript, section 3](https://arxiv.org/html/2410.22588v1)) supplies the contemporary account of retained observables, memory-dependent friction and simulation through auxiliary variables. Adopt the distinction between eliminating explicit variables and discarding their influence. An instantaneous response saves computation when its conditions hold; resolved memory preserves effects that such a response misses. The review's stated projection, equilibrium and preparation conditions govern its particular equations.
+[Dalton and coauthors, Memory and Friction: From the Nanoscale to the Macroscale](https://doi.org/10.1146/annurev-physchem-082423-031037) (2025; [accessible manuscript, section 3](https://arxiv.org/html/2410.22588v1)) supply an account of retained observables, memory-dependent friction and simulation through auxiliary variables. Adopt the distinction between eliminating explicit variables and discarding their influence. An instantaneous response saves computation when its conditions hold; resolved memory preserves effects that such a response misses. The review's stated projection, equilibrium and preparation conditions govern its particular equations.
 
 [Celani, Bo, Eichhorn and Aurell](https://arxiv.org/abs/1206.1742) (2012) provide the observable-specific counterexample used in :5.3. Adopt the comparison of the physical result before and after the limit. Their thermal-gradient result qualifies an otherwise successful position reduction; it does not rule out overdamped modeling for the position questions it answers.
 

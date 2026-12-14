@@ -2,7 +2,7 @@
 
 **DocID:** `LDR` within **FPF Library**.
 
-First edition, 12 October 2026. [Series, scope and limits](20-ldr-source-3---series-scope-and-limits.md).
+First edition, 12 October 2026. [Series, scope and limits](21-ldr-source-3---series-scope-and-limits.md).
 
 Developing direction, participation and responsibility in one's own action and joint work, from an unsettled concern to useful work and renewed practice.
 
@@ -43,7 +43,7 @@ Framework text adapted from Anatoly Levenchuk's Organization Change Engineering 
 
 ## Practical entries
 
-These are selected examples. Bring the actual difficulty. If none fits, use the Table of Contents and read the relevant pattern's problem frame. An assisting agent can explain the methods in ordinary language: “Explain this and give me your comments without framework jargon.”
+Start with your question, a decision you face or a difficulty you want to explore. Who is to choose a direction, agree to a contribution or make something possible for someone else? Use the entry or the Table of Contents to find that work. Read the method for your question. When consulting a worked case, identify what the case already fixes and which choices your situation leaves open. If you need help, ask for the contribution your joint work needs. An assistant with access to the rota might identify where agreed cover runs out. Arranging cover also requires someone able and authorized to secure it. Ask for an explanation in the language of the work when the grounds for that choice are unclear.
 
 ### OWN-ACTION — A chosen purpose is not becoming action
 
@@ -64,28 +64,28 @@ People agree that something matters, but interpret the situation differently or 
 ### WHOLE-AGREEMENT — Each offer is plausible, but they do not fit together
 
 - **Situation:** A customer accepts a date, a provider offers help and a manager promises time, but the full arrangement cannot yet be performed.
-- **Question:** What complete proposal can the affected parties actually accept and supply?
-- **First useful result or blocker:** The same feasible proposal accepted by the parties whose contributions it needs, or an explicit unresolved condition or refusal.
+- **Question:** What complete proposal can the affected parties accept and supply?
+- **First useful result or blocker:** A feasible joint arrangement covered by existing commitments and any further assent its terms require, or the particular missing contribution, decision or refusal.
 - **Start with:** [LDR.2](09-ldr-2---agree-feasible-joint-contributions.md).
-- **Stop or return:** Do not add a negotiation procedure to an already sufficient agreement. Reconsider the affected whole when a relied-on contribution changes.
+- **Stop or return:** Use an agreement that already covers the needed contributions. Reconsider the affected whole when a relied-on contribution changes.
 
 ### UNANSWERED-QUESTION — A productive discussion still leaves no usable answer
 
 - **Situation:** Participants have shared views and evidence, but the receiver cannot use them to settle the technical or practical question.
 - **Question:** Which relation or inference is missing, and how will capable participants construct it?
-- **First useful result or blocker:** A connected explanation or proposal for the receiving use, including a justified inquiry proposal when evidence is missing, or the exact unavailable subject contribution.
-- **Start with:** [FPF B.5.SD](../../../sections/08-part-b---trans-disciplinary-reasoning-cluster/43-b-5-sd---construct-an-answer-through-substantive-discussion.md).
-- **Stop or return:** A competent direct answer needs no workshop. Return when a consequential premise changes or the receiver cannot use the proposed result.
+- **First useful result or blocker:** A connected explanation or proposal for the receiving use, including a justified inquiry proposal when evidence is missing, or an account of the specific subject contribution that remains unavailable.
+- **Start with:** [FPF B.5.SD](../../../sections/08-part-b---trans-disciplinary-reasoning-cluster/44-b-5-sd---construct-an-answer-through-substantive-discussion.md).
+- **Stop or return:** Use a competent direct answer when it settles the question. Return when a consequential premise changes or the receiver cannot use the proposed result.
 
 ### JOINT-START — Get from a promising idea to a useful contribution
 
 People understand parts of a proposal, yet advice, objections, commitments and actual work do not connect into a supported beginning. Use [LDR.4](10-ldr-4---prepare-a-proposal-for-decision-and-first-use.md) to connect the proposal to its real consequences and obtain the contribution needed next. Missing authority, means or agreement remains explicit.
 
-Name the receiving work and keep sufficient help. Obtain trusted judgement, examine the consequences, and answer objections or retain an unresolved concern. Agree feasible contributions and obtain effective authority. Make the same start mutually visible, complete the first useful handover, and continue with the help still needed. Reopen the affected question when conditions change. These moves need not become a sequence of meetings.
+Name the receiving work and keep sufficient help. Obtain trusted judgement, examine the consequences, and answer objections or retain an unresolved concern. For an order to prepare a proposal, deliver the recommendation, its grounds and the decisions still reserved to their holders. For an order to launch, agree feasible contributions, obtain effective authority and put the start into effect on terms the participants can rely on. If the commission includes a first delivery, follow the handover through the agreed receiving action. Arrange continuing help where further use requires it. Reopen the affected question when conditions change. These moves need not become a sequence of meetings.
 
 Trusted advice can improve a proposal without authorizing it. An answer can be sound without being acceptable to a contributor. Acceptance can be real while its required budget remains unavailable. A shared start can be understood while the first handover still fails.
 
-Begin where the actual gap lies. If a sound proposal is refused because it displaces another obligation, use [LDR.2](09-ldr-2---agree-feasible-joint-contributions.md); repeating the explanation adds no missing capacity. If everyone wants to proceed but the technical consequence is unknown, [FPF B.5.SD](../../../sections/08-part-b---trans-disciplinary-reasoning-cluster/43-b-5-sd---construct-an-answer-through-substantive-discussion.md) obtains the missing domain reasoning. [LDR.1](08-ldr-1---obtain-and-continue-the-leadership-contribution-need.md) arranges the capable help those methods require and returns when continuation fails. Each supplying pattern provides the explanation needed to perform and adapt its Method.
+Begin where the actual gap lies. If a sound proposal is refused because it displaces another obligation, use [LDR.2](09-ldr-2---agree-feasible-joint-contributions.md); repeating the explanation adds no missing capacity. If everyone wants to proceed but the technical consequence is unknown, [FPF B.5.SD](../../../sections/08-part-b---trans-disciplinary-reasoning-cluster/44-b-5-sd---construct-an-answer-through-substantive-discussion.md) obtains the missing domain reasoning. [LDR.1](08-ldr-1---obtain-and-continue-the-leadership-contribution-need.md) arranges the capable help those methods require and returns when continuation fails. Each supplying pattern provides the explanation needed to perform and adapt its Method.
 
 A prepared, authorized routine action can start directly when capable participants understand and accept the arrangement. An unresolved condition blocks only the work that depends on it. First use does not establish independent capability, enduring culture or the next development problem.
 
@@ -98,7 +98,7 @@ Generated by the skill's splitter: one file per section, in reading order.
 
 ### Leadership Principles Framework Architectural Reference
 
-- [LDR.Reference:1 - The working situation and useful result](01-ldr-reference-1---the-working-situation-and-useful-result.md) (70 lines)
+- [LDR.Reference:1 - The working situation and useful result](01-ldr-reference-1---the-working-situation-and-useful-result.md) (72 lines)
 - [LDR.Reference:2 - How the leadership methods and their suppliers connect](02-ldr-reference-2---how-the-leadership-methods-and-their-suppl.md) (19 lines)
 - [LDR.Reference:3 - What remains with other practices](03-ldr-reference-3---what-remains-with-other-practices.md) (15 lines)
 - [LDR.Reference:4 - Authority, cost and sufficient ordinary work](04-ldr-reference-4---authority-cost-and-sufficient-ordinary-wor.md) (10 lines)
@@ -108,7 +108,7 @@ Generated by the skill's splitter: one file per section, in reading order.
 
 ### Leadership patterns
 
-- [LDR.1 - Obtain and Continue the Leadership Contribution Needed for Joint Work](08-ldr-1---obtain-and-continue-the-leadership-contribution-need.md) (232 lines)
+- [LDR.1 - Obtain and Continue the Leadership Contribution Needed for Joint Work](08-ldr-1---obtain-and-continue-the-leadership-contribution-need.md) (236 lines)
 - [LDR.2 - Agree Feasible Joint Contributions](09-ldr-2---agree-feasible-joint-contributions.md) (204 lines)
 - [LDR.4 - Prepare a Proposal for Decision and First Use](10-ldr-4---prepare-a-proposal-for-decision-and-first-use.md) (274 lines)
 - [LDR.5 - Develop Joint Direction and Participation](11-ldr-5---develop-joint-direction-and-participation.md) (169 lines)
@@ -121,10 +121,12 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [LDR.Use:4 - Begin and complete a useful contribution](15-ldr-use-4---begin-and-complete-a-useful-contribution.md) (10 lines)
 - [LDR.Use:5 - Qualified autonomous AI changes the feasible whole](16-ldr-use-5---qualified-autonomous-ai-changes-the-feasible-who.md) (14 lines)
 - [LDR.Use:6 - Continuation after success is another substantive question](17-ldr-use-6---continuation-after-success-is-another-substantiv.md) (8 lines)
+- [LDR.Use:End](18-ldr-use-end.md) (2 lines)
 
 ### Source, dependency and edition notes
 
-- [LDR.Source:1 - What this text depends on](18-ldr-source-1---what-this-text-depends-on.md) (31 lines)
-- [LDR.Source:2 - Source contributions and evidence limits](19-ldr-source-2---source-contributions-and-evidence-limits.md) (27 lines)
-- [LDR.Source:3 - Series, scope and limits](20-ldr-source-3---series-scope-and-limits.md) (13 lines)
-- [LDR.Source:4 - Refresh and practical feedback](21-ldr-source-4---refresh-and-practical-feedback.md) (7 lines)
+- [LDR.Source:1 - What this text depends on](19-ldr-source-1---what-this-text-depends-on.md) (31 lines)
+- [LDR.Source:2 - Source contributions and evidence limits](20-ldr-source-2---source-contributions-and-evidence-limits.md) (27 lines)
+- [LDR.Source:3 - Series, scope and limits](21-ldr-source-3---series-scope-and-limits.md) (17 lines)
+- [LDR.Source:4 - Refresh and practical feedback](22-ldr-source-4---refresh-and-practical-feedback.md) (8 lines)
+- [LDR.Source:End](23-ldr-source-end.md) (1 lines)

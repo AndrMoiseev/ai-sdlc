@@ -65,7 +65,7 @@ Describe a consequential effect where it enters the relation. An offset at an in
 
 Retain an unknown influential value as unknown. Available bounds or a justified probability model can support a useful conditional answer. Do not assign zero solely because the influence has not been measured.
 
-Compare omission with inclusion at the needed result. A simple limiting case or a bound can show that an influence is negligible for this question. Keep the condition under which that conclusion holds, so a tighter requirement can reopen it.
+Compare omission with inclusion for the conclusion the user needs. An ideal limit can check the relation. To omit an influence under the actual operating conditions, show why including it leaves the required conclusion intact. For a value estimate, a bound on the change over the operating range can show that the change fits the accuracy needed. Retain the conditions and any tolerance used.
 
 #### C.16.MR:4.4 - Compose the relation and obtain a first result
 
@@ -126,7 +126,7 @@ If s=f, q is independent of p and the test does not distinguish the two conditio
 
 Now change the procedure by offering hints. The earlier rates may cease to apply. Recover rates for the changed procedure or restore independent performance if that remains the target. The subject's capability and assessment Methods establish those conditions; the general construction shows where they enter the inference.
 
-This population estimate does not identify which particular people or agents have the capability. That different question requires an individual assessment account.
+This population estimate does not identify which individual holders have the capability. That different question requires an individual assessment account.
 
 #### C.16.MR:5.3 - Interpret a wrapping event counter
 

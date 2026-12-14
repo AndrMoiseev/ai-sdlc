@@ -7,13 +7,13 @@
 
 Use this pattern when a proposed vote, financing, appointment or change of ownership depends on who can receive returns, cast votes, give consent or influence the outcome. It helps a governance practitioner explain those relations for a particular corporation and matter.
 
-Begin with the relevant holders and the rights attached to their interests. A current, sufficient ownership account can be used directly. The first useful result is an answer such as “the founder receives 40% of this distribution but has 400 of the 460 votes on this resolution; this borrowing also requires a separate class consent.”
+Begin with the relevant holders and the rights attached to their interests. A current, sufficient ownership account can be used directly. The first useful result is an answer such as “the founder is entitled to 40% of this distribution and holds 400 of the 460 votes on this resolution. This borrowing also requires a separate class consent.”
 
 ### CGOV.2:2 - Problem
 
 A capitalization table shows holdings but may hide different voting rights, nominee arrangements, class consent, voting agreements or indirect influence. Multiplying ownership percentages through a group can describe one economic interest while misdescribing the ability to determine a decision.
 
-“Control” is particularly easy to overstate. The ability to block a reserved transaction, elect some directors, determine a shareholder resolution and direct another person's conduct are different claims. A finding under an accounting, takeover or beneficial-ownership rule may answer only that rule's question.
+“Control” is easy to overstate. The ability to block a reserved transaction, elect some directors, determine a shareholder resolution and direct another person's conduct are different claims. A finding under an accounting, takeover or beneficial-ownership rule may answer only that rule's question.
 
 ### CGOV.2:3 - Forces
 
@@ -31,13 +31,13 @@ For a legally defined control question, use that rule's criteria. For a practica
 
 Identify the relevant interests, their holders and the terms that affect this matter. Separate the registered holder from a person entitled to economic benefits or able to instruct the holder when that distinction changes exercise of the right.
 
-For each material interest, recover the needed rights from its terms: participation in a specified distribution, votes for this resolution, class approval, appointment or removal, transfer, or conversion. These are possible rights, not a claim that every share carries each one. Record dates, expiry, default or conversion can change the answer. An unexercised option can matter to a future scenario without supplying present votes.
+For each material interest, recover from its terms the rights that bear on this question. Examples include participation in a specified distribution, votes for this resolution, class approval, appointment or removal, transfer, or conversion. Record dates, expiry, default or conversion can change the answer. An unexercised option can matter to a future scenario without supplying present votes.
 
 Keep the source and uncertainty with a contested right. Reuse sufficient established terms. Investigate an additional holding, agreement or intermediary only when its resolution can change the receiving result.
 
 #### CGOV.2:4.3 - Calculate the relevant entitlement and possible outcome
 
-For the chosen matter, apply its voting or allocation rule to eligible rights. Use the rule's denominator: all eligible votes, votes cast, a class, persons, or another defined basis. Include thresholds, quorum and exclusions when they affect the question. Do not infer an actual passing vote from a count of possible votes; attendance, casting and any additional conditions may remain to be established.
+For the chosen matter, apply its voting or allocation rule to eligible rights. Use the rule's denominator: all eligible votes, votes cast, a class, persons, or another defined basis. Include thresholds, quorum and exclusions when they affect the question. Do not infer an actual passing vote from a count of possible votes; attendance, casting and any additional conditions may remain to be established. To report an adopted outcome, use the competent organ’s act or evidence sufficient under its rules. A certified result for the relevant class can settle passage without a roll call. A vote cast under instruction may establish how the represented interest was voted. A claim about the representative’s own preference requires grounds for that different question.
 
 Follow indirect relations one link at a time. Identify what each link transmits. Proportional economic participation, voting instruction, nomination and a veto are not interchangeable operations. When a coalition matters, distinguish an enforceable or otherwise established agreement from an assumed willingness to cooperate.
 
@@ -60,17 +60,17 @@ Consider a constructed corporation whose supplied, legally applicable terms are:
 | Founder | 40 class A | 10 per share | One equal unit per share in an ordinary distribution |
 | Investor | 60 class B | 1 per share | One equal unit per share in the same distribution |
 
-The founder has 40% of the units in that distribution but 400/(400 + 60), approximately 86.96%, of the eligible votes on this resolution. The investor has 60% of those economic units and approximately 13.04% of those votes. This calculation uses the stated rights, not share count as a substitute for them.
+The founder has 40% of the units in that distribution but 400/(400 + 60), approximately 86.96%, of the eligible votes on this resolution. The investor has 60% of those economic units and approximately 13.04% of those votes. These fractions determine the entitlements for the stipulated distribution. To say how much a holder received, establish what distribution was made and what reached the holder.
 
-Now include the supplied term that new borrowing above 50 requires class B consent. A proposed borrowing of 80 falls within it. Even if the general resolution receives enough votes, its passage alone leaves that consent unresolved. Use CGOV.3 also to establish which corporate organ may authorize the borrowing. The founder's voting weight answers neither question by itself.
+Now include the supplied term that new borrowing above 50 requires class B consent. A proposed borrowing of 80 falls within it. Even if the general resolution receives enough votes, its passage alone leaves that consent unresolved. Use CGOV.3 also to establish which corporate organ may authorize the borrowing. The founder's voting weight answers neither question by itself. If the sole class B holder votes in favour and that vote also counts as class consent, it supplies the class consent and contributes 60 votes to the general tally. Whether the general resolution passed depends on the whole tally and its rule. One certified record may establish both outcomes.
 
-This is an instructional arrangement, not an assertion that these terms are permissible or sufficient in every jurisdiction. In a live matter, use the rights that actually apply.
+These are assumed terms. For a live matter, establish the rights that apply to the holdings and corporate act under the governing rules.
 
 #### CGOV.2:5.2 - An indirect economic interest
 
 A person holds 60% of Parent, which holds 60% of Subsidiary. Assume the chosen distributions pass proportionally through both companies without deductions, preference rights or other changes. The person's indirect participation in that distribution is 0.6 × 0.6 = 36%.
 
-The calculation establishes economic participation under those assumptions. To answer whether the person can cause Subsidiary to make a particular decision, recover the voting, appointment, delegation and duty relations along the path. Even a demonstrated ability to determine shareholder votes at both companies leaves the powers and duties of their boards to be examined for the proposed act.
+The calculation establishes economic participation under those assumptions. To decide whether the person can cause Subsidiary to act, follow the power the governing rules assign for this act. The answer can turn on a direct appointment right, a vote or a power reserved to the board. When the decision goes through several bodies, carry the required authority, votes and any separate consent through those bodies. A percentage of distributions alone does not establish that path.
 
 ### CGOV.2:6 - Bias-Annotation
 
@@ -83,7 +83,7 @@ Does each percentage name what is allocated and its denominator? Are class right
 ### CGOV.2:8 - Common Anti-Patterns and How to Avoid Them
 
 - **Share count stands for every right.** Recover the terms and calculate the right relevant to the matter.
-- **An indirect cash-flow percentage becomes a control percentage.** Follow the actual voting, appointment or influence relation at each link.
+- **An indirect cash-flow percentage becomes a control percentage.** Follow the voting, appointment or influence relation at each link.
 - **A veto becomes a general power to direct.** State what can be prevented and under which conditions.
 - **Possible votes become a completed decision.** Carry the count into the applicable decision procedure; do not claim that votes have been cast.
 - **One regulatory control finding serves every use.** Keep its rule and purpose with the conclusion.
@@ -100,7 +100,7 @@ Rights attach to interests and arrangements under conditions; a percentage summa
 
 The [OECD Corporate Governance Factbook 2025, chapter 3](https://www.oecd.org/en/publications/oecd-corporate-governance-factbook-2025_f4f43735-en/full-report/the-rights-of-shareholders-and-key-ownership-functions_b8fa461b.html) compares record dates, share classes, voting caps and other arrangements across jurisdictions. Sections 3.2 and 3.4 support choosing the applicable rights and denominator rather than assuming one share means one vote. The [G20/OECD Principles, II.E](https://www.oecd.org/en/publications/g20-oecd-principles-of-corporate-governance-2023_ed750b30-en/full-report/component-5.html) provides the related distinction between economic and voting rights.
 
-This pattern adopts their rights-sensitive approach and adds an explicit account of which relation each calculation follows. An ordinary capitalization table remains sufficient when its holdings and terms answer the matter. More elaborate tracing is justified by a changed outcome, not by completeness for its own sake. The comparative sources locate relevant variation; they do not establish a particular corporation's rights or informal control. Changed terms, holders, eligibility or the receiving control question reopen the affected calculation.
+This pattern adopts their rights-sensitive approach and specifies the relation each calculation follows. An ordinary capitalization table remains sufficient when its holdings and terms answer the matter. Trace further when the result could change the conclusion. The comparative sources show where arrangements vary. For a claim about this corporation’s rights or informal control, use evidence about the corporation itself. Changed terms, holders, eligibility or the receiving control question reopen the affected calculation.
 
 ### CGOV.2:12 - Relations
 

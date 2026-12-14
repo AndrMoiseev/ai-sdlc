@@ -1,36 +1,42 @@
-# Runtime and installation
+# Общие условия запуска SDD
 
-Install and update the aisdlc-core bundle as one unit. It supplies sdd-shared,
-sdd-setup, sdd-spec, sdd-apply and sdd-sync as sibling skill folders. Individual skills have
-no dependency manifests or separate installation lifecycle. For manual deployment,
-copy the bundle's folders together, preserving scripts, adjacent lockfiles,
-references, schemas and api.json. The shared API check detects an incomplete or
-mixed installation; repair it by reinstalling the matching bundle.
+## Базовые проверки
 
-Resolve `<shared-root>` from the installed package. Consumers find a sibling
-sdd-shared directory, or accept an explicit root (`--sdd-shared` for setup,
-`sdd_shared` in apply requests). Compatibility commands in sdd-spec use the sibling.
-Resolve reference paths against this same package, including for an explicit root.
-Missing files or API versions other than integer 2 produce an actionable error;
-install the matching bundle before continuing dependent work.
+Перед началом работы проверь только установку SDD CLI и скиллов `aisdlc-core`
+в текущем проекте и совпадение их версий. Работай из корня проекта без записи.
+Отключи автоустановку mise (`MISE_AUTO_INSTALL=false` и `MISE_EXEC_AUTO_INSTALL=false`).
 
-Check `uv --version`, `uv cache dir`, the selected script and adjacent `.py.lock`.
-Run `uv run --locked --script "<shared-root>/scripts/<command>.py" ...` from any cwd.
-Each entry point supplies PEP 723 dependencies and its lockfile. uv installs missing
-dependencies into its external cache; no consumer Python project or sync is needed.
-On Windows use the inherited user `UV_CACHE_DIR` at `uv-runtime/cache` in system
-temporary storage, with `UV_TOOL_DIR` at the sibling `tools` for uvx. Check actual
-write access. Cache cleanup is safe: the next ordinary run restores the environment.
+1. **SDD CLI.** В выводе `mise ls --current --json` найди запись SDD CLI.
+   Поле `source.path` должно указывать на конфигурацию проекта, а `active`
+   и `installed` должны быть равны `true`. Возьми версию из поля `version`.
+2. **Скиллы `aisdlc-core`.** В проектном `apm.lock.yaml` найди запись пакета
+   `packages/aisdlc-core` по полю `virtual_path`. Имя репозитория `AndrMoiseev/ai-sdlc`
+   в `repo_url` сравнивай без учёта регистра. Возьми тег `sdd-v<версия>`
+   из поля `resolved_ref` этой записи.
+   В каталоге проекта для текущего агента (`.agents/skills` или `.claude/skills`)
+   проверь наличие `SKILL.md` у `sdd-shared`, `sdd-setup`, `sdd-architect`,
+   `sdd-spec`, `sdd-apply` и `sdd-code-design`.
+3. **Совпадение версий.** Убери из тега только префикс `sdd-v` и сравни
+   результат с версией CLI в проектной mise. При совпадении выполни
+   `mise exec -- sdd version`. Ожидай код 0 и одну строку с той же версией,
+   включая суффикс предрелиза.
 
-Use `--offline` only for an explicitly offline run. Report actual network or access
-errors through the host's normal permission mechanism. Update stale locks explicitly
-with `uv lock --script` when changing dependencies. Ordinary runs never rewrite locks.
-Entry points disable bytecode before local imports; child Python processes use `-B`.
-Keep environments, caches and generated results outside source and installed skill
-collections. Store retained reports in an explicit workspace outside the uv cache.
+При первой ошибке останови сверку. Сообщи, чего не хватает, или укажи обе
+несовпадающие версии. Предложи вызвать `$sdd-setup` и не начинай задачу.
+Сам `sdd-setup` обрабатывает ошибку по своему маршруту.
 
-Before distribution, run tests from source and relocated installations, with unrelated
-and conflicting consumer projects. Check first-run installation, cached execution,
-empty-cache offline failure, stale locks and unchanged project/package bytes. Inspect
-hidden and ignored contents as well as Git status. Run the shared suite via
-`uv run --locked --script "<shared-root>/scripts/test.py" -q`.
+При успехе переходи к задаче. В той же сессии используй результат и при передаче
+работы другому скиллу. Повтори сверку в новой сессии или при смене проекта,
+среды, конфигурации mise, бинарника или установленных скиллов.
+
+## Использование общего пакета
+
+Этот раздел относится к конкретной операции после базовых проверок.
+При работе с общими форматами и ролями проверь версию API 2 в `sdd-shared/api.json`.
+Разрешай ссылки на схемы и инструкции относительно установленного пакета.
+Проверяй доступность только нужной команды для выбранной операции.
+
+- Для explorer выполни `mise exec -- sdd skill shared validate-explorer-assignment --help`.
+- Для apply выполни `mise exec -- sdd skill apply help --operation read-explorer-basis`.
+
+Передавай абсолютные пути и храни временные файлы вне проекта и коллекций скиллов.

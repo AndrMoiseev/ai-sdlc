@@ -4,7 +4,7 @@
 
 Install the aisdlc-core bundle with its sibling SDD skill folders. For manual
 deployment copy the complete bundle. Follow [shared runtime setup](../../sdd-shared/references/runtime-setup.md)
-for API v2 compatibility and external cache storage. Resolve `sdd-shared` only
+for API v2 compatibility and CLI availability. Resolve `sdd-shared` only
 as a sibling of the installed `sdd-apply` directory. If it is missing, stop and
 report the missing critical dependency and its expected path.
 Keep execution directories when updating. Execution state uses schema version 3;
@@ -12,19 +12,19 @@ older state requires an explicit, backed-up conversion before execution resumes.
 
 ## Preflight and recovery
 
-Check `uv --version`, `uv cache dir`, Git, the actual host's fresh-context tools, writable project storage, and local Git author/committer identity before admitting tasks. Resolve the installed skill root; verify `scripts/execute.py` and its adjacent lockfile. Verify that the sibling `sdd-shared` package is complete and compatible. Missing dependencies or host capabilities produce a concrete blocker.
+Check `mise exec -- sdd skill apply help --operation read-explorer-basis`, Git, the actual host's fresh-context tools, writable project storage and local Git identity before admitting tasks. Resolve the shared instructions from the installed bundle. Missing dependencies or host capabilities produce a concrete blocker.
 
-Run every Python entry point with its own PEP 723 metadata and shipped lockfile:
+Submit each operation as a JSON request:
 
 ```text
-uv run --locked --script "<skill-root>/scripts/execute.py" --request "<absolute-request.json>"
+mise exec -- sdd skill apply <command> --request "<absolute-request.json>"
 ```
 
 Apply the shared runtime requirements to runtime entry points. Keep worktrees outside
 skill collections and retained reports in the execution directory. Unit tests do
 not replace actual host or browser runs.
 
-Native role tools use the host session. A CLI fallback requires a version/login probe, a read-only fresh-session probe, and verified workspace access. Do not infer an API-key requirement from another harness. Preserve sandbox enforcement and record unavailable checks honestly.
+Before delegation, verify access to Herdr and the named role profile under [role selection](subagents.md). Verify the task worktree and record the terminal address for recovery.
 
 ## Transient execution files
 

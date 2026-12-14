@@ -7,7 +7,7 @@
 
 Use this method when a supported family offers meaningful choices, but selecting a valid configuration or arranging customer-specific work remains difficult. It also applies when early preparation creates waste or late customization creates unacceptable delay.
 
-Begin with the customer's use and the family’s actual conditions. Select a fitting combination and decide which work can be done before the customer is known and which must await their order, information or participation.
+Begin with the customer’s use, the family’s actual conditions and who is entitled to choose. A recipient may need one fitting combination, a recommendation or a way to choose later from the supported family. Establish which work can be done now and which must await the order, information or choice.
 
 If the required result is outside the family, return the difference to CUST.2 or CUST.3. A configurator is not a reason to force the customer into an unsuitable result.
 
@@ -22,7 +22,7 @@ A technically selectable combination may be unusable, confusing or too expensive
 | Useful variety and decision burden | Which choices matter to the recipient, and which can be safely handled by a default. |
 | Early preparation and wasted work | How much common work can be completed before uncertain demand is known. |
 | Late differentiation and lead time | What customer-dependent work can actually finish inside the promise. |
-| Customer autonomy and qualified assistance | When a person can choose directly and when an expert must help. |
+| Customer autonomy and qualified assistance | When the customer’s decision maker can choose directly and when expert help is required. |
 | Technical option and service obligation | Whether the selected variant changes support, evidence, access or responsibility. |
 
 ### CUST.4:4 - Solution
@@ -37,17 +37,17 @@ Check understanding where a term can change selection. “Managed” might mean 
 
 #### CUST.4:4.2 - Help the customer navigate the solution space
 
-Eliminate combinations that violate a necessary condition. Compare the remaining alternatives by the differences that matter for the intended use. Present a manageable subset with the reason for exclusion or preference; preserve access to a qualified exception when the subset does not fit.
+Eliminate combinations that violate a necessary condition. Compare the remaining alternatives by the differences that matter for the intended use. For a recommendation, present a manageable selection and its grounds. When customers retain the choice among all qualified configurations, give them a usable way to find and exercise any of those choices, including one outside the shortlist. A rule can express the full range.
 
 A direct configurator suits choices whose consequences the recipient can understand and whose rules are sufficiently expressed. Assisted selection suits unfamiliar consequences, coupled options or incomplete information. A demonstrated example can expose meaning better than another field in a form. Obtain the customer's missing input only when it can change the choice.
 
 Use defaults and recommendations as explained assistance, not hidden commitments. When a choice transfers work to the recipient, show that work. For example, customer-hosted delivery may require local monitoring, updates and access arrangements that provider-hosted delivery supplies differently.
 
-The result is a selected or short-listed combination with fit grounds and remaining conditions. If no combination fits, say what fails and return the substantive difference. Do not add an unqualified option merely to make the form submit.
+The result can be a selected combination, a recommendation or an account of the full range the customer can choose, with fit grounds and remaining conditions. If no combination fits, say what fails and return the substantive difference. An option the form will accept still needs qualified fit and provision. A recommendation can name one fitting member. If customers retain the right to choose later, identify what supply choices must remain possible until their decision arrives.
 
 #### CUST.4:4.3 - Place common work and customer-dependent work
 
-For each consequential activity, ask what information or commitment must be known before it can be performed correctly. This identifies the point where customer-specific work begins, often called the customer order decoupling point in production settings.
+For each consequential activity, establish which customer information or commitment its performer must have before committing to it. In a sequential production route this can locate a customer order decoupling point. Independent branches can have different decision times. Determine where they must rejoin and what the customer is still free to choose at each point.
 
 Compare at least the feasible early and late arrangements. Common preparation might include a base assembly, a tested module, a training method or a reserved service slot. Customer-dependent work might include final assembly, calibration, semantic mapping, local training or permission-dependent configuration.
 
@@ -56,15 +56,15 @@ Compare at least the feasible early and late arrangements. Common preparation mi
 | Prepare a complete variant early | Short response after selection. | Demand and allowed variation justify inventory, reservation or maintenance of that variant. |
 | Prepare a common base, finish after selection | Reuse of preparation with less premature differentiation. | Final work, inputs and qualified performers remain available within the promise. |
 | Start most work after the order | Less speculative preparation and greater local adaptation. | Lead time, workload and cost remain acceptable. |
-| Obtain a partner contribution at the needed point | Access to a capability or location not held internally. | The contribution, coordination and failure response are actually obtainable. |
+| Obtain a partner contribution at the needed point | Access to a capability or location not held internally. | The contribution, coordination and failure response are obtainable. |
 
-Do not assume later is always better. Late calibration can become the bottleneck. Early software preparation can avoid customer delay but require maintaining many variants. Physical stock and software configuration have different cost and failure models; carry only the relevant dependence idea between them.
+Late calibration can become the bottleneck. Early software preparation can avoid customer delay but require maintaining many variants. Physical stock and software configuration have different cost and failure models; carry only the relevant dependence idea between them.
 
 #### CUST.4:4.4 - Construct the complete chosen route
 
-Follow the selected member from preparation to acceptance. Name the customer-dependent input, its supplier and required arrival time. Join it to the operation that consumes it. Resolve what happens if it is late, ambiguous or unusable.
+Follow the selected member from preparation to acceptance. Name the customer-dependent input, its supplier and required arrival time. Join it to the operation that consumes it. Resolve what happens if it is late, ambiguous or unusable. If the customer may still choose between members, follow each live choice back to the provider’s first irreversible commitment. At that moment the provider needs an action that works for all choices still indistinguishable to it, or timely information and authority to distinguish them. The same comparison applies to combinations of rights held by different customers.
 
-Obtain an operating-capacity result through [OPS.10 — Qualify Operating Capacity Under Variability](../ops/40-ops-10---qualify-operating-capacity-under-variability.md) when variability or a shared resource can defeat the timing. Receive more than an average utilization figure: use the relevant demand mix, waiting, variability, resource availability and supported operating conditions. Revise the differentiation point or promise if they do not fit.
+Obtain an operating-capacity result through [OPS.10 — Qualify Operating Capacity Under Variability](../ops/40-ops-10---qualify-operating-capacity-under-variability.md) when variability or a shared resource can defeat the timing. Check the relevant demand mix, waiting, variability, resource availability and supported operating conditions. An average utilization figure alone cannot settle the timing. Revise the differentiation point or promise if they do not fit. Under OPS.13, distinguish an appointment already agreed, a forecast of demand and an undertaking to meet every permitted call. Two branches that call equally often may alternate or call together. Their separate frequencies leave the coincidence of calls open.
 
 Use CUST.6 where the route itself needs a repeatable delivery method. Use CUST.7 for the complete resource comparison. A configuration with a shorter quoted installation can be worse when qualification, customer preparation or support is included.
 
@@ -78,9 +78,9 @@ Observation alone is not influence over an outcome. A provider need not control 
 
 #### CUST.4:4.6 - Make the selected configuration usable and revisable
 
-Give the recipient and delivery participants the chosen result, variations, required contributions, timing, support and acceptance conditions. Where choices are reversible, preserve a cheap return; where changing them later creates rework or obligation, make that consequence visible before commitment.
+When the customer has chosen, give the recipient and delivery participants the configuration, contributions, timing, support and acceptance conditions. When the choice stays open, give the customer the agreed alternatives or rule for selecting them, the decision time and a way to exercise the choice. Establish how the provider can act on each permitted choice in time. Preserve inexpensive reversibility where feasible and explain the consequences of changing a commitment before it is made.
 
-Return recurring no-fit requests to CUST.3 as evidence about the solution-space boundary. Return an isolated unsupported difference to CUST.2 for local disposition. Preserve the selected configuration identity for later support and CUST.8 transitions.
+Return a mismatch to CUST.3 when it challenges the promise for a member the family admits. One order within that promise can reveal the need to revise the rule or the provision. Repeated requests outside the stated family can remain local under CUST.2, or inform a proposal to extend it. Preserve the configuration actually selected for support and CUST.8 transitions.
 
 ### CUST.4:5 - Archetypal Grounding
 
@@ -88,7 +88,7 @@ A test-bench supplier can stock complete benches, stock a common base and instal
 
 The supplier first excludes module combinations whose joint accuracy is unqualified. It then compares two supported choices: a stocked complete bench available sooner, and a base with later calibration providing the requested range. The latter saves speculative variant preparation only if a calibration slot and the required module are available. A queue at calibration can make the apparently leaner arrangement miss the promise.
 
-The selected route reserves the module and calibration resource, obtains the customer's range confirmation before final work and states the acceptance evidence. If the customer changes the range afterward, the route returns to fit and resource qualification rather than silently substituting a module.
+The selected route reserves the module and calibration resource, obtains the customer's range confirmation before final work and states the acceptance evidence. If the customer changes the range afterward, the route returns to fit and resource qualification rather than silently substituting a module. If the provider must reserve a range-specific module before the customer has to confirm the range, two individually feasible routes can leave the offer unfulfillable. An available common module, a reversible reservation or an agreed earlier choice can make the offered selection feasible.
 
 In an analytical service, private hosting is not “inventory” in the same physical sense. The common deployment tooling may be prepared early, but identity, access and data interpretation must be resolved with the customer. The relevant postponement question concerns dependency and timing, not stock cost copied from manufacturing.
 
@@ -101,10 +101,12 @@ The production vocabulary can overfit material flows. Use subject-specific model
 ### CUST.4:7 - Conformance Checklist
 
 - Are live choices expressed through the customer's result and consequences?
+
+- When the recipient is entitled to choose from a whole range, can they reach each qualified configuration, and what establishes coverage of that range?
 - Are infeasible combinations excluded for stated reasons?
 - Does a recommendation expose transferred work and responsibility?
 - Is the customer-dependent work placed where its inputs and capacity are obtainable?
-- Has the complete timing and resource effect been considered?
+- Can the participants make the choices they retain with the information, authority and resources available when each commitment is due? Where orders compete for those resources, can the provider honour the permitted combinations?
 - Does a changed form of provision have its own supported responsibility and evidence basis?
 
 ### CUST.4:8 - Common Anti-Patterns and How to Avoid Them
@@ -125,13 +127,13 @@ The supported result is a choice and delivery arrangement under named conditions
 
 ### CUST.4:10 - Architectural Rationale
 
-Configuration and differentiation are joined because a selected option determines work, timing and responsibility. Treating choice as a front-end task and postponement as a back-end task can hide their common constraint: the recipient must actually obtain the chosen result.
+Configuration and differentiation are joined because a selected option determines work, timing and responsibility. Treating choice as a front-end task and postponement as a back-end task can hide their common constraint: the recipient must obtain the chosen result.
 
 ### CUST.4:11 - SoTA-Echoing
 
 The method joins Salvador, de Holan and Piller's choice navigation and robust process design with the customer order decoupling tradition. The primary abstract of Harfeldt-Berg and Olhager's 2024 review supports considering multiple contextual factors.
 
-Naldi, Galizia and Bortolini's optimization study shows a concrete storage-cost/customization-time trade-off under explicit demand, availability and cost assumptions. CUST adopts the need for a joint comparison and rejects a universal rule that postponement is best. Use a qualified optimization model when its assumptions fit; use the supported operating comparison when they do not.
+Naldi, Galizia and Bortolini's optimization study shows a concrete storage-cost/customization-time trade-off under explicit demand, availability and cost assumptions. CUST compares early and late differentiation under the conditions of the case. Use a qualified optimization model when its assumptions fit; use the supported operating comparison when they do not.
 
 The full SYSE.8 method supplies the engineering offering branch. Reopen this method's arrangement when an observed queue, customer burden or responsibility change defeats its present selection rule.
 

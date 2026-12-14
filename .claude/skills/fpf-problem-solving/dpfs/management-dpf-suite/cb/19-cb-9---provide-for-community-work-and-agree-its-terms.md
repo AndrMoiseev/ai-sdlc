@@ -13,7 +13,7 @@ The first useful result is an offer that can be delivered for a stated period: w
 
 The intended user organises the activity and can obtain decisions from resource owners and affected contributors. The pattern uses accounting and operating results where calculation or scheduling needs specialist work.
 
-**Ordinary non-use.** An already authorised, adequately provided activity can use its existing arrangements. If the remaining question is the value of the activity, use CB.10. If nobody can yet explain what contribution is worth supporting, return to CB.1 before seeking a larger budget.
+**Ordinary non-use.** If the activity already has authorisation and adequate provision, you can use the existing arrangements. If the remaining question is the value of the activity, use CB.10. If nobody can yet explain what contribution is worth supporting, return to CB.1 before seeking a larger budget.
 
 ### CB.9:2 - Problem
 
@@ -36,9 +36,9 @@ How can the organiser provide the useful work, agree who bears its burdens and b
 
 ### CB.9:4 - Solution
 
-Build the arrangement from the promised activity and its resource dependencies. Compare support options with the affected people, obtain the actual commitments and test an ordinary use together with a plausible shortfall.
+Build the arrangement from what each receiver is entitled to obtain and what the participants have to do together to supply it. Compare support and terms with those affected. For a proposed promise, establish whether the allocations and decision rights suffice for the agreed range of use. For a report on delivery, trace what happened in the work. A trial can settle a remaining question about either decision.
 
-**Working reminder:** bound the promise; recover the work; compare support and terms; obtain commitments; try delivery; revise before the burden becomes hidden.
+
 
 #### CB.9:4.1 - Bound the work that support is supposed to enable
 
@@ -48,7 +48,7 @@ Recover each material expectation with the party that holds it. Participants may
 
 Resolve incompatible promises before costing them as one programme. A confidential peer conversation and an identifiable sales-lead report require different permissions and participant expectations. Change the proposed terms, separate the activities or decline one promise when the conflict remains. CB.1 helps reconsider the contribution; CB.13 supplies a missing collective decision mandate.
 
-For a group with several supporters, identify the person who can reconcile the demands on the same organiser. Retain the distinct results and receiving parties. Adding every possible sponsor benefit to one activity can multiply preparation, data collection and reporting beyond the activity's useful work.
+For a group with several supporters, identify who can reconcile the demands on the same organiser. Retain the distinct results and receiving parties. Adding every possible sponsor benefit to one activity can multiply preparation, data collection and reporting beyond the activity's useful work.
 
 #### CB.9:4.2 - Recover the resource demand, including quiet work
 
@@ -58,13 +58,13 @@ Express consequential requirements in usable units and time windows. Qualified f
 
 Use [MA.1 (MA.1:4)](../ma/08-ma-1---build-the-resource-consumption-and-cost-model.md#ma14---solution) to obtain a missing resource-consumption and cost account. It connects outputs, preparation, attempts and rework to resources and to the applicable payments. Use [MA.2 (MA.2:4)](../ma/09-ma-2---explain-the-cost-and-use-of-capacity.md#ma24---solution) when supplied, used, reserved and unavailable capacity have been confused. Keep donated time visible as a constrained contribution. Express its monetary value only when the receiving comparison needs and can justify that valuation.
 
-Recover what is already committed elsewhere. [OCE.11 (OCE.11:4)](../oce/33-oce-11---coordinate-organization-change-work-with-continuing.md#oce114---solution) helps arrange overlap with continuing work; [OPS.5 (OPS.5:4)](../ops/33-ops-5---admit-work-and-limit-starts.md#ops54---solution) supplies admission against the provider's actual commitments. Obtain those results from the people who can change the work or its provision. A community schedule by itself cannot release a contributor from their other duties.
+Recover what is already committed elsewhere. [OCE.11 (OCE.11:4)](../oce/33-oce-11---coordinate-organization-change-work-with-continuing.md#oce114---solution) helps arrange overlap with continuing work; [OPS.5 (OPS.5:4)](../ops/33-ops-5---admit-work-and-limit-starts.md#ops54---solution) guides the check of whether the proposed work fits the provider’s actual commitments. Apply the effective admission rule and obtain a decision from its holder when that rule requires one. An applicable schedule or a competent assessment can establish how much capacity remains. If an assignment must change, obtain the change under the governing terms from whoever can make it effective. A community schedule by itself cannot release a contributor from their other duties.
 
 Use enough detail to decide. A small group may need only the next session's tasks and contributors. A programme with staff, several locations or uncertain demand may need alternative schedules and a fuller account. Deepen a quantity when its plausible range changes the promise or the support decision.
 
 #### CB.9:4.3 - Compare ways to provide the contribution
 
-Construct support alternatives from the actual gap. Members may share a task, an employer may provide time, a sponsor may provide space, or a qualified supplier may perform paid work. A smaller or less frequent activity can remove a demand; changing a payment source alone cannot.
+Construct support alternatives from the gap. Members may share a task, an employer may provide time, a sponsor may provide space, or a qualified supplier may perform paid work. A smaller or less frequent activity can remove a demand; changing a payment source alone cannot.
 
 For each feasible alternative, compare the received contribution, the burden on each party and the consequential conditions. Ask who bears preparation and interruption, who controls the resource, which uses are allowed and what happens at renewal. A free platform may cost migration work or impose limits that matter more than its current price. Obtain its applicable terms when choosing it.
 
@@ -72,11 +72,11 @@ Separate the resource comparison from the funding mechanism. Membership dues, vo
 
 Use [OPS.14 (OPS.14:4)](../ops/47-ops-14---relate-throughput-cash-and-operating-consequences.md#ops144---solution) for an unresolved operating and financial comparison. It follows the alternatives through actual resource use, displaced work, payment timing and funding. MA supplies the cost relations. A favourable total at the end of a quarter does not pay an earlier room deposit.
 
-Choose with the authorised parties. State the accepted loss: fewer sessions, paid coordination, a narrower response promise or less sponsor reporting, for example. Keep the alternative or missing decision that would reopen the choice. Participation in an activity alone does not authorise the organiser to accept a new obligation on members' behalf.
+Choose with the authorised parties. State any loss the parties accept: fewer sessions, paid coordination, a narrower response promise or less sponsor reporting, for example. Keep the alternative or missing decision that would reopen the choice. Participation in an activity alone does not authorise the organiser to accept a new obligation on members' behalf.
 
 #### CB.9:4.4 - Agree contributions, benefits and control
 
-Make each consequential commitment understandable to its contributor and receiver. State the work or resource, period, limits, support, compensation or reimbursement where applicable, and how an absence or withdrawal will be handled. Obtain agreement from the person or owner who can actually provide it.
+Make each consequential commitment understandable to its contributor and receiver. State the work or resource, period, limits, support, compensation or reimbursement where applicable, and how an absence or withdrawal will be handled. Obtain agreement from the party with the ability and authority to provide it.
 
 Distinguish an invitation to contribute from an accepted assignment. Ask what a volunteer is willing and able to do; leave a reachable way to decline, reduce or end the contribution. If continuity requires fixed delivery, provide an arrangement that can carry that obligation, such as paid work, a confirmed rota with backup or a smaller promise. Appreciation through CB.6 can support a relationship; it does not supply missing labour.
 
@@ -88,11 +88,11 @@ Make sponsor influence legible. Agree who selects activities, who controls contr
 
 #### CB.9:4.5 - Make the arrangement operable and try a shortfall
 
-Obtain the allocations, access and practical support needed for the next activity. OCE.6 helps establish assignments and enabling relations; the receiving provider must accept work that depends on its resources. Check that a person can perform their part, rather than treating a named owner as provision.
+Obtain the allocations, access and practical support needed for the next activity. OCE.6 helps establish assignments and enabling relations; use a resource already allocated when the activity falls within the applicable terms and the resource is actually available. For a further commitment, obtain the decision that binds the provider. Check that the contributors can deliver together when the activity needs them.
 
-Run one ordinary occurrence through the arrangement. Can the host enter the venue, can the facilitator prepare, and can the promised result reach its user? Inspect the first use and obtain contributors' accounts of work that the plan omitted. Correct the promise or the provision where they differ.
+For a question about actual delivery, follow the relevant occurrence from preparation through the result the user receives. For a prospective service, trace who can claim each contribution, what can coincide or consume the same resources over time, and who can adjust the work. Establish that the allocation works with the information its decision-makers will have. Inspect an ordinary delivery when its performance can resolve an uncertainty.
 
-Also examine the shortfall most likely to defeat continuation: a key person's absence, a delayed payment, a loss of access or demand above the agreed limit. Decide who will reduce, postpone or cancel the affected promise and how participants will learn that decision. A simple backup may be enough. If no backup is feasible, make the limit part of the offer.
+For a risk decision, examine the probable shortfall and its consequence. For a guarantee, include any permitted demand or loss of provision that could defeat the agreed response. Typical changes include a key person's absence, a delayed payment, a loss of access or demand above the agreed limit. Establish what participants can still claim after a shortfall. Identify any decision the agreement leaves open, who can make it and what notice is due. A simple backup may be enough. If no backup is feasible, make the limit part of the offer.
 
 Keep the response proportionate to the reliance. A casual discussion can be postponed; a promised professional service may need a qualified replacement and explicit settlement with its users. Ask the relevant owner for the needed arrangement before accepting that reliance.
 
@@ -102,7 +102,7 @@ At a useful interval, compare the accepted promise, delivered result, resource u
 
 Distinguish a shortfall in supply from a change in the contribution itself. More applicants may require admission or a smaller promise. A sponsor's new sales objective may require a new agreement. An activity with little practical value needs CB.10 and possibly CB.1; simply funding more of it may preserve the wrong offer.
 
-Revise the affected commitment with its holder and receiver. Obtain the replacement allocation, payment or reduced expectation and communicate it to those who rely on the old one. Record only what people need to act and later settle the arrangement.
+Read the terms to establish what remains due after the shortfall. An agreed event may already have changed the obligation. If the promised service is still owed, establish whether recovery or a permitted replacement can supply it. Where the agreement leaves a choice, identify who can make it and when. When further agreement is needed, obtain it from the parties whose obligations or claims will change. Tell those relying on the service what they can now expect, including any delivery still owed. Record only what people need to act and later settle the arrangement.
 
 Before an important support period ends, establish whether renewal is real, conditional or absent. Use CB.11 for continuation, transfer, separation or ending that changes the arrangement as a whole. Preserve useful resources and settle current commitments even when the future programme is reduced.
 
@@ -142,26 +142,26 @@ The organiser may underestimate their own time, while a sponsor can make its vis
 
 ### CB.9:7 - Conformance Checklist
 
-For an arrangement on which people will rely, establish the following at the detail needed for that reliance:
+For an arrangement on which others will rely, establish the following at the detail needed for that reliance:
 
 - The promised result and support period are understandable to the receiving parties.
 - Material labour, capability, access and payment requirements have willing, authorised provision.
-- Other commitments and the timing of payments have been considered where they affect feasibility.
+- The allocation covers the permitted claims on shared people, time and funds, including other commitments and the timing of payments where they affect delivery.
 - Contribution terms, benefits and sponsor influence are understandable to the affected people.
 - Volunteers can decline or revise their contribution, and any dependable service has appropriate provision.
 - An ordinary use and a consequential shortfall have a workable response.
-- Actual burden and the end of the support period can change the promise before it becomes unsupported.
+- Does the arrangement give those who must act the information they need in time? If an agreed event determines the outcome, can those settling the case establish that event and give any notice due?
 
-The arrangement can support reliance when the contributions, permissions and terms actually hold. Its description makes those conditions inspectable. Delivery and later value require their own observations.
+The arrangement can support reliance when the contributions, permissions and terms hold. Its description makes those conditions inspectable. Delivery and later value require their own observations.
 
 ### CB.9:8 - Common Anti-Patterns and How to Avoid Them
 
 | Failure | Better move |
 | --- | --- |
 | Count a grant as complete provision | Recover the qualified work, access and timing that the money still needs to obtain. |
-| Treat donated time as unlimited | Agree a contribution and its limit with the person who will perform it. |
+| Treat donated time as unlimited | Agree a contribution and its limit with the agent undertaking the work. |
 | Promise every department a different benefit from one organiser | Reconcile the receiving results and provide the work each requires. |
-| Use gratitude to carry a continuing service deficit | Provide the missing work, reduce the service or end the unsupported promise. |
+| Use gratitude to carry a continuing service deficit | Obtain cover or establish what the agreement provides for when the service falls short. |
 | Count an allocated cost reduction as spendable cash | Obtain the actual capacity and payment consequences through the applicable MA and OPS methods. |
 | Accept a sponsor's new condition under members' old agreement | Return the changed offer and obtain the affected decisions. |
 | Keep a schedule by silently shifting the burden to the remaining volunteer | Apply the agreed reduction, replacement or postponement and revise the arrangement. |
@@ -174,7 +174,7 @@ Making hidden work visible can reduce the apparent scale of the programme or inc
 
 ### CB.9:10 - Rationale
 
-A community promise is realised through several people's work and through resources they may not control in common. Connecting those contributions makes a support decision actionable. Separating the benefit, contribution and authority of each party also exposes conflicts that a single budget cannot resolve.
+A community promise is realised through the work of its contributors and through resources they may not control in common. Connecting those contributions makes a support decision actionable. Separating the benefit, contribution and authority of each party also exposes conflicts that a single budget cannot resolve.
 
 Voluntary and paid contributions can coexist when their terms are clear and workable. The decisive question is what reliance the arrangement can support. Reopening that question when work or conditions change protects both the useful contribution and people's ability to choose their participation.
 

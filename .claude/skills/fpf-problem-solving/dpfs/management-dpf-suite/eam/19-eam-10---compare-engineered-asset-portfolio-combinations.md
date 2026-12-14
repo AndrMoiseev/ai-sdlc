@@ -7,7 +7,7 @@
 
 Use this pattern when asset choices compete for shared funding, service, people, outages or other resources. Several individually attractive projects cannot all be performed, choosing one changes the feasible alternatives for another, or performing them together changes their consequences.
 
-Begin with the actual combination question and its constraints. Return the preferred feasible combination, a justified non-dominated set or the precise condition that prevents one. An isolated single-asset comparison can remain in EAM.9.
+Begin with what was asked about the combination and which constraints apply to it. For one feasible programme, establish a combination that delivers the required service within the available resources. To recommend a preferred programme, compare it with the relevant alternatives. If the request concerns the full set of non-dominated options or the absence of a feasible one, cover the admitted choices. An isolated single-asset comparison can remain in EAM.9.
 
 ### EAM.10:2 - Problem
 
@@ -17,7 +17,7 @@ Adding standalone costs can also count shared preparation twice or omit a cost c
 
 ### EAM.10:3 - Forces
 
-Shared allocation must preserve required service and actual technical eligibility while comparing value. A more complete model can reveal a better combination but costs effort and relies on input quality. Deferral can preserve flexibility or create unacceptable risk, depending on its supported policy.
+Shared allocation must preserve required service and technical eligibility while comparing value. A more complete model can reveal a better combination but costs effort and relies on input quality. Deferral can preserve flexibility or create unacceptable risk, depending on its supported policy.
 
 ### EAM.10:4 - Solution
 
@@ -37,9 +37,9 @@ For each material relation, identify the affected alternatives, its operating or
 #### EAM.10:4.2 - Construct the whole consequence account
 
 
-Start from compatible policies on the same service boundary, perspective and horizon. If a policy omits later support or its ending, return to EAM.8. Then describe what work and service the combination actually entails. Identify shared preparation, enabling work, recurring operation, temporary service and ending consequences. Obtain amounts and dates for those actual operations.
+Start from compatible policies on the same service boundary, perspective and horizon. If an omitted later duty or ending could change the result, establish its consequences through EAM.8 or obtain a sufficient bound. Then describe what work and service the combination entails. Identify shared preparation, enabling work, recurring operation, temporary service and ending consequences. Use the price and conditions for the complete package when they already settle the choice. Obtain component amounts and dates when they can change eligibility, the comparison or the recipient’s next action.
 
-Reconcile this whole account with the separate accounts. For costs on the same basis, `joint adjustment = whole-combination cost − sum of standalone costs`. A negative amount is a saving; a positive amount is an additional cost. Explain what causes it and when it occurs. Where effects differ by date, construct the dated differences first and obtain their financial value through [FIN.9](../fin/22-fin-9---compare-capital-investments-and-allocations.md) on the applicable basis. [FIN.9](../fin/22-fin-9---compare-capital-investments-and-allocations.md) develops this interaction comparison and dated funding constraints; its return must identify the combination, common baseline, perspective, amounts, dates and significant assumptions.
+If the question asks what combining the work saves or costs, compare the combination with the attainable separate arrangements on the same basis. For costs on the same basis, `joint adjustment = whole-combination cost − sum of standalone costs`. A negative amount is a saving; a positive amount is an additional cost. Explain what causes it and when it occurs. Where effects differ by date, construct the dated differences first and obtain their financial value through [FIN.9](../fin/22-fin-9---compare-capital-investments-and-allocations.md) on the applicable basis. [FIN.9](../fin/22-fin-9---compare-capital-investments-and-allocations.md) develops this interaction comparison and dated funding constraints; its return must identify the combination, common baseline, perspective, amounts, dates and significant assumptions.
 
 Count each shared consequence once. If two estimates each contain the same mobilization, the combination that uses one mobilization retains one payment. If three jobs share it, reconstruct their common account; summing all three pairwise discounts could remove more mobilizations than were included. If sharing requires extra supervision or temporary service, include that cost too. An allocation of common cost among departments does not by itself create a saving in the whole payment.
 
@@ -52,20 +52,20 @@ Keep unpriced consequences visible. Shared disruption can change a service or en
 
 Write the constraints at the whole-combination scope. Separate initial capital, initial operating expenditure and recurring operating envelopes where they are different decisions. Include later commitments when they bind: the year-three overhaul in an [EAM.8](17-eam-8---generate-maintenance-renewal-and-retirement-alternat.md) policy needs its funding, crew and service window at that time. A low initial outlay does not establish that later provision. Do not count a resource twice or assume unused funding must be spent.
 
-Enumerate a small finite set of indivisible choices. For the CityWater shortlist, choose exactly one of two options for each of four stations and compare all sixteen. For a different question, the feasible no-work, single and combined choices depend on what service is mandatory. Remove combinations excluded by a supported prerequisite, technical condition or resource limit, retaining the reason. Obtain a feasible service-preserving calendar through [EAM.11](20-eam-11---time-asset-interventions-and-manage-dependencies.md) where timing can defeat an otherwise eligible selection.
+For a request to find one feasible programme, return a combination that meets all applicable conditions. For the cheapest programme or the best value under a stated rule, cover the competing choices. A feasible option attaining a valid lower cost bound settles the minimum. To identify every option attaining it, also account for ties. CityWater has exactly two choices at each of four stations. Comparing the sixteen combinations is practical and covers that shortlist. In another case, identify the permitted no-work, single and combined choices from the service requirements. Exclude a class of options by a supported prerequisite or bound. Establish timing through EAM.11 when it could invalidate an otherwise eligible option.
 
 For a larger problem, select an optimization or scenario method whose objective, choices, constraints and interactions represent the actual question. Specify what is selectable, which selections imply or exclude others, dated resource use and the joint effects. Model contingent actions with the information available when each action is chosen; the combination cannot assume different early choices for future outcomes that are not yet known. A mathematical optimum applies to the represented set and basis.
 
-Compare eligible combinations using the actual value criteria. When required service and other material consequences are equal, minimize total present cost. Otherwise preserve justified trade-offs or a non-dominated set. A cheaper programme that requires more scarce resources does not automatically dominate a dearer one.
+When the commission asks for a preference, compare eligible combinations using the applicable value criteria. When required service and other material consequences are equal, minimize total present cost. Otherwise preserve justified trade-offs or a non-dominated set. A cheaper programme that requires more scarce resources does not automatically dominate a dearer one.
 
 
 
 #### EAM.10:4.4 - Explain the choice and the condition that could change it
 
 
-Show the preferred combination and the consequential alternatives it displaces. Test a changed funding limit, engineering qualification, demand driver, shared-work condition or resource date when it could alter the answer. Use coherent conditions across the combination; a common disruption cannot be favorable for one component and absent for another without grounds.
+For a commission to find a workable programme, give one and show how its commitments fit together. If the question asks whether any exists, a bound or another sufficient argument can settle it. A negative answer must exclude every permitted combination. If the available evidence leaves both outcomes possible, identify what remains to be settled. For a preference, also explain which material alternatives it displaces. Test a changed funding limit, engineering qualification, demand driver, shared-work condition or resource date when it could alter the answer. Use coherent conditions across the combination; a common disruption cannot be favorable for one component and absent for another without grounds. When two interventions can share a visit, include the joint cost in the estimate. Credit a single visit to the works actually performed only when their records establish that they shared it.
 
-Return the recommendation, the whole consequence account, feasibility conditions and the decision-changing uncertainty to [EAM.11](20-eam-11---time-asset-interventions-and-manage-dependencies.md) and EAM.12. [EAM.13](22-eam-13---track-realized-outcomes-and-reconsider-asset-plans.md) later returns observations to the premise they affect. If a missing shared-work fact can change the choice, obtain it only when its attainable answer warrants the inquiry's full burden. A project that remains locally useful can be deferred for a qualified portfolio reason without being relabelled technically poor.
+Return the requested finding or recommendation, the service and resource consequences it depends on and any uncertainty that can change its use to [EAM.11](20-eam-11---time-asset-interventions-and-manage-dependencies.md) and EAM.12. [EAM.13](22-eam-13---track-realized-outcomes-and-reconsider-asset-plans.md) later returns observations to the premise they affect. If a missing shared-work fact can change the choice, obtain it only when its attainable answer warrants the inquiry's full burden. A project that remains locally useful can be deferred for a qualified portfolio reason without being relabelled technically poor.
 
 ### EAM.10:5 - Archetypal Grounding
 
@@ -83,11 +83,11 @@ P costs 2.0, including 0.2 mobilization, and Q also costs 2.0 including 0.2. Z c
 | P and Q with one mobilization | 4.0 | −0.2 | 3.8 |
 | Complete solution Z | 3.9 | 0 | 3.9 |
 
-The whole P+Q account is `1.8 + 1.8 + 0.2 = 3.8`. Adding the separate estimates would prefer Z at 3.9; the supported joint account prefers P+Q by 0.1. That result concerns one actual payment saved through a feasible work arrangement.
+The whole P+Q estimate is `1.8 + 1.8 + 0.2 = 3.8`. Sharing a mobilization removes 0.2 from the estimate for doing P and Q separately. Compared with Z at 3.9, the feasible joint plan saves an estimated 0.1 and can be chosen on that basis. To report the eventual expenditure, recover the work and charges incurred. To report a realized saving, also establish what the relevant alternative would have cost for the same service.
 
 Suppose incompatible access windows require two visits and two mobilizations. P+Q returns to 4.0 and Z becomes cheaper at 3.9. If instead the proposed shared visit fails the service condition, remove that arrangement as ineligible and compare any qualified two-visit arrangement with Z. Reducing its price cannot repair the lost service. [EAM.11](20-eam-11---time-asset-interventions-and-manage-dependencies.md) establishes which visit arrangement is feasible; [EAM.10](19-eam-10---compare-engineered-asset-portfolio-combinations.md) uses its consequences.
 
-The example does not infer a common saving for CityWater's separate station jobs. A proposed CityWater sharing arrangement would need its own work, service and financial account before altering the following result.
+Before applying a saving to CityWater’s station jobs, establish what work they could share, whether service would be maintained, and how their joint costs would change.
 
 
 
@@ -108,19 +108,19 @@ A portfolio objective can conceal which users bear losses and which costs are le
 
 ### EAM.10:7 - Conformance Checklist
 
-Are all required choices, prerequisites and exclusions represented? Does the selected combination meet the dated whole-set constraints and admit a feasible schedule? Can its joint effects be traced to actual work or use and counted once? Can the recipient reproduce the preference and identify a condition that would reverse it?
+Does the result establish the claim made about the portfolio? For a proposed programme, can its service and resource commitments be met at the required times? For a finding that there is no feasible programme, do the grounds cover all permitted combinations? For preference, can the recipient follow the comparison or the bound that covers the alternatives within the commission? Where the decision turns on shared work, is its effect included once? For a claim to list every best option, have all possible ties been accounted for?
 
 ### EAM.10:8 - Common Anti-Patterns and How to Avoid Them
 
 Funding the highest-ranked items until money runs out can miss a feasible combination of different options. Evaluate the relevant combinations.
 
-Accepting each project separately does not establish the shared condition. Construct the actual whole demands and consequences, then test their dependencies at portfolio scope.
+Accepting each project separately does not establish the shared condition. Determine the combined demands and consequences, then test their dependencies at portfolio scope.
 
 A generic synergy percentage hides which work or cash changes. Reconcile the whole account with the separate accounts and retain the conditions that make the difference possible.
 
 ### EAM.10:9 - Consequences
 
-The portfolio can deliver more useful service or value within actual constraints. Some individually preferred projects are displaced. The result's quality still depends on the eligible option set, consequence model and supported feasibility; it does not authorize work.
+The portfolio can deliver more useful service or value within actual constraints. Some individually preferred projects are displaced. The recommendation depends on the eligible options, the model of their consequences and evidence of feasibility. Starting work requires the applicable authorization.
 
 ### EAM.10:10 - Architectural Rationale
 
@@ -132,7 +132,7 @@ NIST HB135e2025, chapters 4, 7 and 8, supplies common-period costing, comparison
 
 [FIN.9](../fin/22-fin-9---compare-capital-investments-and-allocations.md) develops whole incremental cash under interactions, dated constraints and service continuations. Its B+C example shows that a negative joint cash effect can reverse the allocation even when the combined initial funding remains feasible. Use that financial construction together with the actual engineering and operating conditions; financial interaction and physical feasibility answer different questions.
 
-Enumeration fits a small indivisible shortlist because every permissible combination and exclusion can be inspected. Independent ranking is defensible only when the relevant choices and consequences are independent and the allocation rule fits the constraints. The value-per-capital ranking in [FIN.9](../fin/22-fin-9---compare-capital-investments-and-allocations.md) requires divisible, linearly scalable investments and one initial capital limit; indivisibility, minimum scale, interactions or later funding needs can defeat it. These conditions do not hold merely because each asset has a score.
+Enumeration fits a small indivisible shortlist because every permissible combination and exclusion can be inspected. Independent ranking is defensible only when the relevant choices and consequences are independent and the allocation rule fits the constraints. The value-per-capital ranking in [FIN.9](../fin/22-fin-9---compare-capital-investments-and-allocations.md) requires divisible, linearly scalable investments and one initial capital limit; indivisibility, minimum scale, interactions or later funding needs can defeat it. An asset score alone does not establish those conditions.
 
 An optimizer can help when enumerating a larger set becomes burdensome, provided the actual selection rules, interactions, dates and criteria can be represented. If a consequential relation remains unqualified, retain that uncertainty or obtain the missing result.
 

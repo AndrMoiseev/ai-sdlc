@@ -9,7 +9,7 @@
 
 ### A.6.1:1 - Problem frame
 
-An engineer needs a reusable declaration of operations, their typed argument and result positions, the laws they preserve, and the conditions under which an operation is admitted. The declared operation family may be used for physical modeling, clinical calculation, selection, normalization, or another named engineering use.
+When different applications rely on one family of operations, declare the typed argument and result positions, the laws the operations preserve and the conditions under which each is admitted. Physical modeling, clinical calculation, selection and normalization can each require a declaration of this kind.
 
 Use this pattern when the working question is:
 
@@ -19,7 +19,7 @@ Use this pattern when the working question is:
 
 The episteme and the declared operation family remain distinct: the episteme carries the declaration, while `EntityOfConcernRef` identifies the family.
 
-**Primary working reader and concern.** The reader is an engineer who needs to reuse or compare an operation declaration without confusing it with the method that uses it, the entity that realizes it, the work that evaluates it, or a publication that presents it.
+**Primary working reader and concern.** When reusing or comparing an operation declaration, identify what the declaration itself fixes. The method that uses it, the entity that realizes it, the work that evaluates it and a publication that presents it each support different claims.
 
 The first useful move is to name the declared operation family, its `SubjectKind`, and its family-level `RangedValueKind`, then state its `OperationAlgebra`, `LawSet`, `AdmissibilityConditions`, and Applicability. Add a family-level `ResultKind` only when one distinct result kind is current.
 
@@ -156,7 +156,7 @@ If the operations do not share one truthful subject-and-range pair, do not hide 
 
 `OperationDeclaration`, `ArgumentDeclaration`, and `ResultDeclaration` name parts of the declaration content. A `bindingDesignationRule` says whether a binding carries the value itself or one governed reference that resolves to it; a stored token or compatible reference does not establish a binding. An operation index may be derived from the operation designators for retrieval, but it is not another semantic content group.
 
-A.6.5 SlotSpecs declare participant meanings only inside a `RelationSignature` for an already governed direct relation kind. A.6.1 argument and result declarations govern the named values of an operation application. Mathematical operand order remains representation-local. Use A.6.3.RT for a same-EntityOfConcern representation-scheme transition and C.29 only for a mathematical-lens use; state a correspondence when the representation must preserve the independently declared operation meanings.
+A.6.5 SlotSpecs declare participant meanings only inside a `RelationSignature` for an already governed direct relation kind. A.6.1 argument and result declarations govern the named values of an operation application. Mathematical operand order remains representation-local. Use A.6.3.RT for a same-EntityOfConcern representation transition and C.29 only for a mathematical-lens use; state a correspondence when the representation must preserve the independently declared operation meanings.
 
 Keep neighboring facts outside mechanism identity-bearing content. Cite an F.9 Bridge only when two `SchemeSenseCell` values are being related across semantic contexts and its predicate obtains. Cite an actual application binding only when the downstream claim asserts which value the application used or returned. Evaluation, subject participation, evidence use, and realization each require their own obtaining predicate.
 
@@ -169,7 +169,7 @@ A stable designator can refer to a mechanism episteme; file path, publication st
 Meaning and applicability answer different questions:
 
 - the effective `ReferenceScheme` determines how the declaration content is interpreted;
-- `U.ClaimScope` identifies the entities and relations to which the current use claim applies;
+- `U.ClaimScope` specifies the conditions under which the use claim applies. Identify the entities and relations the claim concerns separately. To use the claim in one case, test its `U.ContextSlice` for membership in that scope.
 - the applicability interval states when that use is claimed;
 - the selected `CHR:ReferencePlane` states the world, conceptual, or epistemic referent mode when that distinction is current;
 - mechanism-specific conditions state assumptions that affect operation admission;
@@ -261,7 +261,7 @@ The relation has these positions when typed reuse needs them:
 |---|---|---|
 | declared mechanism | `U.Mechanism` | The declaration whose operations and laws are current. |
 | realizing entity | `U.Entity` or a narrower direct kind | The entity claimed to realize the declaration; its direct kind remains unchanged. |
-| realization scope | `U.ClaimScope` | The entities and relations for which the realization claim is made. |
+| realization scope | `U.ClaimScope` | Set of context slices for which the claim that this entity realizes this mechanism is made. |
 | derived realization extent | temporal interval | The maximal continuous interval over which the realization predicate obtains; this is an identity contribution, not a writable participant. |
 
 The realization predicate obtains when the realizing entity provides the declared operations and preserves the declared laws for admitted uses in the stated scope and interval.
@@ -305,6 +305,8 @@ State a mechanism-declaration comparison only when its predicate is defined and 
 | equivalence | Supplies an explicit mapping that preserves and reflects the selected operation declarations, argument and result meanings, binding meanings, application predicates, identity and extent rules, and law and admission structure. |
 
 These rows test declaration content; they do not admit a relation kind or occurrence.
+
+If the declarations serve as models of possible applications, a strengthened condition can leave no admissible application at all. For model refinement, establish a feasible application of the later declaration and why each application it admits satisfies the earlier assertions under the selected interpretation. Which answer to the practitioner's question does the changed condition exclude? It may exclude a binding while leaving all answers to that question available. The distinction matters when deciding what the declared mechanism can still be used for. See B.5.MR:4.2.
 
 If the corpus already admits the comparison relation, use its direct pattern. If one case-specific comparison claim is enough, use A.6.RCD disposition 2 only after its claim subject, constructor, endpoint facts, and preservation facts are recoverable; otherwise preserve the applicable A.6.RCD result, distinguishing missing case information from a missing governor or derivation substrate and from a factually unsupported claim.
 
@@ -425,11 +427,9 @@ Practical payoff: the declaration captures reusable publication-operation semant
 
 An engineer states, "this conversion is admitted only for values in the calibrated interval." No later claim reuses an operation family, compares declarations, identifies an actual application, or refers to a realization occurrence. The direct sentence and its governing characteristic and measurement patterns are enough. No mechanism episteme is opened.
 
-Practical payoff: precision grows only when a receiving use needs reusable mechanism identity or an application binding.
-
 #### A.6.1:5.7 - Recognition evaluation: Pump #37
 
-A project repeatedly evaluates the A.1 holon-recognition criterion. In ordinary language, one bounded evaluation act applies the selected criterion to Pump #37 and returns `true`, `false`, or `unknown`.
+How can a project reuse a recognition rule when the evidence for a particular candidate may be incomplete? Separate what the operation always takes and returns from the candidate, evidence and result of this application. In this case one bounded evaluation act applies the selected A.1 holon-recognition criterion to Pump #37 and returns `true`, `false`, or `unknown`.
 
 For this replay, resolving `HolonRecognitionMechanism-E1_Ref` under its effective reference scheme returns mechanism episteme `HolonRecognitionMechanism-E1`; neither label nor suffix establishes an edition relation. That episteme has `SubjectKind = U.Entity`, `RangedValueKind = RecognitionJudgmentValue`, no separate `ResultKind`, and operation `recognizeAdmittedHolonCandidate`.
 
@@ -457,7 +457,7 @@ For the worked case, `Pump37RecognitionApplication-2026-07-21T100000Z` designate
 
 A required fastening-relation fact could not be resolved during this act, so the bound values could determine neither satisfaction nor failure. The act returned `unknown`; the extent of `recognitionJudgmentReturned(Pump37RecognitionApplication-2026-07-21T100000Z, unknown)` is the terminal return event at 10:00:04 and does not begin earlier.
 
-The application did occur; Pump #37's world-side satisfaction or failure did not change; and `unknown` is not an admission refusal.
+The evaluation record establishes that the application returned `unknown` at 10:00:04. To settle Pump #37’s classification for the required time, recover the fastening facts at that time and apply the recognition criterion. A work-admission decision can then use that result under its own rule.
 
 If the project also claims dated classification Work, recover each performer under A.13 and establish Work admission under A.15.1. Use F.6 through the same obtaining A.13 assignment only when this claim or its receiving use needs precise assignment-bound attribution. Missing or failed F.6 alone leaves independently admitted Work intact; recheck an admission premise only when the same finding questions it.
 
@@ -484,7 +484,7 @@ Practical payoff: another evaluation can reuse the same typed operation while bi
 3. **Signature dependence and family-level anchors.** The mechanism uses A.6.0 signature content and adds operation and admission semantics without becoming a second root beside `U.Episteme`. One truthful family-level `SubjectKind` and `RangedValueKind` pair is connected to the argument or result meanings that realize those declarations; optional `ResultKind` is present only for one distinct family-level result kind. Additional operation-local ValueKinds remain local. If no common pair exists, split the declaration or stop instead of using a union or generic input or output list.
 4. **Typed operation declarations.** Every reused operation has declaration-local argument and result meanings, ValueKinds, binding designation rules, and semantic cardinalities when needed. None is an A.6.5 SlotSpec.
 5. **Application semantics.** Every claimed application has an application predicate, identity rule, extent rule, and recoverable occurrence boundary.
-6. **Actual bindings.** Every claimed actual argument or returned result has an obtaining declaration-local binding with the application and bound value; type compatibility, description, plan, record, or token match is insufficient.
+6. **Actual bindings.** Every claimed actual argument or returned result has an obtaining declaration-local binding with the application and bound value; a record can establish the binding when it identifies this application and the argument used or value returned under the declaration. A planned filling, compatible type or matching token alone leaves the actual binding open.
 7. **Binding identity.** The application, mechanism episteme, operation designator, argument or result designator, bound value, and maximal continuous binding extent distinguish the binding occurrence.
 8. **Recognition result.** A recognition-evaluation declaration uses `true | false | unknown` with the A.1 meanings; `unknown` records that the governed evaluation determined neither satisfaction nor failure. The application and candidate facts remain separately governed; candidate state, evidence status, episteme currentness, and receiving-work disposition use their direct kinds.
 9. **Law and admission split.** Reusable laws, proposed-application admission predicates, and the operation's own returned value remain distinct.
@@ -496,7 +496,7 @@ Practical payoff: another evaluation can reuse the same typed operation while bi
 15. **Method and work boundary.** Method, method description, work plan, dated work, actual application, and binding remain separately identifiable. A.6.1 defines neither dated-work identity nor work mereology.
 16. **Result boundary.** A result binding relates the application to the value it returned. Production or entity-identity inception uses A.15.PROD; a materialized result episteme uses C.2.1.
 17. **Mechanism comparison claims.** Every refinement, conservative-extension, or equivalence claim names endpoint mechanism epistemes, reference schemes, scope, predicate, and preserved and changed content. Historical continuation is stated only through a separately obtaining C.2.1 `EpistemeEditionRelation`; a comparison or shared label supplies none. The claim uses an already admitted direct relation, the applicable A.6.RCD branch, or the missing-governor stop. Generic mechanism `transport` is absent; cross-context `SchemeSenseCell` correspondence requires F.9.
-18. **Mathematical-lens boundary.** C.29 governs use of a mathematical object as a lens with selected preserved and lost structure. Mathematical notation or operand order alone does not open that use; a same-EntityOfConcern representation-scheme transition uses A.6.3.RT.
+18. **Mathematical-lens boundary.** C.29 governs use of a mathematical object as a lens with selected preserved and lost structure. Mathematical notation or operand order alone does not open that use; a same-EntityOfConcern representation transition uses A.6.3.RT.
 19. **Progressive explicitness.** One-off direct use is not forced into a mechanism declaration or application-binding apparatus.
 20. **CGUS boundary.** Use the ordinary branch for a question about continuation conditions; continue to formal qualification only when a named later use needs structure identity or replayable results. Mnemonic imperatives remain recall wording.
 21. **Changed object.** Declaration, application, binding, realization, evaluation, evidence, work, representation, and publication changes return to the object that changed.

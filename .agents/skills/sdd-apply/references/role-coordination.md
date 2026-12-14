@@ -1,14 +1,14 @@
 # Role coordination
 
-Read before launching workers. Resolve [project subagent selection](subagents.md)
+Read before launching workers. Resolve [project role selection](subagents.md)
 for every new launch. Each task's executor starts fresh. Each review lens uses
 a separate fresh reviewer context, independent of every author and other lens,
-even when all launches select the same model or native agent definition.
+even when all launches select the same model or profile.
 Repair may reuse a surviving executor with its existing selection;
 a replacement requires a fresh successor registered through `successor_of`
 and reconciled through `resume`.
 
-The host adapter launches agents; scripts validate attestations and create packets.
+SDD opens the selected profile through Herdr. Execution events validate launch evidence and create packets.
 Record observed context_id, launch_ref, raw launch/tool traces, selection and any
 model/effort observations (unknown values are null). These strings do not prove
 isolation cryptographically. Report inherited instructions, skills, filesystem
@@ -59,13 +59,11 @@ Executor self-checks are local commands during implementation and repair. They
 need no Explorer assignment or repair event and do not consume the failure budget.
 The dispatch rules below govern registered Explorer checks.
 
-Before registered baseline, self or independent checks, prepare a checks assignment
-with the exact full registry IDs, registry revision and current basis. Use
-`lib.explorer_assignments.basis(state, task, "checks", stage)` against the validated
-saved state to construct the API basis; the engine recomputes it at registration
-and execution. Null task scope is reserved for research.
-For research use `basis(state, task, "research")`, including null task scope;
-research does not need a check registry. Preserve the shared assignment format
+Before registered baseline, self, independent or integration checks, prepare a checks assignment
+with the check IDs in the order returned by `result.checks`, the returned registry revision and current basis.
+Request the read-only `read-explorer-basis` operation through `mise exec -- sdd skill apply read-explorer-basis --request <file>` with `directory`, `kind: checks`, the task ID in `task_id` and the check `stage`.
+Use the result unchanged as `assignment.basis`. For research use `kind: research` with the task ID or null for the entire run.
+Registration recomputes the basis and rejects stale assignments. Preserve the shared assignment format
 from [explorer](../../sdd-shared/references/explorer.md).
 
 Launch the resolved `sdd-apply.explorer` in a waiting state, record the observed
@@ -98,7 +96,7 @@ Manual and behavioral checks are not supported by this task flow.
 
 Only successful complete current execution permits reviewer launch. The verification
 lens packet supplies stage, basis, applicable criteria and saved check-run/log/summary
-references. It reads needed raw artifacts through `read_object` and submits the
+references. It reads needed raw artifacts through `read-object` and submits the
 separate `verification_result` within its reserved round, followed by `review_result`.
 The code lens receives its own task packet without the verification reviewer's
 conclusions. Keep Explorer conversation and all peer-review conclusions out of both

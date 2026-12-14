@@ -33,19 +33,19 @@ Identify the asset contributions and the dependencies that can change the answer
 
 Test a fallback against that same loss. A second pump on the failed feeder supplies no replacement flow until its needed power is restored. An alternative is independent of that feeder loss only when its power, control, connection and other necessary support remain usable under the stated scenario. This is a dependency claim for the named disturbance; a separate statistical independence claim needs its own evidence.
 
-Choose adverse conditions because their consequences can change the asset decision: a named outage, common-provider loss or credible demand burst. Use an existing qualified scenario where it matches. Preserve simultaneous calls on shared reserve; one standby contribution cannot be allocated twice to incompatible users.
+Choose adverse conditions for the decision being made. A stated feeder outage may settle a question about that outage. For a service promised across a range of disturbances, establish which calls on the same reserve can coincide and which conditions require different allocations. Follow changes of demand and recovery through the period for which each recipient is owed service.
 
-Compare material alternatives on the same disturbance and service criterion. An alternative may change the dependency itself, so recalculate the remaining contributions rather than carrying over the old consequence account.
+Compare the alternatives under the disturbance and service criterion they must meet. An alternative may remove a dependency or introduce a new one. If the dispatcher must commit reserve before knowing which call will arrive, try the allocation against the calls still possible at that time. To guarantee the service, there must be an allocation that works across those calls, or timely information and authority to act differently when needed. Finding a successful allocation after each outcome is known leaves that question open.
 
 #### EAM.6:4.3 - Follow service through recovery
 
-Divide the disturbance into intervals at which demand, usable contribution or restoration changes. Use times to usable service, including the necessary access, work, testing and return conditions. A repair-completion estimate alone may omit the time before the contribution can actually be used.
+Divide the disturbance into intervals at which demand, usable contribution or restoration changes. Use times to usable service, including the necessary access, work, testing and return conditions. A repair-completion estimate alone may omit the time before the contribution can be used.
 
-For each interval, compare required service with supported available contribution. Where an additive bound is applicable, the positive difference is the deficit. Multiply a constant deficit by the interval length to obtain the reserve volume or resource needed during it. Carry the remaining usable reserve forward; test both its deliverable rate and its remaining amount. Account for other users' simultaneous demands on it.
+For each interval, compare required service with supported available contribution. Where an additive bound applies, the deficit is the amount by which required service exceeds available contribution. Multiply a constant deficit by the interval length to obtain the reserve volume or resource needed during it. Carry the remaining usable reserve forward; test both its deliverable rate and its remaining amount. Account for other users' simultaneous demands on it.
 
 Credit replenishment only when its route, rate, timing and operating conditions are supported. If flows or demand vary materially within an interval, refine the intervals or obtain an appropriate time-dependent result. A total-volume comparison alone cannot establish pressure, quality or other delivery conditions.
 
-The service requirement may include an allowed interruption, minimum contribution or restoration deadline. Apply that actual criterion to each interval. Report where and for how long it fails. Keep evidence for restoration timing separate from a proposed recovery plan: an unqualified time leaves the dependent conclusion conditional.
+Apply the service rule to the results for the periods and recipients it covers. A minimum required continuously must hold throughout the relevant intervals. For a permitted interruption, determine whether the limit concerns one continuous loss or the accumulated loss over a stated period, and whose interruptions count together. Adjacent calculation intervals can belong to one uninterrupted outage. Separate interruptions can both count towards one recipient's allowance. Carry those relations through restoration and identify the crossing of any binding limit. A proposed recovery time needs support before it can establish service.
 
 #### EAM.6:4.4 - Compare remedies and return the conditions
 
@@ -61,9 +61,9 @@ Return the service envelope, failed scenario or precise missing result to [EAM.7
 
 CityWater's North area has 1,000 m³/h usable capability before C is modified and needs 700 during the dry work window. Removing A's 200 leaves 800; removing C's 300 leaves 700. Each isolated outage passes the quantity bound. Removing both leaves 500, a 200 m³/h shortfall. Their individual feasibility therefore does not justify simultaneous work.
 
-In an additional constructed variant, an independently qualified usable buffer contains 400 m³ and can cover that deficit at the required delivery conditions. The arithmetic gives 400 ÷ 200 = two hours. It cannot support a three-hour combined outage without another qualified contribution. This calculation assumes the stated usable volume and delivery rate; it does not derive them from tank size or establish water quality.
+In an additional constructed variant, an independently qualified usable buffer contains 400 m³ and can cover that deficit at the required delivery conditions. The arithmetic gives 400 ÷ 200 = two hours. It cannot support a three-hour combined outage without another qualified contribution. The two-hour limit uses the qualified volume and delivery rate. Tank size alone cannot establish either, and water quality requires its own evidence.
 
-After the selected 200 m³/h addition, normal North capability is 1,200 against the wet minimum of 1,100. That comparison does not establish performance under every loss of station, power or control. Any such stronger claim needs its own applicable scenario or model.
+After the selected 200 m³/h addition, normal North capability is 1,200 against the wet minimum of 1,100. To assess a loss of station, power or control, use a scenario or model that includes that loss.
 
 #### EAM.6:5.2 - Shared failure and different recovery intervals
 
@@ -71,7 +71,7 @@ A separate constructed water system must continuously deliver 400 m³/h. Two uni
 
 A feeder loss removes both 250 contributions. One returns after one hour and the other after two. During the first hour, only 100 m³/h remains, so preserving service requires (400 − 100) × 1 = 300 m³. The reserve is exhausted at one hour. During the next hour, 250 + 100 = 350 m³/h leaves another 50 m³/h deficit. The arrangement fails the continuous-service requirement despite normal capability of 600 m³/h.
 
-Now consider a qualified additional 250 m³/h supply that can operate independently of this feeder loss and is usable after half an hour. Its support and connection are supplied as case premises.
+Now consider a qualified additional 250 m³/h supply that can operate independently of this feeder loss and is usable after half an hour. The example assumes that its support and connection remain available.
 
 | Interval after loss | Available contribution, m³/h | Required reserve rate, m³/h | Required reserve volume, m³ |
 | --- | ---: | ---: | ---: |
@@ -81,9 +81,9 @@ Now consider a qualified additional 250 m³/h supply that can operate independen
 
 Before the first feeder-dependent unit returns, required reserve is 150 + 25 = 175 m³. The initial 300 therefore covers the stated intervals, leaving 125 m³; no replenishment is assumed. From one hour, the available contributions meet the 400 requirement. The added supply is a feasible response to this constructed scenario, to be compared with other supported remedies and their burden.
 
-If the added supply actually depends on the failed feeder, remove its contribution and the first conclusion returns: service fails after one hour. If it is independent but becomes usable only after 1.5 hours, the first hour exhausts storage and the next half-hour has a 50 m³/h deficit. Independence alone therefore does not establish timely service. Earlier availability, a further usable 25 m³ of reserve, a different restoration arrangement or another supported alternative could change that latter result.
+If the added supply depends on the failed feeder, remove its contribution and the first conclusion returns: service fails after one hour. If it is independent but becomes usable only after 1.5 hours, the first hour exhausts storage and the next half-hour has a 50 m³/h deficit. Independence alone therefore does not establish timely service. Earlier availability, a further usable 25 m³ of reserve, a different restoration arrangement or another supported alternative could change that latter result.
 
-Use actual dependency and restoration evidence before relying on such a calculation. The case establishes neither the probability of feeder loss nor the hydraulic feasibility of an unexamined network. [EAM.7](16-eam-7---generate-ways-to-supply-an-asset-dependent-service.md) and EAM.8 compare the supported remedy; [EAM.11](20-eam-11---time-asset-interventions-and-manage-dependencies.md) must retain its half-hour availability and restoration conditions in the time arrangement.
+Before relying on this calculation, establish the dependencies and the time to usable service for the system in question. The case establishes neither the probability of feeder loss nor the hydraulic feasibility of an unexamined network. [EAM.7](16-eam-7---generate-ways-to-supply-an-asset-dependent-service.md) and EAM.8 compare the supported remedy; [EAM.11](20-eam-11---time-asset-interventions-and-manage-dependencies.md) must retain its half-hour availability and restoration conditions in the time arrangement.
 
 ### EAM.6:6 - Bias-Annotation
 
@@ -91,11 +91,11 @@ Average service can hide a severe local loss. Inspect the protected population o
 
 ### EAM.6:7 - Conformance Checklist
 
-Are demand and usable capability compared under the same conditions? Can the reader trace the selected dependency loss to the contributions that cease? Does the reserve remain available under that loss and concurrent use? Are its amount and rate sufficient in every relevant interval? What supports restoration timing, and what stronger claim would require another model?
+Are demand and usable capability compared under the same conditions? Have the lost contributions and the reserve’s rate, amount and competing uses been accounted for while the disturbance lasts? Does the service conclusion combine these intervals for the recipients and period named in the undertaking? Is the assumed time to usable service supported well enough for that decision? If the undertaking covers different calls, can those who allocate reserve act in time in every covered situation?
 
 ### EAM.6:8 - Common Anti-Patterns and How to Avoid Them
 
-Adding nameplate ratings can overstate joint capacity. Recover the actual combined service contribution.
+Adding nameplate ratings can overstate joint capacity. Determine what service the assets can deliver together.
 
 Calling unused capacity “resilience” leaves the protected disturbance unknown. State the loss or demand scenario and test what remains deliverable.
 

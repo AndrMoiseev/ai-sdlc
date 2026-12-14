@@ -140,11 +140,9 @@ def run_command(command, cwd, output, timeout=120):
 
 
 def uv_command(script, *args, python=None):
-    uv = shutil.which("uv")
-    if not uv:
-        raise ValueError("uv not found")
     interpreter = ["--python", str(python)] if python is not None else []
-    return [uv, "run", *interpreter, "--locked", "--script", str(script), *map(str, args)]
+    return ["mise", "-C", str(Path.cwd()), "exec", "--", "uv", "run", *interpreter,
+            "--locked", "--script", str(script), *map(str, args)]
 
 
 def require_run(output, expected_binding=None):

@@ -1,0 +1,59 @@
+{
+  "uv": {
+    "scope": "project",
+    "request": "uv@latest"
+  },
+  "apm": {
+    "scope": "project",
+    "request": "apm@latest"
+  },
+  "git": {
+    "scope": "project",
+    "request": "conda:git@latest"
+  },
+  "scc": {
+    "scope": "project",
+    "request": "github:boyter/scc@latest"
+  },
+  "rg": {
+    "scope": "project",
+    "request": "ripgrep@latest"
+  },
+  "rga": {
+    "scope": "project",
+    "request": "ripgrep-all@latest"
+  },
+  "node": {
+    "scope": "project",
+    "request": "node",
+    "pin": true
+  },
+  "limactl": {
+    "os": ["darwin"],
+    "scope": "global",
+    "request": "lima@latest"
+  },
+  "colima": {
+    "os": ["darwin"],
+    "scope": "global",
+    "request": "colima@latest",
+    "version_arg": "version"
+  },
+  "docker": {
+    "os": ["darwin", "linux"],
+    "scope": "global",
+    "request": "docker-cli@latest"
+  },
+  "dockerd": {
+    "os": ["linux"],
+    "scope": "system"
+  },
+  "containerd": {
+    "os": ["linux"],
+    "scope": "system"
+  },
+  "runc": {
+    "os": ["linux"],
+    "scope": "system"
+  }
+}

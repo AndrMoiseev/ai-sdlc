@@ -10,9 +10,9 @@
 
 **Use this when** accepted semantic correspondences must become repeatable extraction or transformation behavior, or existing code contains joins, conversions, defaults, and exclusions that cannot be traced to their semantic premises. The recognizable failure is a pipeline that runs successfully while changing meanings, merging unresolved identities, dropping conflicts, or inventing values through defaults.
 
-The primary EntityOfConcern is one executable semantic rule set for a named use, independent of the physical pipeline that may enact it. The first move is to bind each output claim to accepted input senses and relation, identity, or composition results. The first result is a mapping specification precise enough to implement and test without reopening its semantic choices in code.
+For the named use, specify the executable semantic rules independently of the pipeline that may run them. First bind each output claim to accepted input senses and any relation, identity or composition results it relies on. The specification must be precise enough to implement and test without reopening its semantic choices in code.
 
-The payoff is a clean handoff to Data Engineering or another implementer and a traceable object for validation. Do not use SIE.7 to choose virtual versus materialized realization, build or operate the pipeline, or authorize access. A correspondence set is an input, not executable behavior; a running transform is evidence, not the specification itself.
+Data Engineering or another implementer receives the mapping specification, and validation can trace its rules to their premises. Do not use SIE.7 to choose virtual versus materialized realization, build or operate the pipeline, or authorize access. A correspondence set is an input, not executable behavior; a running transform is evidence, not the specification itself.
 
 ### SIE.7:2 - Problem
 
@@ -33,19 +33,19 @@ When these objects collapse, semantic review happens after implementation and ca
 
 ### SIE.7:4 - Solution
 
-Specify semantic mapping rules separately from their implementation. Bind every rule to a receiving-use contract, exact source and target schemes, accepted correspondence premises, and any identity or claim-composition premise on which that rule depends. Make selection, cardinality, conversions, defaults, errors, loss, trace, and tests explicit. Require implementations to preserve these behaviors or return a named discrepancy.
+Specify semantic mapping rules separately from their implementation. Bind every rule to a receiving-use contract, the source and target schemes, accepted correspondence premises, and any identity or claim-composition premise on which that rule depends. Make selection, cardinality, conversions, defaults, errors, loss, trace, and tests explicit. Require implementations to preserve these behaviors or return a named discrepancy.
 
 #### SIE.7:4.1 - Pattern-Use Unfolding
 
 1. **Name the output claim and receiver.** State the target field or proposition, its meaning, grain, interval/effectivity, and the action it supports.
-2. **Bind source and target schemes.** Reference exact `SIE.2` source rows and target interface/model definitions, editions, profiles, units, codes, identifiers, and access assumptions.
+2. **Bind source and target schemes.** Reference the `SIE.2` source rows and target interface/model definitions, editions, profiles, units, codes, identifiers, and access assumptions.
 3. **Bind semantic premises.** Reference accepted `SIE.4` correspondence rows and every load-bearing `SIE.5` identity disposition. Reference a `SIE.6` composition or conflict result when the rule depends on that result. Stop on an unresolved required premise; do not require identity or claim-composition work that cannot change the rule.
 4. **Specify selection and extraction.** State source records, predicates, joins, windows, configuration/effectivity filters, ordering, and behavior for missing or duplicate inputs.
 5. **Specify transformation.** State direction, construction, decomposition, aggregation, unit/code conversion, normalization, derivation, and required external lookup. Name the authority for any conversion or code table.
 6. **Specify cardinality and identity preservation.** State one-to-one, one-to-many, many-to-one, or conditional behavior; keep source identifiers and disposition references when rows combine or split.
 7. **Specify defaults and errors.** Distinguish absent, unknown, not applicable, inaccessible, stale, incompatible, unresolved, source failure, and actual zero or empty value. Permit a default only when the contract and semantic warrant state its meaning and loss.
 8. **State information loss and forbidden reuse.** Name omitted distinctions, coarsening, precision, interval, provenance, or conflict and the use for which the loss is accepted.
-9. **Provide trace and examples.** Give stable rule identifiers, input-to-output trace positions, positive examples, boundary and counterexamples, and expected negative branches.
+9. **Specify trace and expected behaviour.** Identify each rule and how to trace its input to its output. State the expected response where different inputs or source conditions could change a promised use. Use a discriminating example, boundary or error case when it makes the required behaviour testable.
 10. **Define implementation conformance and reopen.** State observable behavior an implementation must match and source, premise, contract, or target changes that invalidate the rule.
 
 #### SIE.7:4.2 - Record the Result
@@ -60,7 +60,7 @@ Specify semantic mapping rules separately from their implementation. Bind every 
 | cardinality and identifiers | source-target multiplicity, split/merge behavior, source-ID and premise preservation |
 | defaults and errors | distinguished states, permitted default and meaning, failure branches, quarantine or stop |
 | loss and trace | accepted/forbidden loss, provenance, rule and premise references, input-output trace |
-| examples and conformance | positive, boundary, negative/unlike examples, expected outputs, implementation predicate, reopen |
+| examples and conformance | observable input-to-output behaviour over the promised branches, discriminating cases where needed, reopen conditions |
 
 #### SIE.7:4.3 - What Changes in Practice
 
@@ -76,7 +76,7 @@ The AP242/QIF package needs a row set for the configuration-bound inspection que
 | `MAP-SIE-APQ-02` | For each accepted `SIE.4` plan-characteristic-concerns-feature row, join exact source identifiers only under the referenced `SIE.5` feature disposition. Preserve AP242 and QIF IDs and issuers. |
 | `MAP-SIE-APQ-03` | Compose AP242 definition/effectivity and QIF plan/result claims through the referenced `SIE.6` result. Emit compatible qualified claims, explicit contradiction, non-comparability, or unresolved branches; never overwrite. |
 | `MAP-SIE-APQ-04` | Convert units only through the contract-approved code/unit table and retain original value, unit, conversion rule, precision, and loss. An unknown unit stops that result row. |
-| `MAP-SIE-APQ-05` | Return unmatched AP242 feature, unmatched QIF characteristic, stale result, missing provenance, and source-error states distinctly. No state defaults to an accepted match. |
+| `MAP-SIE-APQ-05` | Return unmatched AP242 feature, unmatched QIF characteristic, stale result, missing provenance, and source-error states distinctly. When both objects are identified, distinguish a plan excerpt that leaves their assignment unknown from a complete governing plan that establishes they have no such assignment at this revision and effectivity. No state defaults to an accepted match. |
 
 Positive examples cover one known configuration/feature/characteristic/result chain. Boundary cases cover one-to-many characteristics and repeated results. Negative cases cover an obsolete revision, incompatible feature, unresolved identity, unknown unit, contradictory result status, and absent QIF plan. A SQL view, R2RML mapping, QVT transformation, or application code may implement the rules; none changes the specification without reopening the affected rule.
 
@@ -93,7 +93,7 @@ Positive examples cover one known configuration/feature/characteristic/result ch
 ### SIE.7:7 - Conformance Checklist
 
 - [ ] Every rule names a receiving output claim and use.
-- [ ] Source and target schemes, editions/profiles, meanings, units, codes, and identifiers are exact.
+- [ ] The specification identifies the source and target schemes, editions/profiles, meanings, units, codes, and identifiers used by each rule.
 - [ ] Accepted correspondence premises and any relied-on identity or composition premises are referenced rather than re-decided in code.
 - [ ] Selection, joins, filters, windows, effectivity, duplicates, and missing inputs are explicit.
 - [ ] Transformations, conversions, external lookups, and their authority are explicit.
@@ -101,7 +101,7 @@ Positive examples cover one known configuration/feature/characteristic/result ch
 - [ ] Absent, unknown, not applicable, inaccessible, stale, incompatible, unresolved, source failure, zero, and empty values remain distinguishable where relevant.
 - [ ] Defaults have a semantic warrant, accepted loss, and test.
 - [ ] Information loss, forbidden reuse, provenance, and input-output trace are inspectable.
-- [ ] Positive, boundary, negative, and unlike cases define observable implementation conformance.
+- [ ] The specification defines observable conformance for the promised branches, including boundary, error or changed conditions where they affect a receiving use.
 - [ ] The specification claims no running pipeline, service level, or receiving-use validation.
 
 ### SIE.7:8 - Common Anti-Patterns and How to Avoid Them
@@ -112,7 +112,7 @@ Positive examples cover one known configuration/feature/characteristic/result ch
 | Crosswalk equals transformation | Add selection, direction, cardinality, conversions, defaults, errors, trace, and examples. |
 | Null for every failure | Define distinct semantic and operational states and their receiver behavior. |
 | Latest record wins | Use the direct configuration/effectivity or justified interval rule. |
-| Normalize identifiers | Preserve scheme and issuer and reference the identity disposition. |
+| Normalize identifiers | Keep the original entries and how they were resolved. Preserve the context for a rule and the issuer for an assignment. Reference the identity disposition. |
 | Hidden unit conversion | Record source/target units, authority, precision, loss, and counterexample tests. |
 
 ### SIE.7:9 - Consequences
@@ -123,7 +123,7 @@ The cost is explicit rule and example work before or alongside coding. Some tool
 
 ### SIE.7:10 - Rationale
 
-A semantic correspondence states a relation; an executable mapping states how source occurrences produce target claims under conditions. Making that extra structure explicit prevents implementation convenience from becoming a semantic decision and lets Data Engineering own execution without inheriting unstated SIE authority.
+A semantic correspondence states a relation; an executable mapping states how source occurrences produce target claims under conditions. Making that extra structure explicit gives the implementer a specification of the selected meaning and grounds for returning a gap. The undertaking determines who may choose or change that meaning.
 
 ### SIE.7:11 - SoTA-Echoing
 
@@ -142,10 +142,10 @@ Reopen when an input or target scheme changes, a correspondence/identity/composi
 ### SIE.7:12 - Relations
 
 - `SIE.1` supplies the output claims, accepted loss, service conditions, tests, and stop.
-- `SIE.2` supplies exact source and target semantics, editions, identifiers, units/codes, provenance, and gaps.
+- `SIE.2` supplies source and target semantics, editions, identifiers, units/codes, provenance, and gaps.
 - `SIE.4` supplies accepted correspondence premises; `SIE.5` and `SIE.6` supply identity and composition results when a rule relies on them.
 - `SIE.8` consumes rule behavior and implementation conditions to compare realization alternatives.
 - `SIE.9` exposes the rule outputs and error branches to the receiver.
-- `SIE.10` tests both specification semantics and implementation conformance. Data Engineering owns pipeline construction, operation, observability, reliability, and recovery.
+- `SIE.10` tests both specification semantics and implementation conformance. Data Engineering supplies methods for pipeline construction, operation, observability, reliability and recovery. Use the actual service arrangement to identify the responsible providers.
 
 ### SIE.7:End

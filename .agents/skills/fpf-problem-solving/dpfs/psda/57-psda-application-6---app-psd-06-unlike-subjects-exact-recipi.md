@@ -1,45 +1,41 @@
 ## PSDA.Application:6 - APP-PSD-06 — Unlike subjects, exact recipients, and an anti-case
 
-The common opportunity question does not create one development mechanism. Each branch below can enter construction at a missing contribution. Advice additionally needs an actual recipient, distinct advising performer and adequate service terms.
+Each branch can start with the contribution its inquiry still needs. The shared opportunity question does not imply a common development mechanism. For advice by one party to another, also establish the recipient, the adviser’s role and the applicable service terms.
 
 
 ### PSDA.Application:6.1 - Community and governance
 
-A professional maintenance community wants more reliable transfer of incident experience between participating groups. Its named coordination circle receives an inquiry, under its established limited remit. The Core opportunity Methods can construct possibilities such as changed examples, contributor support, review practice or communication arrangements. Cultural and governance practices qualify participation, transmission, variant retention and intervention claims; FPF C.36 supplies its actual cultural question.
+A professional maintenance community wants participating groups to share incident experience more reliably. Its coordination circle receives the inquiry within a limited remit. Consider changes in examples, contributor support, review or communications. Use cultural and governance evidence for participation, transmission, retention of variants and proposed intervention, with FPF C.36 for a question about professional culture.
 
-One successful workshop or published pattern does not demonstrate changed community practice. A useful first return is a bounded contribution hypothesis with its unestablished practice effect. An observation or coordination request is a further action only when its attainable contribution warrants the whole burden for this inquiry. If nobody is entitled to receive or act on the requested community-wide advice, return that recipient or authority gap. Do not invent community consent from a meeting attendance list.
+Suppose the workshop record identifies two groups that proposed adding the component identifier to incident reports so that a receiving crew can locate the equipment. If the circle was asked for proposals, it can return that suggestion with its source. To answer whether crews actually used it, inspect a later report and the receiving crew’s account of locating the equipment. That can establish a particular use. Attributing a change in community practice to the workshop would also require evidence about other crews, the relevant period and what led to the change. Its remit determines whether the circle can recommend that change for the participating groups or pass on their proposal for someone else to decide.
 
 
 ### PSDA.Application:6.2 - AI/model or composite arrangement
 
-A service team is the recipient of an inquiry about a named AI-assisted review configuration. The development subject is the specified model, data, scaffold, tools, code, oversight and operating arrangement—not an assumed human-like learner. The Core opportunity Methods can contrast parameter, data, scaffold, tool, evaluation, oversight and non-AI support changes.
+The service team wants to know whether to keep its existing reviewer or offer a changed AI-assisted configuration. In the [configuration-change case](53-psda-application-2---app-psd-02-development-direction-advice.md#psdaapplication25---an-ai-configuration-changes-while-independent-advice-survives), the operating observation comes from B and the evaluation used for the earlier advice covers A. The adviser can return the finding for A immediately. For B, trace the change in tools or oversight to the review work covered by the evaluation. Reuse the result if it still applies or identify the claim that needs evidence for B. Keep a feasible human review arrangement in the comparison when it answers the service need.
 
-The first useful result is a contribution-bearing configuration or an exact AI/engineering evaluation gap. The direct practices own performance, safety, security, data access and operational evidence. A result for configuration A does not qualify configuration B because the provider or model family is the same. Human curriculum, motivation, cognitive-load and transfer mechanisms do not transfer by analogy.
-
-The team's authorized operational owner retains deployment or probe choice. AI helping to draft the advice invokes the adviser's own review and information-use obligations; it does not fill the developing subject's evaluation gap.
+The designated holder has authority over deployment or a trial. If the adviser uses AI to draft advice, apply the service’s information-use and review obligations. Evaluation of the proposed configuration remains a separate contribution.
 
 
 ### PSDA.Application:6.3 - Engineered platform or facility
 
-A laboratory-platform owner asks which change could improve access to a shared instrument without degrading calibration or safety. C.40.OI bounds the facility configuration, receiving experiments, horizon, users, downtime, calibration and resource protections. Directions may involve scheduling, support, interfaces, a component change or a separate provider.
+A laboratory-platform owner asks which change could improve access to a shared instrument while preserving calibration and safety. With C.40.OI, specify the facility configuration, receiving experiments, users, horizon, downtime, resources and protected conditions. Consider changes to scheduling, support, interfaces, a component or a provider.
 
-The smallest result may be a qualified support opportunity or a conditional transition. Systems/Platform Engineering supplies architecture and realization; operations, domain measurement and safety practices supply their direct results. A changed interface may make an existing instrument capability more usable; any claimed new measuring capability still needs its own qualification. Fewer support calls do not prove preserved measurement quality. Missing calibration or safety evidence blocks the dependent use, not every independent facility improvement.
+Suppose the new scheduling screen exposes a two-hour instrument slot that the old screen hid. The reservation ledger shows the slot is free. A researcher who has access to the facility successfully books it for an experiment covered by the instrument’s current calibration. The researcher can now reserve that slot through this screen. To claim a shorter wait, compare it with the booking route the researcher could previously use. To claim a wider measurement range or smaller uncertainty, consult the instrument’s measurement and calibration evidence for the proposed conditions. The booking result is already enough to answer the access question.
 
 
 ### PSDA.Application:6.4 - Research programme or body of knowledge
 
-An actual research lead receives a question about the next contribution to a reproducibility programme. The subject is the specified research arrangement or body of knowledge, and the intended contribution might be a replicated result, corrected claim, discriminating experiment or reusable analysis.
+A research lead receives a question about the next contribution to a reproducibility programme. Identify the research arrangement or body of knowledge and the contribution sought, such as a replicated result, a corrected claim, a discriminating experiment or a reusable analysis.
 
-The Core opportunity Methods can construct and retain those opportunities under a stated horizon and burden. Research and evidence practices own the criticism, reproducibility, formalization, empirical result and inference. A sequence of pattern contributions is prospective guidance, not completed research or a capability finding. If an earlier report is corrected, C.40.RQ follows its actual receiving use; A.10.1 applies when several affected receivers must be discovered. Return the precise evidence question or supported epistemic contribution.
+Suppose the archive contains three waiting times of 1, 1 and 7 days and a result labelled “median, 3 days”. Rerunning the notebook reproduces 3 because it computes the mean. The median of the archived observations is 1 day. A downstream calculation that uses the mean can retain 3. For these three cases the criterion “median at most 2 days” is satisfied. Applying that conclusion to a wider service requires knowing which cases the archive covers. The research lead can commission the correction and the affected interpretation on this evidence. Review a known dependent use directly. Where other uses must be found, A.10.1 helps trace them and C.40.RQ helps reconsider the conclusions. A request to replicate the result on new observations would call for different work.
 
 
 ### PSDA.Application:6.5 - Non-cultural population or lineage
 
-In this evolutionary research account, the population has no population-local advice recipient or chooser. PSDA.19 abstains from advice to it. Variation, reproduction, selection, persistence and lineage remain the direct subject of the relevant scientific practices, not a human programme in another vocabulary.
-
-A researcher who asks whether to change an experiment or conservation intervention is a different case. The researcher or authorized organization is the recipient; the population remains an affected subject. Its evidence, welfare/protection conditions, governance and intervention authority must be qualified by their actual owners.
+In the [population and researcher case](53-psda-application-2---app-psd-02-development-direction-advice.md#psdaapplication26---a-population-without-a-recipient-and-a-separate-research-question), a scientific account explains change in a population. If an entitled research team asks for advice about its own intervention, the team receives that advice and the population is the affected subject. The proposed intervention determines the scientific and protection questions the team must answer.
 
 
 ### PSDA.Application:6.6 - What the contrast preserves
 
-Across these uses, keep the identified subject, receiving contribution, horizon, protections, source limits and first useful return. Do not transfer a person's mastery reading, a team's authority, an AI benchmark, a facility's calibration or a research claim into another branch without its qualified receiving basis. When the necessary recipient, meaning, permission or evidence is missing, the useful result can be an exact request, narrower claim or abstention.
+In each branch identify the subject, requested contribution, horizon, protections and source limits. To use a mastery assessment, mandate, benchmark, calibration or research finding in another branch, establish what makes it applicable there. If a premise is missing, return the narrower supported claim, request an attainable missing result if warranted, or explain why the requested advice cannot be given.

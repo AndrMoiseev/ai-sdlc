@@ -11,7 +11,7 @@ Use FPF when more explicit distinctions or connections would help keep the work 
 
 When the task is small, feedback is fast and cheap, the vocabulary is stable, the decision will not be reused or audited, and a quick answer is enough, use that answer directly. Use only the framework guidance the question needs.
 
-FPF can help people who need to keep work understandable across boundaries, including:
+People, organizations and technical agents can use FPF to keep reasoning understandable across work boundaries. Examples of users include:
 
 - engineers and systems engineers working with complex products or operations;
 - researchers building claims for inspection or reuse by others;
@@ -24,6 +24,7 @@ Examples of use include:
 1. Human-only: use it as a writing and review discipline for meetings, notes, decisions, and technical documents.
 2. Mixed team: use it to keep specialists, managers, safety leads, and AI assistants aligned around the same work.
 3. AI-assisted: attach or index the specification, ask for plain-language project help first, and use pattern names only when they make the answer easier to check.
+4. A provider commissioned to check a catalogue can authorize its deployed service to accept entries that meet an agreed rule. Give the service the rule and access to the evidence. Decide under the terms of the commission who can resolve the exceptions. Use the actual run to establish which entries the service checked.
 
 FPF can help with the evidence and decision questions that remain as AI becomes more capable. AI can generate fluent options quickly, but projects still need to decide what counts as evidence, which option is being compared, who may rely on an answer, when a claim is stale, what remains a guess, and what work is authorized. FPF helps make those boundaries explicit before the answer is used.
 
@@ -37,14 +38,14 @@ Core ideas in plain language:
 - when the current question is which reusable way of doing changes, produces, derives, selects, controls, or preserves the project object under stated conditions, inspect `A.3.1 U.Method`;
 - to decide whether setting up and applying a selected apparatus, such as a model, is worth the cost for one use, inspect `C.19.2`; it tests the bounded application against the required result and guarantee. Use `C.39` when a missing obtaining explanation must be developed, or `C.40` when usable material needs variation and examination. Use `C.18` for archive or front claims, and `C.11` when two or more eligible alternatives make a local choice current;
 - when a clear engineering claim leads to an incorrect conclusion about action, identity, dependence, whether a relation obtains, responsibility or projection, inspect `A.7.1`; when current FPF uses produce incompatible consequences for the same receiving claim and scope, inspect `A.7.2`. The latter can expose an unresolved incompatibility rather than produce one reconciled answer;
-- when an accepted C.22.2 `ProblemCard` episteme must remain usable while the project selects a method, prepares or performs work, interprets a result, branches, stops, or returns after a changed assumption, inspect `E.18.1 P2W Problem-to-Work Carry-Through`; it carries the accepted problem-side distinctions into one next value or relation returned by the pattern that answers the current question;
-- when route-like positions, relations or constraints change which continuation is possible, use `E.18.3`. Start with the thing being transformed, two recognizable places or states, the proposed connection or guard, and the continuation question. An ordinary provisional explanation may answer it or identify what is missing: a predicate, an occurrence rule, a fact about the case or information you cannot obtain.
+- when an accepted C.22.2 `ProblemCard` episteme must remain usable while the project selects a method, prepares or performs work, interprets a result, branches, stops, or returns after a changed assumption, inspect `E.18.1 P2W Problem-to-Work Carry-Through`; it traces what each result establishes for the accepted problem. When several results must serve one decision, obtain the grounds for using them together from the practices that supply and use them. Return the supported conclusion to that decision.
+- when relations or constraints change what can happen next, use `E.18.3`. Start with the continuation someone needs to judge. Identify what could make it possible, block it or leave it open. The proposed connection between two states can answer how a transition is designed. To establish feasibility or an actual passage, use the conditions or evidence required for that claim. A continuation that depends on several participants also needs the relation among them. Follow up the missing condition, occurrence rule or fact when it changes the answer.
 
   Use A.22/E.18 qualification when the named use depends on the identity and qualification of the unfolding organization as an E.18.3 structure. Add a separate demonstrative-slice claim only if that use needs it. When no branch, connection or constraint affects the continuation question, an ordinary route description suffices.
 - keep several options alive until the comparison is clear enough to choose;
 - say what "better" means before optimizing or scoring;
 - make trust depend on evidence, freshness, scope, and intended use;
-- publish different views for different readers without changing the underlying claim;
+- use an existing view that serves the intended readers, or develop distinct views when their tasks differ. When issuing a view, establish the audience’s access and preserve the underlying claim.
 - when explaining or reordering selected source structure, including narrative rendering, state what is preserved, deliberately coarsened, abstracted, omitted or lost, and when the reader must return to the source. Establish any stronger claim under the pattern that governs it;
 - use mathematics or formal models when they clarify what structure is preserved, what is lost, and what can be checked;
 - build domain or local FPF-grounded frameworks as dependents of FPF Core, not as silent rewrites of the Core.

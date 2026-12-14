@@ -1,8 +1,6 @@
 # Execution state version 3
 
-The executable format contract lives in `scripts/lib/state.py`,
-`state_objects.py` and `state_history.py`; transition handlers enforce
-event-specific invariants. These checks govern persisted execution state.
+`mise exec -- sdd skill apply audit` validates the stored manifest, referenced objects and event history. Transition handlers enforce event-specific invariants.
 
 The runtime accepts schema version 3 with the current required records. Preserve
 older execution artifacts unchanged; this contract supplies no migration or
@@ -75,6 +73,10 @@ refactoring directory, excluding its execution directory. It does not create
 per-file source hashes or full working-copy inventories elsewhere. Cleanup uses
 Git ownership and status checks and preserves unknown or ignored data.
 
+Git symlinks must resolve to existing files or directories inside the current
+worktree, outside Git metadata. A change-document snapshot records the link
+target as written and skips traversal through directory links.
+
 Historical source snapshots stay readable as historical evidence. They do not
 establish commit identity and cannot be reused for a new commit candidate. Keep
 their objects intact and obtain fresh evidence through the supported workflow.
@@ -93,7 +95,7 @@ unchanged executions without rewriting historical outcomes or synthesizing
 conclusions from successful logs.
 
 Use `read` with `view: "compact"` for control decisions and `view: "full"` to see
-the manifest's references. Use `read_object` for one descriptor at a time. It
+the manifest's references. Use `read-object` for one descriptor at a time. It
 verifies the requested bytes and leaves nested references encoded. Reports retain their existing paths; their snapshot data may also
 contain object references. Preserve the complete execution directory when moving
 or backing up evidence; copying `state.json` alone is insufficient.
