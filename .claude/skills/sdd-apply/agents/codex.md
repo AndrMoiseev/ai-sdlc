@@ -1,6 +1,6 @@
 # Codex adapter
 
-Users invoke `$sdd-apply` or select the skill in Codex. `allow_implicit_invocation: false` in `agents/openai.yaml` disables automatic selection. An authorized handoff from `sdd-spec` uses the direct link to `SKILL.md`.
+Users invoke `$sdd-apply` or select the skill in Codex. `allow_implicit_invocation: false` in `agents/openai.yaml` disables automatic selection. An authorized handoff from `sdd-spec` or `sdd-spec2` uses the direct link to `SKILL.md`.
 
 Apply [role coordination](../references/role-coordination.md).
 

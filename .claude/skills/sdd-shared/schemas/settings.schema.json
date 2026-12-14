@@ -17,7 +17,7 @@
       "properties": {
         "profiles": {
           "type": "object",
-          "propertyNames": {"enum": ["sdd-architect", "sdd-explorer", "sdd-spec-reviewer", "sdd-editor", "sdd-executor", "sdd-reviewer"]},
+          "propertyNames": {"enum": ["sdd-architect", "sdd-explorer", "sdd-spec-reviewer", "sdd-judge", "sdd-editor", "sdd-executor", "sdd-reviewer"]},
           "additionalProperties": {
             "type": "object",
             "required": ["cli"],
