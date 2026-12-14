@@ -1,0 +1,255 @@
+// Package spec2 reads the authored Markdown and the separate decision journal
+// used by sdd-spec2. Admission to execution uses this same plan check.
+package spec2
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+
+	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/text"
+)
+
+const (
+	statePath   = "state/state.yaml"
+	journalPath = "state/journal.jsonl"
+)
+
+// HasPlan is for discovery only. A task heading is enough to find a candidate,
+// including one with errors which must be explained by Check.
+func HasPlan(root string) bool {
+	for _, file := range []string{"tasks.md", "spec.md"} {
+		source, err := readFile(root, file)
+		if err != nil {
+			continue
+		}
+		doc := goldmark.DefaultParser().Parse(text.NewReader(source))
+		for node := doc.FirstChild(); node != nil; node = node.NextSibling() {
+			if h, ok := node.(*ast.Heading); ok && strings.HasPrefix(strings.TrimSpace(string(h.Lines().Value(source))), "TASK-") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func readFile(root, name string) ([]byte, error) {
+	path := filepath.Join(root, name)
+	if err := regularFile(path); err != nil {
+		return nil, err
+	}
+	return os.ReadFile(path)
+}
+
+// Check accepts an absolute change directory. An explicit stage selects the
+// completeness rules, never the validity of references already present.
+func Check(root, stage string) (*Report, error) {
+	if err := directory(filepath.Join(root, "state")); err != nil {
+		return nil, err
+	}
+	content := make(map[string][]byte)
+	for _, name := range []string{statePath, journalPath, "spec.md", "design.md", "tasks.md", "context.md"} {
+		raw, err := readFile(root, name)
+		if os.IsNotExist(err) && (name == "design.md" || name == "tasks.md" || name == "context.md") {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		content[name] = raw
+	}
+	return checkBundle(content, stage)
+}
+
+func checkBundle(content map[string][]byte, stage string) (*Report, error) {
+	s, err := readState(content[statePath])
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", statePath, err)
+	}
+	journal, err := readJournal(content[journalPath])
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", journalPath, err)
+	}
+	if stage == "" {
+		stage = s.Stage
+	}
+	if !slices.Contains(stages, stage) {
+		return nil, fmt.Errorf("stage must be one of %v", stages)
+	}
+	report := &Report{
+		Stage: stage, Documents: []string{"spec.md"}, Requirements: map[string][]string{}, NextAcceptance: map[string]string{},
+		Decisions: []string{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
+		LastEvent: journal.last, Review: s.Review, Checks: s.Checks,
+	}
+	for _, name := range []string{"design.md", "tasks.md", "context.md"} {
+		if _, ok := content[name]; ok {
+			report.Documents = append(report.Documents, name)
+		}
+	}
+	d := documentSet{
+		Report:   report,
+		elements: map[string]string{}, acceptance: map[string]string{}, planReferences: map[string]string{},
+	}
+	for _, name := range report.Documents {
+		if name == "context.md" {
+			continue
+		}
+		if err := d.parse(name, content[name]); err != nil {
+			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+	}
+	if err := d.checkTrace(s, journal); err != nil {
+		return nil, err
+	}
+	if err := d.checkPlan(); err != nil {
+		return nil, err
+	}
+	return report, nil
+}
+
+func (d *documentSet) atLeast(stage string) bool {
+	return slices.Index(stages, d.Stage) >= slices.Index(stages, stage)
+}
+
+func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
+	for id, links := range s.Trace {
+		if d.elements[id] == "" {
+			return fmt.Errorf("trace: no section %s", id)
+		}
+		for _, event := range links.Events {
+			if !journal.decisions[event] {
+				return fmt.Errorf("%s: missing decision %s", id, event)
+			}
+			if newer := journal.superseded[event]; newer != "" {
+				return fmt.Errorf("%s: decision %s superseded by %s", id, event, newer)
+			}
+			d.ByEvent[event] = append(d.ByEvent[event], id)
+		}
+		for _, decision := range links.Decisions {
+			if !strings.HasPrefix(id, "REQ-") || !slices.Contains(d.Decisions, decision) {
+				return fmt.Errorf("%s: invalid decision link %s", id, decision)
+			}
+		}
+		for scenario, criteria := range links.Scenarios {
+			if blank(scenario) || !strings.HasPrefix(id, "REQ-") {
+				return fmt.Errorf("%s: expected named scenarios for a requirement", id)
+			}
+			for _, criterion := range criteria {
+				if d.acceptance[criterion] != id {
+					return fmt.Errorf("%s: %q refers to invalid criterion %s", id, scenario, criterion)
+				}
+			}
+			if d.atLeast("acceptance") && len(criteria) == 0 {
+				return fmt.Errorf("%s: scenario %q has no acceptance criterion", id, scenario)
+			}
+		}
+	}
+	for _, ids := range d.ByEvent {
+		slices.Sort(ids)
+	}
+	if journal.last != s.LastEvent {
+		return fmt.Errorf("state last_event %s differs from journal %q: reconcile new events", s.LastEvent, journal.last)
+	}
+	if d.atLeast("requirements") && len(d.Requirements) == 0 {
+		return fmt.Errorf("spec.md: no REQ- headings")
+	}
+	if d.atLeast("design") && len(d.Decisions) == 0 {
+		return fmt.Errorf("missing design (DEC- heading)")
+	}
+	for id := range d.elements {
+		_, requirement := d.Requirements[id]
+		if (requirement && d.atLeast("requirements")) || (strings.HasPrefix(id, "DEC-") && d.atLeast("design")) {
+			links := s.Trace[id]
+			if len(links.Events)+len(links.Sources) == 0 {
+				return fmt.Errorf("%s: missing basis in trace (events or sources)", id)
+			}
+		}
+		if requirement && d.atLeast("acceptance") && len(d.Requirements[id]) == 0 {
+			return fmt.Errorf("%s: no active acceptance criteria", id)
+		}
+	}
+	return nil
+}
+
+func (d *documentSet) checkPlan() error {
+	ready := d.Stage == "plan"
+	if ready && len(d.Tasks) == 0 {
+		return fmt.Errorf("missing plan (TASK- heading)")
+	}
+	dependencies := make(map[string][]string)
+	covered := make(map[string]bool)
+	for ref, task := range d.planReferences {
+		if d.acceptance[ref] == "" {
+			return fmt.Errorf("%s: invalid reference %s, use the full name of an active criterion", task, ref)
+		}
+	}
+	for _, task := range d.Tasks {
+		if ready && (len(task.Covers) == 0 || task.DependsOn == nil || len(task.Verification) == 0) {
+			return fmt.Errorf("%s: expected covers, depends_on and verification", task.ID)
+		}
+		for _, dependency := range task.DependsOn {
+			if !strings.HasPrefix(dependency, "TASK-") || d.elements[dependency] == "" || slices.Contains(dependencies[task.ID], dependency) {
+				return fmt.Errorf("%s: invalid or duplicate dependency %s", task.ID, dependency)
+			}
+			dependencies[task.ID] = append(dependencies[task.ID], dependency)
+		}
+		verified := make(map[string]bool)
+		for _, v := range task.Verification {
+			if len(v.Criteria) == 0 || blank(v.TestDescription) {
+				return fmt.Errorf("%s: verification requires criteria and test_description", task.ID)
+			}
+			for _, id := range v.Criteria {
+				if !slices.Contains(task.Covers, id) {
+					return fmt.Errorf("%s: verification for %s outside covers", task.ID, id)
+				}
+				verified[id] = true
+			}
+		}
+		for i, id := range task.Covers {
+			if d.acceptance[id] == "" || slices.Contains(task.Covers[:i], id) {
+				return fmt.Errorf("%s: expected unique full references to active criteria, got %s", task.ID, id)
+			}
+			if ready && !verified[id] {
+				return fmt.Errorf("%s: no verification for %s", task.ID, id)
+			}
+			covered[id] = true
+		}
+	}
+	for id := range d.acceptance {
+		if ready && !covered[id] {
+			return fmt.Errorf("no task covers %s", id)
+		}
+	}
+	return checkDependencies(dependencies)
+}
+
+func checkDependencies(graph map[string][]string) error {
+	visiting, done := map[string]bool{}, map[string]bool{}
+	var visit func(string) error
+	visit = func(id string) error {
+		if visiting[id] {
+			return fmt.Errorf("dependency cycle at %s", id)
+		}
+		if done[id] {
+			return nil
+		}
+		visiting[id] = true
+		for _, next := range graph[id] {
+			if err := visit(next); err != nil {
+				return err
+			}
+		}
+		visiting[id], done[id] = false, true
+		return nil
+	}
+	for id := range graph {
+		if err := visit(id); err != nil {
+			return err
+		}
+	}
+	return nil
+}

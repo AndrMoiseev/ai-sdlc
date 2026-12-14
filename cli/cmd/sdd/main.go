@@ -21,6 +21,7 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/session"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/setup"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/simplicity"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/spec2"
 )
 
 var version = "dev"
@@ -92,6 +93,11 @@ var root = group("sdd", commands{
 			"read-audit-state":     architect.Run,
 			"check-audit-state":    architect.Run,
 			"write-audit-state":    architect.Run,
+		}),
+		"spec2": group("sdd skill spec2", commands{
+			"append-event": spec2.Run,
+			"save-state":   spec2.Run,
+			"check":        spec2.Run,
 		}),
 		"spec": group("sdd skill spec", commands{
 			"render-simplicity-instructions": simplicity.Run,

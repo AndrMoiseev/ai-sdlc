@@ -44,6 +44,16 @@ func TestSharedCheckStages(t *testing.T) {
 	}
 }
 
+func TestSpec2Operations(t *testing.T) {
+	for _, name := range []string{"append-event", "save-state", "check"} {
+		var out, diagnostics bytes.Buffer
+		code := run([]string{"skill", "spec2", name, "--help"}, &out, &diagnostics)
+		if code != 0 || !strings.Contains(out.String(), "sdd skill spec2 "+name) {
+			t.Errorf("%s: %d, stdout %s, stderr %s", name, code, &out, &diagnostics)
+		}
+	}
+}
+
 func TestApplyHelpMatchesDispatch(t *testing.T) {
 	var out, diagnostics bytes.Buffer
 	if code := run([]string{"skill", "apply", "help"}, &out, &diagnostics); code != 0 {
