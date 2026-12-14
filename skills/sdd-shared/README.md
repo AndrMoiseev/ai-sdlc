@@ -5,10 +5,13 @@ by the SDD skills. It lets those skills exchange requirements and evidence while
 keeping user decisions with the workflow that requested them.
 
 [sdd-architect](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-architect/README.md)
-investigates refactoring opportunities;
+investigates refactoring opportunities.
 [sdd-spec](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-spec/README.md)
-prepares the plan; [sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-apply/README.md)
-implements it. Shared contracts define what each result means.
+prepares a plan for approval.
+[sdd-spec2](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-spec2/README.md)
+plans a focused change against the working code using its own document format.
+[sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-apply/README.md)
+implements either plan on the user's instruction.
 The architect synthesizes findings, compares solutions and authors assigned
 materials. Explorer gathers assigned source facts or runs exact assigned checks.
 Each workflow chooses the documents, checks, role sequence and context policy;

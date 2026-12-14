@@ -122,6 +122,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Снимок** `Snapshot` kind:value
 - **Событие процесса** `ProcessEvent` kind:value
 - **Спецификация** `Spec` kind:entity
+- **Судья** `Judge` kind:role
 - **Сценарий оценки** `Eval` kind:entity
 - **Текущая спецификация** `CurrentSpecification` kind:entity
 - **Технический долг** `TechDebt` kind:concept
@@ -794,6 +795,11 @@ baseline проверок. Совпадение имён само по себе 
 - **NOT**: Текущая спецификация: дельта хранит операции изменения и ссылки на исходные требования.
 - **Example**: `specs/<capability>/spec.md`; здесь `capability` обозначает возможность продукта, описанную в статье «Возможность».
 - **Source**: [разбор spec](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [междокументная проверка](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/validation.py).
+
+### Судья
+
+- **Definition**: Роль `sdd-spec2.judge`, которая независимо проверяет находки рецензентов, оценивает необходимость каждой предложенной меры и передаёт оркестратору сводное заключение. Решения за пользователя судья не принимает.
+- **Source**: [ревью в sdd-spec2](../skills/sdd-spec2/references/review.md).
 
 ### Сценарий оценки
 

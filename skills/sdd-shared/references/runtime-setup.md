@@ -15,7 +15,7 @@
    из поля `resolved_ref` этой записи.
    В каталоге проекта для текущего агента (`.agents/skills` или `.claude/skills`)
    проверь наличие `SKILL.md` у `sdd-shared`, `sdd-setup`, `sdd-architect`,
-   `sdd-spec`, `sdd-apply` и `sdd-code-design`.
+   `sdd-spec`, `sdd-spec2`, `sdd-apply` и `sdd-code-design`.
 3. **Совпадение версий.** Убери из тега только префикс `sdd-v` и сравни
    результат с версией CLI в проектной mise. При совпадении выполни
    `mise exec -- sdd version`. Ожидай код 0 и одну строку с той же версией,
@@ -36,7 +36,8 @@
 Разрешай ссылки на схемы и инструкции относительно установленного пакета.
 Проверяй доступность только нужной команды для выбранной операции.
 
-- Для explorer выполни `mise exec -- sdd skill shared validate-explorer-assignment --help`.
+- Для сохранённого поручения исследователю выполни `mise exec -- sdd skill shared validate-explorer-assignment --help`.
+  При прямом исследовании в `sdd-spec2` архитектор использует операции сессии из [контракта профилей](subagents.md).
 - Для apply выполни `mise exec -- sdd skill apply help --operation read-explorer-basis`.
 
 Передавай абсолютные пути и храни временные файлы вне проекта и коллекций скиллов.

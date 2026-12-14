@@ -21,7 +21,7 @@ import yaml
 
 
 SKILLS = Path(__file__).resolve().parents[3] / "skills"
-PACKAGES = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect", "sdd-shared")
+PACKAGES = ("sdd-setup", "sdd-spec", "sdd-spec2", "sdd-apply", "sdd-architect", "sdd-shared")
 MARKDOWN = MarkdownIt()
 
 
@@ -57,7 +57,7 @@ def check_package(root):
     meta = frontmatter(entry)
     assert meta["name"] == root.name and 0 < len(meta["description"]) <= 1024, entry
     assert list(root.rglob("SKILL.md")) == [entry], entry
-    if root.name in {"sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect"}:
+    if root.name in {"sdd-setup", "sdd-spec", "sdd-spec2", "sdd-apply", "sdd-architect"}:
         assert meta["disable-model-invocation"] is True, entry
         policy = yaml.safe_load(read(root / "agents/openai.yaml"))["policy"]
         assert policy["allow_implicit_invocation"] is False, root
@@ -134,6 +134,16 @@ def check_spec(root):
     fixture = json.loads(read(root / "evals/fixtures/explorer.json"))
     assert [case["exit_code"] for case in fixture["check_cases"]] == [0, 1, 2, None]
     assert all(cid in read(root / "evals/manual.md") for cid in fixture["criteria"])
+
+
+def check_spec2(root):
+    manifest = yaml.safe_load(read(SKILLS.parent / "packages/aisdlc-core/apm.yml"))
+    assert {"path": "../../skills/sdd-spec2"} in manifest["dependencies"]["apm"]
+    profiles = json.loads(read(SKILLS.parent / "cli/internal/agent/defaults.json"))
+    roles = {role for profile in profiles.values() for role in profile["roles"]
+             if role.startswith("sdd-spec2.")}
+    instructions = read(root / "references/roles.md")
+    assert roles and set(re.findall(r"\bsdd-spec2\.[a-z]+\b", instructions)) == roles
 
 
 def check_setup(root):
@@ -249,7 +259,7 @@ def check_architect(root):
 def check_resources(name):
     root = SKILLS / name
     check_package(root)
-    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply": check_apply,
+    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-spec2": check_spec2, "sdd-apply": check_apply,
               "sdd-shared": check_shared, "sdd-architect": check_architect}
     if name in checks:
         checks[name](root)
