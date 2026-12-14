@@ -28,7 +28,7 @@ Before delegation, verify access to Herdr and the named role profile under [role
 
 ## Transient execution files
 
-Before `initialize` or resuming execution, ensure the original project root's
+Before `initialize`, `initialize-from-spec2` or resuming execution, ensure the original project root's
 `.gitignore` excludes execution directories:
 
 ```gitignore

@@ -2,11 +2,24 @@
 
 Use installed `sdd skill apply help --event <type>` for the selected recovery operation's exact payload.
 
-1. Read full state through the API (`read` with `view: "full"`) and inspect actual host role liveness. Preserve logs, partial changes and external-operation intents. Call `resume` with `host_trace` and `live_contexts`; include `resolutions` only for concretely resolved blockers, each with `reason`, applicable `task_id`, and `evidence`. Resolve each lost role separately using its `role_id` and reconciled successor; resolving one never clears another role's loss. The CLI reconciles basis, branch, execution HEAD and lost roles. A recorded active role is not proof that its process survived.
+Before continuing any work, read the full manifest (`read` with `view: "full"`).
+Use `read-object` for referenced fields. Compare `basis.instruction`, its
+source, the admitted plan and the latest user restrictions. A saved run or
+approval alone grants no permission. Preserve progress on pause, cancellation,
+missing authorization or a scope conflict. Reuse applicable permission after
+an interruption without asking again.
+
+For `sdd-spec` verify the current plan approval. For `sdd-spec2` verify
+`state/state.yaml` and the journal against the saved instruction and the
+unchanged plan. Check unresolved questions and later decisions. No separate
+approval, new initialization, document copies or plan replacement is needed.
+If both state paths exist or both are missing, report both paths and stop.
+
+1. Inspect actual host role liveness. Preserve logs, partial changes and external-operation intents. Call `resume` with `host_trace` and `live_contexts`. Include `resolutions` only for concretely resolved blockers, each with `reason`, applicable `task_id` and `evidence`. Resolve each lost role separately using its `role_id` and reconciled successor. The CLI reconciles basis, branch, execution HEAD and lost roles. A recorded active role is not proof that its process survived.
 2. Inspect drift, worktrees, index, HEAD and pending effect results through supported operations. After a pre-existing defect is fixed on the execution branch, use [worktree recovery](../references/worktree-recovery.md) for unfinished tasks still based on the old revision. Reuse an identical event after a lost response; let its journal establish whether the effect happened. Do not replay transfer or commit under a new ID merely because the response was missing.
 3. For a lost executor, preserve files and hand the successor completed work, remaining AC, findings, decisions and rejected approaches. Register a fresh successor and resolve the lost-role blocker through supported API operations. Resume the saved task phase and active budget reservation; retain prior evidence only where still applicable.
-4. Preserve the admitted plan scope when working documents change. For a substantive conflict, submit `spec_conflict` with `reproduction`, `criteria`, and `contract`, plus affected tasks. Return its material and the completed task IDs to sdd-spec without modifying proposal/specs/design/tasks. Apply the revision contract below. After approval of the revised plan, verify explicit permission to execute its scope and submit `revised_plan` using that execution instruction's actual text and source as `instruction: {text, source}` under the [shared approval contract](../../sdd-shared/references/document-format-review.md#опциональное-ревью-и-разрешение-на-реализацию). Revised plan approval alone does not authorize execution; honor cancellations, replacements and pauses.
-5. Recheck current authorization by comparing the saved `basis.instruction`, applicable plan approval and latest user restrictions. Confirm that the saved instruction explicitly authorizes execution; an approval-only response or an existing execution state is insufficient. Reuse verified applicable permission after an interruption or context loss without renewed consent. If no permission exists, preserve progress and wait for an execution instruction. Verify task-worktree isolation. Only parallel execution is supported; preserve unsupported legacy states and reconcile them with their original skill version. Preserve legacy source-snapshot evidence as history and obtain fresh checks and review on the current result; do not relabel old passing checks.
+4. Preserve the admitted plan scope when working documents change. For a substantive conflict, submit `spec_conflict` with `reproduction`, `criteria` and `contract`, plus affected tasks. Present it to the user with the completed task IDs. Keep the original documents intact. For `sdd-spec2` stop and report the limitation that `revised_plan` cannot admit a changed plan in this format. For `sdd-spec` return the material to the author, apply the revision contract below and verify approval and execution permission for the revised scope. Submit `revised_plan` with the actual `instruction: {text, source}` under the [shared approval contract](../../sdd-shared/references/document-format-review.md#опциональное-ревью-и-разрешение-на-реализацию).
+5. Verify task-worktree isolation. Preserve unsupported legacy states and reconcile them with their original skill version. Preserve legacy source-snapshot evidence as history and obtain fresh checks and review on the current result.
 6. Regenerate derived views using [progress](../references/progress.md) and show current blockers, budget use, next supported action and dashboard. Read [execute-parallel](execute-parallel.md). When a necessary reconciliation operation is missing, return a partial result with the exact limitation.
 
 ## Source reconciliation
@@ -23,6 +36,8 @@ a verification conclusion.
 Resume and new task worktree creation require a clean main source tree; execution artifacts remain separately managed. Preserve dirty changes and ask for the user's commit or discard decision. A clean unexpected HEAD produces `execution_head_changed`. Inspect the changes and their compatibility with the saved execution instruction, task scope and dependencies. When compatible, reconcile autonomously with that reason, the exact observed `head`, inspection `evidence`, and `compatible: true`; report the reconciliation without requesting renewed approval. A substantive conflict with user intent needs the user's decision or `revised_plan`. The resolution advances only `execution_head`; it preserves admitted tasks and document records. It does not move the shared specification checkpoint ref or approve a revised plan. Known apply commits advance the execution source automatically. Worktree refresh requires the main HEAD to have already been reconciled. In-flight task worktree edits remain preserved.
 
 ## Revision contract
+
+This contract applies only to `sdd-spec`.
 
 Completed tasks are those marked `accepted` in execution state. Preserve their
 plan records and full execution state, including status, commits, evidence,

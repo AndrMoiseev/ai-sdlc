@@ -11,6 +11,9 @@ import (
 )
 
 func documentPaths(basis mapping) ([]string, error) {
+	if documents := stringArray(basis["document_paths"]); len(documents) != 0 {
+		return documents, nil
+	}
 	paths := []string{"proposal.md", "design.md", "tasks.md"}
 	if workKind(basis) == "change" {
 		root := str(basis["project_root"])
@@ -275,6 +278,9 @@ func roleEvent(state, task, event mapping, directory string) (any, error) {
 		sources[path] = filepath.Join(str(basis["change_root"]), filepath.FromSlash(path))
 	}
 	packet := mapping{"task": nil, "project_root": project, "execution_directory": directory, "role": role, "sources": sources}
+	if includes(paths, "spec.md") {
+		packet["spec_review"], packet["spec_checks"] = basis["spec_review"], basis["spec_checks"]
+	}
 	if roleKind == "explorer" {
 		packet["assignment"] = role["assignment"]
 	}

@@ -3,6 +3,7 @@ package apply
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 )
@@ -238,18 +239,13 @@ func registerChecks(state, task, event, p mapping) (any, error) {
 	}
 	checks := []any{}
 	plan := object(task["plan"])
-	refactor := workKind(object(state["basis"])) == "refactoring"
-	for i, v := range array(plan["verification"]) {
-		c := object(v)
-		id := fmt.Sprintf("plan-%d", i+1)
-		if refactor {
-			id = str(plan["id"]) + "/" + str(c["id"])
-		}
-		m := addedCheck(mapping{"id": id, "criteria": c["criteria"], "source": "tasks.md", "location": c["location"], "run": c["run"]})
-		if k, ok := c["execution_kind"]; ok {
-			m["execution_kind"] = k
-		}
-		checks = append(checks, m)
+	basis := object(state["basis"])
+	refactor := workKind(basis) == "refactoring"
+	fromSpec2 := includes(stringArray(basis["document_paths"]), "spec.md")
+	// sdd-spec2 supplies expectations. Concrete checks come from additional
+	// after the orchestrator has inspected project instructions and CI.
+	if !fromSpec2 {
+		checks = planDefinitions(plan, workKind(basis))
 	}
 	if !checkFields(object(p["inventory"]), "instructions ci", "") {
 		return nil, reject("inventory_required", "Record inspected project instruction and CI files, including an explicit empty inventory")
@@ -260,6 +256,19 @@ func registerChecks(state, task, event, p mapping) (any, error) {
 			return nil, reject("check_schema", "Additional required checks need ID, source and exact run")
 		}
 		checks = append(checks, addedCheck(c))
+	}
+	if fromSpec2 {
+		required := taskCheckCriteria(state, task)
+		for _, raw := range checks {
+			check := object(raw)
+			if truth(check["criteria"]) && (!checkList(check["criteria"], true) ||
+				!checkIDs(check["criteria"]).subset(required) || !filepath.IsLocal(str(check["location"]))) {
+				return nil, reject("check_schema", "Use a project-relative location and full criterion IDs from this task")
+			}
+		}
+		if !required.subset(checkCriteria(checks)) {
+			return nil, reject("criteria_uncovered", "Register checks for every criterion in the sdd-spec2 task")
+		}
 	}
 	seen := checkSet{}
 	for _, v := range checks {

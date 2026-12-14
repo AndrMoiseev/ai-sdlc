@@ -9,12 +9,48 @@ For work on skills, apply the [skill development acceptance rule](../SKILL.md#sk
 before registering checks: task stages accept deterministic tests and static
 checks only. Manual and behavioral checks require separate work outside this flow.
 
-Read the installed sdd-shared `references/document-format-tasks.md`, section
-«Задача и ее проверка». `location` is relative to project or active worktree,
+For `sdd-spec` read the installed sdd-shared `references/document-format-tasks.md`,
+section «Задача и ее проверка». These checks are registered from the plan.
+
+For `sdd-spec2` read `task.verification` for each expected result. Find the
+applicable project checks, files and commands or procedures. Register them
+through `checks_register.additional`, using the real source (`spec.md` or
+`tasks.md`), project-relative `location` and full IDs from `task.covers`.
+Keep the complete inventory of project checks. The CLI rejects uncovered
+criteria. Check that the commands actually test every described case,
+including multiple expectations for the same criterion.
+
+Example payload for a compact plan with one existing test and one future test.
+Substitute actual project paths and runner arguments.
+
+```json
+{
+  "inventory": {"instructions": ["AGENTS.md"], "ci": []},
+  "additional": [
+    {
+      "id": "header", "source": "spec.md", "criteria": ["AC-export-1"],
+      "location": "export/header_test.go",
+      "run": {"command": ["go", "test", "./export", "-run", "^TestHeader$"]}
+    },
+    {
+      "id": "last", "source": "spec.md", "criteria": ["AC-export-2"],
+      "location": "export/last_test.go",
+      "run": {"setup_required": "Add a test that exports the last row"}
+    }
+  ]
+}
+```
+
+After baseline and test creation, submit `check_setup` for `last` with
+`description` and `command: ["go", "test", "./export", "-run", "^TestLastRow$"]`
+before freezing the candidate. Follow the ordinary checks and review process.
+An absent required execution or missing criterion conclusion blocks acceptance.
+
+For both formats `location` is relative to the project or active worktree,
 independent of command cwd. At `check_run` it must identify an existing file or
 directory for every run variant; otherwise the check is `unavailable`, even if
-the command exits 0 or a procedure reports success. Additional checks may omit
-location; when supplied, the same rule applies. Existence alone does not prove
+the command exits 0 or a procedure reports success. Additional project checks
+outside `sdd-spec2` criterion coverage may omit location. Existence alone does not prove
 the expected tests ran.
 
 Register exact commands, cwd, configuration, source and AC before implementation,
@@ -32,7 +68,7 @@ baseline capture, `check_setup` resolves the planned command/procedure with its
 exact command, description and optional cwd/configuration. Record before/after
 setup, run existing checks independently, and preserve assertion strength.
 Missing location under command/procedure blocks; return a wrongly planned future
-check to sdd-spec instead of changing the approved run.
+check to the authoring skill if changing it would alter an obligation.
 
 Refactoring checks use the stable key `TASK-ID/verification.id`. Their criteria
 are local acceptance records owned by that task or its `preserves` criteria;
