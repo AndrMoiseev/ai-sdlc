@@ -8,7 +8,7 @@ import (
 )
 
 // Increment when changes to profile setup rules invalidate earlier inspections.
-const roleContractVersion = 7
+const roleContractVersion = 8
 
 type profileFiles map[string]*settingsDocument
 
