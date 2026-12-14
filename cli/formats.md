@@ -19,6 +19,12 @@
 
 ## Документы изменения и рефакторинга
 
+### Комплект sdd-spec2
+
+- [Один документ](../skills/sdd-spec2/templates/compact/spec.md) или [спецификация](../skills/sdd-spec2/templates/split/spec.md), [дизайн](../skills/sdd-spec2/templates/split/design.md) и [план](../skills/sdd-spec2/templates/split/tasks.md)
+- [Журнал решений, состояние и ссылки на критерии](../skills/sdd-spec2/references/trace.md)
+- [Команды записи и сверки](commands.md#skill-spec2)
+
 ### Изменение
 
 - [Предложение изменения — `proposal.md`](formats/documents/proposal.md)

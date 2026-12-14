@@ -18,6 +18,7 @@ mise exec -- sdd skill shared check-plan --change add-export
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
 | Управление агентскими сессиями | [agent](#agent) |
 | Измерения и состояние аудита | [skill architect](#skill-architect) |
+| Журнал решений, состояние и сверка комплекта `sdd-spec2` | [skill spec2](#skill-spec2) |
 | Ревью спецификации и материалы исследователя | [skill spec](#skill-spec) |
 | Выполнение плана | [skill apply](#skill-apply) |
 | Проверка комплекта, роли и контрольные точки | [skill shared](#skill-shared) |
@@ -198,6 +199,30 @@ sdd skill architect write-audit-state --report-dir AUDIT [--input FILE]
 ```
 
 `read-audit-state` проверяет структуру [state.json](formats/architect/state.md) и печатает документ. `check-audit-state` дополнительно сверяет поручения, результаты, наблюдения хоста и обязательные файлы аудита. Возвращает `valid` и `issues`, при расхождениях даёт код 1. Во время исследования сверяет пройденную часть очереди и указывает в `investigation` следующую группу или причину остановки. `write-audit-state` читает новый документ из `--input` либо stdin, проверяет его и сохраняет в `AUDIT/state.json`. Для фазы `complete` CLI также сверяет свидетельства завершения. Ошибки данных и файлов дают 1, неверный синтаксис команды — 2.
+
+## skill spec2
+
+Из корня проекта работайте с изменением в `sdd/changes/ID/`.
+
+```text
+sdd skill spec2 append-event --change ID --request FILE
+sdd skill spec2 save-state --change ID --request FILE
+sdd skill spec2 check --change ID [--stage brief|requirements|acceptance|design|plan]
+```
+
+Первая команда принимает событие в JSON. Она присваивает ему `id` и
+`recorded_by`, добавляет строку в `state/journal.jsonl` и выводит её содержимое.
+Отмена и замена требуют ссылки `supersedes` на существующее решение.
+Вторая команда принимает полный снимок YAML и заменяет `state/state.yaml`
+без обращения к журналу. [Формат и примеры обоих запросов](../skills/sdd-spec2/references/trace.md).
+
+`check` читает оба файла, `spec.md` и вынесенные части дизайна и плана.
+Без `--stage` полнота проверяется до этапа из состояния включительно.
+В отчёте JSON возвращаются имена документов, требования, следующие локальные
+номера, решения, задачи, связи с событиями и открытые вопросы. При исполнении
+используется уровень `plan`. Непустой список вопросов препятствует запуску
+исполнения, но позволяет проверить черновик. Успех даёт код 0, ошибка данных
+или операции — код 1 и поле `error`, ошибка аргументов или вывода — код 2.
 
 ## skill spec
 
