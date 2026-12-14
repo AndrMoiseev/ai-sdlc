@@ -1,6 +1,6 @@
 ---
 name: sdd-shared
-description: Shared SDD document formats, CLI contracts, reusable role instructions and Herdr session profiles. Use when sdd-setup, sdd-spec, sdd-architect or sdd-apply needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
+description: Shared SDD document formats, CLI contracts, reusable role instructions and Herdr session profiles. Use when sdd-setup, sdd-spec, sdd-spec2, sdd-architect or sdd-apply needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
 ---
 
 # SDD Shared
@@ -20,7 +20,8 @@ decisions, review authorization and execution.
    and the operation-specific section it names. For agent launches, read
    [Herdr session profiles](references/subagents.md). For worker coordination, read
    [coordination](references/coordination.md).
-4. For bounded research or check delegation, read the
+4. For direct research in sdd-spec2, follow that skill's explorer instructions.
+   For file-based research or check delegation, read the
    [explorer assignment contract](references/explorer.md) and pass the
    [explorer instructions](agents/explorer.md) to the worker.
 5. For architectural synthesis and authorship, pass the
@@ -33,6 +34,7 @@ The package defines document formats, settings schemas and reusable role instruc
 The SDD CLI implements validation, Git checkpoints and role resolution. The calling workflow defines phases, documents,
 checks, worker lifecycle and context policy; the orchestrator executes it under
 the [shared coordination invariants](references/coordination.md).
-Specification-bundle authoring flows and templates belong to sdd-spec, configuration writes to sdd-setup,
+Each of sdd-spec and sdd-spec2 owns its authoring flow and templates. Use sdd-spec2's
+own document checks for its bundles. Configuration writes belong to sdd-setup,
 execution state, criterion conclusions and Git operations to sdd-apply. A successful structural check
 reports evidence; the calling workflow determines whether it may proceed.
