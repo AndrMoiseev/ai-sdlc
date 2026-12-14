@@ -54,7 +54,7 @@ type documentSet struct {
 	*Report
 	elements       map[string]string // ID -> source file
 	acceptance     map[string]string // active full name -> requirement
-	planReferences map[string]string // inline AC reference -> task
+	planReferences map[string]string // inline AC reference -> task or plan file
 }
 
 func heading(title string) (id, name string, err error) {
@@ -66,6 +66,13 @@ func heading(title string) (id, name string, err error) {
 		return "", "", fmt.Errorf("expected a heading such as 'REQ-export. Title', got %q", title)
 	}
 	return id, strings.TrimSpace(name), nil
+}
+
+func (d *documentSet) planFile() string {
+	if slices.Contains(d.Documents, "tasks.md") {
+		return "tasks.md"
+	}
+	return "spec.md"
 }
 
 func (d *documentSet) addSection(file, id, title string) error {
@@ -85,9 +92,7 @@ func (d *documentSet) addSection(file, id, title string) error {
 		}
 		d.Decisions = append(d.Decisions, id)
 	case "TASK":
-		if slices.Contains(d.Documents, "tasks.md") {
-			expected = "tasks.md"
-		}
+		expected = d.planFile()
 		d.Tasks = append(d.Tasks, Task{ID: id, Title: title})
 	}
 	if file != expected {
@@ -101,6 +106,7 @@ func (d *documentSet) parse(file string, source []byte) error {
 		return fmt.Errorf("expected nonempty UTF-8 Markdown")
 	}
 	root := goldmark.DefaultParser().Parse(text.NewReader(source))
+	isPlanFile := file == d.planFile()
 	var id string
 	level, highest := 0, 0
 	var used map[int]bool
@@ -125,20 +131,7 @@ func (d *documentSet) parse(file string, source []byte) error {
 	// Only top-level blocks count. Quoted examples and fenced Markdown do
 	// not define requirements, criteria or tasks.
 	for node := root.FirstChild(); node != nil; node = node.NextSibling() {
-		if strings.HasPrefix(id, "TASK-") && node.Kind() != ast.KindHeading {
-			// Prose can cite criteria, but coverage comes only from the YAML.
-			ast.Walk(node, func(child ast.Node, entering bool) (ast.WalkStatus, error) {
-				if entering && child.Kind() == ast.KindCodeSpan {
-					ref := string(child.Text(source))
-					if strings.HasPrefix(ref, "AC-") {
-						d.planReferences[ref] = id
-					}
-				}
-				return ast.WalkContinue, nil
-			})
-		}
-		switch n := node.(type) {
-		case *ast.Heading:
+		if n, ok := node.(*ast.Heading); ok {
 			next, title, err := heading(strings.TrimSpace(string(n.Lines().Value(source))))
 			if err != nil {
 				return err
@@ -153,6 +146,25 @@ func (d *documentSet) parse(file string, source []byte) error {
 				}
 				highest, used = 0, map[int]bool{}
 			}
+		}
+		// The overview has no required heading. Only requirements can use
+		// local numbers. Coverage still comes exclusively from task YAML.
+		if isPlanFile && !strings.HasPrefix(id, "REQ-") {
+			location := file
+			if strings.HasPrefix(id, "TASK-") {
+				location = id
+			}
+			ast.Walk(node, func(child ast.Node, entering bool) (ast.WalkStatus, error) {
+				if entering && child.Kind() == ast.KindCodeSpan {
+					ref := string(child.Text(source))
+					if strings.HasPrefix(ref, "AC-") {
+						d.planReferences[ref] = location
+					}
+				}
+				return ast.WalkContinue, nil
+			})
+		}
+		switch n := node.(type) {
 		case *ast.List:
 			if !strings.HasPrefix(id, "REQ-") {
 				continue

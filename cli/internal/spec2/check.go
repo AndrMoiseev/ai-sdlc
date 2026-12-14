@@ -182,9 +182,9 @@ func (d *documentSet) checkPlan() error {
 	}
 	dependencies := make(map[string][]string)
 	covered := make(map[string]bool)
-	for ref, task := range d.planReferences {
+	for ref, location := range d.planReferences {
 		if d.acceptance[ref] == "" {
-			return fmt.Errorf("%s: invalid reference %s, use the full name of an active criterion", task, ref)
+			return fmt.Errorf("%s: invalid reference %s, use the full name of an active criterion", location, ref)
 		}
 	}
 	for _, task := range d.Tasks {

@@ -100,6 +100,30 @@ func TestLayoutsAndStableIDs(t *testing.T) {
 	}
 }
 
+func TestPlanReferences(t *testing.T) {
+	const overview = "| Task | Criterion |\n|---|---|\n| Export | `AC-export-3` |\n\n"
+	for _, file := range []string{"spec.md", "tasks.md"} {
+		withPlan := func(text string) map[string][]byte {
+			content := example()
+			content["spec.md"] = []byte(requirement + "See `AC-1`.\n\n" + active + retired + design)
+			content[file] = append(content[file], text...)
+			return content
+		}
+		mustCheck(t, withPlan(overview+"Example AC-1\n\n```markdown\n`AC-1` and `AC-export-2`\n```\n\n"+plan), "plan")
+		for _, test := range []struct{ name, text, want string }{
+			{"local in table", strings.Replace(overview, "AC-export-3", "AC-1", 1) + plan, file + ": invalid reference AC-1"},
+			{"removed in table", strings.Replace(overview, "AC-export-3", "AC-export-2", 1) + plan, file + ": invalid reference AC-export-2"},
+			{"task title", strings.Replace(plan, "Export orders", "Export `AC-1`", 1), "TASK-file: invalid reference AC-1"},
+			{"after tasks", plan + "\n## Appendix\n\nSee `AC-export-2`.\n", file + ": invalid reference AC-export-2"},
+			{"overview cannot cover", overview + strings.ReplaceAll(plan, ", AC-export-3", ""), "no task covers AC-export-3"},
+		} {
+			t.Run(file+"/"+test.name, func(t *testing.T) {
+				expectError(t, withPlan(test.text), "plan", test.want)
+			})
+		}
+	}
+}
+
 func TestStageCompleteness(t *testing.T) {
 	content := example()
 	content["spec.md"] = []byte("# Export orders\n")
