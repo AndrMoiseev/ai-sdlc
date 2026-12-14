@@ -15,7 +15,7 @@ import sys
 
 sys.dont_write_bytecode = True
 
-PACKAGES = ("sdd-apply", "sdd-shared", "sdd-spec", "sdd-setup", "sdd-sync", "sdd-doc",
+PACKAGES = ("sdd-apply", "sdd-shared", "sdd-spec", "sdd-setup", "sdd-doc",
             "sdd-skill-conductor", "humanizer-ru", "archify")
 VARIANTS = ("with_skill", "old_skill", "no_guidance")
 ROLES = ("executor", "reviewer")
@@ -184,7 +184,7 @@ def run_sessions(workspace, isolation, conductor, python, harness, model):
     for run in manifest["runs"]:
         inputs = inside(workspace, run["input"])
         output = inside(workspace, run["output"])
-        command = ["uv", "run", "--python", str(Path(python).resolve()), "--locked", "--script", str(runner),
+        command = ["mise", "exec", "--", "uv", "run", "--python", str(Path(python).resolve()), "--locked", "--script", str(runner),
                    "--harness", harness, "--model", model, "--prompt-file", str(inputs / "prompt.txt"),
                    "--workspace", str(inside(workspace, run["fixture"])),
                    "--fixture-manifest", str(inputs / "fixture.json"), "--output-dir", str(output)]

@@ -58,7 +58,7 @@ PATTERN-INDEX.md    every DocID and PatternID → local file (generated)
 sections/           FPF Core: one folder per part, one file per pattern; _index.md lists the files
 dpfs/               domain frameworks: dpfs/<suite>/<docid>/ or dpfs/<docid>/
   management-dpf-suite/goals/_index.md   practical entries, contents with keywords, file list
-library/            Library readme, USING-FPF.md, LICENSING.md, Library Architectural Reference
+library/            Library readme, CHANGELOG.md, USING-FPF.md, LICENSING.md, Library Architectural Reference
 scripts/            split_spec.py (regenerate), find_pattern.py (resolve), check_skill.py (validate)
 ```
 
@@ -73,10 +73,10 @@ scripts/            split_spec.py (regenerate), find_pattern.py (resolve), check
 | 05 | Part A — Kernel Architecture | 38 |
 | 06 | A.IV.A — Signature Stack & Boundary | 29 |
 | 07 | A.V — Constitutional Principles | 50 |
-| 08 | Part B — Trans-disciplinary Reasoning | 43 |
-| 09 | Part C — Kernel Extensions | 130 |
+| 08 | Part B — Trans-disciplinary Reasoning | 44 |
+| 09 | Part C — Kernel Extensions | 135 |
 | 10 | Part D — Ethics & Conflict | 5 |
-| 11 | Part E — Constitution & Authoring | 69 |
+| 11 | Part E — Constitution & Authoring | 70 |
 | 12 | Part F — Unification Suite | 24 |
 | 13 | Part G — SoTA Patterns Kit | 15 |
 | 14 | Part H — Reserved | 0 |
@@ -118,7 +118,7 @@ change: unresolved IDs, unmapped frameworks, counts, the upstream commit. See
 
 Skill packaging and scripts: MIT. Adapted from the *FPF Library* by Anatoly Levenchuk — *First
 Principles Framework (FPF)* Core, its domain frameworks and Library documents —
-[ailev/FPF](https://github.com/ailev/FPF), upstream commit `1e57ccda08ebbb9d49b7b2190bc2740b72075a13`.
+[ailev/FPF](https://github.com/ailev/FPF), upstream commit `a8f935a99ecad0d4a024458cda8cb65c7cdaf17f`.
 The Library text is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see the
 [upstream licensing scope](https://github.com/ailev/FPF/blob/main/LICENSING.md). Changes: the
 publications were split into section files with generated navigation indexes, their links were rewritten

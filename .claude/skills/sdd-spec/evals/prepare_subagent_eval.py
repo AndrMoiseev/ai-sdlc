@@ -1,0 +1,61 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Prepare an external, disposable host probe without launching a model."""
+import sys
+sys.dont_write_bytecode = True
+import argparse
+import json
+from pathlib import Path
+
+
+def prepare(output, host):
+    output = Path(output).resolve()
+    skill = Path(__file__).resolve().parents[1]
+    if output.exists() or output.is_relative_to(skill) or "skills" in {part.casefold() for part in output.parts}:
+        raise ValueError("Use a new output directory outside source and installed skill collections")
+    project = output / "project"
+    settings = project / ".sdd/settings.json"
+    settings.parent.mkdir(parents=True)
+    profile = ({"cli": "codex", "model": "gpt-6-luna", "effort": "high"}
+               if host == "codex" else {"cli": "claude"})
+    settings.write_text(json.dumps({"schema_version": 1, "subagents": {"profiles": {
+        "sdd-spec-reviewer": profile}}}, indent=2), encoding="utf-8")
+    prompt = f'''Run a narrowly scoped SDD subagent selection probe in {project}.
+Read and follow the selection contract at {skill / "references/subagents.md"}.
+Resolve role sdd-spec.reviewer using the observed parent model metadata and the
+current user's and project's settings. Run `mise exec -- sdd skill shared resolve-agent` from the project root as described in that contract.
+Open one fresh Herdr session for the resolved profile. Its assignment is:
+"What is 17 + 25? Return the answer. Do not use tools or delegate."
+Wait for completion and close the session. Return the selection JSON, actual launch arguments, worker identity,
+result, and runtime-reported model/effort with their evidence source (null if unavailable).
+Do not invent metadata or ask the worker which model it is. If any capability, model
+or permission is unavailable, report that limitation and stop the dependent operation.
+Leave project and user settings unchanged. This authorizes only this probe,
+not a full SDD workflow. Preserve normal sandbox and permissions.
+'''
+    (output / "prompt.txt").write_text(prompt, encoding="utf-8")
+    (output / "evidence.json").write_text(json.dumps({"host": host, "status": "not_run",
+        "selection": None, "launch_arguments": None, "launch_trace": None,
+        "parent_model": None, "child_model": None, "child_effort": None,
+        "child_result": None, "limitations": []}, indent=2), encoding="utf-8")
+    return {"project": str(project), "prompt": str(output / "prompt.txt"), "status": "prepared"}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", choices=("codex", "claude-code"), required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    args = parser.parse_args()
+    try:
+        print(json.dumps(prepare(args.output_dir, args.host), indent=2))
+        return 0
+    except (ValueError, OSError) as exc:
+        print(json.dumps({"ok": False, "message": str(exc)}))
+        return 1
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    raise SystemExit(main())

@@ -5,16 +5,16 @@
 ### SYSE.7:0 - Use This When
 
 Use this pattern when an engineering decision depends on several description epistemes, but the project cannot
-yet tell whether they concern the same subject, compatible configurations and intervals, mutually interpretable
+tell whether they concern the same subject, compatible configurations and intervals, mutually interpretable
 claims, or the evidence needed by that decision.
 
-The first useful move is to name one receiving decision and the claims that could change it.
+The first move is to name one receiving decision and the claims that could change it.
 For every description used by those claims, identify its subject, edition, reference scheme, intended use,
 currentness, and the Work that relies on it. State a cross-description relation only when its participants and
 meaning are recoverable.
 
-The result is a **decision-bounded account of usable descriptions and their relations**: it names usable claims,
-contradictions, unsupported correspondences, omitted claims, and refresh conditions. Its technical label is
+The result is a **decision-bounded account of usable descriptions and their relations**: it names usable claims and refresh conditions,
+together with any contradictions, unsupported correspondences or material omissions. Its technical label is
 `EngineeringDescriptionEnsembleAccount@Project`, a project-local `U.Episteme`. The account remains distinct
 from the described engineered System, the descriptions it selects, their publication carriers, configuration
 baselines, and evidence that their claims obtain.
@@ -42,7 +42,7 @@ objects and relations that matter to the decision.
 | trace or link | A recoverable direct relation: for example, a claim depends on a source claim; a test result assesses a named claim; an interface description concerns a selected configuration; or a change affects a configuration item. A hyperlink or same-name token is only an index until the intended relation and participants are stated. |
 | digital thread | A maintained arrangement of description, source, configuration, change, publication, and use relations across named engineering Work. State its bounded use, participating relations, Agents assigned to maintenance Work, and currentness conditions instead of inferring them from one chain or repository. |
 | digital twin | A selected description, model, data, automation, observation, and use arrangement concerning a named subject. Support every additional claim—for example, about System kind, fidelity, synchronization, beneficial use, or completeness—on its own grounds. |
-| ensemble | The selected description epistemes and relations needed by one bounded set of decisions. This is an ordinary collective word. Identify each carrier and governing reference scheme independently. |
+| ensemble | The selected description epistemes and relations needed by one bounded set of decisions. Identify each carrier and governing reference scheme independently. |
 | consistency | A named set of claims can be jointly used under stated schemes, configurations, intervals, and tolerances. Establish it from claim content under those conditions; syntactic agreement, shared identifiers, and storage co-location are only comparison cues. |
 | coherence | The selected claims and their correspondences support the receiving decision without an unresolved contradiction or missing distinction material to that use. Its scope is the named decision and material claims. |
 
@@ -77,7 +77,7 @@ A hidden gap in the description set can invalidate an engineering decision. Chec
 the following clear:
 
 
-- the receiving decision and the claim that a description is expected to change;
+- the receiving decision and the claim from a description that could affect that decision;
 - each claim's subject or intended referent, with its own identity and independently established kind;
 - whether two descriptions concern the same individual, the same kind, related parts, successive
   configurations, or merely similarly named subjects;
@@ -89,7 +89,7 @@ the following clear:
   configuration, an observed occurrence, or a possible-future structure;
 - which Agents produced, checked, changed, published, or use each result, through which Work and with what
   capability and authority;
-- which contradiction, unsupported relation, or omitted characteristic blocks the next decision;
+- any contradiction, unsupported relation, or omitted characteristic that blocks the next decision;
 - what observation, configuration change, source change, or decision change requires refresh.
 
 The result is often a false impression of precision. Every artifact may have an identifier and version while
@@ -101,21 +101,21 @@ would change if the linked claim failed.
 
 | Force | Tension to manage |
 | --- | --- |
-| Local specialist fitness and cross-specialist use | A local model should use the distinctions needed by its specialist Work; a receiving engineering decision still needs explicit correspondences and limits. |
-| Maintenance burden and missing perspectives | Every additional description costs maintenance and collision checking; an omitted decision-changing claim can make the decision unsound. |
+| Local specialist fitness and cross-specialist use | A local model should use the distinctions needed by its specialist Work; a receiving engineering decision needs explicit correspondences and limits. |
+| Maintenance burden and missing perspectives | Each additional description adds claims to compare; continued reliance can also require maintenance. An omitted decision-changing claim can make the decision unsound. |
 | Stable subject identity and changing configurations | Several epistemes may concern one enduring System while referring to different particulars—for example, parts, variants, versions, effectivities, or intervals. Recover the identity relation instead of relying on a shared name. |
-| Human readability and machine-supported checking | Text and diagrams can reveal meaning to people; formal expressions and automation can expose selected contradictions. Warranted reliance still requires an explicit interpretation, completeness boundary, and world-side correspondence. |
+| Human readability and machine-supported checking | Text and diagrams can reveal meaning to people; formal expressions and automation can expose selected contradictions. Warranted reliance requires an explicit interpretation, completeness boundary, and world-side correspondence. |
 | Executable model and physical result | Simulation and generated code can shorten feedback; they can also reproduce shared assumptions and omit physical effects. |
 | Shared model and federated descriptions | One common model can reduce translation for a bounded use; independently maintained descriptions can preserve needed expertise and authority. Choose from the receiving decision and the losses of each arrangement. |
 | Current decision and future reuse | General data structures can enable later use; speculative completeness can delay the present decision and preserve obsolete distinctions. |
 | Publication convenience and epistemic identity | Several epistemes can share a carrier, with their publication relations identified separately; one episteme can appear through several publication forms. Carrier consolidation leaves claim content and editions distinct. |
-| AI-assisted production and warranted reliance | AI Systems can produce candidate descriptions quickly. The outputs still need recoverable sources, subjects, error checks, and decision-specific acceptance. |
+| AI-assisted production and warranted reliance | AI Systems can produce candidate descriptions quickly. The outputs need recoverable sources, subjects, error checks, and decision-specific acceptance. |
 | Standards compatibility and present practice | Standards supply useful distinctions and exchange constraints. Treat conformance, official publication, and academic visibility as evidence of declared content; assess practical adoption, effectiveness, and current engineering Methods separately. |
 
 ### SYSE.7:4 - Solution
 
-Maintain the current engineering description epistemes needed by the receiving decisions,
-and make every material cross-description use explicit. Select descriptions from decisions and Work. Existing
+Use the engineering descriptions that the receiving decisions need, and maintain them when continued reliance requires it.
+Make every material cross-description use explicit. Select descriptions from decisions and Work. Existing
 document inventories, notations, process presentations, and tool repositories are candidate sources rather than
 the selection rule.
 
@@ -134,31 +134,24 @@ unaffected claims. This work can remain within the existing data-management arra
    a description of a selected organization of relations concerns a `U.Structure`. Distinguish an individual
    from its kind, one selected structure from another, and an actual configuration from a possible-future
    candidate.
-3. **Select the description uses.** Choose the description epistemes needed for those claims,
-   and state each description's use.
+3. **Select descriptions at the resolution the question needs.** For a claim about a component, the installation or their interaction, ask which admissible states the description treats alike. Could they require different action or different grounds for the same decision? Expose the relevant difference in that description or obtain it through a qualified relation to another source. If the same supported answer holds across those states, the coarser account suffices. A drawing of a smaller part is not thereby a refinement of a model of the whole.
 4. **Identify each episteme and expression.** Record claim content, `EntityOfConcern`, effective reference
    scheme, edition, source, provenance, modeled interval or effectivity, assumptions, omissions, and relying
    Work. Separately identify any material expression or publication object when its identity changes use.
-5. **State interpretation and model-use conditions.** As needed by the decision, name conditions such as units,
-   coordinate frames, scales, tolerances, abstractions, parameter sources, boundary conditions, solvers or
-   inference procedures, and validation limits. State the project's interpretation separately from language rules
-   and tool capabilities.
+5. **State how one model can support the decision made with another.** Establish the units, frames, assumptions, boundary conditions, inference procedures and limits used in the comparison. For the same question, identify which admissible cases one model combines or excludes. A limit on every case in a wider model also bounds the narrower set when the correspondence preserves the measured property. A design possible only in the wider set still needs an admissible realization. When the models concern different subjects, establish the interface, composition or other relation that carries the particular conclusion between them.
 6. **Recover cross-description relations.** For every material link, state its participants and relation:
    same subject under different schemes; part or interface correspondence; claim dependency; source derivation;
    configuration applicability; transformation from one expression to another; test-to-claim assessment; or
    another direct relation. If the project lacks a governed relation kind or evidence for that claim, record an unsupported
    correspondence rather than inventing a generic trace edge.
-7. **Check collisions at the claim level.** Compare claims only after subject, configuration, interval, scheme,
-   scale, and tolerance are aligned or their differences are explicit. Classify the result as agreement for the
-   bounded use, an explainable difference, an unresolved contradiction, a missing interpretation, or a missing
-   world-side check.
+7. **Check the claims together for the original question.** Align the subject, configuration, interval, scheme and tolerance. For a fixed design, find one configuration admitted by the relevant descriptions that meets the requirements throughout the commissioned operating envelope. A common configuration for one specified condition can settle a request confined to that condition. A calculation admitting A or B, firmware admitting B or C, and a measurement chain admitting A or C have no common profile. For an installed unit, establish that it has an admissible configuration, or that every configuration still possible for that unit permits the required use. If an operator may adapt, show how the available information and authority permit a workable choice in time for each case. If each independently permitted choice must work, cover their allowed combinations. Report the resulting decision, conflict or missing distinction.
 8. **Check correspondence to realization and observation.** Identify which claims describe candidates or
    intentions and which concern actual configurations or occurrences. Connect design claims to relevant
    observations—for example, from realization, integration, trials, commissioning, operation, or affected
    Systems—through their evidence
    and configuration relations. Do not let description-to-description consistency substitute for physical
    adequacy.
-9. **Choose publication forms for actual users.** Publish only the forms needed by the receiving Work and its
+9. **Choose publication forms for their users.** Publish only the forms needed by the receiving Work and its
    users. Reuse or author a viewpoint only when `U.View` membership and conformance matter. Keep the source
    episteme, view, publication occurrence, form, carrier, and audience use separate.
 10. **Arrange maintenance when continued reliance needs it.** For the affected entries, identify the Agent
@@ -168,14 +161,18 @@ unaffected claims. This work can remain within the existing data-management arra
 11. **Return the bounded result.** Make the usable claims, contradictions, unsupported correspondences, gaps,
     reliance limits, and refresh conditions available to the named engineering decisions and dependent Work.
 
-Description production, realization, checking, operation, and decision Work can overlap. Comparing claims still
+Description production, realization, checking, operation, and decision Work can overlap. Comparing claims
 requires recoverable claim content and subjects.
+
+**When the commission specifies whole-system coverage.** Recover the agreed scope of the account. One systems-modeling brief calls for function, construction, spatial placement and life-cycle cost at relevant system scales, together with the creator systems and the methods of creation and evolution. Check that coverage when the brief calls for it. Identify the subject of each claim. A proposed placement can support a design decision. Claiming the component is actually installed requires an obtaining part relation. The builder's schedule concerns planned work, and its cost estimate depends on priced resources and assumptions. Only an admitted system can hold a system-role assignment under A.2.1. For a narrower engineering decision, stop once its decision-changing claims have adequate descriptions and grounds.
+
+**When a successor must check or reproduce the result.** To repeat, adapt or examine the original derivation, make its production method, inputs and assumptions recoverable. For an independent comparison, establish the target, configuration, conditions, units and meaning needed to compare the results. A conflicting measurement can challenge a prediction even when the original calculation is unavailable. An estimate based on field failures and one based on scheduled replacements can agree for the current design yet require different updates. A usable reference to the method and the applicable local inputs can suffice. C.37.MM gives the general coordination and handover method.
 
 #### SYSE.7:4.2 - Record the Result
 
 Keep a compact `EngineeringDescriptionEnsembleAccount@Project` for the receiving decision. Reuse applicable
-existing results that supply the content below; add only what is missing or must change. It is a project-local episteme;
-the FPF kinds of its participants remain unchanged.
+existing results that supply the content below. Add what is missing or must change. The account is a project-local episteme.
+
 
 | Field | Required content |
 | --- | --- |
@@ -185,7 +182,7 @@ the FPF kinds of its participants remain unchanged.
 | expression and publication entries | Material expressions, publication occurrences, forms, and carriers whose identities change use; identify each separately from the source episteme. |
 | model-use conditions | Purpose, scale, units, coordinates, tolerances, boundary conditions, parameter sources, interpretation, calculation or inference Method, and validity limits needed by this use. |
 | relations | Direct same-subject, part, interface, configuration, source, transformation, evidence, or other governed relations; unsupported correspondence hypotheses are marked as such. |
-| collision results | Claim-level agreements, explainable differences, unresolved contradictions, missing interpretations, and missing world-side checks. |
+| comparison results | Jointly applicable claims for the required configuration or decision, explainable differences, contradictions, missing interpretations and missing observations. |
 | realization correspondence | Actual configuration or occurrence, observation/evidence basis, and the decision claim it can confirm, weaken, or reopen. |
 | maintenance assignments, when needed | For continued uses needing maintenance, the assigned Agents, their system-role assignments, authority, capability, Work, and acceptance conditions for producing, checking, changing, or retiring description uses. |
 | return and refresh | Receiving Work and the Agents assigned to it, accepted reliance limits, current gaps, triggering observations, and the affected accounts or decisions to reconsider. |
@@ -199,8 +196,7 @@ Engineers stop asking whether documentation or “the model” is complete. They
 description ensemble can support a named decision without hiding a subject mismatch, configuration mismatch,
 interpretation gap, contradiction, or unsupported world-side claim.
 
-The Agent performing modeling Work enacts the Method; modeling tools are resources. Ground decision authority
-and warranted reliance on modeling results through their own relations. Traceability becomes a collection of
+Identify which Agent performed each modeling operation, what result it produced and what resources it used. A modeling service may itself propose a correspondence. Establish who checked its grounds, who could accept it and what the intended use permits the recipient to rely on. Traceability becomes a collection of
 testable relations rather than a link count.
 A digital thread is a maintained arrangement for named engineering uses. Use
 the local label *digital twin* only when its selected subject, descriptions, automation, observations, and use
@@ -234,18 +230,19 @@ is specified only for a half-hertz update and plus or minus 0.3 kelvin under the
 filtering arrangement. Matching the token `SupplyTemperatureSensor` across three tools had hidden the
 difference.
 
-The engineers recover the sensor variant and interface configuration instead of merely synchronizing names.
-They update the model-use assumptions, evaluate another component and estimator option, and perform a
-controller-in-the-loop trial. The resulting evidence revises the architecture comparison: direct modulation
-remains acceptable for one building profile, while the storage branch remains unselected until it has either the
-faster sensing configuration or a different estimator and the corresponding assurance result. This evidence
-informs the current decision; it does not approve a later storage increment.
+The engineers identify the procured sensor and its installed signal path, update the model assumptions
+and run a controller-in-the-loop trial. Direct modulation remains acceptable for the tested building
+profile. The storage calculation still needs both a two-hertz update and an error within ±0.1 K.
+A faster update with the old ±0.3 K bound leaves that calculation unsupported. Evaluate the complete
+sensing or estimation path, including cable and filtering effects, against both assumptions. Alternatively,
+repeat the analysis with justified bounds for the available path. Use the resulting assurance evidence for
+the storage decision. Admission of a later storage increment still needs its own configuration and decision.
 
 The account records the usable description editions, the unresolved estimator claim, the tested
 configuration, and a reconsideration condition tied to component substitution or a changed grid-response
 requirement. Controller, procurement, integration, configuration, and assurance Work use different publication
-forms over recoverable source epistemes while the decision-changing relations remain explicit. The result stays
-bounded to this decision.
+forms over recoverable source epistemes while the decision-changing relations remain explicit.
+
 
 If the data-management review already distinguishes the sensor variants and relates the model assumptions to
 the selected variant, the engineers reuse that result. When procurement later substitutes a variant, they
@@ -291,7 +288,7 @@ This pattern resists four recurrent source and practice biases.
       identities change reliance.
 - [ ] Every material “trace” is resolved to a relation or marked as an unsupported correspondence.
 - [ ] Cross-description comparison aligns or explicitly distinguishes subject, configuration, interval,
-      reference scheme, scale, and tolerance.
+      reference scheme, scale, and tolerance. For a decision relying on several descriptions, their combined applicability at the required scope is established or its limit identified.
 - [ ] Claims about physical realization, benefit, safety, compliance, and acceptance use their own evidence;
       description consistency supplies only its stated comparison result.
 - [ ] AI-generated, transformed, or summarized descriptions retain source provenance, subjects, check
@@ -299,8 +296,7 @@ This pattern resists four recurrent source and practice biases.
 - [ ] For continued uses needing maintenance, the Agent, assignment, capability, authority, triggering
       observations, and refresh Work are stated for the affected entries.
 
-- [ ] The returned account names contradictions, gaps, unsupported relations, accepted reliance limits, and the
-      affected decisions or accounts to reconsider.
+- [ ] The returned account explains what the descriptions jointly establish for the requested design, installed configuration or operating choice, and identifies any contradiction, unsupported relation or remaining decision-changing uncertainty.
 
 ### SYSE.7:8 - Common Failures and Repairs
 
@@ -324,14 +320,14 @@ This pattern resists four recurrent source and practice biases.
 
 **Benefits.** Decisions can use several specialist descriptions with their different boundaries intact.
 Contradictions identify affected claims and decisions. Model, configuration, and evidence changes reopen bounded uses
-rather than the whole project. Publication can be tailored to actual readers without changing source claims.
+rather than the whole project. Publication can be tailored to readers without changing source claims.
 Automation can check more relations because the relation kinds and subjects are explicit.
 
-**Costs.** Engineers must maintain subject identity, editions, interpretation, configuration applicability,
-and selected correspondences. Some attractive links will remain unsupported. Specialists must expose enough of
+**Costs.** Each comparison needs the subjects, editions, interpretations, applicable configurations
+and selected correspondences to be recoverable. Continued reliance can require work to keep this information current. Some attractive links may remain unsupported. Specialists must expose enough of
 their assumptions for the receiving decision, and the integration team must understand where formal checks stop.
 
-**Risks.** The account can itself grow into a master-model bureaucracy. Require a receiving decision for each
+**Risks.** The account can grow into a master-model bureaucracy. Require a receiving decision for each
 maintained entry. Stop maintaining an entry when no current or required future use depends on that work.
 Aggressive minimization can omit a slow feedback channel; ask what decision would become unsound if the
 omitted claim failed.
@@ -368,14 +364,14 @@ conflict unresolved. Where the existing review already connects those claims to 
 architecture choice, :4 and :4.2 reuse it. Where that connection is missing, :4.1 moves 4–8 recover the
 interpretation, test the correspondence and return the unsupported architecture claim. The additional useful
 result is a recoverable reason for limiting the storage branch and reconsidering it after sensor substitution,
-as :5 demonstrates. This is a conditional benefit of the added comparison, not a claim that NASA's process
-precludes such a check.
+as :5 demonstrates.
+
 
 Both arrangements need the specialist interpretation. This pattern additionally asks that the material
 correspondence, applicability and return remain recoverable. Accept the work of recording and maintaining them
 when dependent decisions or changes would otherwise require reconstruction or risk reusing the wrong result.
 For a one-off decision, a short explanation in its existing record may suffice. A maintained shared account earns
-its cost through actual relying Work; stop maintaining entries under :9 when that work is no longer needed. Total effort depends on how often the
+its cost through Work that relies on it; stop maintaining entries under :9 when that work is no longer needed. Total effort depends on how often the
 result is reused and how often its basis changes.
 
 A shared semantic model is another serious alternative when recurring exchanges justify the conversion and
@@ -393,15 +389,15 @@ distinction in :4.1 moves 5 and 8. [Schwarzburg, Trauer and Rebentisch (2024), �
 examine model history, competence, access and decision risk: **adapt** these as questions for a consequential
 unresolved reliance under `SYSE.10`, without importing an exploratory confidence score as an acceptance threshold.
 The study's small non-probability sample cannot establish comparative industrial effectiveness.
-These sources limit what either data arrangement can warrant: internally consistent claims still need a
+These sources limit what either data arrangement can warrant: internally consistent claims need a
 qualified basis for the physical use.
 
 For optional AI assistance, **adapt** the task-specific allocation proposed by
 [Pradas Gomez et al. (2025), §§4–5](https://www.cambridge.org/core/journals/proceedings-of-the-design-society/article/team-of-three-the-role-of-generative-ai-in-the-development-of-design-automation-systems-for-complex-products/2DB8CA17B63C63EA1C0C57F349769C7E).
 In :5, the AI System proposes correspondences; the assigned engineers check their sources and implications
-before accepting reliance. Tools remain resources under :4.3. The source offers a conceptual model for choosing
-contributions; its survey and literature review do not demonstrate this HP-2 arrangement's effectiveness or
-confer decision authority.
+before accepting reliance. Section 4.3 distinguishes the work each performer did from the resources used in it. The source offers a conceptual model for choosing
+contributions. Its survey and literature review do not establish how well the proposed HP-2 arrangement works.
+Decision authority must be established separately from that source and from assigning the work.
 
 **Reconsider the choice** when a material relation cannot be recovered before use, a changed configuration or
 source defeats its applicability, or a different arrangement supplies the same needed distinctions with less
@@ -419,8 +415,7 @@ applicable to the same architecture decision, configuration and horizon can info
   its explicit correspondence, preserved structure, loss, and stop condition are current.
 - `E.17.0` supplies the dependent `U.View` membership and viewpoint-conformance relation; `E.17` and
   `E.24.PUB` keep selected episteme, publication occurrence, form, carrier, reader, and use distinct.
-- `A.6.3.RT` governs a representation-scheme transition when the same `EntityOfConcern` is deliberately
-  redescribed; it does not establish world-side identity or the correctness of the receiving claims.
+- `A.6.3.RT` helps an engineer change the representation of the same `EntityOfConcern` when the new language or reasoning medium supports a needed inspection, comparison or calculation. Establish the identity of the actual subject and the grounds for the resulting claim separately.
 - `A.10`, `B.3`, and `G.11` govern evidence reliance, assurance, and source-edition currentness. `SYSE.10`
   specializes the return from research, models, and trials to engineering decisions.
 - `E.15`, `C.27`, `SYSE.13`, `SYSE.14`, and `SYSE.19` govern configuration continuity, temporal claims, change,
@@ -428,8 +423,8 @@ applicable to the same architecture decision, configuration and horizon can info
 - A compatible `SYSE.1` result can supply the scope and intended-result frame for the same subject and decision.
   It does not prescribe Work order. If it does not fit, use a qualified direct source or record the missing
   result. Descriptions remain governed by their own subject patterns.
-- `SYSE.7` supplies evidence to `SYSE.6` only when the account can change the same architecture decision at the
-  same configuration and horizon. The account neither authorizes nor entails that decision. If the account
+- A compatible `SYSE.7` account can inform `SYSE.6` when it supports retaining or changing the architecture choice
+  for the configuration and horizon of that decision. The account neither authorizes nor entails that decision. If the account
   cannot serve the use—for example, because it is unavailable, stale, outside scope, or incompatible—`SYSE.6`
   uses a qualified direct source or records that missing result.
 - `SYSE.7` supplies a MethodDescription or representation input to `SYSE.19` only for the named receiving use.
@@ -437,9 +432,9 @@ applicable to the same architecture decision, configuration and horizon can info
   cannot serve the use—for example, because it is unavailable, stale, outside scope, or incompatible—`SYSE.19`
   uses a qualified direct source or records that missing result.
 - When the current problem is requesting and accepting a professional contribution, apply `SYSE.9` to that
-  result and receiving decision. When neighboring Work needs a description, its governing pattern uses the source
-  episteme through its own subject, configuration, evidence, and use relations. The Agent performing that Work
-  applies its governing Method, and the Work produces its own result for the named receiving use.
+  result and receiving decision. When other Work needs a description, the Agent performing it uses the source
+  episteme through the subject, configuration, evidence and use relations its governing Method requires.
+  Return the result of that Work to its named receiving use.
 - Engineering profiles may require different description Methods when their subjects, formalisms, evidence,
   and realization relations change the working move.
 

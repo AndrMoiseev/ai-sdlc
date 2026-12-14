@@ -33,9 +33,9 @@ There is a second loss to check: even a mathematically sound quotient may discar
 
 #### MATH.2:4.1 - Specify the carrier, operations and receiving question
 
-Name the set `A` of objects and the operations to retain. An n-ary total operation `f` maps every tuple in `A^n` to an element of `A`. A partial operation has a stated domain `D_f⊆A^n`.
+Recover which source objects the work treats as units and which subsequent joins or queries they must support. Joining disjoint lists, uniting overlapping sets and composing consecutive actions can require different identifications even when the local totals match. Name the set `A` of objects and the operations to retain. An n-ary total operation `f` maps every tuple in `A^n` to an element of `A`. A partial operation has a stated domain `D_f⊆A^n`.
 
-When an operation takes inputs from different sets or returns a result in another set, choose an equivalence relation on each participating set. Compare corresponding inputs under their sets' relations and the resulting outputs under the output set's relation. A transition on states and concatenation of paths are different operations; choose the one actually used by the proposed identification.
+When an operation takes inputs from different sets or returns a result in another set, choose an equivalence relation on each participating set. Compare corresponding inputs under their sets' relations and the resulting outputs under the output set's relation. A transition on states and concatenation of paths are different operations; choose the one used by the proposed identification.
 
 State the receiving question. For example, the receiver may need the parity of a sum, the cost of a continuation, or whether a next step is available. This determines which distinctions a useful quotient can lose.
 
@@ -63,7 +63,7 @@ Where both tuples are in the domain, require equivalent outputs as above. This p
 
 Use an algebraic argument for a general claim, or exhaustive checking when the specified carrier is finite. A few successful examples can suggest the relation; one failure is enough to refute compatibility.
 
-If the test fails, keep the distinguishing information in the objects or narrow the operation/question being claimed. For a finite partition, split the failing class using the exposed distinction and retest the affected operations. This is a local repair; repeated splitting is not being offered here as a general minimization algorithm.
+If the test fails, keep the distinguishing information in the objects or narrow the operation/question being claimed. For a finite partition, split the failing class using the exposed distinction and retest the affected operations. This is a local repair.
 
 #### MATH.2:4.4 - Define the quotient operation and show that it is well defined
 
@@ -73,13 +73,15 @@ When the conditions hold, form `A/~`, the set of classes, and define the inherit
 
 The right side is independent of the chosen representatives precisely because compatible inputs return equivalent outputs. For a partial operation, agreement of domains also makes its availability independent of that choice.
 
-This argument is reusable for unchanged conditions. The useful result is an operation on classes, together with the relation and the reason it is valid. There is no need to reproduce the proof for every subsequent calculation with the same quotient.
+This argument is reusable for unchanged conditions. The useful result is an operation on classes, together with the relation and the reason it is valid.
 
 Preserve a representative or a way to construct one when later work needs an individual object. Knowing only a class may be sufficient for one answer and insufficient for a later request about a member.
 
 #### MATH.2:4.5 - Check which answers can be recovered and use the result
 
 A value `q(a)` can be recovered from `[a]` when it is constant on that class: `a~b ⇒ q(a)=q(b)`. Then define `q_bar([a])=q(a)`. If this fails, return to the original objects, retain more information, or return the range of possibilities when that answers the question.
+
+The recipient may ask for one permissible action. Find an action allowed for every object in the class when a fixed choice is required. Different exact values can permit the same action. If a choice may depend on further information, group the cases by what the decision maker can distinguish before acting.
 
 Use the quotient for the declared operations and answers. A new operation or query can require a finer relation. The old quotient retains its earlier use; revise the part that the new question distinguishes.
 
@@ -142,12 +144,12 @@ Compression can also look like improvement simply because there are fewer classe
 
 ### MATH.2:7 - Conformance Checklist
 
-- Are the carrier, retained operations and receiving query identifiable?
+- Are the carrier, the receiving query and the operations that must remain available on its classes grounded in the intended use? For an answer on a single supplied class, can the requested conclusion already be obtained there?
 - Does the relation used to form classes satisfy equivalence, rather than only resemblance or proximity?
 - Do equivalent input tuples give equivalent outputs for every operation claimed on the quotient?
 - For each retained partial operation, is availability also independent of the representative?
 - Does the quotient definition return one class without requiring an unstated representative choice?
-- Is the requested answer constant on the relevant classes, or is the lost information explicitly retained or returned as possibilities?
+- Is the requested value constant on each relevant class, or can an action permitted across that class already settle the question? Where required distinctions were lost, is there enough information to restore them or to return the requested range?
 - Has a changed operation or query been checked at the condition it changes?
 
 A counterexample closes a failed proposed identification. It does not require a completed replacement quotient before it can be useful.
@@ -158,7 +160,7 @@ A counterexample closes a failed proposed identification. It does not require a 
 
 **Check outputs but ignore availability.** In the permission case, the absence of one output is the failure. Include the domain condition when operations are partial.
 
-**Treat any valid quotient as adequate for every query.** Parity supports addition of classes while losing the numerical sum. Check the value the receiver actually asks for.
+**Treat any valid quotient as adequate for every query.** Parity supports addition of classes while losing the numerical sum. Check the value the receiver asks for.
 
 **Impose one equation but ignore its consequences under composition.** Identifying `a^2` with the empty path also identifies `a^3` with `a`. Carry the equation through the retained operation, or keep the objects distinct.
 
@@ -178,19 +180,19 @@ The domain condition is explicit because partial operations can fail before retu
 
 The receiver's query remains separate from operation compatibility. A congruence can make addition well defined and still lose the requested sum. This separation lets one quotient remain useful for parity while a different use retains the individual numbers.
 
-The method is about the particular identification proposed. Broader search for an optimal quotient, automated state minimization or a learned abstraction can reuse these conditions while supplying additional algorithms and selection methods.
+Test the proposed identification. Broader search for an optimal quotient, automated state minimization or a learned abstraction can reuse these conditions while supplying additional algorithms and selection methods.
 
 ### MATH.2:11 - SoTA-Echoing
 
 **Question:** when can operations be inherited by classes without depending on an arbitrary representative?
 
-**Adopt** congruence and quotient algebra from Burris and Sankappanavar, [*A Course in Universal Algebra*, corrected 2012 edition](https://www.math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra2012.pdf), Chapter II §5, pp.35-36. The compatibility condition and quotient definition supply :4.3-:4.4 for total operations. This is a constructive answer whose general reason applies beyond any one example.
+**Adopt** congruence and quotient algebra from Burris and Sankappanavar, [*A Course in Universal Algebra*, corrected 2012 edition](https://www.math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra2012.pdf), Chapter II §5, pp.35-36. The compatibility condition and quotient definition supply :4.3-:4.4 for total operations.
 
 The serious alternative is an equivalence relation chosen only by a shared property. It costs less to state, but the absolute-value example cannot support the required addition. The compatibility argument adds work where the quotient operation is claimed and resolves that ambiguity.
 
 **Adapt** the construction to the partial-operation use by preserving domain membership as well as output classes. The alternative existential convention permits an operation when some class member permits it. That is useful for a possible-transition question but loses availability at the represented state. The permission case selects the stronger convention and places its added condition in :4.3. The cited total-algebra passage does not supply this partial-operation convention.
 
-**Adopt** the composition consequences of imposed path equations from Fong and Spivak's [*Seven Sketches in Compositionality*](https://arxiv.org/pdf/1803.05316), §3.2.2, pp.84-85, in :5.3. Reopen the choice if the receiving question accepts a weaker bound or set of possibilities at lower cost, or a new operation distinguishes members of an existing class. Neither source establishes that a particular physical or organizational interpretation is adequate.
+**Adopt** the composition consequences of imposed path equations from Fong and Spivak's [*Seven Sketches in Compositionality*](https://arxiv.org/pdf/1803.05316), §3.2.2, pp.84-85, in :5.3. Reopen the choice if the receiving question accepts a weaker bound or set of possibilities at lower cost, or a new operation distinguishes members of an existing class.
 
 ### MATH.2:12 - Relations
 

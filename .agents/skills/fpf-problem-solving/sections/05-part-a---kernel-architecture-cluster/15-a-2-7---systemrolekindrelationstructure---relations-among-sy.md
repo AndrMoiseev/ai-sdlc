@@ -12,8 +12,10 @@ Use this pattern when several context-local system-role kinds are already admitt
 
 - an assignment to one system-role kind may satisfy a condition written for another kind;
 - two system-role kinds are incompatible under a stated holder rule, actual-Work or proposed-action identity condition, and temporal test;
-- several independently obtaining assignments are required together under one allocation rule; or
+- assignments to several distinct kinds are required together under one allocation rule; or
 - one system-role kind narrows another, and the practitioner must decide whether that narrowing is monotonic `U.SubkindOf` or a different residual relation.
+
+When a rule requires two independent reviewers of the same kind, the question concerns their number, distinct holders and the required independence. Use the assignments and actual reviews that the question calls for. The kind can stay the same for both.
 
 Typical working moments include these:
 
@@ -36,7 +38,7 @@ The structure contains neither holder systems nor system-role-assignment occurre
 
 ### A.2.7:1 - Problem Frame
 
-A system applying a maintenance-admission Method may admit a current assignment to `SeniorHydraulicsTechnicianSystemRole` where the MethodDescription names `HydraulicsTechnicianSystemRole`. A system applying a safety Method may reject overlapping author and approver assignments. A clinical MethodDescription may state a joint condition over three assignments. A classification review may ask whether every true `RoboticsEngineerSystemRole` judgment implies a true `EngineerSystemRole` judgment.
+A rule can allow one assignment to stand in for another, forbid an overlap, require several assignments together or express a relation of kind inclusion. Which relation matters depends on the check. For example, a system applying a maintenance-admission Method may admit a current assignment to `SeniorHydraulicsTechnicianSystemRole` where the MethodDescription names `HydraulicsTechnicianSystemRole`. A system applying a safety Method may reject overlapping author and approver assignments. A clinical MethodDescription may state a joint condition over three assignments. A classification review may ask whether every true `RoboticsEngineerSystemRole` judgment implies a true `EngineerSystemRole` judgment.
 
 These uses all concern system-role kinds, but they do not concern the same relation. The assignment occurrences used by a receiving check are also not participants of the kind relation. They remain independently obtaining A.2.1 relations whose holder, assigned kind, extent, and any real domain participant are recovered under their direct species.
 
@@ -46,7 +48,7 @@ A system-role-kind description or taxonomy episteme may state a relation claim, 
 
 ### A.2.7:2 - Problem
 
-The practitioner needs a reusable relation for a later engineering check, but familiar shorthand collapses four different questions:
+To reuse a relation between system-role kinds, establish which question the later check must answer:
 
 1. Can an assignment to one system-role kind satisfy an admission condition written for another?
 2. Are assignments to two system-role kinds incompatible under a stated holder rule, actual-Work or proposed-action identity condition, and temporal test?
@@ -175,7 +177,7 @@ for every candidate x in the defined comparison domain:
   implies judgment(x, BroaderSystemRoleKind) = true
 ```
 
-The proposed `U.SubkindOf` edge is never a premise for either membership judgment. Direct feature criteria must establish both judgments independently. A known narrower `true` with broader `false` refutes the relation. An unavailable broader dependency yields `unknown` and leaves the order unresolved.
+The proposed `U.SubkindOf` edge is never a premise for either membership judgment. Compare the independently defined feature criteria. Their meanings may establish the implication for every case they cover. On a closed finite domain, sufficiently complete classification evidence can establish it there. A known narrower `true` with broader `false` refutes the relation. Missing information leaves the order unresolved when it could conceal a counterexample and no separate entailment argument settles it.
 
 When the restriction is useful but non-monotonic, use a separate residual relation rather than weakening `U.SubkindOf`:
 
@@ -207,7 +209,7 @@ RelationSignature:
 
 The predicate is identified by the order-insensitive set, joint-admission and holder-allocation rule, applicability, and only meaning-changing semantic-basis editions. The predicate states which assignments may have the same holder, which require distinct holders, and how the receiving window is tested.
 
-Current assignments and the receiving window remain inputs to the later check. The bundle specifies a joint condition over distinct system-role kinds. Use the applicable direct pattern when assignment, team, or Work identity is needed. A list of labels without a joint-admission and allocation rule is not a bundle relation.
+Current assignments and the receiving window remain inputs to the later check. The bundle specifies a joint condition over distinct system-role kinds. Repeating the same kind in a set cannot express a requirement for two independent holders. Establish their number, assignments and independence under the receiving rule. Use the applicable direct pattern when assignment, team, or Work identity is needed. A list of labels without a joint-admission and allocation rule is not a bundle relation.
 
 #### A.2.7:4.6 - Occurrence Identity and Continuity
 
@@ -215,7 +217,7 @@ For substitution and residual qualification, one occurrence begins when fixed or
 
 When a declaration, scheme, `KindSignature`, Bridge or other cited semantic-basis edition changes, compare the rule, orientation or set semantics, applicability, system-role-kind identities and meaning-bearing semantic basis. If these identity-bearing values remain unchanged, predicate identity is preserved. If a value changes, identify the changed predicate and establish whether it obtains for its participants; a new relation occurrence begins only when it does. If the comparison is unresolved, leave predicate continuity unresolved. Equal displayed labels establish no continuity.
 
-An affirmative assertion or occurrence description may state the known `systemRoleKindRelationExtent` only after current facts or accepted constituting history satisfy the predicate and the identity rule recovers the occurrence. Closing an open extent refines the same occurrence when obtaining was uninterrupted. A demonstrated predicate-false gap ends it; later truth begins another. Missing evidence leaves reliance unresolved and does not demonstrate a truth gap.
+An affirmative assertion or occurrence description may state the known `systemRoleKindRelationExtent` only after current facts or accepted constituting history satisfy the predicate and the identity rule recovers the occurrence. Evidence that fixes a previously unknown endpoint can refine the description of an uninterrupted occurrence. If the evidence contradicts an interval that the description already asserted, correct that assertion. A demonstrated predicate-false gap ends it; later truth begins another. Missing evidence leaves reliance unresolved and does not demonstrate a truth gap.
 
 `systemRoleKindRelationExtent` is content of an affirmative assertion or occurrence description, not a temporal SlotSpec. A target `declaredSystemRoleKindRelationEvaluationWindow` belongs to the receiving assertion or check and is not part of the direct relation signature or occurrence identity.
 
@@ -259,7 +261,7 @@ When ordinary wording says *subrole*, *role part*, or *combined role*, start fro
 | Does one kind restrict another without monotonicity? | residual system-role-kind qualification relation |
 | Must assignments to two kinds not overlap under a condition? | symmetric incompatibility relation |
 | Must assignments to several kinds be present together under an allocation rule? | order-insensitive bundle relation |
-| Which system is assigned, and for which interval? | direct species under `U.SystemRoleAssignment`; use A.2.1 to recover it |
+| Which holders are needed, how many, and for which interval? | use A.2.1 for the assignments and the receiving rule for distinctness, coverage or independence |
 | Does an assignment satisfy a Work-admitting state condition? | `SystemRoleAssignmentStateRelation`; use A.2.5 to recover it |
 | Can the holder perform within an operating envelope? | the qualified ability claim and separate capability-fit predicate under A.2.2 |
 | Are ways of doing or Work occurrences composed? | Method composition under A.3 and B.1.5, or Work structure under A.15 |
@@ -291,6 +293,8 @@ Add a direct-species `RelationSignature` when reusable participant typing matter
 ### A.2.7:5 - Worked Slices and Archetypal Grounding
 
 #### A.2.7:5.1 - Manufacturing Admission Substitution
+
+Start with the work for which someone seeks admission. Which assignment does the entry rule require, which assignment does the candidate hold, and on what grounds may one satisfy the requirement for the other? Look for a rule that permits this direction of substitution for the work and time in question. A more senior title alone gives no such permission.
 
 Plant A admits `SeniorHydraulicsTechnicianSystemRole` and `HydraulicsTechnicianSystemRole` as local kinds. During 2026H2, the pressure-test admission Method uses this rule: an assignment to the senior kind may satisfy the condition written for the technician kind only for `PumpPressureTestMethodFamily` and only while the candidate assignment satisfies A.2.5 predicate `PressureTestReady`.
 
@@ -371,7 +375,7 @@ A verifier system applies the work-admission Method to two assignment occurrence
 
 #### A.2.7:5.3 - Clinical Joint Admission
 
-A surgical MethodDescription states a joint rule: assignments to `SurgeonSystemRole`, `AnesthetistSystemRole`, and `ScrubPractitionerSystemRole` must be held by three distinct systems throughout the procedure window selected by the receiving check.
+When admission depends on a group, find out which functions must be covered together. May one holder cover several of them? Must coverage last through the work or only until admission? The governing rule tells you which assignment records and times to check. A surgical MethodDescription states a joint rule: assignments to `SurgeonSystemRole`, `AnesthetistSystemRole`, and `ScrubPractitionerSystemRole` must be held by three distinct systems throughout the procedure window selected by the receiving check.
 
 ```text
 OperatingTheatreThreeSystemRoleBundle :
@@ -413,7 +417,7 @@ RoboticsEngineerSystemRole U.SubkindOf EngineerSystemRole
 
 The proposal is not a premise for classifying Vasya or any other system. Under the aligned `KindSignature` editions and effective reference-scheme edition, direct robotics-engineering features are evaluated against both kinds. Only if every defined true `RoboticsEngineerSystemRole` judgment implies a true `EngineerSystemRole` judgment may C.3.1 establish the relation.
 
-A known robotics-engineer `true` with engineer `false` refutes the relation. If a dependency required by the broader judgment is unavailable, the result is `unknown` and the order remains unresolved. A restriction concerning only one Method family, project phase, or allocation condition that fails monotonicity uses a residual qualification relation instead.
+A known robotics-engineer `true` with engineer `false` refutes the relation. A missing broader dependency can leave an individual judgment `unknown`. It leaves the proposed order unresolved when that gap could conceal a counterexample and the aligned criteria do not already establish inclusion. A restriction concerning only one Method family, project phase, or allocation condition that fails monotonicity uses a residual qualification relation instead.
 
 Vasya may separately hold assignments to `RoboticsEngineerSystemRole` and `MusicianSystemRole`. Those assignment identities and extents remain under A.2.1. Robot-engineering Work, music-performance Work, and teaching-robots-music Work remain A.15 occurrences. Establish capability and admission substitution separately when the receiving use needs them.
 
@@ -430,7 +434,7 @@ Vasya may separately hold assignments to `RoboticsEngineerSystemRole` and `Music
 | `CC-A2.7-07` | Is substitution directional, incompatibility symmetric, and bundle membership order-insensitive? |
 | `CC-A2.7-08` | Does incompatibility name its species, holder rule, applicability and temporal test, with the actual-Work identity condition or the separately declared prospective-action identity/continuation condition of §4.3? Are actual assignments and the proposed action receiving inputs rather than new kind-relation participants? |
 | `CC-A2.7-09` | Does a bundle state its joint-admission and holder-allocation rule without creating a compound kind? |
-| `CC-A2.7-10` | Is `U.SubkindOf` used only after independent paired judgments establish monotonicity under the C.3.1 basis? |
+| `CC-A2.7-10` | Do the aligned criteria entail inclusion, or does sufficient evidence establish inclusion throughout the stated closed finite domain under C.3.1? |
 | `CC-A2.7-11` | Does a non-monotonic restriction remain a separately predicated residual relation? |
 | `CC-A2.7-12` | When occurrence identity matters, does it use fixed kind participants, fixed predicate, and maximal continuous truth interval rather than a row, graph key, or temporal SlotSpec; and is any target evaluation window kept in the receiving assertion or check? |
 | `CC-A2.7-13` | When an edition changes, is a claim of predicate or occurrence continuity supported by the comparison in §4.6, with an unresolved comparison left unresolved? |

@@ -44,7 +44,7 @@ If recognition is uncertain, retain its consequential errors. An action that per
 
 Represent formation, decay, persistence and capacity limits at the resolution needed by the question. A response may depend on current activity, past experience or prediction. Use a state or history sufficient to represent that dependence.
 
-An algebraic response a=F(x,u) assumes that its adjustment is sufficiently fast for the receiving result, where x describes relevant activity and u the proposed change. A simple dynamic alternative is:
+An algebraic rule a=F(x,u) can describe an entitlement that takes effect as soon as its conditions hold. Here x describes relevant activity and u the proposed change. If the same expression approximates how people actually respond, establish whether delay or earlier experience would change the answer. One possible model of a delayed adjustment is
 
 ~~~text
 τa' = F(x,u) − a, with τ > 0.
@@ -68,7 +68,7 @@ Name each material consequence and its recipient. Direct effort, delayed useful 
 
 If a local consequence accumulates and can be repaired, represent both its source and restoration. DTM.8 distinguishes changing the source from repairing its result. State which other participants' consequences remain outside that local measure.
 
-At the method vertical, verify that sensing, decision, action and restoration can operate together while supporting the containing work. A proposed response that consumes the only capacity needed for that work may be infeasible even if its isolated mechanism succeeds.
+For a response that must operate during the work, determine which contributions it needs and when the result of each will be available. Where observation, decision, action or restoration have to operate together, check their compatibility with the work they support. A proposed response that consumes the only capacity needed for that work may be infeasible even if its isolated mechanism succeeds.
 
 #### DTM.9:4.5 - Compare regimes, transients and changed variants
 
@@ -191,7 +191,7 @@ Compared with a fixed suppression term, an endogenous response can reveal costs,
 
 - **DTM.6** supplies the interaction relation; **DTM.7** supplies a possible diversion point.
 - **DTM.8** distinguishes action targets before their response dynamics are compared.
-- **DTM.2/.3/.4** connect change, spread and persistence; **DTM.5** distinguishes levels of continuation.
+- **DTM.2/.3/.4** connect change, spread and persistence; **DTM.5** distinguishes changes within groups, differences in their contributions and the formation of successor groups.
 - **MMP.11/.16/.18** provide state construction, discriminating evidence and justified coupling or reduction.
 - **C.30.LCA**, **C.32.MWA** and **A.6.P.RI** retain control, simultaneous method support and reference distinctions.
 

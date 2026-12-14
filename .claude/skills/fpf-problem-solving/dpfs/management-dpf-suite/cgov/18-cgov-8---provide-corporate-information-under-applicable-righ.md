@@ -7,9 +7,9 @@
 
 Use this pattern when a director, shareholder or other entitled recipient lacks corporate information needed for a decision; when a disclosure duty has arisen; or when confidentiality, selective access or an unreliable report prevents proper provision.
 
-Start with the information, its recipient and the action or right it serves. Recover the applicable duty and restrictions, obtain a usable answer and provide it through a permitted channel at the required time. Return the information with its material limits, or a specific unresolved provision question. An adequate current disclosure can be used directly.
+Start with the information, its recipient and the action or right it serves. For advice about entitlement, identify the right, restrictions, content and terms of provision. When provision is commissioned, supply the permitted material through the required channel by the applicable time, or identify what prevents doing so. An adequate disclosure already made can fulfil that duty.
 
-This is corporate information provision. The underlying financial, technical or other specialist analysis follows its own method. A general wish for transparency does not settle who is entitled to every underlying document.
+Use the relevant practice for the underlying financial, technical or other specialist analysis. The applicable corporate rules determine which underlying documents a recipient is entitled to inspect.
 
 ### CGOV.8:2 - Problem
 
@@ -31,17 +31,17 @@ Connect the right or duty to the content, delivery and receiving use that fulfil
 
 Identify what the recipient needs to know and why: consider a proposed act, exercise a vote, inspect a record, receive a periodic report or understand a material change. Distinguish a shareholder acting for itself from a director acting for the corporation when that changes access.
 
-Use CGOV.1–CGOV.3 for unresolved corporate identity, rights or authority questions. ADM.2 helps identify the participants and relations in an administrative provision request. Reuse adequate answers already available.
+Use CGOV.1–CGOV.3 for unresolved corporate identity, rights or authority questions. Use an adequate existing answer. If the parties or their administrative relations are unclear, use ADM.2 to establish them. If permission to read or disclose the material remains in question, use ADM.8 to check the action against the applicable grants, conditions and restrictions.
 
-Recover the applicable source of the duty or right, its subject, timing, recipient and any conditions. Check a claimed restriction against the same use. An unresolved question about how two rules interact goes to a person competent and authorized to settle it; a confidentiality label alone supplies no answer.
+Recover the applicable source of the duty or right, its subject, timing, recipient and any conditions. Check a claimed restriction against the same use. If every applicable reading prohibits release of these data to this recipient, the answer to that request is already settled. Refer a disputed interpretation when its resolution can change what the recipient is entitled to or what the provider must do. A confidentiality label alone supplies no answer.
 
 #### CGOV.8:4.2 - Select sufficient content
 
-Determine the required content using the applicable disclosure or inspection rule. Where materiality governs, use its actual criterion. Include the assumption, uncertainty, relationship or changed fact whose omission would make the answer misleading for that use.
+Determine the required content using the applicable disclosure or inspection rule. Where materiality governs, apply the criterion set by that rule. Include the assumption, uncertainty, relationship or changed fact whose omission would make the answer misleading for that use.
 
 Obtain the content from the responsible practice. A corporate secretary can arrange for a financial explanation without inventing its valuation. Carry the relevant scope and qualification from the specialist answer into the disclosure.
 
-Compare the proposed summary with the underlying result. Could the recipient reasonably infer an unconditional forecast, an approved transaction or an effective appointment where the source establishes only a conditional analysis or proposal? Repair that particular loss. Additional background is useful when it changes interpretation; it need not become a complete archive.
+Compare the proposed summary with the underlying result. Could the recipient reasonably infer an unconditional forecast, an approved transaction or an effective appointment where the source establishes only a conditional analysis or proposal? Correct the summary to show what the source establishes. Add background when it changes how the recipient would interpret the result.
 
 #### CGOV.8:4.3 - Resolve access and confidentiality together
 
@@ -49,19 +49,19 @@ Apply the permitted treatment to the particular information and audience. A prot
 
 Do not remove the substance of a right through a nominal access offer. An inspection available only after the vote may fail the relevant timing condition. Equally, a right to a summary may leave raw customer records outside the permitted disclosure.
 
-Where disclosure must reach several recipients equally or simultaneously, coordinate the releases. If an error or selective disclosure has occurred, recover the applicable corrective duty and make the authorized correction. Do not infer a universal publication remedy from the mere existence of an error.
+Where disclosure must reach several recipients equally or simultaneously, coordinate the releases. If an error or selective disclosure has occurred, recover the applicable corrective duty and make the authorized correction. Work out who qualifies on the relevant date and what counts as provision for each. A representative’s receipt may serve several holders when the rule gives it that effect.
 
 #### CGOV.8:4.4 - Provide the information and establish the relevant completion
 
 Assign preparation and release to participants with the necessary capability and authority. Use an existing provision channel when it works. Repair delivery or access under the established right without restarting the entitlement inquiry.
 
-Check completion at the level the duty and use require. Publication, availability, receipt and understanding may be different claims. A public filing duty can require a successful filing; a director trying to interpret a conditional forecast may need an explanation as well. Select the observation that answers the present question instead of requiring acknowledgements for every communication.
+Check completion at the level the duty and use require. Publication, availability, receipt and understanding may be different claims. A public filing duty can require a successful filing; a director trying to interpret a conditional forecast may need an explanation as well. Choose an observation that shows whether the requirement was met or what remains missing. For a claim about all entitled recipients, a certified count can suffice if it counts distinct eligible recipients for whom the required provision occurred by the deadline, and the count covers the entire eligible set. Counting messages can count one recipient twice. If the duty also requires simultaneous disclosure, preserve the timing relation between the deliveries. Two receipts before noon can be an hour apart. A certified single release that counts as disclosure to all entitled recipients under the applicable rule can establish the joint condition without reconstructing every receipt. Name-by-name evidence is needed when the claim or terms require it.
 
 Return what was supplied, the material limits and any remaining gap through the normal corporate communication. Keep a record when the applicable duty or later reliance needs one.
 
 #### CGOV.8:4.5 - Maintain the answer through the decision
 
-If a consequential fact changes before the receiving act, determine whether the answer needs correction or supplementation. Give the changed information to the entitled recipients in time for its use. A later correction does not silently change what earlier recipients actually knew.
+If a consequential fact changes before the receiving act, determine whether the answer needs correction or supplementation. Follow the applicable deadline for the change. If a material change starts a fresh notice period, move the vote when needed. When a timely supplement suffices, the scheduled vote can go ahead if the remaining conditions are met. A later correction cannot change what earlier recipients knew at the time.
 
 A missing financial assumption may limit a forecast while the ownership information remains usable. Identify that reach. Obtain further analysis when it can change the decision and warrants its burden, while fulfilling duties that already apply.
 
@@ -73,7 +73,7 @@ In a constructed company, a proposed one-year supplier maintenance contract cost
 
 The draft says only that the price is attractive. The underlying analysis assumes renewal of two major customer contracts, and a director owns part of the supplier. The handler puts the one-year maintenance scope, price of 60, director's interest and renewal assumption in the summary. The author of the analysis supplies an explanation of how failed renewal would affect the financial assessment. The handler includes that consequence, removes customer identifiers and delivers the permitted summary to every shareholder at least five days before the vote.
 
-The delivered summary provides the required terms within the supplied timing and privacy conditions. Shareholders can use that information when deciding how to vote. If the renewal assumption changes before the vote, the handler returns to the applicable update duty instead of leaving the attractive-price statement unqualified.
+The delivered summary provides the required terms within the supplied timing and privacy conditions. Shareholders can use that information when deciding how to vote. If the renewal assumption changes before the vote, the handler returns to the applicable update duty instead of leaving the attractive-price statement unqualified. For a change one day before the vote, a fresh five-day entitlement would postpone it. A rule permitting a supplement that day could preserve the date.
 
 #### CGOV.8:5.2 - A valid right and failed access
 
@@ -87,7 +87,7 @@ Volume can be mistaken for transparency, while confidentiality can become a habi
 
 ### CGOV.8:7 - Conformance Checklist
 
-Can the practitioner identify who is entitled or obliged to receive what, for which use and by when? Does the content preserve material conditions? Is each restriction supported for that audience? Has the required provision occurred? Can a recipient distinguish a missing answer from a delivery failure?
+Can the practitioner establish who is entitled to which information, under what conditions and by when? An answer about entitlement can finish an advisory assignment. If provision was due, did the required act occur for the entitled recipients in time? Can they tell whether the material they received answers the required question? Where the duty concerns the releases together, does the evidence preserve the required relation between them, including simultaneity where specified?
 
 ### CGOV.8:8 - Common Anti-Patterns and How to Avoid Them
 
@@ -98,7 +98,7 @@ Can the practitioner identify who is entitled or obliged to receive what, for wh
 
 ### CGOV.8:9 - Consequences
 
-Recipients can act on usable corporate information, and handlers can distinguish content, entitlement and delivery problems. Disclosure can still reveal a substantive disagreement or an unresolved specialist question. Better provision makes those questions visible; it does not settle them.
+Recipients can act on usable corporate information, and handlers can distinguish content, entitlement and delivery problems. Disclosure may reveal a substantive disagreement or a question for a specialist. Resolving it requires work beyond providing the information.
 
 ### CGOV.8:10 - Architectural Rationale
 
@@ -114,6 +114,6 @@ The method combines those concerns with recipient-specific provision and preserv
 
 CGOV.2 identifies relevant rights; CGOV.6 supplies the conflict information that may need disclosure. CGOV.11 uses the supplied information and its limits during a corporate decision; CGOV.12 uses it when arranging minority participation or redress.
 
-ADM.2 establishes the participants and organizational relations needed for administrative provision. A.2.8.PER distinguishes permission from its exercise. C.2.8 and EXD help when the remaining difficulty is interpreting an explanation.
+ADM.2 helps establish the participants and organizational relations for administrative provision. ADM.8 helps determine whether a particular read or disclosure is permitted and which rule or authorized ruling governs a conflict. A.2.8.PER distinguishes permission from its exercise. C.2.8 and EXD help when the remaining difficulty is interpreting an explanation.
 
 ### CGOV.8:End

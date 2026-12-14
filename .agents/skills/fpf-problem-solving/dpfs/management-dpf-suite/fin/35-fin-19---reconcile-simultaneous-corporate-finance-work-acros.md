@@ -10,7 +10,7 @@ Investment, treasury, financing and distribution work each appears reasonable, b
 
 ### FIN.19:1 - Problem frame
 
-The object is the organization of simultaneous corporate-finance practice around actual claims, decisions and horizons. Work overlap, ownership of money, model use, provider dependence and authority are different relations. This method recovers their consequential conflict; it does not turn a reporting hierarchy into a description of all financial work.
+The object is the organization of simultaneous corporate-finance practice around actual claims, decisions and horizons. Work overlap, ownership of money, model use, provider dependence and authority are different relations. Trace the relations that explain why the commitments conflict or why the accounts appear to disagree.
 
 ### FIN.19:2 - Problem
 
@@ -22,17 +22,17 @@ Preserve useful local expertise and speed while making joint constraints effecti
 
 ### FIN.19:4 - Solution
 
-The seven steps below provide a short route when the necessary financial grounds are already adequate. Use the connected explanations that follow when constructing the result, resolving a changed condition or adapting the way of working.
+When the financial grounds are adequate, the seven steps in §4.1 can suffice. Sections 4.2–4.8 explain how to link financial commitments, compare changes to the work and follow their effects.
 
 
 
 #### FIN.19:4.1 - Short working route
 
 
-1. Anchor the question in a representative actual occurrence, or label a future arrangement as prospective. State the financial result at stake and the participants; do not infer performed work from a process diagram.
+1. Identify the financial decision, the parties, the relevant positions or commitments and the dates that matter. A claim, decision record or dated cash position may settle the question. For a later payment, include material intervening receipts, claims and limits on use. To establish which action occurred, use evidence that identifies it. For a proposed arrangement, state the conditions under which the money will be available.
 2. Recover the relations needed to explain the conflict. Distinguish which work overlaps, which entity owns or owes the money, which model describes it for which use, which decisions constrain another, and which provider or capability makes action possible.
 3. Reconcile the material dates, baselines and claim meanings. Several copies can describe the same financial position and preserve the same subject and use. A monthly plan and daily cash forecast can instead preserve different detail; explain the loss when one is used in place of the other.
-4. First use FIN.2 and FIN.9 to test a common dated constraint and feasible allocation under existing authority. Stop this reconciliation when that resolves the conflict, returning any remaining financial choice. When a conflict remains, compare ways of changing the work: for example, change the sequence of commitments or financing arrangement, or revise who decides a limited allocation. Include the cost and limits of each.
+4. Resolve the financial question at its source. If two accounts describe different rights, quantities or dates, recovering those terms can reconcile them. When the parties really draw on a common dated limit, use FIN.2 and FIN.9 to establish who can allocate or reserve the funds and when. A feasible allocation can settle known payments. If participants retain independent rights to commit funds, establish how the allocation can meet the permitted combinations by the time each commitment binds. For a commission to relieve a remaining conflict, construct and compare changes to the commitments, their timing, the financing or the allocation of decision rights. Follow the cost and consequences for each party.
 5. Compare the conflict and burden under each alternative. Use FIN.9 for capital combinations, FIN.2 for payment timing, FIN.12 for access and FIN.16 for the resulting advice as needed. Examine moved delay, risk, reporting effort, authority burden and loss of useful local information.
 6. Select or propose the needed change under the actual authority. Counting assigned work, rescheduling it or allocating resources within that authority can use [Operations Management (OPS)][OPS]. A change to organizational responsibilities or decision rights calls for [Organization Change Engineering (OCE)][OCE]. State what each participant now needs to know or do and the result that would show the conflict is resolved. Stop adding views when they cannot change the decision.
 7. Reopen when a new entity, horizon, commitment, provider or observed occurrence changes the conflict. Use FIN.20 only when transmission or continued use of the arrangement becomes the question.
@@ -42,11 +42,11 @@ The seven steps below provide a short route when the necessary financial grounds
 #### FIN.19:4.2 - Recover the conflict from work that can actually occur
 
 
-Start with the commitment, payment or decision that cannot be reconciled, and the useful result it threatens. Follow one representative occurrence far enough to see who supplied the information, who made the choice and what became binding. A treasury procedure may require a common forecast while the investment team actually commits before that forecast is available. The procedure and the occurrence then describe different things; changing the diagram alone will not resolve the conflict.
+Start with the disputed commitment, payment or allocation and the result it threatens. For an event that has occurred, identify the parties and their decisions from the transaction and authority records. Follow an occurrence directly if those records leave a difference that matters. A treasury procedure may call for a common forecast even though the investment team committed before receiving it. A forecast received too late can be excluded as a ground for that decision. If several forecasts were available, use evidence of which forecast the team relied on before attributing its choice to one.
 
-For a proposed arrangement, use a stated prospective case. Identify the future work and the conditions needed for it to occur. A design for a shared treasury centre is not evidence that local forecasts reach it, its bank access works or subsidiaries can use its funding. Keep those implementation questions available for the decision without inventing past performance.
+For a funding decision before payment, a complete dated account can be sufficient. Suppose two subsidiaries each owe five on the same date, one holds ten and the other holds none. The group total covers both if five can reach the second payer in time under the available transfer authority and both can make their payments. If the funds are confined to the first subsidiary and there is no other source, the second payment lacks provision. Checking the authority, dates and means may settle the proposal before either payment occurs. To establish later that the debts were discharged, use the applicable settlement records.
 
-Recover the participants by what they contribute to this result. The operating unit may know the likely receipt date, central finance may compare capital uses, treasury may obtain funding and a separately authorized person may release a payment. Several contributions can overlap in time and one person can make several of them. Their relationship is not necessarily a hierarchy or a compulsory sequence of departments.
+Recover the participants by what they contribute to this result. The operating unit may know the likely receipt date, central finance may compare capital uses, treasury may obtain funding and the party authorized to release a payment may be different again. Contributions can overlap in time, and the same participant can make several of them. Their relationship is not necessarily a hierarchy or a compulsory sequence of departments.
 
 Name the financial constraint before the organizational remedy. If the problem is only that two models use different bank opening balances, a reconciled position may be enough. If both use the same balance but each can irrevocably allocate it without seeing the other, the decision arrangement itself matters. These cases require different changes even though both may appear as “poor coordination.”
 
@@ -70,9 +70,9 @@ Retain uncertainty consistently. A local forecast range and a central single pla
 
 Construct the common dated account with existing obligations, protected amounts and the proposed additional uses. Include commitments that have not yet appeared as cash payments: an accepted purchase, declared distribution or binding derivative can already constrain future money. Keep a proposal distinct from an actual obligation so that the account does not either omit binding work or reserve funds indefinitely for every idea.
 
-Find the moment at which each proposed use becomes difficult or costly to reverse. The joint allocation must be resolved before that point, or the corporation needs an actual remedy for the resulting obligation. A report produced after two teams have committed the same money improves visibility but arrives too late to prevent the conflict. A shared account must therefore be connected to the people and timing of commitment.
+Find when each proposed use binds the corporation or becomes costly to reverse. Establish how the money needed by the commitments can be available at their payment dates. If teams may independently commit the same unallocated money, arrange timely reservation or a decision by someone who can resolve competing requests before commitments bind. Alternatively, authorized envelopes whose combined limits fit the dated resources let each team work from its own balance. Once commitments bind, a shortfall calls for an obtainable remedy.
 
-Use existing allocation authority first. Two proposals drawing on the same remaining 20 need one feasible combination, not two separate affordability approvals. FIN.9 compares the capital uses and interactions; FIN.2 tests dated payments; FIN.21 assesses retention or payout where relevant. The person authorized to allocate can choose, defer, resize or seek obtainable finance within the actual rules. If that resolves the conflict, return the financial decision and keep the organization of routine work.
+Use existing allocation authority first. Two proposals drawing on the same remaining 20 need one feasible combination, not two separate affordability approvals. FIN.9 compares the capital uses and interactions; FIN.2 tests dated payments; FIN.21 assesses retention or payout where relevant. The authorized allocator can choose, defer, resize or seek obtainable finance within the actual rules. If that resolves the conflict, return the financial decision and keep the organization of routine work.
 
 An operational way to make the limit effective can be simple. Before making an exceptional commitment, its performer obtains the current shared amount and ensures that the accepted use reduces what is available for the other proposals. The update and confirmation must occur before another participant relies on the old amount. An existing reliable procedure may already do this. A central spreadsheet that everybody can read but nobody uses at commitment time does not.
 
@@ -91,7 +91,7 @@ For each arrangement, explain who obtains the necessary information, who can com
 
 A common system can support an arrangement without determining it. Installing a treasury platform does not decide which subsidiary must release a balance or who may change an investment commitment. Conversely, a supported arrangement can sometimes work with the existing tools. Compare the information and action the system would make possible, the necessary operating work and the fallback if the provider or connection fails.
 
-Keep the public rules and conditions that genuinely constrain the choice. Finance can propose a different delegation or internal support arrangement; the appropriate authority must make it effective. The proposed holder of a decision right can exercise it only after the authorized change takes effect.
+Keep the public rules and conditions that constrain the choice. Finance can propose a different delegation or internal support arrangement; the appropriate authority must make it effective. The proposed holder of a decision right can exercise it only after the authorized change takes effect.
 
 
 
@@ -115,9 +115,9 @@ Use an appropriate comparison for the financial consequence and preserve other m
 
 Return the selected or proposed arrangement in terms its participants can use. State which conflict it resolves, the financial limit and dates, what each participant now does differently and where the next allocation or exception goes. Preserve routine actions that remain adequately supported. An arrangement may require one changed interface rather than a new complete organization model.
 
-For an authorized change, obtain its actual enabling conditions. A person assigned to coordinate a treasury exception still needs the information, time, relevant authority and provider access required for that contribution. OCE.6 distinguishes those conditions and can return the specific missing one. Naming the person is not evidence that all of them obtain. Where the change only schedules existing work or resources, use the appropriate operating coordination instead.
+For an authorized change, obtain its actual enabling conditions. The party assigned to coordinate a treasury exception needs the information, time, relevant authority and provider access required for that contribution. OCE.6 distinguishes those conditions and can return the specific missing one. Check that those conditions are in place before relying on the assignment. Where the change only schedules existing work or resources, use the appropriate operating coordination instead.
 
-Try a representative commitment and a consequential exception with the actual participants or an explicitly prospective walkthrough, according to the needed conclusion. Can the two capital uses still rely on the same free amount? Can a changed receipt reach the allocation before another payment becomes binding? Does a local emergency have a supported route? A walkthrough can expose a missing connection, while an actual performed occurrence is needed to claim that the arrangement has operated.
+Try a representative commitment and a consequential exception with the actual participants or an explicitly prospective walkthrough, according to the needed conclusion. Can the two capital uses still rely on the same free amount? Can a changed receipt reach the allocation before another payment becomes binding? Does a local emergency have a supported route? A walkthrough can expose a missing connection, while evidence of a performed occurrence is needed to claim that the arrangement has operated.
 
 Keep outstanding obligations through the transition. A new approval route does not cancel commitments made under the old one. Reconcile the opening shared account and any temporary parallel reporting so that neither duplicated reservations nor omitted obligations arise. Preserve a usable fallback where failure of the new arrangement would leave payment or decision work unsupported.
 
@@ -126,11 +126,11 @@ Keep outstanding obligations through the transition. A new approval route does n
 #### FIN.19:4.8 - Return to financial use and stop adding structure
 
 
-Finish this reconciliation when the relevant descriptions agree where they need to, the joint constraints govern the actual decisions and the remaining financial choice has a clear receiver. If a proposed organizational change has not taken effect, return the specific missing condition and the financial work that still depends on it. FIN.16 can express the resulting advice and FIN.17 can refresh the affected accounts.
+Finish when the reconciliation supplies the financial result the recipient commissioned. A binding limit can establish which existing commitments conflict. For a proposed arrangement, show how the stated parties, rights, resources and dates would resolve that conflict and who can adopt it. To report a decision or its effect on payments or work, establish which decision took effect and what governed the actual result. FIN.16 can express the resulting advice and FIN.17 can refresh the affected accounts.
 
 Reopen on an occurrence that contradicts the arrangement, a new entity or provider, a changed horizon or a new way in which commitments interact. A familiar diagram can remain useful while one of its underlying assumptions has failed. Recover the specific relation before redesigning the whole practice.
 
-Use FIN.20 when people repeatedly bypass an adequate shared account, stop transmitting local information or lose the knowledge needed to operate the arrangement. That cultural question differs from a one-time late report or a resource shortage. The distinction lets the corporation repair the actual problem while preserving functioning local work.
+Use FIN.20 when participants repeatedly bypass an adequate shared account, stop transmitting local information or lose the knowledge needed to operate the arrangement. That cultural question differs from a one-time late report or a resource shortage. The distinction lets the corporation repair the actual problem while preserving functioning local work.
 
 ### FIN.19:5 - Archetypal Grounding
 
@@ -151,9 +151,9 @@ On day 7, cash would be 100 + 30 − 60 − 30 − 20 = 20. That resolves the fi
 
 For comparison, the same stipulated financing terms at the smaller scale can supply net 10 for the project alone and require 10.50 on day 30. Cash is 20 after day-7 payments and 34.50 after the later receipt, payment and repayment. Distribution alone leaves 20 on day 7 and 45 on day 30 without this loan. FIN.9 and FIN.21 still need the actual value, policy and claimant grounds to choose between those uses; feasibility alone does not establish the preferred allocation.
 
-Deferring the full distribution to day 31 while keeping the loan of 30 gives cash 40 after day-7 operating and project payments, then 33.50 after day-30 repayment. Paying 20 on day 31 again leaves 13.50. A later date alone has not repaired the full plan. At most 13.50 could be paid then while retaining reserve 20 under these exact flows, before applying the separate payout and permission conditions.
+Deferring the full distribution to day 31 while keeping the loan of 30 gives cash 40 after day-7 operating and project payments, then 33.50 after day-30 repayment. Paying 20 on day 31 again leaves 13.50. A later date alone has not repaired the full plan. At most 13.50 could be paid then while retaining reserve 20 under these flows, before applying the separate payout and permission conditions.
 
-Now change only intraday availability: the loan arrives at 15:00, but the project payment is binding at 09:00 after the 60 operating payment. Cash would fall from 40 to 10 at 09:00, already below the reserve. A day-end account showing 20 misses that earlier failure. The commitment arrangement must either obtain earlier funds or select another available sequence before the payment becomes binding.
+Now change intraday availability. After the 60 operating payment, the project requires a cash payment of 30 at 09:00. The loan arrives at 15:00. Available cash falls from 40 to 10 at 09:00, below reserve, although day-end cash would be 20. Earlier funds or a different permitted payment sequence are needed. If only the order becomes binding at 09:00 and the money remains available until the payment falls due at 16:00, an assured draw at 15:00 can cover that payment. Decide whether to commit using the funding the corporation can rely on at the time it makes the promise.
 
 
 
@@ -193,11 +193,11 @@ A central finance view can erase operational knowledge and local restrictions. A
 
 ### FIN.19:7 - Conformance Checklist
 
-Is the anchor actual or explicitly prospective? Are work, claims, models, authority and provider relations distinguished where they matter? Do the alternatives change the conflict in different ways? Are moved burdens and the next financial decision explicit?
+Can the record, arrangement or bound resolve the named decision for the relevant parties at the dates or decision times that matter? Where the conclusion concerns actual work or payment, what establishes that occurrence? Are claims, models, authority and providers distinguished where their differences matter? For a requested design or comparison, would the proposed changes resolve the conflict for the named parties, and where would the burdens move? For an assessment of existing commitments, do the present terms and facts support the answer? When another decision is required, who can take it?
 
 ### FIN.19:8 - Common Anti-Patterns and How to Avoid Them
 
-Forcing every view into one hierarchy hides cross-cutting relations; recover the relation actually used. Calling two spreadsheets two financial positions confuses description with subject; reconcile their meaning. Fixing a treasury conflict by delaying all operating payments moves the failure; compare that consequence.
+Forcing every view into one hierarchy hides cross-cutting relations; trace the relevant work, claims or descriptions across that hierarchy. Calling two spreadsheets two financial positions confuses description with subject; reconcile their meaning. Fixing a treasury conflict by delaying all operating payments moves the failure; compare that consequence.
 
 ### FIN.19:9 - Consequences
 
@@ -209,7 +209,7 @@ A conflict across claims and horizons cannot always be repaired inside one finan
 
 ### FIN.19:11 - SoTA-Echoing
 
-[FPF C.32.MWA][MWA] supplies synthesis from several actual relations, the practice–description distinction and comparison of moved burdens. FIN.19 applies that contribution to concurrent corporate-finance commitments. It rejects visual tidiness as the selection criterion; a new representative conflict or material horizon changes the synthesis.
+[FPF C.32.MWA][MWA] supplies synthesis from several actual relations, the practice–description distinction and comparison of moved burdens. FIN.19 applies that contribution to concurrent corporate-finance commitments. Reconsider the arrangement when a changed dependency, authority or horizon affects how the participants can reconcile the accounts or meet their commitments.
 
 [ACT's April 2026 treasury-transformation discussion][ACT-TRANSFORM] connects legal entities, accounts, payment flows, systems and local work to the purpose of a proposed change. It supplies practitioner comparison, not a universal centralization rule or causal proof of savings. FIN.19 combines that domain question with C.32.MWA's method for reconstructing relations and comparing the burdens moved by a change. OPS.13 supports commitments matched to resources and response time; OCE.6 supplies a needed assignment or enabling-relation return.
 

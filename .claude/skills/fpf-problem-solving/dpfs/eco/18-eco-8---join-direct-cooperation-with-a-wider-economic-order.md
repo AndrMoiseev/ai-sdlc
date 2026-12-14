@@ -5,15 +5,15 @@
 
 ### ECO.8:1 - Problem frame
 
-Use this pattern when a plan or rule works among closely cooperating participants but fails when carried into wider exchange, or when commercial terms undermine the direct cooperation on which work depends. Start with one consequential interaction and the conditions that make it possible. Identify what must be coordinated directly and what can be connected through more general rules, prices or agreements.
+Use this Method to decide how participants in one undertaking can coordinate their contributions, or when a rule from one relationship is being applied to another. An expectation of voluntary help can fail in an external service agreement. Pricing every small contribution can disrupt direct cooperation. Identify the interaction and the conditions that make it work. Establish which parts need direct coordination, agreed terms, prices or a wider rule.
 
-The result is a specific adjustment at that boundary.
+The result can be a supported finding about the relationship, an adjustment that addresses a mismatch or the condition still unresolved.
 
 ### ECO.8:2 - Problem
 
-A group may assume that strangers share its purpose, local knowledge or willingness to help. It can then promise a result whose external suppliers have no reason or ability to provide. Separately pricing internal contributions can suppress discretionary help or shared learning when the work depends on them. Explicit terms can instead improve cooperation when they clarify a burden or obligation the group currently leaves unresolved.
+A group may expect an outside supplier to share its purpose, local knowledge or willingness to help. That expectation can lead it to promise work the supplier cannot or will not provide. Inside a team, pricing every small contribution may remove discretionary help or shared learning. Explicit terms may instead clarify an otherwise disputed obligation.
 
-A single scale from “small” to “large” hides the difference. Personal relations, an organization's assignments and impersonal exchange can all matter to the same action at the same time.
+Personal knowledge, organizational assignment and exchange can all govern different parts of the same action. Identify the relation that matters to the work. The group’s size alone leaves that question open.
 
 ### ECO.8:3 - Forces
 
@@ -23,51 +23,51 @@ Direct coordination can use rich local knowledge but is costly to extend. Genera
 
 #### ECO.8:4.1 - Recover the interaction and its coordination conditions
 
-Name the result being attempted and the participants whose contribution it needs. For each material relation, ask what actually makes it work: shared purposes, personal knowledge, an assignment, a recurring agreement, a price and specification, a general rule, or a shared-resource arrangement.
+Start with the result the coordination must support. Identify which participants make decisions that can change it and the rule that connects those decisions. Their use of separate contributions can be linked by a common limit. Where one party supplies another, vary the timing, specification or amount and ask who can decide what the other receives and on what terms. Trace the relationship up to a wider agreement or shared resource when it constrains that decision. Follow it inside an organization when people within it have different powers, information or commitments. A rule for the whole service can suffice when it already determines the answer. For the relations that matter, establish what sustains the required contribution, such as shared purpose, personal knowledge, an assignment, a continuing agreement, a price and specification, or a general access rule.
 
-Distinguish knowing another person from having authority over that person's work. Distinguish a contractual contribution from a constituent operation in one method. A supply chain, an institution and a Method holarchy need not have the same boundaries.
+Personal knowledge can support cooperation. Authority to direct another participant’s work requires its own basis. A contract can connect two separately performed contributions, while a constituent operation forms part of the encompassing work. Distinguish the relations relevant to the supply chain, institution and composition of Methods.
 
 #### ECO.8:4.2 - Find the unsupported transfer of a rule
 
-Test the proposed rule in the receiving relation. Does it require information, agreement, trust, authority or an ability to bear a particular cost or risk that is absent there? Does importing it remove a contribution the current arrangement needs?
+Assess how the proposed rule would work in the receiving relationship. Which information, agreement, trust, authority or capacity to bear cost does it require? Check whether those conditions are present and whether using the rule would remove a needed contribution.
 
-Repair that concrete mismatch. Clarify an externally purchasable result; retain local discretion where it supplies needed adaptation; use a general access rule where personal favour excludes unknown participants; or coordinate a shared constraint through ECO.7. A mixture is often appropriate, but each relation needs an actual mechanism.
+To arrange coordination, work backward from the required result to the decisions that must fit together. Identify what participants may decide for themselves, which decisions someone can direct and which changes require another party's agreement. Build on the discretion, terms or common rule that can secure that result. For shared constraints use ECO.7. Where an existing rule has been proposed for a new site or relation, preserve or adapt it according to which of these conditions still hold there.
 
 Compare whose purposes and alternatives the repair serves and what it costs others. A current price helps strangers exchange without common goals, but cannot by itself settle every affected right or shared-resource effect.
 
 #### ECO.8:4.3 - Carry the boundary into the work
 
-Describe who can act under which relation during the actual work. The same participant may cooperate personally in one matter and negotiate a paid service in another. Keep the change of relation recognizable enough to avoid an unintended promise.
+Identify how each relevant participant can act under the applicable rule or relationship. The same person might offer voluntary help in one situation and supply a paid service in another. Make the terms clear enough to distinguish a request from an invocation of an existing commitment.
 
-When the result depends on a vertical of methods, show the constituent operations and the encompassing method they help enact. For example, checking a supplier's terms may be part of arranging a service that is part of developing a venture. The supplier's separately performed service is connected by the agreement; it does not become a constituent operation of the buyer's method merely because it is needed.
+When the result depends on how methods are composed, show what each constituent method does for the encompassing one. Checking a supplier's terms can be part of arranging a service that is part of developing a venture. For an actual delivery, examine what the undertaking commissions. A supplier can perform an agreed part of that delivery. A buyer can also use an earlier report the supplier produced independently. In the first case the combined delivery depends on the promised performance. In the second, a usable report may suffice without commissioning that work again. A fee or exchange of information alone leaves the composition of the methods and the work open.
 
-Return the adjustment or the remaining coordination problem. Use OCE or CGOV only when the chosen answer actually changes organizational or corporate arrangements.
+Return the supported account of the coordination, any proposed adjustment or the problem still open. Use OCE or CGOV when a selected change affects organizational arrangements or corporate authority.
 
 ### ECO.8:5 - Archetypal Grounding
 
 #### ECO.8:5.1 - A community kitchen buys reliable maintenance
 
-In a constructed community kitchen, volunteers adjust tasks through direct conversation and help one another when a shift is difficult. The kitchen also needs a refrigeration contractor to provide a specified response outside its normal shift.
+Suppose volunteers at a community kitchen rearrange tasks in conversation and help one another during a difficult shift. The kitchen also needs a refrigeration contractor able to respond outside its normal shift.
 
-Extending the volunteers' informal expectation of mutual help to the contractor produces no dependable response commitment. Conversely, pricing every small act of help between volunteers would change the internal cooperation on which the service relies. The practitioner keeps that cooperation and specifies a paid external response service, its coverage and contact arrangement. ECO.4 tests whether it is actually available; ECO.6 is relevant if dependence on that provider makes future adaptation difficult.
+Volunteers’ expectations of mutual help do not secure a response from the contractor. Pricing every small favour among volunteers would change the kitchen’s internal cooperation. The kitchen keeps that cooperation and specifies the coverage and contact terms it needs from a paid service. Use ECO.4 to establish whether that service can be obtained and ECO.6 where later dependence on the contractor affects adaptation.
 
-If a volunteer is also the contractor, the two relations still differ. The person needs to know when the kitchen requests voluntary help and when it invokes the paid commitment.
+If a volunteer is also the contractor, the two relations still differ. The person needs to know when the kitchen requests voluntary help and when it invokes the paid commitment. A request to explain who covers a breakdown can be answered from the effective service terms. To design an arrangement for the next breakdown, start with the response the kitchen must secure. Establish who can recognize the incident, call on coverage and get someone to the equipment in time. Paid stand-by, help inside a shift or a combination can serve if the undertaking's authority, timing and resources support it.
 
 #### ECO.8:5.2 - Local water agreements share a wider constraint
 
-Two canal groups each allocate within their own area. Their local rules can work while their combined withdrawals exceed the common supply. The repair connects their allocations through the shared constraint and an effective joint decision. It does not require combining every local activity into one organization.
+Two canal groups each have a local limit of 60 m³ for the morning. They draw from the same 100 m³, and water supplied to one group is unavailable to the other that morning. Can the agreements be honoured together? If each group has been promised its full allowance on request, two requests for 60 would require 120 m³. If 60 is a ceiling and a joint dispatcher can allocate the shared water, 60 and 40 satisfy both local limits. To judge the agreements, establish what delivery each group can claim and who can decide the split when both request 60.
 
 ### ECO.8:6 - Bias-Annotation
 
-Personal solidarity can be romanticized, and impersonal exchange can be treated as universally sufficient. The practical question is which coordination contribution is available in this relation, including who may be excluded or burdened by it.
+Identify which cooperation or exchange the relation can support and who could be excluded or burdened. Personal solidarity and impersonal exchange each have conditions that may be absent in this case.
 
 ### ECO.8:7 - Conformance Checklist
 
-Can the reader identify the relation that changed and the actual reason the old rule no longer fits? Does the answer preserve direct cooperation where needed and connect external contributions through attainable terms? Are Method composition, separate work, authority and wider coordination kept distinct where they affect the action?
+Which use does the coordination have to support, and which decisions may participants make under each relevant relationship? For a rule used in another setting, establish whether its conditions hold there. For a proposed arrangement, establish how the contributions together meet the requirement under the applicable rule. Include any necessary handovers, terms for external services and decisions or shared limits that can change the result. When the order concerns a single relationship, return the conclusion that its terms support.
 
 ### ECO.8:8 - Common Anti-Patterns and How to Avoid Them
 
-- **The economy is managed as one organization.** Recover where shared authority and information actually obtain.
+- **The economy is treated as one organization.** Establish where shared authority and information exist and how the remaining contributions are coordinated.
 - **Every relationship becomes a spot transaction.** Preserve a continuing cooperative contribution when the result depends on it.
 
 ### ECO.8:9 - Consequences
@@ -76,16 +76,16 @@ A practitioner can connect a local undertaking to wider economic activity withou
 
 ### ECO.8:10 - Architectural Rationale
 
-Different coordination mechanisms let participants use knowledge and pursue purposes that are not unified in one plan. The boundary is therefore functional and relational rather than a prescribed number of people or levels. This complements, but does not replace, the composition of methods.
+Different coordination mechanisms allow participants to use their own knowledge and pursue distinct purposes. Identify the boundary from what the participants can obtain and do through each relation. A separate question is which operations form parts of the same work.
 
 ### ECO.8:11 - SoTA-Echoing
 
-[Hayek, The Fatal Conceit, chapter 1, pp. 18–19](https://www.mrsmuellersworld.com/uploads/1/3/0/5/13054185/fatal_conceit_by_hayek.pdf) explicitly discusses simultaneous participation in overlapping local and extended orders. The pattern adopts that distinction without requiring all of Hayek's claims about the biological or moral origin of those orders.
+[Hayek, The Fatal Conceit, chapter 1, pp. 18–19](https://www.mrsmuellersworld.com/uploads/1/3/0/5/13054185/fatal_conceit_by_hayek.pdf) discusses simultaneous participation in overlapping local and extended orders. We adopt that distinction for the coordination question. Claims about the biological or moral origin of those orders would require other grounds.
 
-Ostrom's comparative work supplies arrangements beyond a simple market-versus-command choice; ECO.7 develops that contribution. A single organizational plan remains useful where its authority, knowledge and resources fit. The added method is needed at a boundary where those conditions change. Reopen when the interacting parties, rules, purposes or shared constraints change.
+Ostrom’s comparative work includes arrangements beyond market exchange and central command. Use ECO.7 when a shared constraint needs coordination. A common organizational plan can work where authority, knowledge and resources fit. Reconsider the affected answer when parties, rules, purposes or shared constraints change.
 
 ### ECO.8:12 - Relations
 
-ECO.2/.3 supply price response and exchange construction. ECO.7 supplies shared-resource coordination; ECO.9 follows a rule into its supporting practices. FPF B.1.5 supplies the constituent/encompassing Method distinctions and C.36 supplies cultural continuation. OCE and CGOV address selected organizational or corporate changes; existing operating allocation remains with OPS.
+Use ECO.2 and ECO.3 for a response to changed prices or a new exchange, ECO.7 for shared-resource coordination and ECO.9 for the practice through which a rule works. FPF B.1.5 explains constituent and encompassing Methods, and C.36 supports cultural continuation. Use OCE or CGOV for a selected organizational or corporate change, and OPS for operating allocation.
 
 ### ECO.8:End

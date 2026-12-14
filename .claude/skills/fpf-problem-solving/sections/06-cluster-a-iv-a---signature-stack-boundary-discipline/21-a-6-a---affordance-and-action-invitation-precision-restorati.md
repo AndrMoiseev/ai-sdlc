@@ -12,7 +12,7 @@
 
 **What this buys.** A sufficient statement of the opportunity, prompt, claim or question, with the participants, conditions and subject rule needed for its use. An unresolved rule or fact is returned as a gap. An ordinary sentence can be the complete result.
 
-**First useful move.** Recover what the speaker means in this use. Compare the live alternatives—for example, an available physical action, detection of that opportunity, an operator prompt, or a proposed inquiry. State the supported interpretation or the question that distinguishes the remaining alternatives. Apply the recovered subject rule before asserting its result.
+**First useful move.** Recover which claim or question the wording conveys in this use. Compare the live alternatives—for example, an available physical action, detection of that opportunity, an operator prompt, or a proposed inquiry. State the supported interpretation or the question that distinguishes the remaining alternatives. Apply the recovered subject rule before asserting its result.
 
 **Not this pattern when.** If the claim and its subject are already clear, use that subject pattern directly—for example, for a Method, MethodDescription, WorkPlan, actual Work, ability, duty, gate, evidence, evaluation or publication. A sufficient existing sentence needs no further recovery note.
 
@@ -219,7 +219,7 @@ Use the following questions where their answer changes the recovered meaning or 
    Site tuple members: named EntityOfConcern, scene, interface element or front-end element, Description episteme, episode, control state, or non-claim-bearing site kind - with publication or carrier participation stated separately when live.
 
 2. **Invited enactor tuple.**
-   Which System, including a qualified collective system, would act; an assignment may help identify its holder when that attribution matters.
+   Identify the prospective performer or performers to the extent needed for the option. For joint action, state which contributions must be compatible. A qualified collective System may itself act. A future option can state who would qualify while the choice of performer is still open.
 
 3. **Candidate action tuple.**
    What action or inquiry the phrase concerns. If the result selects a Method for enactment, identify its `U.Method`; keep any MethodDescription, WorkPlan and actual Work separate under their direct rules.
@@ -271,7 +271,7 @@ Use when one candidate action tuple is explicit.
 A conforming `ActionOption` publishes:
 
 * one candidate action tuple,
-* the would-be acting System and any assignment that the receiving claim needs,
+* the prospective performer or the conditions on who can act, including any jointly required contributions and assignments on which the option depends,
 * local guard sketch,
 * expected near-field effect,
 * a `U.Method` ref when the option selects that Method for enactment, plus a separate optional `U.MethodDescription` ref or `U.WorkPlan` ref only when that independently existing object is current,
@@ -403,11 +403,11 @@ Once the result identifies an authority, relation, Method, WorkPlan, Work, gate 
 
 ### A.6.A:5 - Archetypal Grounding
 
-#### A.6.A:5.1 - Tell
+#### A.6.A:5.1 - Which action or inquiry does the sentence suggest?
 
 Read an affordance-like sentence as a question about its intended meaning. The result can be an ordinary supported claim, a proposed action, an inquiry question, or a gap. Keep the subject conditions that make that result usable. An optional record can express the result but does not give different subjects one obtaining predicate.
 
-#### A.6.A:5.2 - Show (System case)
+#### A.6.A:5.2 - Does the alarm warrant a rollback?
 
 **Draft:** “The alarm calls for rollback.”
 
@@ -433,7 +433,7 @@ When that subject rule and the evidence support the claim, return the qualified 
 
 With the same robot, grip, clearance, reach and door facts, changing PS4 can change detection without changing the physical opportunity. Changing an operator cue can likewise change what the operator notices. Withdrawing the description changes its availability; it does not close the door or remove the opportunity. A different, information-constituted relation must be assessed under its own predicate rather than inferred from this physical case.
 
-#### A.6.A:5.3 - Show (Episteme case)
+#### A.6.A:5.3 - When a problem statement leads to a new question
 
 **Draft:** “This problem asks for a better question.”
 
@@ -479,7 +479,7 @@ A text or pattern conforms to A.6.A iff:
    Identify the would-be enactor when the claim or question depends on it.
 
 4. **CC-A.6.A-4 — Enactor discipline.**
-   When the claim names an actual would-be enactor, identify the System that would act. A cited assignment may designate its holder; it is not itself the enactor.
+   For an option attributed to actual participants, identify each System whose contribution is needed and any assignment that matters to the claim. Establish the joint conditions where several participants must act together. For a future selection, retain the applicable selection conditions.
 
 5. **CC-A.6.A-5 — Recoverable action and independently identified Method when selected.**
    State the action or inquiry being discussed. If the result selects a Method for enactment, identify its `U.Method` and keep any MethodDescription separate. A proposed action need not invent a Method, WorkPlan or actual Work.

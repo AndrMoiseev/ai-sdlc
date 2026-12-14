@@ -7,11 +7,11 @@
 
 Use this pattern when corporate participants need to preserve, transmit or change a shared way of governing. A board may retain its papers and procedure while newcomers cannot challenge a proposal's assumptions. A committee may know how to raise an exception but stop doing so when challenge is discouraged. A professional association may distribute guidance without knowing which practices recipients can use.
 
-Start with the corporate contribution that must remain obtainable and the participants who need it. Recover how it is actually performed, locate a consequential gap, and choose how to sustain or renew the practice.
+Start with the corporate contribution that must remain obtainable and the participants who need it. Establish what the present arrangement supplies. When continuation or repair is due, identify which contributions must remain obtainable and what, if anything, needs to change.
 
-The first result can be a qualified account of the practice, a supported decision to continue it, or a proposed change. When implementation is assigned, continue through the receiving participants' use. Claims that a practice persists or improves governance need observations of those further consequences.
+The first result can be a qualified account of the practice, a supported decision to continue it, or a proposed change. When implementation is assigned, establish which change must take effect. Restoring access can be complete when the recipient can use it in time. Restoring actual participation requires evidence of the participant’s contribution. Claims that a practice persists or improves governance need observations of those further consequences.
 
-Here, governance culture concerns shared ways of working and the processes through which people or organizations transmit, recognize, select, retain or lose them. Use an adequate available practice directly. A single person's difficulty within a stable arrangement can use the relevant development method without a wider cultural-change project.
+Here, governance culture concerns shared ways of working and the processes through which participants transmit, recognize, select, retain or lose them. Use an adequate available practice directly. A single person's difficulty within a stable arrangement can use the relevant development method without a wider cultural-change project.
 
 ### CGOV.17:2 - Problem
 
@@ -25,11 +25,11 @@ Calling every such failure “culture” conceals the repair. Repeating training
 
 Continuity supports reliable corporate work, while changing participants, circumstances and methods can require renewal. Informal ways of working can preserve useful judgement or protect habits that suppress challenge.
 
-Capabilities can be distributed among directors, staff, specialists and tools, but corporate responsibilities and powers constrain that distribution. Confidentiality can limit observation and teaching material. Existing evidence can justify a useful correction even when a broad cultural or causal claim remains unanswered.
+Several participants can supply the capabilities a practice needs. Allocate their contributions within the applicable corporate responsibilities and powers. Confidentiality can limit observation and teaching material. Existing evidence can justify a useful correction even when a broad cultural or causal claim remains unanswered.
 
 ### CGOV.17:4 - Solution
 
-Follow a needed corporate contribution through its performance, means of acquisition and conditions of continued use. Change the part that prevents participants from obtaining it.
+Follow the contribution far enough to answer the question about its use or availability. If a change is warranted, identify the obstruction and what would supply the missing contribution. Arrange it when implementation is entrusted to you or required by an applicable duty.
 
 #### CGOV.17:4.1 - Bound the practice and the question
 
@@ -41,7 +41,7 @@ Recover the applicable responsibilities, powers and information conditions. Use 
 
 #### CGOV.17:4.2 - Recover the practice that participants actually use
 
-Use available cases, explanations and observations to recover the operations and their results. Identify how participants encountered the method, which aspects they learned or obtained from others, and what they used in the receiving matter.
+Start with what the commission asks about the practice. An acknowledgement identifying the case, receiving committee and time can establish timely receipt. It can also establish the team’s escalation if it identifies the team as the sender or other grounds connect the transfer to that team. To find where escalation broke down, trace the preparation and transfer of the notice for that same case. A record of preparation in one case and receipt in another can leave both histories incomplete. For a claim about an individual’s capability, establish the work that person carried out under the help conditions in question, including their own choices where the assignment requires them.
 
 Keep the cultural claims distinct. Distribution shows that material was sent. A demonstrated receiving use can show a transferred operation. Continued use within an observed period supports a claim about that period. Selection or rejection of a method needs its own basis. C.36 supplies these distinctions.
 
@@ -61,7 +61,7 @@ Recover constituent work where it matters. A correct calculation can still be un
 
 Choose a repair that answers the found gap. An explanation, demonstration, practice with feedback, obtainable specialist or improved information service can each be appropriate.
 
-Determine which understanding the corporate participant must retain and which operation can be supplied by others. A director may receive specialist analysis while needing to recognize its assumptions and exercise the judgement assigned to the director. People, AI and tools can supply permitted contributions; the governing rules determine any non-transferable participation or decision duty.
+Determine which understanding the corporate participant must retain and which operation can be supplied by others. A director may receive specialist analysis while needing to recognize its assumptions and exercise the judgement assigned to the director. The governing rules determine which contributions may be supplied by others and which participation or decision duties the holder must perform.
 
 Use the relevant capability-development or explanation method when acquisition is needed. Preserve enough of the reasoning and conditions for the receiving use. A participant who must adapt a method needs more than a completed answer to copy.
 
@@ -71,9 +71,9 @@ C.11.DUA governs additional inquiry. Include the effort of access, confidentiali
 
 #### CGOV.17:4.5 - Carry the contribution into receiving work
 
-When implementation is assigned, make the selected support or learning available and use the method in the receiving matter. Give participants the information and participation conditions needed for that work.
+For an undertaking to make support available, establish that participants can obtain capable help when needed. For a requested contribution to a particular matter, establish that the agreed analysis, answer or other work reached the recipient as promised. For an assignment to put the practice into use, trace its use in the receiving matter. Give participants the information and participation conditions needed for that work.
 
-Observe the contribution relevant to the original difficulty. Can newcomers recover the assumption and use it in deliberation? Does an exception reach the person able to respond? Does an eligible participant actually take part in the collective act?
+Observe the contribution relevant to the original difficulty. Can newcomers recover the assumption and use it in deliberation? Does an exception reach a participant able to respond? Does an eligible participant take part in the collective act? For a claim about the whole course of a matter, link the contributions to that matter. If an authenticated outcome already settles the commission, stop at that outcome.
 
 Distinguish performance with assistance from unaided performance when that difference matters. Assistance can remain part of the intended arrangement. A useful distributed practice does not require every participant to perform every specialist operation.
 
@@ -99,7 +99,7 @@ The gap concerns use of the reasoning operation. The chair arranges a demonstrat
 
 In the next board matter, the directors identify that the forecast relies on renewal of an unconfirmed customer contract. They ask for the consequence of non-renewal and use the analyst's answer in deliberation. The board makes its decision under the existing procedure.
 
-Within this constructed case, the receiving use shows the operation being performed with specialist assistance. The board retains the explanation, an authorized route to the analyst and a way to revisit the operation during later induction. Longer persistence and commercial benefit remain separate questions.
+Within this constructed case, the receiving use shows the operation being performed with specialist assistance. The board retains the explanation, an authorized route to the analyst and a way to revisit the operation during later induction. Longer persistence and commercial benefit remain separate questions. The directors could have divided the work of spotting the assumption, choosing what to ask and using the answer. To attribute the complete operation to a particular director, recover that director’s contribution.
 
 If the directors instead understood the operation but received the contract information too late, the suitable repair would concern information provision. Repeating the demonstration would leave that failure unresolved.
 
@@ -109,9 +109,9 @@ In this constructed case, a professional association distributes a revised proce
 
 In the first company, an exception reaches the audit committee through an existing authorized channel and changes the requested follow-up. In the second, the supplied rules require this type of exception to reach the audit committee. Staff complete the form but send it only to the executive whose activity is questioned. An independent reporting channel is already authorized but staff cannot access it.
 
-The immediate repair in the second company is access to the authorized channel, followed by its use. Adopting another code or repeating the form-filling lesson does not supply that access.
+In the second company the deadline for the committee to receive this exception has passed. Restore access, send the overdue exception and handle the missed deadline under the company’s rules. Restoring the channel lets staff use it for future reports. Sending this one now cannot establish timely receipt in the past.
 
-The association can describe distribution to eight companies and the observed uses in two. It cannot infer the other six companies' practice or an improvement in their performance. A company seeking local adoption still applies its own governing conditions.
+The downloads establish distribution to eight companies. The first case establishes use of an existing reporting route. Tracing the choice to the revised procedure would establish that a company had taken up an operation from it. The second company completed the form and failed to forward the exception as required. That missed deadline refutes the claim that every required exception in all eight companies reached its committee on time. Each company might still have forwarded at least one other exception successfully. The two observations leave the other six companies’ conduct open. A company seeking local adoption applies its own governing conditions.
 
 ### CGOV.17:6 - Bias-Annotation
 
@@ -122,10 +122,10 @@ Continuity can protect valuable practice or exclusionary habits. Compare whose c
 ### CGOV.17:7 - Conformance Checklist
 
 - The practice, participants, receiving work and relevant period are identified.
-- The account distinguishes available material, capability, receiving use and any stronger cultural claim.
-- The repair answers a consequential gap in operation or its conditions.
+- Does the account establish the team result, the connection between its component operations, or a participant’s own choice, according to the commission?
+- When a repair is required, does it address the gap in the operation or its conditions?
 - Responsibility, decision power, information access and confidentiality remain respected under their applicable basis.
-- The selected learning, support or change reaches the result the assignment requires.
+- For an undertaking to provide learning, support or change, establish which result it requires and whether that result was obtained.
 - Any claim of persistence or improved consequences stays within its observations.
 
 ### CGOV.17:8 - Common Anti-Patterns and How to Avoid Them
@@ -135,7 +135,7 @@ Continuity can protect valuable practice or exclusionary habits. Compare whose c
 | Training attendance is used as evidence that directors can use the method. | Examine the operation in the receiving work when that claim matters. |
 | A capability problem is assumed while the necessary information is inaccessible. | Restore the information contribution. |
 | A specialist's competent analysis is treated as the director's required judgement. | Preserve the supplied analysis and the director's separate participation. |
-| A code revision is reported as adoption across the profession. | Distinguish publication, distribution and the uses actually observed. |
+| A code revision is reported as adoption across the profession. | Distinguish publication, distribution and the uses observed. |
 | Every continuity problem starts a whole-company culture programme. | Locate the missing contribution and make the smallest sufficient repair. |
 
 ### CGOV.17:9 - Consequences
@@ -154,9 +154,9 @@ CGOV.15 maintains method choices and their applicability. This method concerns h
 
 ### CGOV.17:11 - SoTA-Echoing
 
-The [FRC Corporate Governance Code Guidance](https://www.frc.org.uk/library/standards-codes-policy/corporate-governance/corporate-governance-code-guidance/), especially paragraphs 19–24, 170–180 and 232–236, connects governance practice with behaviour, development, actual discussion and conditions for challenge. Adopt those practical questions within the guidance's scope; recommendation alone does not demonstrate cultural or commercial effects.
+The [FRC Corporate Governance Code Guidance](https://www.frc.org.uk/library/standards-codes-policy/corporate-governance/corporate-governance-code-guidance/), especially paragraphs 19–24, 170–180 and 232–236, connects governance practice with behaviour, development, actual discussion and conditions for challenge. Use those questions within the scope of the guidance. Attributing a cultural or commercial effect to a recommendation requires evidence of that effect and of the role the recommendation played in producing it.
 
-C.36 distinguishes transmission, receiving use, selection, retention and loss; C.36.RP sustains obtainable methods through suitable learning, access and distributed contributions. C.11.DUA keeps further inquiry proportional to the receiving decision. The cases are constructed applications, not observations of actual companies.
+C.36 distinguishes transmission, receiving use, selection, retention and loss; C.36.RP sustains obtainable methods through suitable learning, access and distributed contributions. C.11.DUA keeps further inquiry proportional to the receiving decision.
 
 Reconsider the arrangement when succession, changed information conditions, new methods or observed failures change what participants can obtain and use. A dated code or source revision can prompt that question when its content matters.
 
@@ -164,7 +164,7 @@ Reconsider the arrangement when succession, changed information conditions, new 
 
 CGOV.1–CGOV.3 and CGOV.8 supply unresolved corporate basis, powers and information conditions. CGOV.6 and CGOV.7 address a relevant conflict or eligibility problem. CGOV.16 helps recover the constituent contributions needed for the corporate work.
 
-CGOV.15 supplies a method or comparison when alternatives are needed; observations from receiving use can revise its applicability. CGOV.14 changes an arrangement when that is required, and CGOV.11 supplies the method for a required corporate decision.
+CGOV.15 supplies a method or comparison when alternatives are needed; observations from receiving use can revise its applicability. Use CGOV.14 for a required change to the arrangement and CGOV.11 for a required corporate decision.
 
 Use C.36 and C.36.RP for the cultural and continuity work, and the relevant capability-development and explanation methods for acquisition. CGOV.13 can follow a corporate undertaking to provide the selected continuation.
 

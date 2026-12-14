@@ -9,7 +9,7 @@ Use this pattern when someone has made a useful contribution but cannot see what
 
 The subject is recognition of a contribution: making its value intelligible to the contributor and choosing an appropriate response. This can be a specific thank-you, a returned account of use, agreed public credit, a useful introduction, access to an opportunity or a material benefit. A community-wide reward arrangement is one possible application; ordinary recognition need not become a programme.
 
-**First useful result:** the contributor receives a truthful, understandable response to what they supplied, in a form they can accept, with any offered benefit or opportunity actually obtainable.
+**First useful result:** the contributor receives a truthful, understandable response to what they supplied, in a form they can accept, with any offered benefit or opportunity obtainable.
 
 The organiser needs an account of the contribution and its use, or a recipient able to explain them. CB.5 supplies the return from receiving work. Where the result remains uncertain, recognition can concern a known contribution such as careful clarification without claiming an unobserved outcome.
 
@@ -33,17 +33,17 @@ How can an organiser recognise a real contribution, choose a response that matte
 
 ### CB.6:4 - Solution
 
-Recover what the person contributed and whom it helped. Choose the purpose and form of the response with their circumstances in view, make any promised benefit feasible, deliver it, and observe whether it served the person and the work.
+Identify the contribution the recognition concerns and what is known about its use. A community may thank a service for keeping a joint undertaking. If the award concerns a particular member’s work, establish that member’s contribution. Choose a response suited to its purpose and recipient. Deliver what you offer and find out how it was received. Correct a mistake, an unwanted burden or a failure to provide the promised benefit.
 
-**Working reminder:** identify the contribution; recover its use; choose a fitting response; supply what was offered; correct the response when its meaning or effects differ.
+
 
 #### CB.6:4.1 - Find the useful contribution behind the visible activity
 
-Start from an episode or result. Ask the person receiving the contribution what became easier, clearer or possible, and which part helped. A specific answer, a corrected explanation, preparation, translation, coordination or patient clarification can matter more than the most visible performance.
+Start from the work to be recognised. When its benefit to a recipient matters, use the available evidence or ask what became easier, clearer or possible and which part helped. A specific answer, a corrected explanation, preparation, translation, coordination or patient clarification can matter more than the most visible performance.
 
 Use the evidence proportionate to the claim. A case owner's account can support “your clarification helped me identify the missing information”. A claim that the advice prevented a technical failure needs the relevant technical basis. When the later outcome is unknown, thank the person for the contribution you can identify and leave the later question open.
 
-Recover joint work fairly. Ask who prepared the material, made access possible or performed a less visible part. Name the contributions in a way those people accept. Do not assign all credit to the person who presented the result merely because their work is easiest to see.
+Fit the credit to what it is for. A record of the event or an eyewitness can identify who gave a talk. To credit development of the underlying work, recover the contributions to its preparation and their connection to the result. A team acknowledgement can be appropriate when the rules and evidence concern the group. Identify individual contributions when the claim or award turns on them.
 
 Distinguish useful effort from a successful result. A careful attempt can expose why a proposed approach will not work. Explain that value without relabelling the attempt as successful implementation. Conversely, extensive effort alone does not make incorrect advice fit for reuse.
 
@@ -51,11 +51,11 @@ For an ordinary exchange, this inquiry can be one question to the recipient. A s
 
 #### CB.6:4.2 - Choose what the response should accomplish
 
-Decide whether the present need is to make the contribution's effect visible, convey appreciation, give fair credit, offer a useful opportunity or change a recurring recognition arrangement. These aims can combine, but each should have an actual recipient and result.
+Decide whether the present need is to make the contribution's effect visible, convey appreciation, give fair credit, offer a useful opportunity or change a recurring recognition arrangement. These aims can combine, but each should have an identifiable recipient and intended result.
 
 Begin with the least elaborate response that fits. A private message explaining a concrete use may be more valuable than a generic public accolade. Returning a recipient's permitted account of what changed can give the contributor information that the organiser could not supply alone.
 
-Find out how the person wants to be recognised when the choice matters. They may welcome a named example, prefer collective credit, want an introduction, or decline publicity. Existing preferences and the relationship may be sufficient for a routine thank-you; a new public profile, attribution of sensitive work or substantial opportunity warrants an explicit agreement.
+For a public acknowledgement or offered opportunity, establish the terms that apply to the contributors, material and audience involved. An existing preference, agreement or authorised representative can settle the decision within its scope. When the choice remains open, ask the party entitled to make it. They may welcome a named example, prefer collective credit or decline publicity. If an award itself grants access under its terms, establish what the recipient can obtain and when.
 
 People can contribute because they enjoy the activity, because they value its outcome, because they accept a responsibility or because provision is paid. A fitting response does not require the organiser to declare one motive authentic and the others defective. Ask whether the response respects the person's choice and helps them understand their contribution.
 
@@ -69,9 +69,9 @@ The options below are examples.
 | --- | --- | --- |
 | Specific acknowledgement and returned use | Name the contribution, explain a supported effect and let the recipient respond or correct the account. | The effect is unknown, the wording misattributes joint work, or the person prefers a different audience. |
 | Agreed credit or public recognition | Describe what the person supplied, obtain the relevant consent and use an audience for whom the account has meaning. | Visibility exposes protected material, creates an unwanted association or overstates the person's qualification. |
-| A useful connection | Establish why both parties might benefit, obtain their agreement and prepare the introduction around a real question. | The other person is unavailable, does not wish to participate or cannot supply the expected help. |
+| A useful connection | Establish why both parties might benefit, obtain their agreement and prepare the introduction around a real question. | The other party is unavailable, does not wish to participate or cannot supply the expected help. |
 | Access to a useful activity or resource | State what is offered, obtain the provider's commitment and make the participation and selection conditions understandable. | The person lacks needed preparation, the resource is unavailable or the selection would remove access someone is already entitled to. |
-| A material benefit | Choose something the person can use, explain any terms and provide it without an unannounced obligation. | Receipt creates expense, unsuitable conditions, disclosure or a burden greater than its value. |
+| A material benefit | Choose something the recipient can use, explain any terms and provide it without an unannounced obligation. | Receipt creates expense, unsuitable conditions, disclosure or a burden greater than its value. |
 
 A badge or title can carry an accurate statement, such as contribution to a particular resource. Make its meaning recoverable. If it is likely to be read as assessed professional competence or decision authority, either obtain that separate basis or change the description.
 
@@ -87,7 +87,7 @@ Use a recurring arrangement when contributions are repeatedly missed or a shared
 
 Explain how a contribution becomes known, who examines it and what the recognition means. Use examples of different qualifying contributions so that preparation, correction and quiet help can be noticed. Choose an observation window that fits the work: immediate message counts cannot reveal a result that appears only after later use.
 
-If nominations or peer responses are used, ask for a concrete account of the contribution and its value. Popularity can help locate a candidate contribution, but it does not supply its correctness or receiving effect. Where a decision-maker has a relevant interest, use another suitable judgement or make that interest visible to the people relying on the award.
+If nominations or peer responses are used, ask for a concrete account of the contribution and its value. Popularity can help locate a candidate contribution, but it does not supply its correctness or receiving effect. Where a decision-maker has a relevant interest, apply the award’s rule. An independent decision needs a qualified independent judge. When a disclosed interest is permitted, tell the people relying on the award.
 
 Make the burden proportionate. A small voluntary group may use a brief account at an existing meeting; a scarce professional opportunity needs clearer criteria and a way to correct an error.
 
@@ -123,7 +123,7 @@ In a constructed repairer association, one participant corrects a misleading app
 
 The contributor prefers a private message and agrees to a brief credit on the corrected page. The response names the distinction they clarified and the use that the recipient reported.
 
-A later public summary credits both the person who found the problem and the maintainer who checked and incorporated the correction. If a use report contradicts the correction, the subject review reopens; the acknowledgement of the contributed work does not settle the technical question.
+For a later public summary the organiser checks which uses the existing permissions cover and obtains any further decision from the appropriate holder. Here both contributors have agreed to be named for their respective work. The case owner permitted its use only within the association. The summary can credit the person who found the problem and the maintainer who incorporated the correction. To publish the original case outside the association, the organiser needs the case owner’s further permission under those terms. If a use report contradicts the correction, the subject review reopens. The acknowledgement still records who supplied the work.
 
 #### CB.6:5.2 - A leaderboard rewards the wrong work
 
@@ -155,9 +155,9 @@ Visible speakers, prolific writers and people close to the organiser are easier 
 
 A fitting response establishes:
 
-- the actual contribution and the supported account of its value;
+- what the contributor supplied and the supported account of its value;
 - the purpose and audience of recognition;
-- a form the person can accept;
+- a form the recipient can accept;
 - feasible provision of any offered benefit;
 - proportionate criteria and correction where opportunities depend on them;
 - a way to change an unwanted, misleading or distorting response.
@@ -169,12 +169,12 @@ An ordinary thank-you can rely on a known episode. A public competence claim, sc
 | Wrong turn | Practical repair |
 | --- | --- |
 | Praise activity without finding its useful contribution | Obtain the relevant receiving account and name what it supports. |
-| Credit only the person who presented joint work | Recover preparation and other contributions and agree the attribution. |
+| Attribute joint authorship or development to the presenter on the strength of the presentation alone | Establish who presented for a presentation credit. For credit for the underlying result, recover the joint or individual work the award recognises and apply its terms. |
 | Make every acknowledgement public | Choose the audience with the person's circumstances and preferences in view. |
 | Promise an introduction or learning place without its provider | Obtain a bounded commitment and feasible access first. |
 | Treat popularity or message volume as contribution quality | Inspect the contribution and its use; revise the misleading incentive. |
 | Turn recognition into a new unpaid obligation | Agree new work separately and respect a refusal. |
-| Replace owed payment or missing support with appreciation | Fulfil the actual obligation or obtain the missing provision. |
+| Replace owed payment or missing support with appreciation | Fulfil the obligation or obtain the missing provision. |
 
 ### CB.6:9 - Consequences
 

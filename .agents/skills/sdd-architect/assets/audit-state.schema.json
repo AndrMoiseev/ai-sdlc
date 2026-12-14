@@ -3,12 +3,12 @@
   "title": "AuditState",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "report", "route", "phase", "objective", "constraints", "basis", "assignments", "active_assignment", "plan", "remaining", "blockers", "next_step"],
+  "required": ["schema_version", "report", "route", "phase", "objective", "constraints", "basis", "assignments", "active_assignment", "investigation", "remaining", "blockers", "next_step"],
   "properties": {
-    "schema_version": {"type": "integer", "const": 1},
+    "schema_version": {"type": "integer", "const": 2},
     "report": {"$ref": "#/$defs/text"},
     "route": {"type": "string", "enum": ["full", "focused"]},
-    "phase": {"type": "string", "enum": ["configuration", "evidence", "analysis", "ranking", "report", "plan", "publication", "complete"]},
+    "phase": {"type": "string", "enum": ["configuration", "evidence", "analysis", "report", "publication", "complete"]},
     "objective": {"$ref": "#/$defs/text"},
     "constraints": {
       "type": "array",
@@ -59,14 +59,14 @@
       }
     },
     "active_assignment": {"$ref": "#/$defs/optional_id"},
-    "plan": {
-      "type": "object", "additionalProperties": false,
-      "required": ["path", "matched_tasks", "added_tasks", "remaining"],
-      "properties": {
-        "path": {"$ref": "#/$defs/optional_text"},
-        "matched_tasks": {"$ref": "#/$defs/texts"},
-        "added_tasks": {"$ref": "#/$defs/texts"},
-        "remaining": {"$ref": "#/$defs/texts"}
+    "investigation": {
+      "type": ["array", "null"],
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["group", "ideas"],
+        "properties": {
+          "group": {"$ref": "#/$defs/id"},
+          "ideas": {"type": "array", "items": {"$ref": "#/$defs/id"}}
+        }
       }
     },
     "remaining": {"$ref": "#/$defs/texts"},

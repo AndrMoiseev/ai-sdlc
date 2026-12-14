@@ -7,7 +7,7 @@
 
 Use this pattern when a request such as “get the owners' approval”, “the group will guarantee it”, or “improve governance” leaves unclear whose act is needed and which rules make it effective. It helps a director, company secretary, owner, executive or adviser turn that request into a corporate matter that the relevant participants can decide or investigate.
 
-Begin with the proposed action and the corporation whose rights, obligations or arrangements it would change. An existing, adequate account can be used directly. The first result is a question such as “Who may authorize this subsidiary's guarantee, under its constitution and the applicable law, before the proposed signing?” A familiar routine purchase within an established delegation can go straight to its ordinary operating method.
+When the action is already specified, start with it and the corporation whose rights, obligations or arrangements it affects. For a request such as “improve governance”, first establish what decision or use the participants need to enable or repair. Who needs to do what, and what could prevent it? A missing corporate decision, a missing operational arrangement and a decision already taken can call for different work. Use the information that distinguishes those situations to select the matter. A purchase covered by an effective delegation may need only ordinary execution.
 
 ### CGOV.1:2 - Problem
 
@@ -23,19 +23,19 @@ The practitioner needs a usable question quickly, while differences between enti
 
 #### CGOV.1:4.1 - Recover the act and the corporation
 
-Restate what is proposed in a verb phrase, for example: appoint a director, enter a guarantee, issue shares, approve a distribution, disclose information, challenge a decision, or amend the constitution. If the request combines several acts, separate only those with different participants, authority, conditions or effects.
+Starting with the needed outcome, ask whose act could give it effect. If a board ruling, a shareholder’s consent and an operational correction could give different answers, trace who holds the relevant power and what must happen for this matter. This selects the corporation, organ or operation to examine. Name the resulting act, for instance appointing a director or authorising a guarantee. Separate acts where their participants, authority, conditions or effects differ.
 
 Identify the corporation for each act. Use its legal identity and form rather than a trading name alone. In a group, ask which entity owns the asset, incurs the obligation or has the organ being asked to decide. Include other entities only where a relation between them matters to the proposed act.
 
-State the time at which the answer is needed. A proposed appointment, amendment or transfer may change the answer after taking effect.
+Establish when the act occurs or occurred and which terms, appointments or transfers were effective then. The due date for the answer can be later. If all dates still possible give the same authority for that act, the question can be answered without choosing between them.
 
 #### CGOV.1:4.2 - Find the rules that can change the answer
 
-Start from the rules and qualified interpretations already available for this corporation and matter. Establish which jurisdiction's corporate law governs the question. A cross-border matter can also engage rules for a market, regulated activity, insolvency, employees or a transaction; name an additional regime when it changes the act, rights or conditions being examined.
+Start from the rules and qualified interpretations available for this corporation and matter. Identify the governing jurisdiction and terms to the extent needed for the requested answer. Cross-border activity, a market, insolvency, employment or a particular transaction may bring additional provisions into play. Trace them when they bear on this act, right or duty. If every reading still possible under the applicable instruments gives the same answer to a bounded question, give that answer and preserve distinctions that matter to a later act. Agreement among the drafts at hand cannot settle authority while another operative provision could change it.
 
 Locate the provisions that address the question in the applicable law, constitution and relevant agreements or delegations. Determine how those provisions interact. A shareholders' agreement can create a contractual obligation between its parties without itself changing an organ's legal power. A recommended governance code can guide a choice without imposing the same obligation as law. Where the distinction is decisive and unresolved, obtain a bounded interpretation of that interaction.
 
-The useful question is “does this provision reserve this guarantee for a board decision?”, not “have we collected all governance documents?”. Ask for additional material only when it can change the proposed action or the reliance placed on the answer. A disputed, high-consequence interpretation may justify specialist work; an adequate existing answer does not require a new legal opinion.
+Ask, for example, “Does this provision reserve this guarantee for a board decision?” Seek additional material only when it could change the proposed action or the grounds for relying on the answer. A disputed interpretation with serious consequences may justify a specialist opinion.
 
 #### CGOV.1:4.3 - Identify the affected rights and the receiving decision
 
@@ -53,7 +53,7 @@ In a constructed case, North Parent wants to obtain a loan. North Operations wou
 
 The practitioner changes “approve the group's borrowing” into two connected questions: the parent's borrowing decision and the subsidiary's guarantee decision. The finance analysis can support both, but the subsidiary's question also concerns its own obligations and the basis on which its directors may act. CGOV.3 can now establish the responsible organ and any other applicable consent.
 
-If the borrower instead asks only for a financial comparison of two offers already within its established authority, use FIN.1 and the relevant finance methods. Reconstructing the subsidiary's governance would add no answer to that different question.
+If the borrower instead asks only for a financial comparison of two offers already within its established authority, use FIN.1 and the relevant finance methods.
 
 #### CGOV.1:5.2 - A shared chair, two corporations
 
@@ -65,7 +65,7 @@ The most powerful participant's framing can make a group benefit appear to settl
 
 ### CGOV.1:7 - Conformance Checklist
 
-Can the receiver tell what act is proposed, which corporation it concerns, when the answer applies and what makes the act effective? Are the decisive law, constitutional provisions or contractual terms identified at a usable level? Does any unresolved question change a stated next action? Can sufficient existing work be reused without a new document-collection exercise?
+Can the recipient identify the act, corporation and time in question and use the rule or bound that settles it? For an assignment to frame a disputed matter, state whose power or which condition still needs to be established. For a decision about the act, determine whether any remaining uncertainty could change its effect. Reuse sufficient existing work.
 
 ### CGOV.1:8 - Common Anti-Patterns and How to Avoid Them
 
@@ -76,7 +76,7 @@ Can the receiver tell what act is proposed, which corporation it concerns, when 
 
 ### CGOV.1:9 - Consequences
 
-The practitioner can direct work to the people able to answer the corporate question and distinguish it from financial, organizational or operating work. Some apparently single decisions separate into connected acts. This costs a small amount of framing now and avoids preparing a decision that cannot have the intended effect.
+The practitioner can direct work to those able to answer the corporate question and distinguish it from financial, organizational or operating work. Some apparently single decisions separate into connected acts. This costs a small amount of framing now and avoids preparing a decision that cannot have the intended effect.
 
 ### CGOV.1:10 - Architectural Rationale
 
@@ -84,14 +84,14 @@ The proposed act determines which entities, rules and rights matter. Starting fr
 
 ### CGOV.1:11 - SoTA-Echoing
 
-The practice question is how to enter a corporate matter without importing a universal governance model. The [G20/OECD Principles, About the Principles](https://www.oecd.org/en/publications/g20-oecd-principles-of-corporate-governance-2023_ed750b30-en/full-report/component-3.html) supplies the comparative, nonbinding frame; the [IFC methodology](https://www.ifc.org/en/what-we-do/sector-expertise/corporate-governance/cg-methodology-tools) distinguishes company and ownership settings. This pattern adapts those contributions into act-specific framing instead of requiring their entire assessment apparatus for each decision.
+The practice question is how to enter a corporate matter without importing a universal governance model. The [G20/OECD Principles, About the Principles](https://www.oecd.org/en/publications/g20-oecd-principles-of-corporate-governance-2023_ed750b30-en/full-report/component-3.html) supplies the comparative, nonbinding frame; the [IFC methodology](https://www.ifc.org/en/what-we-do/sector-expertise/corporate-governance/cg-methodology-tools) distinguishes company and ownership settings. This pattern adapts those contributions into act-specific framing.
 
-A standard corporate document list remains useful for an appraisal whose scope demands it. For a bounded matter, the selected method instead asks which provision changes the next act. The trade-off is deliberate limited scope: it does not provide a whole-company governance assessment. Neither international principles nor this framework supplies a missing local legal rule. Reopen the frame when the corporation, act, relevant rule or effective date changes.
+A standard corporate document list remains useful for an appraisal whose scope demands it. For a bounded matter, the selected method instead asks which provision changes the next act. If the local legal rule is missing, obtain the applicable provision or its interpretation. Reopen the frame when the corporation, act, relevant rule or effective date changes.
 
 ### CGOV.1:12 - Relations
 
 CGOV.2 supplies the relevant ownership, voting and control relations; CGOV.3 uses the bounded matter to establish authority. Their results can feed later decision, disclosure, conflict or constitutional-change work.
 
-FIN.1 frames a financial choice and FIN.16 prepares financial advice; they leave the corporate-law basis to the applicable rules and their interpretation. OCE.6 coordinates assignments and enabling relations when an organization arrangement actually changes. C.11.DUA helps decide whether a proposed further inquiry is worth its attainable contribution.
+FIN.1 frames a financial choice and FIN.16 prepares financial advice; they leave the corporate-law basis to the applicable rules and their interpretation. OCE.6 coordinates assignments and enabling relations when an organization arrangement changes. C.11.DUA helps decide whether a proposed further inquiry is worth its attainable contribution.
 
 ### CGOV.1:End

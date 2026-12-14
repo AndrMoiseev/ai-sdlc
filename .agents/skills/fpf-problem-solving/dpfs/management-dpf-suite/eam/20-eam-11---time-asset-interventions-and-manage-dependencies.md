@@ -7,7 +7,7 @@
 
 Use this pattern when the timing of an asset intervention can change whether the service or portfolio plan is feasible. A job estimate fits the window, but its preparation, shutdown, testing, return or shared resources do not.
 
-Begin with the complete intervention and its service conditions. Return a feasible timing arrangement or the exact unmet condition. A value recommendation can be delivered before a particular work window has been authorized.
+Begin with the complete intervention and its service conditions. Return a feasible schedule or identify the condition that prevents one. A value recommendation can be delivered before a work window has been authorized.
 
 ### EAM.11:2 - Problem
 
@@ -27,11 +27,11 @@ Represent the dependencies that determine timing. Some activities must precede o
 
 Place the complete demands in actual windows. A necessary resource bound is total exclusive demand no greater than available time. Passing it is not sufficient when release dates, simultaneous resources or service dependencies prevent a schedule. Use a finite schedule for a small known set.
 
-If the arrangement fails, compare a real change: another window, another supported option, a qualified provider, a service-preserving fallback or justified deferral. Include its cost and moved burden.
+If the arrangement fails, return that finding to the decision maker. If the commission includes choosing another arrangement, compare a different window, supported option, qualified provider, service-preserving fallback or justified deferral, including the burden moved to other work.
 
-State what happens if an important condition changes during the window. Identify the time, personnel, access or fallback needed to return this asset to a supported operating state, and keep those resources available. Agree with the people controlling maintenance and operation when they must decide on a supported hold or return before that option is lost. Obtain the required allocation or operating decision before relying on reassigned resources, an extended window or changed service.
+State what happens if an important condition changes during the window. Identify the time, personnel, access or fallback needed to return this asset to a supported operating state, and keep those resources available. Use the applicable deadline and decision arrangement for a supported hold or return. If either needs to be set or changed, obtain that decision from the authorized holders. Obtain the required allocation or operating decision before relying on reassigned resources, an extended window or changed service.
 
-Return the timing arrangement to the people controlling the work and operation. Stop when the requested planning question is answered. Actual protected work and resumption require their own applicable permissions and evidence.
+Return the timing arrangement to those responsible for controlling the work and operation. Stop when the requested planning question is answered. Actual protected work and resumption require their own applicable permissions and evidence.
 
 ### EAM.11:5 - Archetypal Grounding
 
@@ -47,11 +47,11 @@ Optimistic duration estimates can favor a preferred option. Treat estimate uncer
 
 ### EAM.11:7 - Conformance Checklist
 
-Does the schedule include the complete outage and return? Are exclusive resources and actual dependencies respected? Do service conditions hold in each interval, and is there a supported response if the work exceeds its plan?
+Does the schedule include the outage through return to usable service? Can the whole schedule meet the prerequisites and exclusive claims on resources? Apply the service condition to each entitled recipient over the period the undertaking covers, including accumulated interruptions where relevant. Is there a supported response to an overrun when the commitment requires one?
 
 ### EAM.11:8 - Common Anti-Patterns and How to Avoid Them
 
-Summing labor-hours and calling them an outage mixes quantities. Model the actual elapsed dependencies.
+Summing labor-hours and calling them an outage mixes quantities. Use the dependencies between tasks to calculate elapsed outage time.
 
 Assuming that two individually feasible outages can overlap can remove the fallback supporting each. Check their combined service and resource conditions.
 
@@ -61,7 +61,7 @@ The programme can be planned against real windows and revised when a constraint 
 
 ### EAM.11:10 - Architectural Rationale
 
-Timing follows the whole intervention's participation in service. This keeps scheduling, technical support and authority distinct while allowing a small finite plan to settle the current question.
+Time the whole intervention against the service that must continue. This keeps scheduling, technical support and authority distinct while allowing a small finite plan to settle the current question.
 
 ### EAM.11:11 - SoTA-Echoing
 

@@ -46,7 +46,7 @@ Ask what contribution would be absent if the supporting participant or resource 
 
 For example, the practice may need an external solver, without needing this particular solver. Alternatively, its records may be readable only by the present service. These relations call for different continuations: obtaining a substitute, making the representation portable, changing the practice, or accepting the dependence for the intended work.
 
-Use a model or a safe bounded comparison when withdrawal would disrupt real work. An unperformed counterfactual remains a hypothesis. Loss under withdrawal establishes dependence; it does not yet establish harm during supported use.
+When withdrawal would disrupt the work, ask what follows from the terms, capacities and alternatives already established. A binding access condition can settle what would become unavailable on withdrawal. For a result that already reached its recipient, ask whether the proposed change could still affect its use. Where the model leaves consequential alternatives open, use a justified comparison, narrow the conclusion or state the remaining uncertainty. A conclusion about dependence under withdrawal and a claim of harm during supported use have different premises.
 
 #### DTM.1:4.3 - Compare results for the affected participants
 
@@ -83,7 +83,7 @@ If the comparison removes the alleged harm, stop the harmful-variant branch. If 
 
 #### DTM.1:5.1 - A service improves work but concentrates dependence
 
-Consider a hypothetical team whose old process yields 10 acceptable analyses per week. With a service it yields 14 at an additional cost affordable for the work. Under an outage the supported process yields only 4; a tested substitute would yield 9.
+Consider a hypothetical team whose old process yields 10 acceptable analyses per week. With a service it yields 14 at an additional cost affordable for the work. During an outage of that service, the old process could still deliver 10 under the stated conditions. The new process delivers 4 without a substitute. A tested substitute can deliver 9.
 
 The method produces three separate comparisons. Current supported output improved by 4. Current outage exposure is larger than before. Replaceability would reduce that exposure, but would not preserve all normal output. None of these differences alone proves exploitation. The next action depends on the required continuity, supplier conditions and cost of the substitute.
 
@@ -91,9 +91,9 @@ If the supplier benefits from continued use, that fact also does not settle para
 
 #### DTM.1:5.2 - The same spread permits opposite evaluations
 
-Suppose a conditional population model gives fractions 0.30, 0.25 and 0.45 in three modes of tool use. Scores of 1, 0.5 and 0.1 for a separately specified task give a mean of 0.47. Scores of 1, 1.4 and 0.9 for another justified assessment give 1.055.
+Suppose 30%, 25% and 45% of a team use three different ways of working. The manager wants to know how the team’s output compares with the previous arrangement on two tasks. In this comparison every participant spends the same time on each task, so the population shares also give the shares of working time. For each task, take the old number of accepted results per hour as its own baseline of 1. On the first task the three modes deliver 1, 0.5 and 0.1 times that baseline. Weighting those rates by the shares of hours gives 0.47 of the old rate. On the second task, with the same shares of hours, rates of 1, 1.4 and 0.9 times its baseline give 1.055 of its old rate.
 
-The arithmetic is a constructed example, not measurements of users. Its purpose is to expose the missing premise: state fractions do not determine task performance. The practitioner must supply the task, capability criterion and evidence for the scores. A model of spread cannot supply them merely by naming one state “dependent.”
+Under these assumptions the team loses output on the first task and gains on the second. To use this comparison for the team’s actual work, the manager needs to know which task the order concerns and how many acceptable results each mode delivers per hour on that task.
 
 #### DTM.1:5.3 - A remembered movement is not the promised capability
 
@@ -141,7 +141,7 @@ Continuation and useful work answer different questions. Their separation makes 
 
 [Koonin, *The first major transition* (2026 preprint)](https://arxiv.org/abs/2608.22348) distinguishes replication autonomy from contribution to a collective in its early-life model. This supports keeping the two questions separate; it does not establish the corresponding cultural relations.
 
-The subject-level synthesis here compares enabling dependence, continuation and consequences. C.36 supplies cultural relations, A.6.P.RI the reference repair, and D.3/D.4 the treatment of conflicts across interests and levels. None alone establishes the subject-specific effects, which remain a modeling and evidence question.
+The subject-level synthesis here compares enabling dependence, continuation and consequences. C.36 supplies cultural relations, and A.6.P.RI the reference repair. D.3 helps explain which ethical claims about the affected parties are in tension. D.4 helps assess responses to that conflict. None alone establishes the subject-specific effects, which remain a modeling and evidence question.
 
 ### DTM.1:12 - Relations
 

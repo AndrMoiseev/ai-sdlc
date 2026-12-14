@@ -6,7 +6,7 @@
 
 ### FIN.5:0 - Use this when
 
-A valuation needs a discount rate, or an attractive financing rate is being used as if it were the required return on the whole investment. Match the return estimate to the cash flows and claims being valued. A sufficient externally supplied rate with the right grounds can be used directly. Use the construction below when those grounds are missing or the project's risk or financing differs.
+A valuation needs a discount rate, or an attractive financing rate is being used as if it were the required return on the whole investment. Match the return estimate to the cash flows and claims being valued. A sufficient supplied rate with the right grounds can be used directly. Use the construction below when those grounds are missing or the project's risk or financing differs.
 
 ### FIN.5:1 - Problem frame
 
@@ -20,7 +20,7 @@ Using a cheap loan rate for risky operating cash flows overvalues the project. U
 
 ### FIN.5:3 - Forces
 
-Use a tractable estimate while respecting uncertainty in market evidence, risk and future financing. Maintain comparability without asserting that all projects or claims have the same cost of capital. More peers or a longer history can add observations while making the business comparison less relevant.
+Use a tractable estimate while respecting uncertainty in market evidence, risk and future financing. Compare rates on the same basis while allowing for differences between projects and claims. More peers or a longer history can add observations while making the business comparison less relevant.
 
 ### FIN.5:4 - Solution
 
@@ -34,7 +34,7 @@ Use a tractable estimate while respecting uncertainty in market evidence, risk a
 
 5. **Value financing under the selected policy.** Use the peer's and project's own policy assumptions in the construction below. A fixed debt amount, a repayment schedule and a repeatedly restored market-value share can require different valuations. For a schedule outside the supported constant-WACC case, use adjusted present value: discount operating cash flows at the unlevered required return, then add the present value of usable financing benefits and subtract financing costs, including relevant distress effects. Calculate the tax savings on the actual debt and deduction schedule; price their risk explicitly. Do not also include those same benefits in an after-tax WACC. The [APV explanation and worked valuation][DAM-APV] develop the separate-effects approach. If weights depend on the resulting value, reconcile those values and weights. FIN.12 supplies the access constraints.
 
-6. **Return a usable estimate and its sensitivity.** Give the rate or range, the claim and cash-flow basis it supports, the relied-on inputs and dates, and the assumptions whose change would alter the decision. Propagate plausible changes into FIN.6–FIN.8's valuation. If they reverse the choice, report that dependence and obtain the missing estimate or compare a conditional action. Keep the estimated investor return, management's chosen project-acceptance minimum and the quoted borrowing offer distinct.
+6. **Return a usable estimate and its sensitivity.** Give the rate or range, the claim and cash-flow basis it supports, the relied-on inputs and dates, and the assumptions whose change would alter the decision. Propagate plausible changes into FIN.6–FIN.8's valuation. If the signs differ, establish who can choose the policy and which criterion the recipient uses. If the recipient controls the financing policy, an available policy meeting the investment criterion can support a decision to proceed. A loss in one admitted state rules out a guarantee under that policy. If the commission is to find any policy that protects value in every admitted state, another available policy may satisfy it. Further evidence is needed when the remaining alternatives change the decision. Keep the estimated investor return, management's chosen project-acceptance minimum and the quoted borrowing offer distinct.
 
 
 
@@ -45,7 +45,7 @@ Capital committed here cannot simultaneously be used in an available alternative
 
 In CAPM, the additional compensation concerns the claim's co-movement with the market opportunity set for a diversified investor. A firm-specific failure can still reduce expected receipts even where that particular risk earns no separate market premium. Model the failure's consequences in expected cash; do not treat “diversifiable” as “cannot lose money.” Conversely, a large spread of possible outcomes does not by itself identify the beta or required premium.
 
-Identify how risk is represented before changing either cash or the rate. Expected cash already includes unfavorable outcomes with their supported probabilities. A market-risk premium applied to those expected flows is not automatically double counting: the expected loss and the price of bearing its covariance risk are different effects. Double counting occurs when the same compensation for risk has already been deducted in a certainty-equivalent cash amount and is charged again through a risk-adjusted rate. A deliberately conservative management scenario is neither automatically an expectation nor a certainty equivalent.
+Identify how risk is represented before changing either cash or the rate. Expected cash flows include losses from default or business setbacks, weighted by the supported probabilities of those outcomes. A market-risk premium prices the claim’s exposure to movements in the market. Double counting occurs when the same compensation for risk has already been deducted in a certainty-equivalent cash amount and is charged again through a risk-adjusted rate. A deliberately conservative management scenario is neither automatically an expectation nor a certainty equivalent.
 
 A low borrowing offer does not make operating risk disappear. Lenders and equity holders have different claims on the same business, and a guarantee can shift who bears a loss without eliminating its cost. A subsidy or concession can have value, but identify the resulting financing benefit and its conditions separately. Do not replace the entire project's required return with the subsidized loan's coupon.
 
@@ -67,9 +67,9 @@ Choose an equity premium for the same market and benchmark convention. A histori
 
 A corporate average is usable for a project only insofar as the valued activity and financing assumptions are comparable. Investigate the economic sources of exposure: what moves demand and prices, which costs can adjust, which payments are fixed, what customers or suppliers concentrate risk, and how contracts or regulation alter the response. A familiar industry label alone does not establish the same exposure.
 
-For a corporation with several activities, use the relevant business contribution rather than the average exposure of unrelated divisions. The bottom-up construction below allows a project without traded equity to use evidence from comparable activities. A new project serving different customers or operating with a materially different cost structure may need its own comparison. Explain the difference before deciding that finer estimation is worthwhile; numerical precision cannot rescue an economically poor peer.
+For a corporation with several activities, use the relevant business contribution rather than the average exposure of unrelated divisions. The bottom-up construction below lets an analyst valuing a project without traded equity use evidence from comparable activities. A new project serving different customers or operating with a materially different cost structure may need its own comparison. Explain the difference before deciding that finer estimation is worthwhile; numerical precision cannot rescue an economically poor peer.
 
-Distinguish the uncertainty of the estimate from the underlying investment risk. An imprecisely estimated beta is a reason to inspect the sample, compare an alternative estimate or carry a range. Raising the central rate merely because the analyst is unsure does not identify the price of the actual risk. A larger peer set can reduce some estimation noise while introducing less comparable activities, and common source errors do not vanish through averaging.
+Distinguish the uncertainty of the estimate from the underlying investment risk. An imprecisely estimated beta is a reason to inspect the sample, compare an alternative estimate or carry a range. Raising the central rate merely because the analyst is unsure does not identify the price of bearing that risk. A larger peer set can reduce some estimation noise while introducing less comparable activities, and common source errors do not vanish through averaging.
 
 Account for changes in business mix, contract protection and operating conditions over the valued horizon. A past regression can describe exposure that the proposed operation no longer has. In a cross-border activity, currency matching does not by itself settle the risk of customer demand, enforceability, restrictions or transfer of proceeds. Model the relevant operating and payment consequences and obtain an evidenced risk treatment; place of incorporation alone does not determine a universal surcharge.
 
@@ -80,7 +80,7 @@ Retain the economic reason for the chosen estimate so that a changed project can
 #### FIN.5:4.4 - Recover business risk before transferring a beta
 
 
-For a listed comparable business, obtain aligned stock and market total returns, including distributions, for the same periods. Subtract each period's risk-free return to obtain excess returns. If x is market excess return and y is the claim's excess return, estimate beta as Σ[(x−mean x)×(y−mean y)] / Σ[(x−mean x)²]. This is the regression slope. The same calculation can estimate a traded debt claim's beta when suitable return data exist. Alternatively, obtain an estimate with those definitions. Examine the window, market benchmark, infrequent trading and business changes before using it.
+For a listed comparable business, obtain aligned stock and market total returns, including distributions, for the same periods. Subtract each period's risk-free return to obtain excess returns. If x is market excess return and y is the claim's excess return, estimate beta as Σ[(x−mean x)×(y−mean y)] / Σ[(x−mean x)²]. This regression slope is defined only when the observed market excess returns vary. A constant market series gives a zero denominator and leaves this estimate unavailable. The same calculation can estimate a traded debt claim's beta when suitable return data exist. Alternatively, obtain an estimate with those definitions. Examine the window, market benchmark, infrequent trading and business changes before using it.
 
 Choose peers for their operating exposure and establish the financing policy underlying each estimate. Use financial statements, repayment terms and supported refinancing assumptions to distinguish a fixed amount from a market-value target and its reset dates. Then select the project's forward policy from FIN.10–FIN.11. A matching current D/E ratio alone does not establish a matching policy.
 
@@ -91,7 +91,7 @@ Let a express the financing model's adjustment in the following relations. Two i
 | Permanent fixed debt amount; constant usable tax rate t; tax savings have debt risk. | 1−t |
 | Debt reset each year to a constant share of market value; constant usable t and debt return kD; the next year's tax savings have debt risk, while later debt resets follow business value. | 1−t×kD/(1+kD) |
 
-The permanent-debt case values its recurring tax savings at t×D. Annual resetting fixes only the coming year's borrowing; subsequent amounts depend on business value. Both models require usable deductions and treatment of additional financing frictions. The examples below stipulate proportional loss-sharing and tax-exempt debt cancellation, with the deductions priced at the expected debt return. With risky debt, verify those loss and tax conditions; another treatment can change the tax-shield discount rate. [The policy derivation, especially equation 11 and footnote 9][ALS-POLICY], explains those conditions. A finite fixed loan does not satisfy the permanent-debt premise; use its dated financing effects in step 5. If the actual policy or shield risk is unsupported, obtain that basis or keep the valuation conditional.
+The permanent-debt case values its recurring tax savings at t×D. Annual resetting fixes only the coming year's borrowing; subsequent amounts depend on business value. Both models require usable deductions and treatment of additional financing frictions. The examples below stipulate proportional loss-sharing and tax-exempt debt cancellation, with the deductions priced at the expected debt return. With risky debt, verify those loss and tax conditions; another treatment can change the tax-shield discount rate. [The policy derivation, especially equation 11 and footnote 9][ALS-POLICY] explains those conditions. A finite fixed loan does not satisfy the permanent-debt premise; use its dated financing effects in step 5. If the debt policy or the risk of its tax savings lacks support, obtain that basis or keep the valuation conditional.
 
 For each peer, remove its financing effect as βU = [βE + βD×a×D/E] / [1 + a×D/E]. Apply the target's own factor and debt estimate as βE = βU + (βU−βD)×a×D/E. Here βU is unlevered business beta, βE equity beta and βD debt beta. Set βD to zero only when negligible debt market risk is a justified approximation.
 
@@ -102,7 +102,7 @@ Combine relevant business estimates only after removing their financing effects.
 #### FIN.5:4.5 - Use discount factors and financing effects on compatible grounds
 
 
-A single annual rate is a useful compression only when the valued cash and financing model support it. For deterministic annual forward discount rates r1 through rt, the discount factor to time t is 1/[(1+r1)×...×(1+rt)]. A time-t spot rate zt instead gives 1/(1+zt)^t. Do not treat a quoted spot rate as a one-year forward rate and compound both adjustments. For risky cash, use the corresponding supported pricing factors or model; the risk-free term structure alone does not supply them.
+A single annual rate is a useful compression only when the valued cash and financing model support it. For deterministic annual forward discount rates r1 through rt, the discount factor to time t is 1/[(1+r1)×...×(1+rt)]. A time-t spot rate zt instead gives 1/(1+zt)^t. Do not treat a quoted spot rate as a one-year forward rate and compound both adjustments. For risky cash, use a pricing model or factors that account for the risk as well as the term structure.
 
 When risk changes over time, identify which remaining claim is exposed to which conditions before selecting its pricing model. A fixed contractual payment, an uncertain operating receipt and an exercisable option can have different risks even when they occur on the same date. Value materially different components on their matched grounds and combine their present values. FIN.8 supplies the changing contingent payoff of an option.
 
@@ -112,7 +112,7 @@ Do not apply an increasing “risk rate” indiscriminately to unavoidable futur
 
 APV is especially useful when the financing schedule must remain visible. It separates operating value from the usable deductions, subsidies, issue costs and other financing effects that change value. Value each effect once with its own timing and risk. Adding a distress estimate already included through lost customers or recovery flows would count that consequence twice. Omitting such effects merely because a tax-shield calculation is precise would overstate the benefit of borrowing.
 
-Finally propagate a defensible range into the receiving decision. In the worked case below, a tiny rate difference changes the NPV sign. More displayed decimals cannot settle uncertain debt policy or business comparability. Return the rate's grounds and the condition that would change the choice; FIN.11 decides the financing mix and FIN.12 determines what can actually be obtained.
+Calculate how a defensible range of rates affects the decision. In the worked case, a small rate difference changes the NPV sign. More displayed decimals cannot settle uncertain debt policy or business comparability. Return the rate's grounds and the condition that would change the choice; FIN.11 helps the corporation compare financing mixes, and FIN.12 tests what financing it can obtain.
 
 ### FIN.5:5 - Archetypal Grounding
 
@@ -124,7 +124,7 @@ The project instead resets debt each year to 40% of the remaining project's mark
 
 Apply FIN.6 to an investment of 1,000 and expected after-tax operating cash flows of 556 at each of the next two year-ends, before financing payments. NPV at the constructed annual-policy rate is −1,000 + 556/1.07388679 + 556/1.07388679² = −0.13, rounded. The break-even rate is about 7.379143%. Using the earlier supplied 7.2% would give +2.48, but that earlier input does not establish the annual-policy rate for this business. Using the 6% debt return gives +19.37 and prices the wrong claim. The isolated 7.8% sensitivity gives −5.78.
 
-**Changing the financing policy.** The annual-policy valuation implies initial debt of 0.4×999.868382 = 399.947353. Now hold that same amount until final repayment in year 2, instead of resetting it in year 1. Assume the expected tax savings are 0.25×0.06×399.947353 = 5.999210 each year, priced at the debt return under the stipulated tax/loss treatment. The unlevered required return is 3% + 1×5% = 8%. APV is 556/1.08 + 556/1.08² + 5.999210/1.06 + 5.999210/1.06² = 1,002.49. NPV is +2.49. This is a finite schedule calculation; the permanent-debt factor was used only to recover the stipulated peer's business risk. If the project's debt policy is unresolved, these differing signs require a conditional recommendation or resolution of that policy before choosing on value.
+**Changing the financing policy.** The annual-policy valuation implies initial debt of 0.4×999.868382 = 399.947353. Now hold that same amount until final repayment in year 2, instead of resetting it in year 1. Assume the expected tax savings are 0.25×0.06×399.947353 = 5.999210 each year, priced at the debt return under the stipulated tax/loss treatment. The unlevered required return is 3% + 1×5% = 8%. APV is 556/1.08 + 556/1.08² + 5.999210/1.06 + 5.999210/1.06² = 1,002.49. NPV is +2.49. This is a finite schedule calculation; the permanent-debt factor was used only to recover the stipulated peer's business risk. If the debt policy is assigned externally and remains unknown, the NPV depends on which policy applies. A corporation entitled to select and support either policy can compare them as financing alternatives. A requirement for nonnegative NPV under both policies is already violated by the annual-reset case.
 
 **Changing business risk.** Return to annual debt resetting, but use a supported unlevered beta of 1.4 for a more cyclical business. Hold the illustrative debt risk, financing share and other model assumptions fixed. Equity beta becomes 1.925786, equity return 12.628931%, WACC 9.377358%, and NPV −26.92. This adaptation requires the project's operating-risk estimate. An actual leverage change would also reopen the debt estimate. The valuation does not establish funding access or authorize investment.
 
@@ -142,7 +142,7 @@ Using book weights merely because they are easy to find can misstate the relevan
 
 ### FIN.5:9 - Consequences
 
-The valuation has an interpretable rate and sensitivity range. A rate range can support a robust choice or identify the uncertainty on which the choice turns. The analyst can request the particular missing input instead of substituting an unsupported corporate average; financing access still depends on the actual terms and conditions.
+The valuation has an interpretable rate and sensitivity range. A rate range can support a robust choice or identify the uncertainty on which the choice turns. The analyst can request the particular missing input instead of substituting an unsupported corporate average; to establish access to financing, identify the source of the funds and check the conditions for using them. If the corporation relies on a counterparty, an existing commitment may already cover the need.
 
 ### FIN.5:10 - Architectural Rationale
 
@@ -152,9 +152,9 @@ The debt policy also determines future deductions. A fixed borrowing amount and 
 
 ### FIN.5:11 - SoTA-Echoing
 
-[OpenStax 2e's WACC treatment][OS-WACC] develops the weighted calculation and estimation uncertainty. CFA Institute's public [2026 cost-of-capital discussion][CFA-COST] emphasizes model, financing and tax choices; its [private-company discussion][CFA-PRIVATE] qualifies transfer to another valuation setting. Those public discussions frame the choice.
+[OpenStax 2e's WACC treatment][OS-WACC] develops the weighted calculation and estimation uncertainty. CFA Institute's public [2026 cost-of-capital discussion][CFA-COST] emphasizes model, financing and tax choices; its [private-company discussion][CFA-PRIVATE] qualifies transfer to another valuation setting.
 
-Damodaran's historical explanations develop [benchmark matching][DAM-RF], [return inputs][DAM-INPUTS], [business-risk transfer][DAM-BETA] and [separate financing effects][DAM-APV]. Arnold, Lahmann and Schwetzler's [2017/2018 analysis][ALS-POLICY] makes the financing-policy condition operational. FIN.5 uses those model distinctions with current application data and the actual tax basis; historical quotations and numerical proxies do not establish them.
+Damodaran's historical explanations develop [benchmark matching][DAM-RF], [return inputs][DAM-INPUTS], [business-risk transfer][DAM-BETA] and [separate financing effects][DAM-APV]. Arnold, Lahmann and Schwetzler's [2017/2018 analysis][ALS-POLICY] makes the financing-policy condition operational. FIN.5 uses those model distinctions with current application data and the applicable tax basis. Historical quotations and numerical proxies cannot by themselves establish either for the present valuation.
 
 ### FIN.5:12 - Relations
 

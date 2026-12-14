@@ -10,7 +10,7 @@ Original framework content © Anatoly Levenchuk, licensed under [CC BY 4.0](http
 
 # Table of Contents
 
-Search by the working question or required result. CUST identifiers are stable pattern addresses; the section position gives reading placement. Dependencies identify conditional contributions, not a compulsory sequence.
+Search by the working question or required result. CUST identifiers are stable pattern addresses; their place in the contents shows where to read them. Follow a dependency when you need its contribution.
 
 ## Public units
 
@@ -18,7 +18,7 @@ Search by the working question or required result. CUST identifiers are stable p
 | --- | --- |
 | [Customization and Productization Management Principles Framework Readme](_index.md#customization-and-productization-management-principles-framework-readme) | Enter through a delivery, change or growth question. |
 | [Customization and Productization Management Principles Framework Architectural Reference](_index.md#customization-and-productization-management-principles-framework-architectural-reference) | Understand the field, Method connections, worked applications, sources and limits. |
-| [CUST.Reference:6 - Learn from Practice without Confusing the Result Levels](06-cust-reference-6---learn-from-practice-without-confusing-the.md) | Distinguish a coherent customer path from a discipline's correction of its general knowledge. |
+| [CUST.Reference:6 - When Should a Customer Case Change the General Method?](06-cust-reference-6---when-should-a-customer-case-change-the-ge.md) | Distinguish a coherent customer path from a discipline's correction of its general knowledge. |
 | [CUST.Reference:10 - Sources and Synthesis](10-cust-reference-10---sources-and-synthesis.md) | Return to the contributions and their qualified source limits. |
 | [CUST.Reference:11 - Supplying Methods and Reader Returns](11-cust-reference-11---supplying-methods-and-reader-returns.md) | Obtain a missing complete professional contribution. |
 | [Customization and Productization Management Working Reminder](_index.md#customization-and-productization-management-working-reminder) | Retain the consequential questions after learning the Methods. |
@@ -40,13 +40,13 @@ Search by the working question or required result. CUST identifiers are stable p
 
 ## Practical entries
 
-Bring the question you are actually trying to answer. These entries are selected examples. If none fits, search the Table of Contents or enter a pattern directly. You can ask an assisting agent: “Explain this and give me your comments in ordinary language, without framework jargon.”
+Bring the question you need to answer. These three entries are examples. If none fits, search the Table of Contents or enter a pattern directly. An authorized configurator can select and apply a supported variant for a customer. An adviser can compare fit when the choice belongs to the customer. Ask for an explanation when you need to understand which provisions make the variant usable.
 
 ### CUST-ENTRY-DELIVERY - Turn a successful delivery into an obtainable method
 
 - **Situation:** A service works when its author is present, but another prepared team cannot yet repeat it.
 - **Question:** Which work, preparation and help must become available for the next delivery?
-- **First useful result or blocker:** A constructed delivery method with an attainable receiving performance, or the exact missing capability, permission or support.
+- **First useful result or blocker:** A constructed delivery method with an attainable receiving performance, or the capability, permission or support that is missing.
 - **Start with:** [CUST.6](19-cust-6---establish-repeatable-deployment-and-service-deliver.md).
 - **Stop or return:** Retain explicit assisted provision when it fits; return a false family assumption to CUST.3.
 
@@ -70,7 +70,7 @@ Bring the question you are actually trying to answer. These entries are selected
 
 **Start with the supported offering and the actual customer result. Recover their consequential differences, then construct a compatible local and shared continuation.** Productization can produce a repeatable service or reusable contribution; it does not require every local adaptation to become a common product.
 
-The intended reader manages a product, service, customer delivery, implementation practice or another undertaking with continuing customer commitments. Use the large CUST.1 Method when the customer case and future offering must be developed together. Use a smaller Method when the current problem is already bounded. A supported configuration needs no new productization programme.
+The intended reader manages a product, service, customer delivery, implementation practice or another undertaking with continuing customer commitments. Use the full CUST.1 Method when the customer case and future offering must be developed together. Use a smaller Method when the problem is bounded. A supported configuration needs no new productization programme.
 
 Read the [Architectural Reference](01-cust-reference-1---field-and-use.md) for the field, connections and limits. [Using FPF Library](../../../library/USING-FPF.md) explains how to obtain supplying frameworks. Perform the work with the required professional capabilities and permissions.
 
@@ -88,7 +88,7 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [CUST.Reference:3 - Methods and Their Connections](03-cust-reference-3---methods-and-their-connections.md) (22 lines)
 - [CUST.Reference:4 - Make the Whole Arrangement Work](04-cust-reference-4---make-the-whole-arrangement-work.md) (14 lines)
 - [CUST.Reference:5 - Connected Worked Applications](05-cust-reference-5---connected-worked-applications.md) (36 lines)
-- [CUST.Reference:6 - Learn from Practice without Confusing the Result Levels](06-cust-reference-6---learn-from-practice-without-confusing-the.md) (16 lines)
+- [CUST.Reference:6 - When Should a Customer Case Change the General Method?](06-cust-reference-6---when-should-a-customer-case-change-the-ge.md) (16 lines)
 - [CUST.Reference:7 - Recognition, Assurance and Correct Use](07-cust-reference-7---recognition-assurance-and-correct-use.md) (12 lines)
 - [CUST.Reference:8 - Consequences](08-cust-reference-8---consequences.md) (8 lines)
 - [CUST.Reference:9 - Architectural Rationale](09-cust-reference-9---architectural-rationale.md) (10 lines)
@@ -102,8 +102,8 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [CUST.1 - Manage Client Variation and Develop Repeatable Offerings](14-cust-1---manage-client-variation-and-develop-repeatable-offe.md) (168 lines)
 - [CUST.2 - Recover Client Deltas and Choose Their Disposition](15-cust-2---recover-client-deltas-and-choose-their-disposition.md) (154 lines)
 - [CUST.3 - Develop a Repeatable Offering Family](16-cust-3---develop-a-repeatable-offering-family.md) (160 lines)
-- [CUST.4 - Configure a Customer Solution and Place Differentiation](17-cust-4---configure-a-customer-solution-and-place-differentia.md) (143 lines)
-- [CUST.5 - Run Field Learning and Return a Productization Candidate](18-cust-5---run-field-learning-and-return-a-productization-cand.md) (151 lines)
+- [CUST.4 - Configure a Customer Solution and Place Differentiation](17-cust-4---configure-a-customer-solution-and-place-differentia.md) (145 lines)
+- [CUST.5 - Run Field Learning and Return a Productization Candidate](18-cust-5---run-field-learning-and-return-a-productization-cand.md) (153 lines)
 - [CUST.6 - Establish Repeatable Deployment and Service Delivery](19-cust-6---establish-repeatable-deployment-and-service-deliver.md) (153 lines)
 - [CUST.7 - Evaluate Growth and Customization with Full Resource Obligations](20-cust-7---evaluate-growth-and-customization-with-full-resourc.md) (149 lines)
 - [CUST.8 - Change the Offering Family with Compatible Customer Transitions](21-cust-8---change-the-offering-family-with-compatible-customer.md) (161 lines)

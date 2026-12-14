@@ -35,13 +35,13 @@ Framework text: Anatoly Levenchuk, with AI assistance. [CC BY 4.0](https://creat
 
 ## Practical entries
 
-These entries help you find a useful first operation. Bring your actual question; the Table of Contents also provides direct routes for situations not illustrated here. You can ask an assisting agent: “Explain this and give me your comments in ordinary language, without framework jargon.”
+These entries help you find a useful first operation. If you have been asked to choose what to improve, GOALS.1:4.1 starts from the work the result must serve. If the goal has already been adopted, start with the decision you still have to make. The Table of Contents gives further routes. If you involve an assistant, ask for the contribution you need. A planning service with access to bookings can compare a proposed service objective with capacity already committed. Changing those commitments requires a decision by whoever holds that authority. An explanation in the working language may be enough when the question is how the objective was derived.
 
 ### ACHIEVEMENT — The numbers improved, but the wanted result is missing
 
 - **Situation:** A team completed its planned activities and reports green key results, while customers still lack the promised outcome.
 - **Question:** What would establish that the goal was achieved?
-- **First useful result or blocker:** A corrected achievement test that distinguishes the wanted result from activity and keeps unfinished cases visible; or the exact unavailable observation needed to decide.
+- **First useful result or blocker:** A test that recognizes the promised result, a judgement about achievement under the criterion in force, or the particular conclusion the evidence still leaves open.
 - **Start with:** GOALS.2, using the actual goal and cases.
 - **Stop or return:** Use sufficient existing evidence directly. Return to GOALS.1 if participants disagree about the result itself.
 
@@ -49,13 +49,13 @@ These entries help you find a useful first operation. Bring your actual question
 
 - **Situation:** The need, available means or expected outcome has changed during pursuit.
 - **Question:** Should we continue, change the method, renegotiate, pause or end the goal?
-- **First useful result or blocker:** A decision identifying the affected premise, the continuation that remains useful, and any commitment requiring its owner's decision.
+- **First useful result or blocker:** A recommendation grounded in the changed premise, or the decision that takes effect under the governing terms when a change has been entrusted to you. Identify any obligation still due.
 - **Start with:** GOALS.4.
-- **Stop or return:** Preserve unaffected work. Return a resource conflict to GOALS.3 and a disputed purpose to the participants who can settle it.
+- **Stop or return:** Preserve unaffected work. Return a resource conflict to GOALS.3 and a disputed purpose to the participants who can settle it. An existing agreement may already determine the consequence of a change.
 
 ### AGENT — Give an AI a result it can pursue and finish
 
-- **Situation:** An agent can carry out substantial work across tools or sessions, and the result needs more than a plausible answer.
+- **Situation:** An agent can carry out work across tools or sessions, and the result needs more than a plausible answer.
 - **Question:** What must the agent obtain, what may it do, and how will completion or an impasse be recognized?
 - **First useful result or blocker:** A usable assignment with available inputs, action limits, completion evidence and a continuation arrangement suited to the actual runtime.
 - **Start with:** GOALS.7.
@@ -63,20 +63,20 @@ These entries help you find a useful first operation. Bring your actual question
 
 ### Practical-Use Cards
 
-The following entry retains a connection that is easily lost when each team writes its own goals separately.
+When teams set goals separately, their combined demands can exceed the available capacity.
 
 #### JOINT-OKR — Make the quarter's goals possible together
 
 - **Situation:** Teams have attractive OKRs, but they depend on the same specialists and continuing service.
-- **Question:** What can we jointly undertake and rely on?
-- **First useful result or blocker:** A coherent shared undertaking, including displaced work and the unresolved dependency that prevents a promise.
+- **Question:** Which goals can we achieve together? Which contributions can the teams already rely on, and what would it take to promise the rest?
+- **First useful result or blocker:** A feasible proposal, an established conflict, or the condition that still governs feasibility. For a decision about an undertaking already in force, identify the contributions actually due and their terms.
 - **Mantra:** Connect the wanted result to evidence, reliance and shared means; use what happens to revise the affected connection.
-- **Start with:** GOALS.5, then GOALS.2 and GOALS.3 for the actual construction; [Reference:2](02-goals-reference-2---how-a-system-of-goals-holds-together.md) explains the connections.
-- **Stop or return:** An unresolved priority belongs to the decision owner; an unavailable specialist window remains an unmet condition.
+- **Start with:** GOALS.5 when choosing a joint OKR practice. Use GOALS.2 for what would count as success and GOALS.3 for the rights, timings and shared means that determine joint feasibility. [Reference:2](02-goals-reference-2---how-a-system-of-goals-holds-together.md) explains the connections.
+- **Stop or return:** A justified proposal can complete a request for advice. A new undertaking takes effect through the authority or agreement that governs it. A shortfall in provision leaves any existing duty to the recipient in force under its terms.
 
 ## How the methods work together
 
-A goal system connects what matters to action that people and agents can actually perform. A completed task can supply a valuable result, new knowledge or a new capability; which of these it establishes depends on what was done and observed. The framework helps construct these distinct aims and combine them without losing either immediate work or development. Read the Architectural Reference when the question spans several methods, when a condition changes their combination, or when you need the grounds for adapting the practice.
+A goal system connects what matters to actions its participants can perform. A completed task can supply a valuable result, new knowledge or a new capability; which of these it establishes depends on what was done and observed. The framework helps construct these distinct aims and combine them without losing either immediate work or development. Read the Architectural Reference when the question spans several methods, when a condition changes their combination, or when you need the grounds for adapting the practice.
 
 ---
 
@@ -91,7 +91,7 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [GOALS.Reference:2 - How a system of goals holds together](02-goals-reference-2---how-a-system-of-goals-holds-together.md) (30 lines)
 - [GOALS.Reference:3 - Three applications of the common account](03-goals-reference-3---three-applications-of-the-common-account.md) (10 lines)
 - [GOALS.Reference:4 - Public suppliers and practical returns](04-goals-reference-4---public-suppliers-and-practical-returns.md) (17 lines)
-- [GOALS.Reference:5 - A connected organizational case](05-goals-reference-5---a-connected-organizational-case.md) (65 lines)
+- [GOALS.Reference:5 - A connected organizational case](05-goals-reference-5---a-connected-organizational-case.md) (67 lines)
 - [GOALS.Reference:6 - Why this organization of methods](06-goals-reference-6---why-this-organization-of-methods.md) (17 lines)
 - [GOALS.Reference:7 - Grounds, consequences and limits of use](07-goals-reference-7---grounds-consequences-and-limits-of-use.md) (12 lines)
 - [GOALS.Reference:End](08-goals-reference-end.md) (2 lines)
@@ -99,13 +99,13 @@ Generated by the skill's splitter: one file per section, in reading order.
 ### Patterns
 
 - [GOALS.1 - Choose the goal and the kind of reliance it creates](09-goals-1---choose-the-goal-and-the-kind-of-reliance-it-create.md) (99 lines)
-- [GOALS.2 - Construct evidence of achievement and a jointly sufficient KR set](10-goals-2---construct-evidence-of-achievement-and-a-jointly-su.md) (97 lines)
-- [GOALS.3 - Make a goal set feasible across commitments and shared capacity](11-goals-3---make-a-goal-set-feasible-across-commitments-and-sh.md) (97 lines)
+- [GOALS.2 - Construct evidence of achievement and a jointly sufficient KR set](10-goals-2---construct-evidence-of-achievement-and-a-jointly-su.md) (99 lines)
+- [GOALS.3 - Make a goal set feasible across commitments and shared capacity](11-goals-3---make-a-goal-set-feasible-across-commitments-and-sh.md) (99 lines)
 - [GOALS.4 - Use progress evidence to continue, change or end a goal](12-goals-4---use-progress-evidence-to-continue-change-or-end-a.md) (104 lines)
 - [GOALS.5 - Organize focused joint work with a complete OKR practice](13-goals-5---organize-focused-joint-work-with-a-complete-okr-pr.md) (122 lines)
 - [GOALS.6 - Make a professional goal workable for the person pursuing it](14-goals-6---make-a-professional-goal-workable-for-the-person-p.md) (93 lines)
 - [GOALS.7 - Assign and continue goal-directed AI work](15-goals-7---assign-and-continue-goal-directed-ai-work.md) (108 lines)
-- [GOALS.8 - Use goal evidence in conversations, recognition and personnel decisions](16-goals-8---use-goal-evidence-in-conversations-recognition-and.md) (95 lines)
+- [GOALS.8 - Use goal evidence in conversations, recognition and personnel decisions](16-goals-8---use-goal-evidence-in-conversations-recognition-and.md) (97 lines)
 - [GOALS.9 - Acquire, sustain or replace the practice of working with goals](17-goals-9---acquire-sustain-or-replace-the-practice-of-working.md) (104 lines)
 
 ### Source return and continued use

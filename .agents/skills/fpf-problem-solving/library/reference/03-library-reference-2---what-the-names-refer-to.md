@@ -4,13 +4,15 @@ The same word can name a field, a framework about it or a file. Keep the subject
 
 **FPF Library** names this publication collection; **FPF Core** names its transdisciplinary framework. The Core document retains `FPF` as its DocID, so an address such as `FPF C.39` identifies a Core pattern. Cite **FPF Library** for the collection; name the particular framework and pattern when the claim relies on them.
 
+For one inquiry, a Core passage may supply a transdisciplinary relation, a DPF the professional conditions for using it, and an LPF a locally adopted choice. Follow the contribution of the particular passage. Local adoption can preserve every admissible option. If a local rule is said to narrow the professional model, check that at least one choice still fits, that every locally allowed choice preserves the professional commitments, and that an earlier choice is excluded for the same inquiry. B.5.MR gives the full comparison. A record of actual work can then establish which choice was made.
+
 | Object | What it contributes to this architecture | What a change affects |
 | --- | --- | --- |
 | Domain | A subject area used to frame a question or organize material. | A revised boundary changes what the designation covers; it does not by itself constitute a discipline. |
 | Discipline | A whole of knowledge and reusable practice, with actual constituent relations and a way those contributions constrain and revise one another. | Changes to knowledge, Methods or institutions can preserve the field when its essential connections and continuity conditions remain. |
 | Principle framework | An account of recurring situations, problems, forces, Methods, cases, consequences and their relations, expressed as a pattern language. | A revised account can improve the description or change its field promise. |
 | Framework edition | An identified body of framework claims about its subject under its reference scheme. In FPF terms, an episteme. | A change in the claims or effective reference scheme identifies another episteme; its continuity and compatibility with earlier editions require their own grounds. |
-| DPF Suite | A larger domain framework describing a composite discipline through constituent DPFs and any justified whole-level patterns. | A constituent or connection changes the described whole only under the relevant discipline conditions; editorial inclusion alone supplies no parthood. |
+| DPF Suite | A larger domain framework describing a composite discipline through constituent DPFs and any justified patterns for the whole. | A constituent or connection changes the described whole only under the relevant discipline conditions; editorial inclusion alone supplies no parthood. |
 | Product series | A continuing collection of editions under declared admission and reidentification rules. | Admission, retirement and continuity concern the publishing series, separately from the described discipline. |
 | Publication carrier and access route | A file, site, rendering or service through which a reader obtains the content. | Availability, layout or retrieval can change while the described Method remains the same. |
 

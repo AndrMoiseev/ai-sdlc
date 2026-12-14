@@ -33,7 +33,7 @@ The canonical three-item list. Each item expands below.
 
 ## 3. Automate the Build
 
-- [ ] Create a build script at the repo root (e.g. `build.sh`, `build.ps1`).
+- [ ] Create a build script at the repo root (e.g. `build.sh`).
 - [ ] Script invokes the language's build tool (e.g. `dotnet build --configuration Release`).
 - [ ] Script targets the **Release** configuration (matches production).
 - [ ] Script is executable and runs cleanly on a fresh checkout.

@@ -29,6 +29,8 @@ Find the relevant reference: an applicable baseline, a specialist interpretation
 
 Reconcile conflicting channels by their subject and conditions before averaging them. A local temperature rise and a vibration change can concern different mechanisms. A sensor replacement can explain a discontinuity. Missing data can mean a lost measurement, a stopped machine or an unobserved interval; choose only the interpretation that the available evidence supports.
 
+For a claim about the equipment or service, identify what connects the measured point to the required function. Consider configurations in which the instrument would give the same indication with different delivery to the receiver. Follow the branch, valve state or operating mode that distinguishes those configurations if it affects the decision. A measurement at the point of delivery, or a supported bound valid in every relevant configuration, can already decide a threshold question. A mean over an interval can answer a mean limit while leaving a short excursion unresolved.
+
 Return three claims separately where needed: what was observed, what condition is inferred and what is forecast. For a forecast, state horizon, future-duty assumptions and uncertainty relevant to the decision. If those assumptions do not cover the planned duty, limit the forecast's use instead of presenting its central estimate as a deadline.
 
 Consider whether more monitoring is worthwhile. Ask which obtainable observation could change the maintenance response, when it would arrive, whether interpretation and response capability exist and what work it would displace. A technically improved predictor needs a maintenance-use gain to justify deployment. Conversely, a simple repeat measurement can be valuable when it cheaply distinguishes a changed instrument from a real deterioration.
@@ -47,41 +49,41 @@ For PS17 in configuration C41, the constructed question is whether today's vibra
 
 Today's lower comparison bound, 2.9, exceeds both the healthy upper bound, 1.2, and the earlier upper bound, 2.5. Under this supplied basis, ordinary healthy variation or the stated measurement limitations do not explain the change. The qualified condition conclusion is an abnormal and increasing vibration at this bearing location under the compared duty. That is not, by itself, a unique diagnosis of bearing damage or a remaining-life estimate. [MNT.6](17-mnt-6---diagnose-condition-and-choose-a-maintenance-response.md) combines it with the existing diagnostic evidence and consequences to select a response.
 
-Now change only the speed to 1,750 r/min within a second operating point already covered by the case's specialist comparison map. That map says to divide this point's indicated velocity and comparison bounds by 2 to compare them with the 1,450 r/min reference. The new reading is 6.0 mm/s, with supplied bounds 5.8–6.2. Conversion gives 3.0 and 2.9–3.1: the raw doubling does not establish further deterioration, while the abnormal condition relative to the healthy reference remains. The map is an explicitly supplied relation for these two points, not a general speed law or permission to operate at the second speed. Without an applicable relation, the 6.0 reading remains an observation but cannot be appended to the earlier condition trend; a response-changing comparison then needs a bounded specialist return.
+Now change only the speed to 1,750 r/min within a second operating point already covered by the case's specialist comparison map. That map says to divide this point's indicated velocity and comparison bounds by 2 to compare them with the 1,450 r/min reference. The new reading is 6.0 mm/s, with supplied bounds 5.8–6.2. Conversion gives 3.0 and 2.9–3.1: the raw doubling does not establish further deterioration, while the abnormal condition relative to the healthy reference remains. The map is a supplied relation for these two points, not a general speed law or permission to operate at the second speed. Without an applicable relation, keep 6.0 as an observation at the new speed. If the comparison would change the response, obtain an applicable conversion or a directly comparable observation. Seek specialist interpretation when it is needed.
 
 In a different branch, the dashboard predicts “30 days remaining” using an assumed steady duty. Operation proposes a materially heavier cycle next week. The forecast cannot settle that use without an applicable relation. The team can still report today's observed condition and the forecast limitation; it need not invent a new life model to give that smaller answer.
 
-At programme scale, a proposed online monitor is compared with the existing periodic inspection at the actual alarm-to-action boundary. A higher prediction score alone does not answer whether service loss, unnecessary interventions or total effort will improve.
+At programme scale, a proposed online monitor is compared with the existing periodic inspection by what response each alarm permits. A higher prediction score alone does not answer whether service loss, unnecessary interventions or total effort will improve.
 
 ### MNT.4:6 - Bias-Annotation
 
-Visible channels draw attention away from unmeasured mechanisms and missing intervals. A precise numerical forecast can appear more authoritative than an experienced but qualified interpretation. Preserve what each source can actually support, including relevant counter-observations.
+Visible channels draw attention away from unmeasured mechanisms and missing intervals. A precise numerical forecast can appear more authoritative than an experienced but qualified interpretation. Preserve what each source can support, including relevant counter-observations.
 
 ### MNT.4:7 - Conformance Checklist
 
-Is the condition question clear? Are measurand, operating context and comparison basis adequate for the inference? Are observations, inferred condition and forecasts distinguishable? Are missing data, uncertainty and future-duty assumptions retained where they change use? Can the intended recipient act on the account or identify its limit?
+Is the condition question clear? Are measurand, operating context and comparison basis adequate for the inference? Are observations, inferred condition and forecasts distinguishable? Are missing data, uncertainty and future-duty assumptions retained where they change use? Does the observation or a supported relation cover the location, time and use the recipient is judging? If a new reading was commissioned, can its performance be established? When the order is only for an answer, a sufficient existing observation can finish it.
 
-Further monitoring is not a universal completion condition. Its attainable decision contribution and whole burden need to justify it.
+Further monitoring is warranted only when what it could add to the decision justifies its full burden.
 
 ### MNT.4:8 - Common Anti-Patterns and How to Avoid Them
 
 A dashboard colour is treated as a diagnosis. Recover the observed quantity, reference and supported inference. A remaining-life estimate becomes a guaranteed repair deadline. Recover its future-use assumptions and uncertainty before using it for scheduling.
 
-An alarm programme is judged only by prediction accuracy. Compare its actual maintenance consequences, including response delay and unnecessary interventions, before selecting an expansion.
+An alarm programme is judged only by prediction accuracy. For a proposed expansion, compare the supported consequences under each arrangement, including response delay and unnecessary interventions. To report the effect an expansion actually had, use evidence from its introduction and a suitable comparison.
 
 ### MNT.4:9 - Consequences
 
-The recipient receives condition information with a usable meaning rather than a disconnected signal. Existing evidence can close a question quickly. Some stronger forecasts remain unavailable, and the cost of that limit becomes visible without invalidating the observations that are already useful.
+The recipient can use the interpreted condition to answer the maintenance question. Existing evidence can close a question quickly. Some stronger forecasts remain unavailable, and the cost of that limit becomes visible without invalidating the observations that are already useful.
 
 ### MNT.4:10 - Architectural Rationale
 
 Monitoring and interpretation are kept together because the maintenance value lies in the interpreted condition, not collection alone. Intervention selection remains separate so that the same condition account can support different policies, operating restrictions or maintenance choices.
 
-A new monitoring arrangement is selected by its contribution to that use. The Method does not assume that greater data volume or autonomy is inherently a better maintenance result.
+Select a new monitoring arrangement by its contribution to the intended maintenance use. Apply that test to any increase in data volume or autonomy.
 
 ### MNT.4:11 - SoTA-Echoing
 
-For the question “Does this monitoring arrangement improve the maintenance decision?”, this pattern adapts the consequence-oriented evaluation line in Dadfarnia, Sharp and Herrmann's 2025 review. Against prediction-score-only comparison, the Method uses the alarm-to-action and full-burden reasoning in the Solution and programme example. This accepts the effort of connecting signals to actual maintenance outcomes while allowing an adequate existing interpretation to finish. The review's heterogeneous evidence does not establish a universal gain or mandatory evaluation study. Reopen when the failure, operating duty, observation process or feasible response changes. See [NIST's publication and source return](https://www.nist.gov/publications/comprehensive-evaluations-condition-monitoring-based-technologies-industrial).
+For the question “Does this monitoring arrangement improve the maintenance decision?”, this pattern adapts the consequence-oriented evaluation line in Dadfarnia, Sharp and Herrmann's 2025 review. Against prediction-score-only comparison, the Method uses the alarm-to-action and full-burden reasoning in the Solution and programme example. This accepts the effort of connecting signals to actual maintenance outcomes while allowing an adequate existing interpretation to finish. The review reports results from heterogeneous settings. They establish neither a gain for every maintenance use nor a requirement to run a new study for each one. Reopen when the failure, operating duty, observation process or feasible response changes. See [NIST's publication and source return](https://www.nist.gov/publications/comprehensive-evaluations-condition-monitoring-based-technologies-industrial).
 
 ### MNT.4:12 - Relations
 

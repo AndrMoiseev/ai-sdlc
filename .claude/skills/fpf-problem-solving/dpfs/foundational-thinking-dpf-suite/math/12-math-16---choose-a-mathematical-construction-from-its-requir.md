@@ -41,13 +41,13 @@ The problem is to turn the intended use into a mathematical specification, const
 
 Describe what a user of the mathematical object will put in and obtain. Introduce symbols after those meanings are clear. A function `f:X -> A` takes an input in X and returns one element of A. Its direction matters: receiving an A and returning an X is another operation.
 
-Ask what information completely determines the proposed result. If later use needs an extra choice, include that choice in the input. If the supplied data should suffice, require the resulting map to be unique.
+Ask what the data must determine. A product, for instance, must assemble the component maps into exactly one map with the given projections. If several outputs are acceptable and the user only needs one, find a suitable output or selection rule. Claim uniqueness only when the specification calls for it. Where another participant makes an independent choice, include its possibilities in the domain of the promised result.
 
-The following contrasts help select a construction; they are examples of different mapping requirements:
+These examples show how the required use determines which maps to seek.
 
 | Needed use | Maps and question to formulate |
 | --- | --- |
-| Carry two components together and recover each one. | Seek maps from the new object to both component objects. What combined map is determined by supplying the two components? |
+| Carry any two supplied components together and recover each one. | Seek the two projections. For every pair of component maps with the same source, is there a unique map into the proposed object with those projections? |
 | Carry either kind of input, then process it according to that kind. | Seek maps from each input object into the new object. Do the two processing rules determine one rule on the combined object? |
 | Combine components that must agree about a common quantity. | Express both accounts of that quantity in one codomain and require equality. |
 | Identify inputs while retaining selected answers. | Which maps give the same answer on identified inputs, and therefore can operate on classes? MATH.2 supplies that quotient construction. |
@@ -62,11 +62,11 @@ Choose the mathematical setting along with the maps. In the main route, the obje
 Turn the use into a requirement by comparing the proposed object with arbitrary permitted ways of supplying or processing its data:
 
 1. Fix the objects already given by the question, together with their maps and laws. They remain the same throughout this comparison.
-2. Introduce a variable object X for a possible source of data, or Z for a possible destination. Describe the maps and equations that make it an allowed instance of the needed use. Let it vary over every permitted instance, not just one sample. For example, a source of two components supplies functions from X to each fixed component set.
+2. Introduce a variable object X for a possible source of data, or Z for a possible destination. Describe the maps and equations that make it an allowed instance of the needed use. Consider every permitted instance. For example, a source of two components supplies functions from X to each fixed component set.
 3. Seek an object P with the maps through which it will be used. Ask how an allowed instance should relate to P: should its data assemble into P, or should processing extend from P to a destination? Draw that comparison map in the corresponding direction.
 4. Combine the comparison map with P's use maps in the order their domains require, and equate the resulting routes with the original maps. Require a comparison map for every allowed instance, and uniqueness when the supplied data should determine it completely.
 
-This specifies the behavior a construction must realize. If the intended use leaves the maps or agreements undecided, return to that particular choice before asking for a universal object. The prepared-function case in :5.4 follows these steps for a use beyond pairing or tagging.
+This specifies the behavior a construction must realize. If the intended use leaves the maps or agreements undecided, return to that choice before asking for a universal object. The prepared-function case in :5.4 follows these steps for a use beyond pairing or tagging.
 
 Suppose the question requires two recoverable components in A and B, and those components must determine the entire result. A and B are fixed; a trial source X supplies maps to both. Seek an object P with projections `pA:P -> A` and `pB:P -> B`.
 
@@ -96,11 +96,13 @@ The comparison points into the product or pullback and out of the coproduct. Its
 
 In sets, the product is the set of ordered pairs `A x B`. Use the coordinate projections and define `<f,g>(x)=(f(x),g(x))`. Both projection equations follow by reading the corresponding coordinate. Any function with those projections must return that same pair at every x, which proves uniqueness.
 
+If the two fields come from one admitted source state, the pair of maps defines its report in the product. To find all possible reports, take the pairs produced as that state varies. This image can be a proper subset of the product. Membership establishes that a report is possible. To identify which report occurred, use information about the actual state or its record.
+
 For the pullback, form the subset:
 
 `Q={(a,b) in A x B | s(a)=t(b)}`.
 
-The same pairing formula lands in Q exactly when the compatibility equation holds. Reading the coordinates again proves uniqueness. Q may be empty. The empty set is still a valid pullback in sets; it says no pair meets the stated compatibility requirement.
+The same pairing formula lands in Q exactly when the compatibility equation holds. Reading the coordinates again proves uniqueness. If no pair meets the compatibility requirement, Q is empty and is still a valid pullback in sets.
 
 For a coproduct of sets, distinguish the two input branches with tags 0 and 1:
 
@@ -134,9 +136,9 @@ Return the construction with the maps and conditions needed by its consumer. A n
 
 For a mathematical question, stop with the required map, equality, usable construction or demonstrated obstruction. For computation, obtain the procedure and resources needed for the chosen representation through C.29.2. A finite pullback can be enumerated by testing pairs, while a large or infinite one needs an appropriate computational method.
 
-For an application to another subject, C.29 supplies the correspondence that gives the mathematical objects and equations their subject meaning. In particular, a compatibility equation must represent the actual agreement needed by the work. A pairing of functions on one input describes a different operation from two executions that modify a shared input. For the latter use, first specify which values each step reads and changes, and which intervening steps are permitted. Use that account to decide whether a function construction represents the work; the pairing alone leaves those interactions unspecified.
+For an application to another subject, C.29 supplies the correspondence that gives the mathematical objects and equations their subject meaning. A compatibility equation must represent the agreement the work requires. A pairing of functions on one input describes a different operation from two executions that modify a shared input. For the latter use, first specify which values each step reads and changes, and which intervening steps are permitted. Use that account to decide whether a function construction represents the work; the pairing alone leaves those interactions unspecified.
 
-When the question changes, return to the affected mapping requirement. Adding agreement can turn a product question into a pullback question. Needing to accept either input can call for a coproduct. Needing only selected answers can call for a quotient. Retain a useful earlier construction while its earlier question remains current.
+When the question changes, return to the affected mapping requirement. Adding agreement can turn a product question into a pullback question. Needing to accept either input can call for a coproduct. Needing only selected answers can call for a quotient. Retain the earlier construction while it still serves its question.
 
 ### MATH.16:5 - Archetypal Grounding
 
@@ -162,19 +164,19 @@ Returning to functions on the underlying sets, a proposed update exposes another
 
 #### MATH.16:5.2 - Process both results or either result
 
-One calculation returns an integer count; another returns a text label. A report containing both results needs a product. Its projections recover the count and the label, and the two values determine the report.
+One calculation returns a count and another a text label. A product of the field types lets the report store both and lets a reader retrieve either. Which combinations can a source actually produce? Suppose the label is “release” for a zero count of unresolved items and “hold” for a positive count. A report with a positive count and “release” fits the field types but violates the reporting rule. Under this rule the count alone determines both fields. If the second field records a supervisor's separate decision, recover the decisions available to that supervisor before deciding which pairs are possible.
 
 A different interface accepts either an integer count or a text label. It must display a count numerically and leave a text label as supplied. A tagged union, the coproduct of these sets, allows both handlers to determine one display function. An input tagged as a count follows the numeric handler; a text-tagged input follows the text handler.
 
-The word “combine” did not decide which object to build. The question about formation and use did: recover two components from one report, or process either input through its own rule. These constructions describe values and functions. Whether executing the calculations reads or changes shared state is a further question about their execution.
+The operations on the report select the construction. Project the two fields for retrieval, use their joint source to decide attainability, or dispatch on the tag to process either kind of input. For an execution claim, identify the evidence sufficient for the question. A receipt tied to the run can establish which fields it returned. To verify that a particular input produced that report, establish the connection to the input as well. If the calculations share state, their order can change what they return.
 
 #### MATH.16:5.3 - Two views of one quantity
 
-A model has candidate states A and B for two component descriptions. Each description specifies the value of a shared quantity in C. For example, the two ends of an ideal connection may be required to have equal potential.
+Let A and B be the sets of possible states of two component models. Each state supplies a value of the shared quantity through a map `u:A -> C` or `v:B -> C`. For two terminals joined by an ideal wire, these maps return terminal potentials measured from the same reference. Which pairs of component states meet the voltage condition?
 
-The product contains arbitrary state pairs. Requiring agreement selects the pullback of the two quantity maps. Its projections retain both component states, so a later calculation can still use their other quantities.
+The product `A × B` contains every pair. The pullback consists of the pairs `(a,b)` for which `u(a)=v(b)`. The projections return the complete states a and b, leaving their other quantities available to the next calculation.
 
-The physical account must justify the ideal connection and the meaning of that potential. If the connection has a relevant drop, the equality premise changes. A relation involving the drop and other quantities must be modeled before constructing its compatible states. The mathematical construction supplies the combination once that relation has been formulated; it does not choose the physical interaction law.
+If the connection imposes a 2 V drop from the first terminal to the second, a pair with readings 5 V and 3 V now meets the condition. Use the maps `a ↦ u(a)−2 V` and `b ↦ v(b)` to select the new pairs. A drop that varies with current calls for its own voltage–current relation.
 
 #### MATH.16:5.4 - Construct an object that can itself be applied
 
@@ -202,8 +204,8 @@ The set examples make existence easy to see. Other choices of objects and allowe
 - Each map has a domain, codomain and meaning; its direction matches the required operation.
 - The permitted maps and their preservation conditions are stated.
 - Fixed objects are separated from the allowed varying instances of use.
-- The universal property identifies the supplied data, the comparison map for every allowed instance, its equations and why uniqueness is wanted.
-- A construction or applicable existence result supplies the object; a claimed construction has its existence and uniqueness arguments.
+- When specifying a universal property, identify the supplied data, the comparison map for each allowed instance, its equations and the role of uniqueness.
+- When an object is claimed, supply it by construction or an applicable existence result and establish the mapping property claimed for it. For a question about whether it exists, a proof of obstruction in the specified setting can complete the answer. A commission to distinguish two requirements can be met by the operation that separates them.
 - A changed requirement is reflected in the construction or its admissible maps.
 - Any computational or subject use obtains the additional operations and premises it needs.
 
@@ -227,7 +229,7 @@ Organizing the choice around maps makes the required operations explicit before 
 
 A direct representation remains economical for a single familiar calculation. The universal-property method earns its additional abstraction when several constructions are plausible, a representation must be changed, or later maps and arguments need to be derived. The product, pullback and coproduct cases expose different requirements. The prepared-function case shows how to formulate another requirement by varying its settings and behavior while keeping the input and output sets fixed.
 
-Detailed quotient, generator-extension and structure-transport methods remain separately usable. They supply constructions and proofs after this method has identified the needed property. This separation permits a broader choice method without compressing those techniques into unexplained instructions.
+Detailed quotient, generator-extension and structure-transport methods remain separately usable. They supply constructions and proofs after this method has identified the needed property.
 
 ### MATH.16:11 - SoTA-Echoing
 
@@ -235,7 +237,7 @@ For choosing an object through the maps it must support, the adopted line is uni
 
 Fong and Spivak's [Seven Sketches in Compositionality](https://arxiv.org/abs/1803.05316), especially the chapter on databases and categories, develops the use of these constructions across applications. Its contribution here is the attention to what transformations and queries the constructed object supports. Example 3.72 supplies the function-as-object construction through currying used in :5.4.
 
-At comparable effort, a direct pair or tagged union is often enough when the operation is already settled. Use the universal account when the ambiguity or later reasoning makes it useful. A more elaborate categorical description adds no benefit to a calculation whose relevant conditions and result are already clear.
+At comparable effort, a direct pair or tagged union is often enough when the operation is already settled. Use the universal account when the ambiguity or later reasoning makes it useful.
 
 The elementary examples use ordinary equality and functions. If the work changes the permitted maps or the meaning of equality, reformulate the comparison and its equations in that setting. A requirement to compute the result can also reopen the choice of construction.
 

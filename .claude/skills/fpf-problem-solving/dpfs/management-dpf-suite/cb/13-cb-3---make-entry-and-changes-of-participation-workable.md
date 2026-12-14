@@ -9,15 +9,15 @@ Use this pattern when a person wants to enter, return to, or change their partic
 
 The organiser helps the person obtain a form of participation that fits their purpose and present conditions. That can mean reading a useful resource, receiving help, making a small contribution, taking responsibility for an activity, or leaving a previous responsibility with a workable handover. Support can begin before any visible contribution.
 
-**First useful result:** the person can choose and attempt an understandable next action, knows where a response or help will come from, and can reduce or decline the proposed involvement. An identified unavailable condition is a useful return when it prevents that action.
+**First useful result:** the prospective participant can choose and attempt an understandable next action, knows where a response or help will come from, and can reduce or decline the proposed involvement. An identified unavailable condition is a useful return when it prevents that action.
 
-The organiser needs a credible account of what the arrangement offers, such as CB.1 supplies, and access to the people who can provide the promised help. The person's relevant domain knowledge may already be sufficient; difficulty entering a space does not establish a need for professional training.
+The organiser needs a credible account of what the arrangement offers, such as CB.1 supplies, and access to participants able to provide the promised help. The person's relevant domain knowledge may already be sufficient; difficulty entering a space does not establish a need for professional training.
 
 **Ordinary non-use.** If the person already has a suitable way to participate and is using it, leave it available. If the central question is whether the community contribution is worthwhile, use CB.1. If an established organisational contribution has failed and its cause is unclear, OCE.10 supplies the deeper inquiry into the work episode.
 
 ### CB.3:2 - Problem
 
-An invitation may be easy to send and difficult to accept. The person may face unfamiliar language, a public-disclosure demand, inaccessible material, uncertain permission, an unsuitable schedule or a commitment larger than they can sustain. An organiser can misread any of these as lack of motivation.
+An invitation may be easy to send and difficult to accept. A prospective participant may face unfamiliar language, a public-disclosure demand, inaccessible material, uncertain permission, an unsuitable schedule or a commitment larger than they can sustain. An organiser can misread any of these as lack of motivation.
 
 How can the organiser make useful participation obtainable while allowing people to contribute differently, receive help first, change their involvement and return after absence?
 
@@ -33,9 +33,9 @@ How can the organiser make useful participation obtainable while allowing people
 
 ### CB.3:4 - Solution
 
-Recover the action the person wants to make possible, establish the conditions that affect it, and offer a small workable choice with an available response. Observe the attempted use and change the obstacle or promise that the episode exposes.
+Establish what the participant wants to do and what conditions affect it. Offer a manageable way to start. If you promise a response, provide it or let the participant know what you can supply. Support a change of involvement or a return after absence. For an order to provide access, establish that the recipient can use the offered route. For a question about actual participation, follow their attempt and change any obstacle it exposes.
 
-**Working reminder:** find the wanted action; make its conditions visible; offer an attainable start; provide the promised response; support a change or return.
+
 
 #### CB.3:4.1 - Recover where entry becomes difficult
 
@@ -53,7 +53,7 @@ Choose alternatives by what the person wants to do and what the activity require
 
 | Wanted participation | A feasible entry | Conditions to establish |
 | --- | --- | --- |
-| Find a known answer | Read or search an applicable resource | The material is findable, understandable and accessible under its actual use conditions. |
+| Find a known answer | Read or search an applicable resource | The material is findable, understandable and accessible under the participant’s conditions of use. |
 | Understand what happens here | Observe a permitted activity or inspect a worked example | The observer knows the purpose, sharing limits and how to ask later; the other participants accept the observation where required. |
 | Obtain help | Bring a bounded question, privately or with preparation if necessary | Someone can help formulate it and a suitable response route is available. |
 | Contribute experience or a result | Respond to one relevant request or offer a small piece of work | The contribution has a recipient, a useful scope and an attainable quality condition. |
@@ -61,7 +61,7 @@ Choose alternatives by what the person wants to do and what the activity require
 
 A person can enter with substantial capability and begin with a demanding contribution. Another can continue benefiting through quiet use. Do not make access to a useful answer depend on a public performance that the answer does not require. Where the arrangement has a legitimate membership or confidentiality condition, explain its purpose and offer the accessible alternative, if one exists.
 
-For each real option, make the requested effort and available response concrete. “You may ask privately; the volunteer host checks requests on the agreed day” is assessable. “Someone will always help” needs capacity the organiser may not have. Let the person ask for a smaller contribution or say that none of the options fits.
+For each available option, make the requested effort and available response concrete. “You may ask privately; the volunteer host checks requests on the agreed day” is assessable. “Someone will always help” needs capacity the organiser may not have. Let the person ask for a smaller contribution or say that none of the options fits.
 
 #### CB.3:4.3 - Remove the barrier that does not serve the work
 
@@ -69,19 +69,19 @@ Trace an entry demand to the action it protects. A technical intervention may re
 
 Remove or reduce unnecessary effort. Put the first action near the invitation, explain unfamiliar terms with an example, avoid asking for the same information repeatedly, and let people obtain the relevant material in a usable form. Preserve requirements whose removal would make the contribution unfit or impermissible. If the organiser does not control a needed access condition, obtain a decision from its owner or return the limitation.
 
-Test the resulting path from the participant's conditions. Can they find the material, understand the first request and reach the promised help? Include the language, device, schedule, physical access or confidentiality condition that caused the difficulty. An administrator's successful demonstration is insufficient when the participant faces a different condition.
+Establish whether the path works under the participant’s conditions. Can they find the material, understand the first request and reach the promised help? Include the language, device, schedule, physical access or confidentiality condition that caused the difficulty. An existing demonstration may cover the participant’s situation if the relevant access and action are available on the same grounds. Try the participant’s own path when a remaining difference can change the answer, or a trial was commissioned.
 
 Keep a meaningful refusal available. Explain any consequence of declining a specific responsibility. In an employment or service arrangement, distinguish an existing obligation from optional community participation and obtain the relevant agreement; calling a required act voluntary does not change its terms.
 
 #### CB.3:4.4 - Provide support before demanding visible contribution
 
-Offer help for the actual next action. A newcomer might need to see an example of an answerable question, prepare a permitted description with a peer, or speak with someone who can explain an unfamiliar convention. Match the help to the gap rather than requiring a general orientation programme.
+Offer help for the next action. A newcomer might need to see an example of an answerable question, prepare a permitted description with a peer, or speak with someone who can explain an unfamiliar convention. Match the help to the gap rather than requiring a general orientation programme.
 
-Ask what the person wants to try and what makes it difficult. Give a reason for a necessary condition, real alternatives where they exist, and feedback that helps the person improve the attempt. Make the response usable: who will answer, within which accepted window, and how to get another route if that help is unavailable. The support requires capable, willing people and real time.
+Ask what the person wants to try and what makes it difficult. Give a reason for a necessary condition, available alternatives, and feedback that helps the person improve the attempt. Make the response usable: who will answer, within which accepted window, and how to get another route if that help is unavailable. The support requires capable, willing people and time to provide it.
 
 Sometimes the obstacle is the person's interpretation of an ordinary transition difficulty. After checking the actual conditions, a relevant, truthful account from a more experienced participant can show how a similar difficulty was overcome and where help was obtained. Invite the newcomer to consider whether that account fits their situation; they may reflect privately or choose to contribute advice for later newcomers. There is no requirement to disclose personal experience.
 
-Use such accounts only when the available opportunities support them. If mistakes are actually ridiculed, correct that practice and its consequences. If no one answers newcomers, obtain the missing response. A reassuring story cannot make rejection or absent support imaginary.
+Use such accounts only when the available opportunities support them. If participants ridicule mistakes, correct that practice and its consequences. If no one answers newcomers, obtain the missing response.
 
 Check both the usefulness of the help and its experienced terms. A completed introduction may have felt coercive or consumed more effort than the person could afford. Silence can also mean that quiet use is sufficient. Ask where the answer can change the next action, and respect a decision not to participate further.
 
@@ -89,19 +89,19 @@ Check both the usefulness of the help and its experienced terms. A completed int
 
 When a person takes a different responsibility, explain the work it adds, the decisions they may make, the help they can obtain and how they can stop or hand it over. Skill in the community's subject does not automatically supply facilitation, moderation or maintenance capability. Obtain the missing preparation through a capable colleague or the relevant HCD contribution.
 
-For a bounded first attempt, agree what the person will do, what support will remain present and what result or difficulty they will return. Choose that attempt from the responsibility itself. Someone preparing to host a case exchange can rehearse opening the question, separating clarification from advice and closing with the recipient's next step. The support provider remains responsible for the help they accepted.
+For a bounded first attempt, agree what the participant will do, what support will remain present and what result or difficulty they will return. Choose that attempt from the work the responsibility involves. Someone preparing to host a case exchange can rehearse opening the question, separating clarification from advice and closing with the recipient's next step. The support provider remains responsible for the help they accepted.
 
 Use OCE.6 when a real organisational appointment, resource allocation, permission or enabling relation must be established. A community invitation can propose the contribution; the appropriate owner establishes the relevant authority and access. For informal voluntary activity, a clear accepted arrangement can suffice where no formal assignment is required.
 
 On return after absence, recover what has changed that affects the next action: the current material, contact, convention, access or responsibility. Supply a short update and a suitable next use. Do not require repeating unaffected orientation or explaining a private reason for absence. If the old contribution is no longer wanted or feasible, agree a smaller one or its end.
 
-When stepping back would leave a relied-on activity unsupported, arrange the handover or change the activity's promise. Permission to leave remains meaningful; continuity requires another feasible contribution, not an indefinite obligation on the departing person.
+When stepping back would leave a relied-on activity unsupported, the organiser checks who can take over and which commitments remain under the terms of participation. Permission to leave remains meaningful; continuity requires another feasible contribution, not an indefinite obligation on the departing person.
 
 #### CB.3:4.6 - Close on usable participation and revise locally
 
-Observe whether the person could carry out the selected action under the offered conditions. Distinguish receiving the invitation, entering a space, obtaining help and producing a useful contribution. Ask what remains confusing or costly when that answer can improve the arrangement.
+For an available route, establish the required access, material and support. When actual participation or a trial is wanted, follow what the person did under those conditions. Distinguish receiving the invitation, entering a space, obtaining help and producing a useful contribution. Ask what remains confusing or costly when that answer can improve the arrangement.
 
-Continue a working option without requiring increased visibility. Change the conditions that defeat the selected action: clarify the request, repair access, change timing, obtain a suitable helper or revise the responsibility. Combine changes when the conditions depend on one another. Return to CB.1 when the available offer itself fails to serve the person's purpose. Use CB.2 for an initial exchange, CB.4 for its interaction design and CB.5 for a specific useful contribution.
+Continue a working option without requiring increased visibility. Change the conditions that defeat the selected action: clarify the request, repair access, change timing, obtain a suitable helper or revise the responsibility. Combine changes when the conditions depend on one another. Return to CB.1 when the available offer fails to serve the person's purpose. Use CB.2 for an initial exchange, CB.4 for its interaction design and CB.5 for a specific useful contribution.
 
 An available entry can be recognised in an understandable invitation, material and response path. A stronger claim that people actually participate or feel accepted needs observations appropriate to that claim and those people. Registration, repeated attendance and a welcome message establish different things.
 
@@ -117,7 +117,7 @@ A second repairer wants help but cannot publish the customer's material. A willi
 
 A third newcomer is experienced in diagnosis and offers to lead a discussion. The organiser establishes that the person has not facilitated a case clinic before. They prepare a small session with an experienced host, practise the clarification/advice boundary and agree which work the host will retain. Subject expertise makes a valuable contribution without proving readiness for every organising responsibility.
 
-The repaired entry is a set of relevant choices. The organiser observes whether each promised route works. Counting three public profiles would conceal the different results.
+The repaired entry is a set of relevant choices. The organiser establishes which routes are available. If they promise several people support at once, their separately usable routes must still work together with the help available. Counting three public profiles would conceal the different results.
 
 #### CB.3:5.2 - A first error can lead to another attempt
 
@@ -144,7 +144,7 @@ A workable entry or change of participation makes it possible to answer:
 - Which entry demands protect that action, and which can be removed?
 - Who will provide the promised response or help?
 - What responsibility, permission or support changes when participation changes?
-- What did the attempted use establish, and what remains unavailable?
+- What makes the chosen participation available? If the question concerns an actual attempt, what did it establish and what still prevents use?
 
 ### CB.3:8 - Common Anti-Patterns and How to Avoid Them
 
@@ -152,10 +152,10 @@ A workable entry or change of participation makes it possible to answer:
 | --- | --- |
 | Public self-presentation is required before any useful help | Offer an entry suited to the person's useful action, and obtain only information needed for it. |
 | Quiet use is treated as a motivation defect | Ask whether it meets the person's purpose before prescribing more activity. |
-| A reassuring message covers real exclusion or missing support | Change the actual response, access or protection condition. |
+| A reassuring message covers real exclusion or missing support | Change the response, access or protection condition behind the exclusion or missing support. |
 | Subject expertise is treated as organising competence | Prepare and observe the new responsibility with appropriate support. |
 | Returning members must repeat everything | Supply the changes that affect their next use. |
-| A volunteer can leave only after finding their own replacement | Put continuity work with the organiser and revise the unsupported promise. |
+| A volunteer can leave only after finding their own replacement | The organiser arranges cover for work still due or applies the agreed terms for its ending. |
 
 ### CB.3:9 - Consequences
 
@@ -171,7 +171,7 @@ Choice and support work together. A bare choice among infeasible options supplie
 
 ### CB.3:11 - SoTA-Echoing
 
-The practical comparison is between a generic induction or escalating participation demand and an entry built around the person's wanted action and its actual conditions.
+The practical comparison is between a generic induction or escalating participation demand and an entry built around the person's wanted action and the conditions they face.
 
 | Source line or developed treatment | Contribution used | Limit that changes use |
 | --- | --- | --- |

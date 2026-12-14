@@ -1,14 +1,11 @@
 {
   "schema_version": 1,
   "subagents": {
-    "roles": {
-      "sdd-spec.architect": "sdd-architect",
-      "sdd-spec.explorer": "sdd-explorer",
-      "sdd-apply.explorer": "sdd-explorer",
-      "sdd-spec.reviewer": "sdd-spec-reviewer",
-      "sdd-spec.editor": "sdd-editor",
-      "sdd-apply.executor": "sdd-developer",
-      "sdd-apply.reviewer": "sdd-reviewer"
+    "profiles": {
+      "sdd-explorer": {"cli": "claude"},
+      "sdd-executor": {"cli": "codex", "model": "gpt-6.1-sol", "effort": "high"},
+      "sdd-architect": {"cli": "codex", "model": null, "effort": null},
+      "sdd-reviewer": {"cli": "my-agent", "args": ["chat", "--label", "code review"]}
     }
   }
 }

@@ -5,21 +5,21 @@
 
 ### CB.7:1 - Problem frame
 
-Use this pattern when useful participation depends on one organiser, when capable organisers cannot attend to several emerging needs at once, when a local group needs people who can sustain its work, or when an invitation through the most visible members fails to reach the people concerned. A founder still receives every request. A willing host has a title but cannot obtain a room or help with a difficult meeting. A quiet practitioner is the person others actually trust to explain a change.
+Use this pattern when useful participation depends on one organiser, when capable organisers cannot attend to several emerging needs at once, when a local group needs people who can sustain its work, or when an invitation through the most visible members fails to reach the people concerned. A founder still receives every request. A willing host has a title but cannot obtain a room or help with a difficult meeting. A quiet practitioner is the person others trust to explain a change.
 
-The governed work is organising participation through capable, willing people and usable relationships. It includes finding those people, preparing a bounded contribution, enabling temporary groups of participants to support the activity, and arranging continuation or handover. Some organisers hold formal positions; others help without one. The source and scope of any authority to decide for others must be established separately.
+The governed work is organising participation through capable, willing participants and usable relationships. It includes finding those participants, preparing a bounded contribution, enabling temporary groups of participants to support the activity, and arranging continuation or handover. Some organisers hold formal positions; others help without one. The source and scope of any authority to decide for others must be established separately.
 
-**First useful result:** a willing person or temporary participant group can perform an agreed organising contribution at the next relevant occasion, with the access, preparation, time, help and decision boundaries it requires. Where continuity matters, another feasible performer or an honest reduced promise is also available.
+**First useful result:** a willing organiser or temporary participant group can perform an agreed organising contribution at the next relevant occasion, with the access, preparation, time, help and decision boundaries it requires. For a longer commitment, establish who can cover the work on the required occasions and what the agreed terms provide if support falls short.
 
 Start with the useful activity and the contribution currently missing. A general ambition to "develop leaders" is insufficient to choose whom to involve or what to teach. CB.5 can identify the receiving contribution; LDR.1 develops the explanation, working conversation or preparation that enables it.
 
-**Ordinary non-use:** a stable small exchange already has sufficient willing support and a workable absence arrangement. Continue it without creating a leadership programme. If the intended result is wider use of a practice among independent people, CB.1 may instead select an explanation or learning provision. Shared decision rights that are absent or contested require CB.13; assigning more organisers alone will not establish them.
+**Ordinary non-use:** a stable small exchange already has sufficient willing support and a workable absence arrangement. Continue it without creating a leadership programme. If the intended result is wider use of a practice among independent practitioners, CB.1 may instead select an explanation or learning provision. Shared decision rights that are absent or contested require CB.13; assigning more organisers alone will not establish them.
 
 ### CB.7:2 - Problem
 
 An organiser's visible work can conceal the relationships and conditions that make participation possible. Copying the role title leaves those conditions behind. Selecting only frequent speakers can omit competent helpers, people trusted by a less visible group and people who perform essential preparation.
 
-Delegation also fails when the initiator continues to settle every exception, or gives away work while retaining every useful decision. The apparent replacement cannot act, participants return to the founder, and a volunteer absorbs an indefinite burden.
+Delegation can fail when the successor inherits a burden but lacks the decisions or assistance the assigned work needs. Establish which decisions pass to the successor and which exceptions may return to the initiator. A central exception route can serve several organisers if it supplies an authorized response in time under the agreed conditions.
 
 A capable host can also miss simultaneous difficulties: some participants have no usable way to contribute, a discussion consumes the time needed for another question, and a recurring practical problem goes unnoticed. Training the host may help a capability gap. A shortage of attention can instead call for participants to share a bounded observation and support task.
 
@@ -39,15 +39,15 @@ The practical problem is to obtain the needed contribution and its continuation 
 
 ### CB.7:4 - Solution
 
-Construct the next organising contribution around the people who can actually supply and receive it. Investigate relationships only far enough to choose a useful action; prepare performance around a representative episode; then arrange a sustainable next occasion.
+Construct the next organising contribution around those who can supply and receive it. Investigate relationships far enough to choose a useful action. Establish how the next occasion will be covered. Prepare or rehearse a representative episode where the organiser needs it.
 
 #### CB.7:4.1 - Name the contribution and the failure it should remedy
 
 Describe what participants need to receive. For example, a local session needs an attainable place and a prepared host; new members need an answer from someone who can help; a reference needs corrections returned to its maintainer. Recover what currently happens, including work performed before and after the visible event.
 
-Identify which part depends on a particular person and why. They may hold the only key, know the relevant specialist, settle a disputed responsibility or supply the explanation nobody else can give. These are different replacement problems. Reassigning the meeting chair will not replace an unavailable specialist. When capable organisers cannot notice or support several aspects of the activity at once, consider the variant for temporary participant groups in CB.7:4.7.
+Identify what the activity depends on and who could supply it. An association’s duty service may already be able to receive questions and return corrections throughout the season, choosing its own shifts. Where a particular person is needed, establish why. They may hold the only key, know the relevant specialist, settle a disputed responsibility or supply the explanation nobody else can give. These are different replacement problems. Reassigning the meeting chair will not replace an unavailable specialist. When capable organisers cannot notice or support several aspects of the activity at once, consider the variant for temporary participant groups in CB.7:4.7.
 
-Make the commitment small enough to understand and large enough to complete. Agree the intended result, next occasion, expected effort, relevant conditions, available support and a point at which the person can reconsider. Name any preparation, follow-up or emotionally demanding incident work; an hour hosting a meeting may require several hours beyond the meeting itself.
+Make the commitment small enough to understand and large enough to complete. Recover the terms already in force and settle what is still open about the result, next occasion, effort and support. Establish who can reconsider the commitment and when. A duty service may be committed for the season while assigning its own shifts. When inviting a volunteer, agree when they can reconsider their part. Name any preparation, follow-up or emotionally demanding incident work; an hour hosting a meeting may require several hours beyond the meeting itself.
 
 Separate the work from the authority it needs. A volunteer may arrange an event within an existing offer but need a venue owner to approve access and a community decision-maker to change membership conditions. Use the effective arrangements supplied by CB.13 or the relevant organisation. OCE.6 can obtain an assignment and enabling contributions where those need to be established.
 
@@ -65,11 +65,11 @@ Use the inquiry to choose an action:
 | --- | --- |
 | A group already obtains reliable help from a willing local practitioner. | Ask whether that person wants a bounded organising contribution and what support it needs. |
 | Two groups have useful knowledge but no workable exchange. | With their agreement, obtain an introduction or a joint case through CB.2 or CB.5, according to the contribution needed. |
-| The central organiser hears only one group's account. | Obtain the missing group's own account before adapting the offer. |
-| Several people rely on one overburdened intermediary. | Reduce the promise, prepare another contributor or provide an additional route that participants can actually use. |
+| The central organiser hears only one group's account. | Determine which perspectives could change the offer. Obtain the missing group’s own account when its experience or preference is at issue. |
+| Several people rely on one overburdened intermediary. | Prepare cover, give participants another usable route or seek an agreed reduction in what they can claim. |
 | People understand the proposal but find the practice unsuitable. | Return the substantive problem to its owner; changing the messenger will not repair the practice. |
 
-With a willing participant who understands the receiving group's work, prepare the explanation of the proposed change. Start from a familiar case: what could people do differently, what useful result is expected, and which conditions or commitments would change? Use language and examples the recipients can inspect. Return a substantive objection to the person who can change the practice or offer.
+With a willing participant who understands the receiving group's work, prepare the explanation of the proposed change. Start from a familiar case: what could people do differently, what useful result is expected, and which conditions or commitments would change? Use language and examples the recipients can inspect. Take a substantive objection to whoever can change the practice or offer, jointly where its terms require a joint decision.
 
 Ask a recipient to work through that case and explain what they would do next and where they would seek help. If the action or consequence is misunderstood, repair the explanation and try the affected part again. If it is understood but infeasible or unwanted, return that condition instead of repeating the message. Later use can show whether the explanation was sufficient for the actual circumstances; agreement with the organiser is not the test of understanding.
 
@@ -79,24 +79,24 @@ Distinguish evidence used to select an organiser from changes to the relationshi
 
 #### CB.7:4.3 - Invite and select for the actual work
 
-Make an individual, intelligible offer: the contribution, its recipient, available freedom, expected burden, support and way to leave or reduce it. Ask what the person wants from the work and which conditions would make it feasible. Declining the role can leave their existing participation valuable.
+For a service working under agreed terms, establish what it undertakes and which decisions about staffing and shifts belong to it. When inviting a volunteer, make an individual, intelligible offer: the contribution, its recipient, available freedom, expected burden, support and way to leave or reduce it. Ask what the person wants from the work and which conditions would make it feasible. Declining the role can leave their existing participation valuable.
 
 Use evidence appropriate to the contribution. A potential host can work through a representative session; a prospective moderator can explain how they would respond to a difficult case; a maintenance organiser can show how they obtain and return a correction. Assess the needed work, rather than using visible enthusiasm or friendship as its proxy.
 
-Select preparation and support from the gaps revealed. One person may need the local access procedure, another practice in giving a brief, and another a qualified colleague for a domain judgement. A person who can welcome members need not be able to teach the practice or decide a complaint. Obtain those separate contributions where needed.
+Select preparation and support from the gaps revealed. One person may need the local access procedure, another practice in giving a brief, and another a qualified colleague for a domain judgement. A participant able to welcome members need not be able to teach the practice or decide a complaint. Obtain those separate contributions where needed.
 
 Make selection understandable when several people seek a role. State the work criteria, who selects, how relevant conflicts are handled and how an unsuccessful applicant can obtain a useful explanation. Keep the inquiry proportionate: a small voluntary hosting task may need one working conversation, while a role with consequential decisions requires the relevant mandate and preparation.
 
-Recognise the contribution through CB.6 in a form the person values. Distinguish that acknowledgement from compensation, expenses, access and time needed to make the work possible. If the community needs dependable service beyond willing voluntary capacity, change the provision or promise.
+Recognise the contribution through CB.6 in a form suited to its recipient. Distinguish that acknowledgement from compensation, expenses, access and time needed to make the work possible. If the community needs dependable service beyond willing voluntary capacity, obtain dependable provision or establish which service the community is entitled and able to offer.
 
 #### CB.7:4.4 - Prepare the first episode and make support obtainable
 
-Use LDR.1's brief, practice and debrief around the actual next contribution. Explain the purpose and demonstrate the difficult part where that helps. Let the new organiser explain their own next actions and practise a representative difficulty. Return concrete feedback; if a capability must be learned or assessed, obtain the corresponding HCD contribution.
+Establish whether the selected organiser can supply the promised work with the available help. For a duty service, check access for its shifts and the handover of outstanding questions. For a participant learning to organise the work, use LDR.1’s brief, practice and debrief around the next contribution. Explain or demonstrate a difficult part when that would help. During practice let the new organiser choose their next action and give feedback on what they do. HCD supplies further development or assessment of a person’s capability where needed.
 
 Make the working guidance useful at the point of action. A local host may need a room contact, an accessible invitation example, the session's purpose and shape, and a response to an interruption. Put a frequent action near its cue and a consequential exception near the decision it changes.
 
 
-Obtain the actual conditions: permission and access, material, time, a person who will answer a difficult question and a feasible response window. A name in a contact list is insufficient if that person is unavailable. Agree what the organiser should pause or reduce while help is absent.
+Arrange the conditions the work needs: permission and access, material, time, help with difficult questions and a feasible response window. Check that the promised help is available when the organiser needs it. Agree what the organiser should pause or reduce while help is absent.
 
 Arrange peer support where organisers have recurring related problems. Use a feasible rhythm for exchanging cases and working examples that help with the next contribution. Keep sensitive incidents within the agreed handling route.
 
@@ -104,7 +104,7 @@ After the first episode, inspect the receiving result and the organiser's work. 
 
 #### CB.7:4.5 - Give local organisers usable freedom
 
-For a local group or chapter, agree which shared commitments it carries and which choices it can make locally. Common commitments might concern a promised service, use of a shared name, access to a shared resource or a rule for reporting incidents. Local choice might concern timing, examples or a meeting format. Select these boundaries from the actual common work.
+For a local group or chapter, agree which shared commitments it carries and which choices it can make locally. Common commitments might concern a promised service, use of a shared name, access to a shared resource or a rule for reporting incidents. Local choice might concern timing, examples or a meeting format. Select these boundaries from the work the participants share.
 
 Give each retained central decision a reachable decision-maker and a response time compatible with local work. Give local decisions the means to take effect. An organiser who may choose a meeting time but cannot obtain the venue does not yet have a usable arrangement.
 
@@ -116,13 +116,13 @@ Let local observations change the shared offer where warranted. Ask organisers w
 
 Review the next contribution while there is still time to change it. Check willingness, effort and support as well as completion. If work repeatedly exceeds the accepted commitment, reduce the activity, obtain more provision or change the arrangement with its recipient.
 
-Prepare a successor through real work. Introduce the relevant people, transfer permitted working material and obtain their own access. Explain unresolved commitments and consequential exceptions. Agree when responsibility changes and tell the recipients whom to approach.
+Establish what the successor needs for the first occasion. Make needed introductions, transfer the permitted working material and provide access. Where the successor needs practice, give them an opportunity to do the work with appropriate support. Explain outstanding commitments and consequential exceptions. Establish when responsibility passes under the applicable terms and tell recipients whom to approach.
 
-Where independence from the initiator matters, let another prepared person perform an episode without the initiator doing it for them. Preserve the domain assistance, accessibility support and decision routes that the work legitimately requires. Inspect what the new organiser obtained, where they still needed help and what prevented completion.
+Use comparable earlier work to judge readiness where it shows the successor’s own contribution with the help available. To establish that the activity continued independently after this handover, trace an episode under the new allocation of responsibility. Preserve the domain assistance, accessibility support and decision routes that the work legitimately requires. Inspect what the new organiser obtained, where they still needed help and what prevented completion.
 
-A willing, capable organiser may continue under the applicable appointment arrangement; another role may need rotation to share learning or burden. An expiring mandate still needs its proper renewal. CB.13 supplies that decision, while this pattern prepares someone to perform the resulting contribution.
+A willing, capable organiser may continue under the applicable appointment arrangement; another role may need rotation to share learning or burden. Continuing to exercise powers beyond their expiry requires renewal under the applicable rule. CB.13 supplies that decision, while this pattern prepares someone to perform the resulting contribution.
 
-If no feasible successor or support can be obtained, inform participants of the reduced or ending offer. Settle outstanding commitments, provide a usable route for remaining questions and preserve material under its applicable permissions. A declared handover is complete only when the recipient can take up the agreed work; otherwise return the missing condition or end that promise explicitly.
+If no feasible successor or support can be obtained, inform participants of the reduced or ending offer. Settle outstanding commitments, provide a usable route for remaining questions and preserve material under its applicable permissions. Use the terms to establish who now holds the mandate. If access or help for the work is still missing, identify who can provide it and which service commitment is affected. An authorization already in force can establish responsibility before a successor can perform the work.
 
 #### CB.7:4.7 - Let temporary participant groups support the activity
 
@@ -130,11 +130,11 @@ Select this variant when sharing attention or follow-up among participants could
 
 Invite willing participants to one bounded task for a meeting or an agreed period. Explain what they should help the community obtain, the effort and access it needs, and when the task ends. People may continue their ordinary participation without joining a support group. In a small community, combine compatible tasks or select fewer; one person need not carry several simultaneous observation duties.
 
-Agree the group's scope with the people who can authorise it. Distinguish an action it may take during the activity from a suggestion requiring someone else's decision. A group may offer an already permitted way to submit questions, signal an agreed time limit or maintain an authorised summary. Changing membership conditions or settling a complaint still needs its proper decision route. Use CB.13 when the required mandate does not exist.
+Determine the group's scope under its current mandate. Obtain any extension from the party or parties entitled to grant it. Distinguish an action it may take during the activity from a suggestion requiring someone else's decision. A group may offer an already permitted way to submit questions, signal an agreed time limit or maintain an authorised summary. Changing membership conditions or settling a complaint still needs its proper decision route. Use CB.13 when the required mandate does not exist.
 
 Provide time for members to confer before, during or just after the activity, or at a feasible interval for a longer task. Include that time when designing the activity through [CB.4](14-cb-4---design-a-space-and-shared-activity-for-its-purpose.md). Agree how they will obtain the relevant observations without collecting unnecessary personal information. Silence can mean wanted quiet participation; ask about an apparent obstacle before treating it as exclusion. Incident details belong in CB.8's handling route.
 
-At the agreed occasion, compare what members noticed and what it could mean for their task. Select a feasible response, act within the agreed scope and observe what the response enables. Where the change needs another person's decision, return a concrete proposal to that person and obtain a response. A group with no time to confer has not supplied this shared interpretation merely by collecting individual notes.
+At the agreed occasion, compare what members noticed and what it could mean for their task. Select a feasible response, act within the agreed scope and observe what the response enables. Where the change needs a further decision, take the proposal to its authorized holder. Use the resulting decision for any action it permits. A group with no time to confer has not supplied this shared interpretation merely by collecting individual notes.
 
 Return what happened to the participants or organisers who can use it. A proposed change to the next agenda or participation format goes to CB.4's activity construction; a question about what the activity helped people do goes to [CB.10](20-cb-10---understand-the-value-of-participation-and-cultural-w.md). Keep an observation, its interpretation and a claim of benefit distinct. For example, a newly used question route shows access to that exchange; whether it changed later practice needs the recipient's account and appropriate further observations.
 
@@ -146,7 +146,7 @@ Close the temporary assignment at its agreed limit. Settle unfinished suggestion
 
 In a constructed repairer association, the main meeting host invites members to return tested corrections to a common reference. The invitation reaches regular speakers, but a smaller weekend group rarely responds. The organiser initially suspects that the message needs more emphasis.
 
-They ask people in both groups whom they consult after a difficult repair. Members of the weekend group name a practitioner who rarely attends the main meeting. With that person's agreement, the organiser obtains a conversation about recent cases. The group already understands the request; its members cannot prepare the confidential customer details expected by the current submission form.
+They ask people in both groups whom they consult after a difficult repair. Members of the weekend group name a practitioner who rarely attends the main meeting. With that person's agreement, the organiser obtains a conversation about recent cases. Those consulted understand the request and identify a requirement on the current form for confidential customer details they cannot supply. That explains a barrier for their cases. Other members’ reasons for silence remain open.
 
 The practitioner helps test a permitted account that retains the configuration and observed result while removing unnecessary customer information. A maintainer confirms that this is sufficient for the selected class of correction. One weekend repairer submits such an account and receives a useful return.
 
@@ -193,12 +193,12 @@ Visible participation is easier to notice than quiet preparation, private help o
 For an ordinary next contribution, ask:
 
 - What useful result will participants receive, and which organising work is missing?
-- Why is the proposed person suitable and willing, and what preparation remains?
-- Are their authority, access, time and help actually sufficient for the next occasion?
+- Why is the proposed organiser suitable and willing, and what preparation, if any, is needed?
+- Are their authority, access, time and help sufficient for the next occasion?
 - Which choices are local, and where does an unresolved exception go?
-- What did a performed episode reveal about value, burden and needed support?
+- What establishes that the designated organizers can carry the agreed responsibilities with the available support? For a claim about a performed episode, what organising work did they actually do?
 - If a temporary participant group is used, can it confer, act within its scope and return a useful response before its assignment ends?
-- If continuation matters, can the next person perform the work, or has the promise been reduced honestly?
+- Can those responsible for the work meet the continuing commitment, including after a required handover? If it changed, what gave that change effect?
 
 A stronger claim about professional competence, influence or cultural continuation requires evidence appropriate to that claim. The ordinary result here is the obtained organising contribution and its supported next use.
 
@@ -208,7 +208,7 @@ A stronger claim about professional competence, influence or cultural continuati
 | --- | --- |
 | Appoint the most visible member and assume they reach everyone. | Recover the relationships relevant to the missing contribution and include the affected group's account. |
 | Give a title without access or a usable decision boundary. | Obtain the specific enabling condition and establish the decision right through its proper source. |
-| Treat an enthusiastic volunteer as permanently available. | Agree the burden and review point; change the promise when provision becomes insufficient. |
+| Treat an enthusiastic volunteer as permanently available. | Agree the burden and review point. If cover fails, tell users what is at risk and settle any change under the service terms. |
 | Supply a large playbook while the difficult action remains unexplained. | Develop that action around a representative episode and feedback. |
 | Let the founder rescue every trial of a successor. | Let the prepared successor perform while retaining the support the role actually needs. |
 | Centralise every exception under the name of consistency. | State the common commitment and give local organisers the choices and means compatible with it. |
@@ -225,7 +225,7 @@ Preparation and spare capacity cost effort. Relationship inquiry and shared work
 
 Organising is effective when someone can obtain the contributions that let others participate. Those contributions depend on specific relationships and conditions. Recovering them explains why a nominal replacement or a generic leadership course can fail.
 
-A representative episode links preparation to the receiving work. A later episode performed by another person tests the continuity actually claimed. Keeping authority and expertise separate makes it possible to distribute useful work without inventing powers or demanding that one organiser know everything. Temporary participant groups add a different contribution: several people notice, interpret and support an aspect of the activity together. Their return can change the next activity even when the host already knows how to facilitate it.
+A representative episode links preparation to the receiving work. A later episode performed by a successor tests the claimed continuity. Keeping authority and expertise separate makes it possible to distribute useful work without inventing powers or demanding that one organiser know everything. Temporary participant groups add a different contribution: several people notice, interpret and support an aspect of the activity together. Their return can change the next activity even when the host already knows how to facilitate it.
 
 ### CB.7:11 - SoTA-Echoing
 
@@ -251,7 +251,7 @@ Reopen the arrangement when a relied-on relationship, participant commitment, ac
 - **CB.4 and CB.5** supply the activity design and receiving contributions; **CB.6** supplies appropriate recognition. **CB.10** investigates the value a participant group observes; its findings and proposals can change the next CB.4 activity.
 - **CB.8** supplies usable participation rules and incident handling. **CB.13** establishes or repairs a missing shared decision mandate.
 - [OCE.2:4](../oce/24-oce-2---recover-current-organization-work-and-arrangement.md#oce24---solution) recovers actual work and relations. [LDR.1:4](../ldr/08-ldr-1---obtain-and-continue-the-leadership-contribution-need.md#ldr14---solution) develops the concrete enabling conversation, preparation and next episode.
-- [OCE.6](../oce/28-oce-6---establish-holder-assignments-and-enabling-relations.md) supplies effective assignments and enabling relations when needed; [HCD](../../human-capability-engineering-dpf-suite/hcd/_index.md) supplies the specific learning or assessment contribution.
+- [OCE.6](../oce/28-oce-6---establish-holder-assignments-and-enabling-relations.md) supplies effective assignments and enabling relations when needed; [HCD](../../human-capability-engineering-dpf-suite/hcd/_index.md) supplies the specific human learning or assessment contribution.
 - [ECO.7:4](../../eco/17-eco-7---coordinate-use-and-renewal-of-a-shared-resource.md#eco74---solution) supplies rules for an actually constrained shared resource or maintenance contribution.
 
 ### CB.7:End

@@ -7,7 +7,7 @@
 
 Use this method when a successful deployment or service should become obtainable by another prepared performer, but repetition still depends on tacit judgement, improvised help or materials whose use is unclear.
 
-Begin with the next recipient's useful result and reconstruct the work needed to obtain it. Build the method, preparation and support before judging whether a “deployment pack” is complete.
+Begin with the next recipient's useful result and reconstruct the work needed to obtain it. Develop the method, arrange the preparation and make the support available before judging whether the deployment pack is complete.
 
 Use an existing adequate delivery method directly when its conditions fit. Repeatability can include funded specialist help; it does not require total automation or the elimination of every human contribution.
 
@@ -29,7 +29,7 @@ A collection of scripts, templates and slides can preserve visible artifacts whi
 
 #### CUST.6:4.1 - Define the repeatable result and performer conditions
 
-State what the next customer or recipient should be able to obtain and how adequate completion will be recognized. Identify the class of situations, not only the first customer's name. Recover the family’s common conditions and permitted variations from CUST.3 when available.
+State what the next customer or recipient should be able to obtain and how adequate completion will be recognized. Identify the class of situations in which the result can be obtained. Recover the family’s common conditions and permitted variations from CUST.3 when available.
 
 Describe the intended performer’s preparation, decision authority, means and access. “Any consultant” is not a usable condition. “A practitioner who can interpret the customer's status policy, operate the supported deployment tools and obtain the named security contribution” is more informative. Distinguish skills expected beforehand from preparation the offering provides.
 
@@ -37,13 +37,13 @@ Name the support intended to remain available. An assisted service can be repeat
 
 #### CUST.6:4.2 - Reconstruct the successful work, including invisible contributions
 
-Follow one useful delivery from preparation to continued use. For each consequential result, recover its inputs, operation, decisions, acceptance and exceptions. Ask the original performer what they noticed, inferred or corrected that the visible procedure omits.
+For a reconstruction of the first delivery, trace its performance from preparation to the use in question. Recover inputs, decisions, corrections, acceptance and exceptions from the participants, records or other evidence that can establish them. For a commission to construct the next delivery method, start with the result and the choices of means left open. The first delivery can reveal hidden work. Another qualified method can also meet the order when the earlier performance is unknown.
 
 Trace the difficult joins. A technically installed tool may still need interpreted inputs, a trained operator, an agreed acceptance example or a recovery route. Include receiving work: the customer may need to produce a monthly file, retain a local administrator or change a workflow.
 
 Separate the recurring operation from incidental facts. Keep a local fact as an input when the method can explain how to use it. Keep a distinct branch when it changes the operation. Exclude the case when neither treatment preserves the result.
 
-[IS.3 — Construct and Adapt a Support Strategy with Its Recipients](../../is/15-is-3---construct-and-adapt-a-support-strategy-with-its-recip.md) supplies the full construction and adaptation of support with its recipients. Use it when capability, help or local working arrangements are missing. Receive the obtainable support arrangement, then incorporate it into the delivery method rather than treating “training completed” as the result.
+[IS.3 — Construct and Adapt a Support Strategy with Its Recipients](../../is/15-is-3---construct-and-adapt-a-support-strategy-with-its-recip.md) supplies the full construction and adaptation of support with its recipients. Use it when capability, help or local working arrangements are missing. Incorporate the support that recipients can actually obtain into the delivery method. Completion of training alone does not establish that this support is available.
 
 #### CUST.6:4.3 - Choose how each necessary contribution will be obtained
 
@@ -73,11 +73,11 @@ When material comes from a customer case, receive the permitted common contribut
 
 #### CUST.6:4.5 - Perform the receiving connection
 
-Give another appropriately prepared performer a case within the declared conditions, the intended materials and the support that will actually be offered. Let them perform the work. Keep the original author’s interventions visible instead of using them to make the trial appear smooth.
+Establish who can supply the next service, which decisions the performer makes and what assistance will be available. A qualified duty roster can supply the service before a particular individual is named. Where adaptation depends on the performer’s judgement, establish that the agent on duty can recognize the condition and make the required choice in time with that support. Earlier comparable work may already show this performer's choices, the result and the help used. Use it when the conditions fit. If the uncertainty concerns tacit work the receiving agent must now take over, give that receiving performer an appropriate case, the intended materials and the ordinary support. Observe the contribution at issue, including any intervention by the original author.
 
-Distinguish three outcomes. The performer may obtain the result through the intended method; obtain it only through additional help; or fail to obtain it. In the second case, identify the extra contribution. It can become explicit supported assistance, a construction improvement or a reason to narrow the method.
+Record how the result was obtained, which method the performer used and what help they received. They may use the intended method, use a different permitted method, obtain additional help or leave the work unfinished. Success with a different method can settle an order for the service while leaving competence in the intended method open. An order to perform that particular method still requires its use. Honor promised support. When the arrangement is open, compare the benefit of continuing help with the work, access and time required of both recipient and provider. Establish that they can carry it out on the applicable terms. To conclude that the service depends on that help, establish what the performers can deliver without it.
 
-Use a consequential changed condition to test adaptation. A performer who succeeds only on a copied example has not yet shown how they will handle the claimed variation. Test the operation that changes; do not repeat unrelated qualification merely to increase the number of trials.
+To promise adaptation, identify a variation that could change the receiving action and what enables the performer to handle it. Use a sufficient prior comparison, a justified property of the method or a trial of the operation whose transfer remains open. A separately ordered fresh trial belongs to the delivery. If several teams will depend on the same specialist, check that assistance can reach each under their service terms.
 
 [IS.5 — Sustain, Transfer, Extend or End Implementation Support](../../is/16-is-5---sustain-transfer-extend-or-end-implementation-support.md) supplies the full transfer and continuation method. Its result includes what the receiving practice can obtain and what support must remain. Use that result to decide whether the delivery method is ready for the proposed ordinary use, still assisted, restricted or unavailable. Do not claim universal transfer from a single constructed or rehearsed case.
 
@@ -87,7 +87,7 @@ Identify who maintains the method, tools, examples and assistance when their ass
 
 CUST.7 receives the actual recurring work, help and maintenance burden. If the specialist remains the bottleneck, adding partners may increase coordination without increasing the constrained capacity. CUST.8 receives the installed configurations and obligations affected by later changes.
 
-When repetition exposes a family assumption rather than a delivery gap, return it to CUST.3. For example, two environments may need fundamentally different acceptance evidence. Do not keep adding instructions to preserve a false claim that they are one ordinary route.
+When repetition exposes a family assumption rather than a delivery gap, return it to CUST.3. For example, two environments may require different kinds of acceptance evidence. Do not keep adding instructions to preserve a false claim that they are one ordinary route.
 
 ### CUST.6:5 - Archetypal Grounding
 
@@ -97,29 +97,29 @@ A template archive preserves none of those actions. The delivery lead reconstruc
 
 A second qualified team receives the method, tooling, permitted examples and a scheduled specialist. It completes the ordinary path but encounters an undocumented export error. The team stops at the stated return rather than silently changing the meaning of records. The specialist's contribution is measured and retained as assisted provision. A wider promise of unattended deployment is not made.
 
-Change the condition: the second team lacks the skill needed to distinguish a semantic error from a formatting error. Adding another script is insufficient. The provider must develop preparation, obtain the semantic contribution during delivery or narrow who can perform the work.
+Now suppose the second team cannot distinguish a semantic error from a formatting error. When an authoritative and accessible code list determines the meaning, a qualified script can make that distinction during delivery. Where the same code still has two possible meanings, obtain the missing context or arrange timely expert help. If the customer commissioned the operator’s own judgement, establish what the operator can decide with the support offered.
 
-In a public literacy programme, repeatable delivery may require prepared facilitators, accessible devices, examples that participants can use and ongoing help. A shared slide deck alone is not the service.
+In a public literacy programme, ask what the second branch must be able to deliver. Suppose each participant is to read an unfamiliar notice aloud and receive individual feedback from a facilitator. Both branches have permission to use the same set of notices. Sending the slides supplies the reading material at both sites. Who will hear each participant and respond? One qualified facilitator can cover both groups if they meet at different times, the facilitator can hear them from both sites, and the sessions leave enough time for everyone. The same staffing cannot serve two simultaneous groups that each need the facilitator’s undivided attention for the whole session. Change the schedule or arrange another qualified facilitator before promising both sessions.
 
 ### CUST.6:6 - Bias-Annotation
 
-Documentation bias is a major risk: what can be written is easier to package than tacit skill, trust, preparation or maintained support. Examine actual receiving work before deciding the carrier.
+What can be written is easier to package than tacit skill, trust, preparation or continuing support. Examine actual receiving work before deciding the carrier.
 
-The original expert can also overstate uniqueness. Try explaining and practising the operation before concluding that only the author can do it. Preserve specialist help when it is a suitable way to provide the needed contribution.
+If an operation appears to depend on the original expert, establish why. A skill can be taught, access can be granted and a decision may be reserved to its holder. Use an explanation or practice trial for an unresolved skill question. When the contract calls for approval by a named specialist, using a substitute requires whatever change those terms provide for. Preserve specialist help when it is a suitable way to provide the needed contribution.
 
 ### CUST.6:7 - Conformance Checklist
 
 - Is the next useful result and intended performer preparation explicit?
-- Has invisible work been recovered from the first delivery?
+- Which operations must be supplied for the next assignment? Where the commission depends on the first delivery, what establishes how it was performed?
 - Is each necessary contribution explained, taught, automated, supplied or excluded?
 - Are inputs, examples, access and support available and permitted?
-- Has another prepared performer used the method with visible assistance?
-- Does a changed condition expose a usable adaptation or return?
+- For the named next assignment, what establishes that the receiving performer can obtain the result with the assistance available there?
+- For promised variation, what establishes the adaptation or the point of return, and which unresolved difference calls for a new trial?
 - Are continued maintenance and support included in the burden and promise?
 
 ### CUST.6:8 - Common Anti-Patterns and How to Avoid Them
 
-**Pack completeness proves repeatability.** Judge performed receiving work, not file count.
+**Pack completeness proves repeatability.** For a promise of future delivery, establish that the assigned performers can use the method with the support available on the promised terms. For a claim of completed transfer or use, establish the corresponding action.
 
 **The author is available if needed.** Make that contribution explicit, bounded and funded, or remove the dependency.
 
@@ -131,7 +131,7 @@ The original expert can also overstate uniqueness. Try explaining and practising
 
 The result is a delivery method and the working arrangements needed to repeat it under stated conditions. It may be independent of the original author or deliberately assisted.
 
-Making hidden help explicit can increase the visible cost of the offering while improving the truth of its promise. The proper response can be investment, a smaller scope, a different provider arrangement or a supported local service.
+Making hidden help explicit can increase the visible cost of the offering while making it clear which assistance the provider must deliver. The proper response can be investment, a smaller scope, a different provider arrangement or a supported local service.
 
 ### CUST.6:10 - Architectural Rationale
 
@@ -141,7 +141,7 @@ Repeatability depends on how the method, preparation, means and support work tog
 
 The service-productization literature treats definition, standardization and modularization as ways to make services intelligible and repeatable. Wirtz and colleagues supply the selected conceptual account; Valtakoski and Järvi's primary abstract highlights knowledge sharing and cross-unit collaboration rather than documentation alone.
 
-The full IS.3 and IS.5 methods provide a more developed answer to constructing support and performing transfer. CUST adopts them and adds family applicability, permitted material reuse, the delivery result and its continuing burden. Compared with a playbook-only approach, this changes the acceptance question from “is the package present?” to “can the receiving practice obtain the result with the support actually offered?”
+The full IS.3 and IS.5 methods explain how to construct the support and carry out the transfer. CUST adopts them and adds family applicability, permitted material reuse, the delivery result and its continuing burden. Compared with a playbook-only approach, this changes the acceptance question from “is the package present?” to “can the receiving practice obtain the result with the support actually offered?”
 
 Reopen the method when repeated use reveals hidden author intervention, unavailable help or a mismatch between the stated performer conditions and real receiving work.
 

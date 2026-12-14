@@ -48,7 +48,7 @@ contractual defect, include `proof: {kind, source, violation}`:
   contradicts that source. A source citation alone is insufficient.
 
 Verify that the cited source is accepted and applicable; never invent a rule to
-justify a preferred change. The script checks the proof's structure; the reviewer
+justify a preferred change. The CLI checks the proof's structure; the reviewer
 and orchestrator remain responsible for its truth and applicability.
 
 Classify proven violations as `blocker`. Classify every other finding as
@@ -88,7 +88,7 @@ and review prose cannot confirm a revision.
 
 ## Recording the review
 
-Submit all findings through `review_result`. The script normalizes their severity
+Submit all findings through `review_result`. The CLI normalizes their severity
 using the proof and generates `execution/technical-debt.md` from recorded reviews.
 If only recommendations remain and mandatory verification is sufficient, return
 `pass`: continue the plan without editing code for those recommendations, asking
