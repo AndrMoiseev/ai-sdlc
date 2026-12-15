@@ -1,0 +1,571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Herdr · Presentation",
+  "oneOf": [{"$ref": "#/$defs/manifest"},{"$ref": "#/$defs/slide"},{"$ref": "#/$defs/sources"}],
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "id": {"type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$"},
+    "ids": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}, "uniqueItems": true},
+    "manifest": {
+      "type": "object",
+      "required": ["title", "slides"],
+      "properties": {
+        "title": {"$ref": "#/$defs/text"},
+        "subtitle": {"$ref": "#/$defs/text"},
+        "sddVersion": {"type": "string", "pattern": "^(dev|[0-9]+\\.[0-9]+\\.[0-9]+(-rc\\.[1-9][0-9]*)?)$", "description": "Версия SDD, создавшей презентацию. Для диагностики."},
+        "slides": {"$ref": "#/$defs/ids"},
+        "sources": {"const": "sources.json"}
+      },
+      "additionalProperties": false
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "text"],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "title": {"$ref": "#/$defs/text"},
+          "origin": {"$ref": "#/$defs/text"},
+          "text": {"$ref": "#/$defs/text"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "slide": {
+      "type": "object",
+      "required": ["title", "body"],
+      "properties": {
+        "title": {"$ref": "#/$defs/text"},
+        "heading": {"$ref": "#/$defs/text"},
+        "accent": {"$ref": "#/$defs/text"},
+        "eyebrow": {"$ref": "#/$defs/text"},
+        "lead": {"$ref": "#/$defs/text"},
+        "note": {"$ref": "#/$defs/text"},
+        "refs": {"$ref": "#/$defs/ids"},
+        "reveal": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "label"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "label": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "show": {"$ref": "#/$defs/ids"},
+              "focus": {"$ref": "#/$defs/ids"},
+              "refs": {"$ref": "#/$defs/ids"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "details": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/detail"}},
+        "body": {
+          "oneOf": [
+            {"$ref": "#/$defs/cover"},
+            {"$ref": "#/$defs/choice"},
+            {"$ref": "#/$defs/graph"},
+            {"$ref": "#/$defs/map"},
+            {"$ref": "#/$defs/sequence"},
+            {"$ref": "#/$defs/states"},
+            {"$ref": "#/$defs/switches"},
+            {"$ref": "#/$defs/decisionTable"},
+            {"$ref": "#/$defs/comparisonMatrix"},
+            {"$ref": "#/$defs/code"},
+            {"$ref": "#/$defs/diff"},
+            {"$ref": "#/$defs/entityDiagram"},
+            {"$ref": "#/$defs/summary"}
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "detail": {
+      "type": "object",
+      "required": ["label", "title", "text"],
+      "properties": {
+        "label": {"$ref": "#/$defs/text"},
+        "title": {"$ref": "#/$defs/text"},
+        "text": {"$ref": "#/$defs/text"},
+        "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}}
+      },
+      "additionalProperties": false
+    },
+    "row": {
+      "type": "object",
+      "required": ["title", "text"],
+      "properties": {
+        "title": {"$ref": "#/$defs/text"},
+        "text": {"$ref": "#/$defs/text"},
+        "hint": {"$ref": "#/$defs/text"}
+      },
+      "additionalProperties": false
+    },
+    "card": {
+      "type": "object",
+      "required": ["id", "label", "text"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "hint": {"$ref": "#/$defs/text"},
+        "title": {"$ref": "#/$defs/text"},
+        "text": {"$ref": "#/$defs/text"},
+        "note": {"$ref": "#/$defs/text"},
+        "refs": {"$ref": "#/$defs/ids"},
+        "detail": {"$ref": "#/$defs/detail"}
+      },
+      "additionalProperties": false
+    },
+    "option": {
+      "type": "object",
+      "required": ["id", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "hint": {"$ref": "#/$defs/text"},
+        "title": {"$ref": "#/$defs/text"},
+        "text": {"$ref": "#/$defs/text"},
+        "note": {"$ref": "#/$defs/text"},
+        "refs": {"$ref": "#/$defs/ids"},
+        "detail": {"$ref": "#/$defs/detail"},
+        "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}},
+        "values": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}},
+        "entries": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/card"}}
+      },
+      "additionalProperties": false
+    },
+    "node": {
+      "type": "object",
+      "required": ["id", "label", "text"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "hint": {"$ref": "#/$defs/text"},
+        "title": {"$ref": "#/$defs/text"},
+        "text": {"$ref": "#/$defs/text"},
+        "note": {"$ref": "#/$defs/text"},
+        "refs": {"$ref": "#/$defs/ids"},
+        "detail": {"$ref": "#/$defs/detail"},
+        "dependsOn": {"$ref": "#/$defs/ids"}
+      },
+      "additionalProperties": false
+    },
+    "cover": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {"const": "cover"},
+        "image": {
+          "description": "Имя файла из папки assets/ презентации, например layers.svg. Укажите только имя без пути.",
+          "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.(svg|png|jpg)$"
+        },
+        "links": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["label", "to"],
+            "properties": {
+              "label": {"$ref": "#/$defs/text"},
+              "to": {"$ref": "#/$defs/id"},
+              "area": {
+                "description": "Контур ссылки на иллюстрации. Координаты [x, y] в процентах от левого верхнего угла.",
+                "type": "array",
+                "minItems": 3,
+                "items": {
+                  "type": "array", "minItems": 2, "maxItems": 2,
+                  "items": {"type": "number", "minimum": 0, "maximum": 100}
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "choice": {
+      "type": "object",
+      "required": ["kind", "layout", "options"],
+      "properties": {
+        "kind": {"const": "choice"},
+        "layout": {"enum": ["list", "steps", "compare", "impact", "folders"]},
+        "selected": {"$ref": "#/$defs/id"},
+        "prompt": {"$ref": "#/$defs/text"},
+        "options": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/option"}}
+      },
+      "additionalProperties": false
+    },
+    "graph": {
+      "type": "object",
+      "required": ["kind", "nodes"],
+      "properties": {
+        "kind": {"const": "graph"},
+        "selected": {"$ref": "#/$defs/id"},
+        "flow": {"type": "boolean"},
+        "nodes": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/node"}}
+      },
+      "additionalProperties": false
+    },
+    "map": {
+      "type": "object",
+      "required": ["kind", "groups"],
+      "properties": {
+        "kind": {"const": "map"},
+        "title": {"$ref": "#/$defs/text"},
+        "selected": {"$ref": "#/$defs/id"},
+        "groups": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["label", "components"],
+            "properties": {
+              "label": {"$ref": "#/$defs/text"},
+              "components": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/component"}}
+            },
+            "additionalProperties": false
+          }
+        },
+        "links": {"type": "array", "items": {"$ref": "#/$defs/connection"}}
+      },
+      "additionalProperties": false
+    },
+    "description": {
+      "description": "text для неизменной части, after для новой, before для удалённой, before и after для изменённой.",
+      "oneOf": [
+        {"required": ["text"]},
+        {"anyOf": [{"required": ["before"]}, {"required": ["after"]}]}
+      ]
+    },
+    "component": {
+      "type": "object", "required": ["id", "label"],
+      "allOf": [{"$ref": "#/$defs/description"}],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "hint": {"$ref": "#/$defs/text"},
+        "text": {"$ref": "#/$defs/text"},
+        "before": {"$ref": "#/$defs/text"},
+        "after": {"$ref": "#/$defs/text"},
+        "refs": {"$ref": "#/$defs/ids"},
+        "inside": {"$ref": "#/$defs/map"}
+      },
+      "additionalProperties": false
+    },
+    "connection": {
+      "type": "object", "required": ["id", "from", "to", "label"],
+      "allOf": [{"$ref": "#/$defs/description"}],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"},
+        "text": {"$ref": "#/$defs/text"},
+        "before": {"$ref": "#/$defs/text"},
+        "after": {"$ref": "#/$defs/text"},
+        "refs": {"$ref": "#/$defs/ids"}
+      },
+      "additionalProperties": false
+    },
+    "named": {
+      "type": "object", "required": ["id", "label"],
+      "properties": {"id": {"$ref": "#/$defs/id"}, "label": {"$ref": "#/$defs/text"}},
+      "additionalProperties": false
+    },
+    "sequence": {
+      "type": "object", "required": ["kind", "participants", "steps"],
+      "properties": {
+        "kind": {"const": "sequence"},
+        "participants": {
+          "description": "Участники в порядке слева направо.",
+          "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/named"}
+        },
+        "branches": {
+          "description": "Варианты сценария. Первым открывается первый вариант.",
+          "type": "array", "minItems": 2, "items": {"$ref": "#/$defs/named"}
+        },
+        "steps": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "from", "to", "label", "text"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "from": {"$ref": "#/$defs/id"},
+              "to": {"$ref": "#/$defs/id"},
+              "label": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "reply": {"type": "boolean", "description": "Показать ответ пунктирной стрелкой."},
+              "when": {"$ref": "#/$defs/ids", "description": "Идентификаторы веток. Без when шаг общий."},
+              "refs": {"$ref": "#/$defs/ids"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "states": {
+      "type": "object", "required": ["kind", "initial", "states", "transitions"],
+      "properties": {
+        "kind": {"const": "states"},
+        "title": {"$ref": "#/$defs/text"},
+        "initial": {"$ref": "#/$defs/id", "description": "Начальное состояние этого уровня."},
+        "states": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "label", "text"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "label": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "refs": {"$ref": "#/$defs/ids"},
+              "inside": {"$ref": "#/$defs/states"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "transitions": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "from", "to", "label"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "from": {"$ref": "#/$defs/id"},
+              "to": {"$ref": "#/$defs/id"},
+              "label": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "exit": {"$ref": "#/$defs/id", "description": "Конечное состояние вложенного автомата, разрешающее этот переход."},
+              "refs": {"$ref": "#/$defs/ids"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "switches": {
+      "type": "object",
+      "required": ["kind", "controls", "outcomes"],
+      "properties": {
+        "kind": {"const": "switches"},
+        "controls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["label", "checked"],
+            "properties": {
+              "label": {"$ref": "#/$defs/text"},
+              "hint": {"$ref": "#/$defs/text"},
+              "checked": {"type": "boolean"}
+            },
+            "additionalProperties": false
+          },
+          "maxItems": 6
+        },
+        "outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["state", "title", "text"],
+            "properties": {
+              "state": {"type": "string", "pattern": "^[01]+$"},
+              "title": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "note": {"$ref": "#/$defs/text"},
+              "positive": {"type": "boolean"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "decisionTable": {
+      "type": "object", "required": ["kind", "conditions", "rules"],
+      "properties": {
+        "kind": {"const": "decisionTable"},
+        "conditions": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "label", "values"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "label": {"$ref": "#/$defs/text"},
+              "values": {"type": "array", "minItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}}
+            },
+            "additionalProperties": false
+          }
+        },
+        "rules": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "when", "label", "text"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "when": {"type": "object", "additionalProperties": {"$ref": "#/$defs/text"}},
+              "label": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "refs": {"$ref": "#/$defs/ids"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "comparisonMatrix": {
+      "type": "object", "required": ["kind", "alternatives", "criteria"],
+      "properties": {
+        "kind": {"const": "comparisonMatrix"},
+        "alternatives": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/named"}},
+        "criteria": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "label", "cells"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "label": {"$ref": "#/$defs/text"},
+              "cells": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object", "required": ["value", "text"],
+                  "properties": {
+                    "value": {"$ref": "#/$defs/text"},
+                    "text": {"$ref": "#/$defs/text"},
+                    "refs": {"$ref": "#/$defs/ids"}
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "lines": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[^\\r\\n]*$"}},
+    "code": {
+      "type": "object", "required": ["kind", "blocks"],
+      "properties": {
+        "kind": {"const": "code"},
+        "file": {"$ref": "#/$defs/text"},
+        "blocks": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "label", "text", "lines"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "label": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "lines": {"$ref": "#/$defs/lines"},
+              "refs": {"$ref": "#/$defs/ids"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "diff": {
+      "type": "object", "required": ["kind", "blocks"],
+      "properties": {
+        "kind": {"const": "diff"},
+        "file": {"$ref": "#/$defs/text"},
+        "blocks": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "label", "text"],
+            "allOf": [{"oneOf": [{"required": ["lines"]}, {"anyOf": [{"required": ["before"]}, {"required": ["after"]}]}]}],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "label": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "lines": {"$ref": "#/$defs/lines"},
+              "before": {"$ref": "#/$defs/lines"},
+              "after": {"$ref": "#/$defs/lines"},
+              "refs": {"$ref": "#/$defs/ids"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "cardinality": {"enum": ["1", "0..1", "0..*", "1..*"]},
+    "entityDiagram": {
+      "type": "object", "required": ["kind", "entities", "links"],
+      "properties": {
+        "kind": {"const": "entityDiagram"},
+        "entities": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "required": ["id", "label", "text", "attributes"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "label": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "refs": {"$ref": "#/$defs/ids"},
+              "attributes": {
+                "type": "array", "minItems": 1,
+                "items": {
+                  "type": "object", "required": ["id", "label", "type"],
+                  "properties": {
+                    "id": {"$ref": "#/$defs/id"},
+                    "label": {"$ref": "#/$defs/text"},
+                    "type": {"$ref": "#/$defs/text"},
+                    "constraint": {"$ref": "#/$defs/text"},
+                    "text": {"$ref": "#/$defs/text"},
+                    "refs": {"$ref": "#/$defs/ids"}
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["id", "from", "to", "fromCount", "toCount", "label", "text"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "from": {"$ref": "#/$defs/id"}, "to": {"$ref": "#/$defs/id"},
+              "fromCount": {"$ref": "#/$defs/cardinality"}, "toCount": {"$ref": "#/$defs/cardinality"},
+              "label": {"$ref": "#/$defs/text"}, "text": {"$ref": "#/$defs/text"},
+              "refs": {"$ref": "#/$defs/ids"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "required": ["kind", "rows"],
+      "properties": {
+        "kind": {"const": "summary"},
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["title", "text"],
+            "properties": {
+              "id": {"$ref": "#/$defs/id"},
+              "title": {"$ref": "#/$defs/text"},
+              "text": {"$ref": "#/$defs/text"},
+              "detail": {"$ref": "#/$defs/detail"},
+              "showSources": {"$ref": "#/$defs/text"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

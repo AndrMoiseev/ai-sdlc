@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "focusable": true,
+  "palette": [
+    {
+      "title": "Открыть презентацию",
+      "words": "presentation slides sdd слайды",
+      "command": "tab.new",
+      "args": { "name": "Презентация", "mod": "sdd-presentation" }
+    }
+  ]
+}

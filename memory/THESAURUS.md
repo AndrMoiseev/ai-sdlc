@@ -73,6 +73,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Выполнение** `Execution` kind:process
 - **Граф документов** `DocumentGraph` kind:concept
 - **Дизайн** `Design` kind:entity
+- **Диаграмма сущностей** `EntityDiagram` kind:value
 - **Документ** `Document` kind:entity
 - **Документация проекта** `ProjectDocumentation` kind:concept
 - **Журнал решений** `DecisionJournal` kind:entity
@@ -85,11 +86,14 @@ baseline проверок. Совпадение имён само по себе 
 - **Исследование** `Research` kind:process
 - **Исследователь** `Explorer` kind:role
 - **Карта контекстов** `ContextMap` kind:concept
+- **Комплект модов Herdr** `HerdrModBundle` kind:value
 - **Конфигурация аудита** `AuditConfiguration` kind:value
 - **Контрольная точка** `Checkpoint` kind:concept
 - **Критерий приёмки** `Acceptance` kind:entity
 - **Критерий целого** `Criterion` kind:entity
 - **Линза** `Lens` kind:value
+- **Матрица сравнения** `ComparisonMatrix` kind:value
+- **Мод Herdr** `HerdrMod` kind:entity
 - **Настройки пользователя** `UserSettings` kind:value
 - **Настройки проекта** `ProjectSettings` kind:value
 - **Находка** `Finding` kind:entity
@@ -103,7 +107,9 @@ baseline проверок. Совпадение имён само по себе 
 - **План** `Plan` kind:entity
 - **План техдолга** `TechDebtPlan` kind:entity
 - **Поручение исследователю** `Assignment` kind:entity
+- **Пошаговое раскрытие** `Reveal` kind:process
 - **Предложение** `Proposal` kind:entity
+- **Презентация** `Presentation` kind:entity
 - **Приёмка задачи** `TaskAcceptance` kind:process
 - **Проверка** `Check` kind:entity
 - **Профиль запуска** `Profile` kind:value
@@ -120,12 +126,15 @@ baseline проверок. Совпадение имён само по себе 
 - **Сессия процесса** `ProcessSession` kind:process
 - **Синхронизация спецификаций** `Sync` kind:process
 - **Скилл** `Skill` kind:entity
+- **Слайд** `Slide` kind:entity
 - **Снимок** `Snapshot` kind:value
 - **Событие журнала решений** `DecisionEvent` kind:value
 - **Событие процесса** `ProcessEvent` kind:value
 - **Спецификация** `Spec` kind:entity
+- **Сравнение версий** `Diff` kind:value
 - **Судья** `Judge` kind:role
 - **Сценарий оценки** `Eval` kind:entity
+- **Таблица решений** `DecisionTable` kind:value
 - **Текущая спецификация** `CurrentSpecification` kind:entity
 - **Технический долг** `TechDebt` kind:concept
 - **Точка отсчёта** `Baseline` kind:concept
@@ -133,6 +142,8 @@ baseline проверок. Совпадение имён само по себе 
 - **Требование к проекту** `ProjectRequirement` kind:policy
 - **Утверждение комплекта** `DocumentApproval` kind:value
 - **Флейвор модуля** `ModuleFlavor` kind:value
+- **Фокус внимания** `Focus` kind:value
+- **Фрагмент кода** `Code` kind:value
 - **Эвристика** `Heuristic` kind:concept
 
 - **Сбор измерений** `Collection` kind:process
@@ -506,6 +517,10 @@ baseline проверок. Совпадение имён само по себе 
 - **NOT**: План: дизайн объясняет выбранное устройство, план распределяет реализацию по задачам.
 - **Source**: [типы документов](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [формат рефакторинга](../skills/sdd-shared/references/document-format-refactoring.md).
 
+### Диаграмма сущностей
+
+- **Definition**: Схема данных на слайде, показывающая атрибуты сущностей и кратности связей между ними.
+
 ### Документ
 
 - **Definition**: Адресуемый файл с содержанием проекта; в SDD-парсере `Document` представляет путь, метаданные и машинные записи прочитанного документа.
@@ -575,6 +590,12 @@ baseline проверок. Совпадение имён само по себе 
 - **Related**: Скилл, Граф документов, Пакет скиллов.
 - **Source**: [карта контекстов ai-sdlc](CONTEXT-MAP.md).
 
+### Комплект модов Herdr
+
+- **Definition**: Все моды Herdr, встроенные в одну сборку SDD CLI. Комплект получает версию этой сборки и устанавливается целиком для пользователя.
+- **Related**: Мод Herdr, Релиз SDD CLI.
+- **Source**: [Команды Herdr](../cli/commands.md#herdr).
+
 ### Контрольная точка
 
 - **Definition**: Зафиксированное основание продолжения SDD-работы, связывающее принятую Git-точку с машинным состоянием в `state.yaml` и читаемым контекстом в `state.md`.
@@ -599,6 +620,16 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: Именованный аспект независимого ревью со своей областью оценки и результатом.
 - **Example**: Для документов используются `consistency`, `simplicity`, `premortem`; при исполнении — `verification` и `code`.
 - **Source**: [линзы документов](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/reviews.py), [линзы исполнения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/review_policy.py).
+
+### Матрица сравнения
+
+- **Definition**: Таблица на слайде, в которой для каждой пары варианта и критерия приведены оценка и её обоснование.
+
+### Мод Herdr
+
+- **Definition**: Расширение приложения Herdr с собственным именем и каталогом в `mods/`. Например, `sdd-presentation` открывает презентацию в отдельной вкладке.
+- **Related**: Презентация, Комплект модов Herdr.
+- **Source**: [Просмотрщик презентаций](../herdr/README.md).
 
 ### Настройки пользователя
 
@@ -679,10 +710,19 @@ baseline проверок. Совпадение имён само по себе 
 - **NOT**: Задача плана: исследование может начаться до появления работы или задачи.
 - **Source**: [валидация assignment](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/explorer.py), [контракт передачи](../skills/sdd-shared/references/explorer.md).
 
+### Пошаговое раскрытие
+
+- **Definition**: Заданный автором порядок появления элементов слайда и пояснений к ним.
+
 ### Предложение
 
 - **Definition**: Документ `proposal.md`, который формулирует зачем нужна SDD-работа, её цель и область до детализации решения и плана.
 - **Source**: [нормативный формат](../skills/sdd-shared/references/document-format-normative.md), [формат рефакторинга](../skills/sdd-shared/references/document-format-refactoring.md).
+
+### Презентация
+
+- **Definition**: Упорядоченный набор слайдов для обсуждения решения с командой. Может включать выдержки из документов и переходы к подробностям.
+- **Related**: Слайд, Спецификация.
 
 ### Приёмка задачи
 
@@ -783,6 +823,11 @@ baseline проверок. Совпадение имён само по себе 
 - **NOT**: Субагент или пакет скиллов: скилл задаёт метод работы, а роль определяет ответственность исполнителя.
 - **Source**: [исходник sdd-shared](../skills/sdd-shared/SKILL.md), [упаковка скилла](../skills/sdd-skill-conductor/scripts/package_skill.py).
 
+### Слайд
+
+- **Definition**: Часть презентации с собственным идентификатором, к которой можно вернуться по ссылке или привязать замечание.
+- **Related**: Презентация.
+
 ### Снимок
 
 - **Definition**: Зафиксированное представление исследованного состояния файлов и их идентичности, с которым сравнивают основание анализа или проверки.
@@ -807,6 +852,10 @@ baseline проверок. Совпадение имён само по себе 
 - **Example**: `specs/<capability>/spec.md`; здесь `capability` обозначает возможность продукта, описанную в статье «Возможность».
 - **Source**: [разбор spec](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [междокументная проверка](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/validation.py).
 
+### Сравнение версий
+
+- **Definition**: Представление на слайде общих, добавленных, удалённых и заменённых строк двух версий текста с пояснениями к изменениям.
+
 ### Судья
 
 - **Definition**: Роль `sdd-spec2.judge`, которая независимо проверяет находки рецензентов, оценивает необходимость каждой предложенной меры и передаёт оркестратору сводное заключение. Решения за пользователя судья не принимает.
@@ -817,6 +866,10 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: Элемент `evals` с идентификатором, пользовательским запросом, ожидаемым результатом и при необходимости входными файлами и проверяемыми ожиданиями.
 - **NOT**: Один прогон: один сценарий может выполняться повторно и в нескольких конфигурациях бенчмарка.
 - **Source**: [схема evals.json](../skills/sdd-skill-conductor/references/schemas.md), [разделение набора сценариев](../skills/sdd-skill-conductor/scripts/split_evals.py).
+
+### Таблица решений
+
+- **Definition**: Набор правил на слайде, в котором каждому сочетанию значений условий соответствует ровно один результат.
 
 ### Текущая спецификация
 
@@ -859,6 +912,14 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: Необязательная семантическая пометка, которая указывает, ради какой ответственности выделен архитектурный модуль.
 - **Usage**: Поле `flavor` в собственной декларации модуля. Флейвор помогает выбирать вопросы для архитектурного ревью.
 - **Source**: [значения и примеры в справочнике модулей](../cli/formats/modules/declaration.md#флейвор-модуля).
+
+### Фокус внимания
+
+- **Definition**: Набор видимых элементов слайда, выделенных на текущем шаге показа.
+
+### Фрагмент кода
+
+- **Definition**: Пример исходного текста на слайде, разделённый на блоки с пояснениями для разбора без выполнения.
 
 ### Эвристика
 

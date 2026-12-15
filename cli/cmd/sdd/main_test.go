@@ -10,6 +10,21 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 )
 
+func TestHerdrCommands(t *testing.T) {
+	var out, diagnostics bytes.Buffer
+	if code := run([]string{"herdr", "--help"}, &out, &diagnostics); code != 0 ||
+		out.String() != "Usage: sdd herdr <install|status|uninstall>\n" || diagnostics.Len() > 0 {
+		t.Fatalf("help: %d %s %s", code, &out, &diagnostics)
+	}
+	for _, name := range []string{"install", "status", "uninstall"} {
+		out.Reset()
+		if code := run([]string{"herdr", name, "--help"}, &out, &diagnostics); code != 0 ||
+			out.String() != "Usage: sdd herdr "+name+"\n" || diagnostics.Len() > 0 {
+			t.Fatalf("%s: %d %s %s", name, code, &out, &diagnostics)
+		}
+	}
+}
+
 func TestModuleInstructionsExamples(t *testing.T) {
 	var out, diagnostics bytes.Buffer
 	if code := run([]string{"lint", "kotlin-modules", "--instructions"}, &out, &diagnostics); code != 0 || diagnostics.Len() != 0 {
