@@ -16,6 +16,7 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/check"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/checkpoint"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/explorer"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/herdr"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/modules"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/release"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/session"
@@ -58,9 +59,15 @@ func runRelease(command string, args []string, stdout, stderr io.Writer) int {
 	return release.Run(command, version, args, stdout, stderr)
 }
 
+func runHerdr(command string, args []string, stdout, stderr io.Writer) int {
+	return herdr.Run(command, version, args, stdout, stderr)
+}
+
 var root = group("sdd", commands{
-	"release": group("sdd release", commands{"check": runRelease, "update": runRelease}),
-	"version": runVersion,
+	"presentation": runPresentation,
+	"herdr":        group("sdd herdr", commands{"install": runHerdr, "status": runHerdr, "uninstall": runHerdr}),
+	"release":      group("sdd release", commands{"check": runRelease, "update": runRelease}),
+	"version":      runVersion,
 	"agent": group("sdd agent", commands{
 		"open-session":        session.Run,
 		"send-assignment":     session.Run,

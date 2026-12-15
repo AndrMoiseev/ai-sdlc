@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>sdd-spec2 · От задачи до плана</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%233743ec' d='M0 9 16 1l16 8-16 8zm0 7 4-2 12 6 12-6 4 2-16 8zm0 7 4-2 12 6 12-6 4 2-16 8z'/%3E%3C/svg%3E">
+<style>
+:root{
+ --paper:#f8f8f4;--ink:#171922;--muted:#5c626f;--rule:#d7d9dc;--blue:#354bea;
+ --violet:#2739cd;--pale:#eaedff;--acid:#dcfc73;--green:#15664e;--hot:#a44519;
+ --mono:"Ubuntu Sans Mono","DejaVu Sans Mono",monospace;
+ font:clamp(15px,min(1.28vw,2.25vh),24px)/1.4 "Ubuntu Sans","Helvetica Neue",Arial,sans-serif;
+ color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased
+}
+*{box-sizing:border-box}body,h1,h2,h3,h4,p,ul,ol,blockquote,figure,pre,dl,dd{margin:0}
+body{overscroll-behavior-x:none}
+button,input,textarea{color:inherit;font:inherit}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{appearance:none;background:none;border:0;padding:0;cursor:pointer;line-height:1.2;text-align:inherit;transition:background .16s,color .16s,border-color .16s,transform .16s}
+button:disabled{cursor:default}
+a{color:var(--violet);text-underline-offset:.15em}
+:focus-visible{outline:3px solid #f28a48;outline-offset:4px}
+[hidden]{display:none!important}
+::selection{background:#d5dcff;color:#0d1538}
+svg{display:block;max-width:100%}
+.i{width:1.16em;height:1.16em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+b,strong{font-weight:680}
+code,kbd,pre,.mono,.eyebrow,.caption,.num{font-family:var(--mono)}
+code{font-size:.93em;overflow-wrap:anywhere}
+em{font-style:normal;color:var(--blue)}
+h1,h2,h3,h4{text-wrap:balance}
+h1,h2,h3{font-weight:660;letter-spacing:-.044em;line-height:1.05}
+h1{font-size:clamp(5.35rem,8.4vw,7.7rem);letter-spacing:-.068em;line-height:.98}
+h2{font-size:clamp(2.4rem,4vw,3.35rem)}
+h3{font-size:1.57rem;line-height:1.13;letter-spacing:-.03em}
+p{max-width:63ch;text-wrap:pretty}
+.eyebrow,.caption{font-weight:600;text-transform:uppercase;font-size:.72rem;line-height:1.35;letter-spacing:.085em;color:var(--muted)}
+.eyebrow{display:flex;align-items:center;gap:.66rem;color:var(--violet);margin-bottom:.89rem}
+.eyebrow:before{content:"";width:1.8rem;height:2px;background:currentColor}
+.lead{color:var(--muted);line-height:1.42;font-size:1.12rem;letter-spacing:-.013em;margin-top:.8rem;max-width:81ch}
+.muted{color:var(--muted)}.small{font-size:.88rem}.blue{color:var(--violet)}
+.wrap{width:min(90%,88rem);margin-inline:auto}
+.app{display:flex;min-height:100vh;min-height:100dvh;flex-direction:column}
+.top,.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.top{height:clamp(64px,9.2vh,99px);border-bottom:1px solid var(--rule)}
+.brand,.actions,.row,.control,.link,.number,.choice,.call,.pill{display:inline-flex;align-items:center;gap:.55rem}
+.brand{font-size:1.25rem;font-weight:730;letter-spacing:-.044em;gap:.6rem}
+.brand svg{width:1.57rem;color:var(--blue)}
+.brand small{font-size:.74rem;color:var(--muted);font-weight:480;letter-spacing:0;border-left:1px solid #c7c9ce;padding-left:.83rem;margin-left:.3rem}
+.actions{gap:.55rem}.control,.round{font-size:.86rem;font-weight:550;min-height:2.5rem;justify-content:center;border-radius:.68rem;padding:.6rem .86rem;white-space:nowrap}
+.round{display:inline-grid;place-items:center;padding:.66rem;min-width:2.5rem}
+.control:hover,.round:hover{background:#e9eae8}
+.outlined{border:1px solid #ccd0d6}
+.primary,.primary:enabled:hover{background:var(--blue);color:white;border-color:transparent}
+.primary:enabled:hover{background:var(--violet)}
+.primary:disabled{background:#acb4cb}
+.link{color:var(--violet);font-size:.94rem;font-weight:580;line-height:1.32;text-align:left;gap:.39rem}
+.link:hover{text-decoration:underline;text-underline-offset:.22em}
+.actions .i{width:1.25rem;height:1.25rem}
+#qCount{display:inline-grid;place-items:center;min-width:1.3em;height:1.3em;background:var(--blue);color:white;border-radius:99px;font-size:.8em}
+main{display:grid;flex:1;align-items:center;grid-template-columns:minmax(0,1fr)}
+.slide{padding:2.05rem 0 2.3rem;min-width:0}
+.slide.show{animation:arrive .31s ease-out both}
+@keyframes arrive{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.split{display:grid;grid-template-columns:.91fr 1.09fr;gap:4.4rem;align-items:center}
+.split h2{font-size:clamp(2.6rem,4.5vw,4rem)}
+.split .lead{max-width:38ch}.split>*,.row>*{min-width:0}
+.split .link{margin-top:1.75rem}
+.body{margin-top:clamp(1.32rem,3.7vh,2.65rem)}
+.lower{display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:1.12rem}
+footer{border-top:1px solid var(--rule)}
+.bar{min-height:clamp(74px,10.4vh,114px);padding:.65rem 0}
+.bar .control:last-child{padding:.8rem 1.24rem;min-width:6.55rem}
+.bar .round{height:2.64rem;width:2.64rem}
+#prev:disabled{opacity:.28}
+#prev:disabled:hover{background:transparent}
+#steps{display:flex;gap:.32rem}
+#steps button{width:clamp(12px,1.98vw,1.7rem);height:2rem;position:relative}
+#steps button:after{content:"";position:absolute;height:4px;border-radius:2px;background:#d9dce1;inset:calc(50% - 2px) 0 auto}
+#steps button.past:after{background:#a8b0da}
+#steps button[aria-current]:after,#steps button:hover:after{background:var(--blue)}
+.number{font-size:.91rem;gap:.43rem;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.number strong{color:var(--ink)}.number span{color:#757b87}
+.bar .row{gap:1.22rem}.bar .sources{margin-left:-.7rem}
+.bar .i{width:1.3em;height:1.3em}
+.hero{display:grid;grid-template-columns:.93fr 1.07fr;gap:1.2rem;align-items:center}
+.hero .lead{max-width:33ch;font-size:1.24rem;line-height:1.43;margin:1.55rem 0 1.8rem}
+.hero .eyebrow{margin-bottom:1.64rem}
+.hero h1 em{display:block}
+.heroArt{position:relative;isolation:isolate}
+.heroArt:before{content:"";position:absolute;inset:0;background:radial-gradient(#aab3c8 .83px,transparent .98px) center/17px 17px;mask-image:radial-gradient(ellipse,#000 25%,transparent 77%);z-index:-1}
+.heroArt svg{width:100%;max-height:68vh;overflow:visible}
+.heroArt .layer{transition:transform .3s;cursor:pointer;transform-box:fill-box;transform-origin:center;outline:none}
+.layer:hover,.layer:focus-visible{transform:translateY(-8px)}
+.layer:focus-visible .face,.layer:hover .face{stroke:#2739cd;stroke-width:3}
+.heroArt text{font-family:var(--mono)}
+.pane{border-radius:1.18rem;background:white;border:1px solid var(--rule);padding:1.65rem 1.8rem}
+.ink{color:white;background:var(--ink);--muted:#bfc4d1;--rule:#393d4d;border-color:var(--ink)}
+.ink .link,.ink em{color:var(--acid)}
+.choice{max-width:100%;background:#e8e9e8;gap:.16rem;padding:.22rem;border-radius:.73rem}
+.choice button{padding:.65rem .88rem;font-weight:550;font-size:.89rem;border-radius:.52rem;text-align:center;flex:1;white-space:nowrap;color:#515764}
+.choice button:hover{color:var(--blue)}
+.choice button[aria-pressed=true]{background:white;color:#212537;box-shadow:0 1px 4px #2428351c}
+.example{margin-top:1.65rem;display:grid;justify-items:start;gap:.68rem}
+.example .choice button{font-size:1rem;font-variant-numeric:tabular-nums;min-width:5.6rem}
+.receipt{position:relative;overflow:hidden;padding:2rem 2.2rem 2.4rem;border-radius:1.3rem;background:#e4e8fe;color:#1c2033;border:1px solid #d4d9f8}
+.receipt:before{content:"";position:absolute;top:0;left:0;right:0;height:1rem;background:radial-gradient(circle at top,var(--paper) .35rem,transparent .37rem) 0 0/1.26rem 100%}
+.receipt .caption{color:#555e88}
+.receipt .total{display:flex;justify-content:space-between;gap:.8rem;align-items:center;font-size:1.19rem;font-weight:600;margin-bottom:1.2rem}
+.receipt .total strong{font-size:1.8rem;letter-spacing:-.04em}
+.receiptGrid{display:grid;grid-template-columns:1fr 1fr;gap:.85rem;padding:1.45rem 0;border-top:1px dashed #9ca6d8;border-bottom:1px dashed #9ca6d8}
+.receiptGrid section+section{padding-left:1.35rem;border-left:1px solid #c4caec}
+.money{font-size:2.85rem;font-weight:660;letter-spacing:-.055em;line-height:1.12;margin:.35rem 0 .75rem;white-space:nowrap}
+.receipt code{display:inline-block;background:#ffffffa8;padding:.15rem .45rem;border-radius:.34rem;font-size:.91rem}
+#receiptNote{margin-top:1.32rem;font-size:1.02rem;min-height:2.8em}
+.note{display:flex;align-items:flex-start;gap:.66rem;font-size:.92rem;color:var(--muted);line-height:1.43}
+.note .i{margin-top:.09rem;color:var(--blue)}
+.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.68rem}
+.flow button{height:100%;width:100%;display:flex;position:relative;flex-direction:column;gap:.38rem;min-height:6.9rem;padding:1.05rem 1.13rem;border-radius:.87rem;border:1px solid var(--rule);background:white}
+.flow button:hover{border-color:var(--blue)}
+.flow button strong{font-size:1.13rem;margin-top:auto;font-weight:630;letter-spacing:-.021em}
+.flow .i{position:absolute;right:1rem;top:1.09rem;color:#9299a7}
+.flow button[aria-pressed=true],.graphBtn[aria-pressed=true],.reviewTab[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+.flow [aria-pressed=true] .num,.flow [aria-pressed=true] .i,.graphBtn[aria-pressed=true] small{color:#e2e7ff}
+.num{font-size:.86rem;color:var(--violet)}
+.explain{display:grid;grid-template-columns:1.22fr 1fr;gap:3.5rem;margin-top:.85rem;background:#ebedeb;border-radius:1.05rem;padding:1.56rem 1.8rem}
+.explain section+section{border-left:1px solid #caced2;padding-left:2.35rem}
+.explain p{margin-top:.65rem;font-size:1.12rem;line-height:1.4;letter-spacing:-.012em}
+.explain .prompt{font-size:1.39rem;font-weight:530;line-height:1.29;letter-spacing:-.024em}
+
+
+.scope{display:grid;grid-template-columns:.86fr 1.14fr;gap:2rem;align-items:stretch}
+.scope .pane{display:flex;flex-direction:column;justify-content:center}
+.scope .choice{width:100%;margin:1.2rem 0 1rem}
+.outcomes{display:flex;align-items:center;justify-content:space-between;padding:.92rem 0;border-bottom:1px solid var(--rule)}
+.outcomes strong{font-size:1.45rem}
+.outcomes .caption{font-size:.65rem}
+#scopeNote{margin-top:1rem}
+.effects{display:grid;padding:0;list-style:none}
+.effects li{display:grid;grid-template-columns:2rem 1fr;gap:.48rem;align-items:start;position:relative;padding:.49rem 0}
+.effects li:not(:last-child):after{content:"";position:absolute;left:.79rem;top:2.34rem;bottom:-.3rem;border-left:1px dashed #afb8e5}
+.circle{height:1.68rem;width:1.68rem;display:grid;place-items:center;font-size:.81rem;background:#e4e8ff;color:var(--violet);border-radius:99px;font-family:var(--mono);font-weight:700}
+.effects p{font-size:1rem;color:var(--muted);margin-top:.22rem}
+.effects b{font-size:1.09rem}
+.map{display:grid;grid-template-columns:1fr .48fr 1.1fr .48fr 1.1fr .48fr 1.13fr;align-items:center;position:relative}
+.map .graphBtn{padding:1.32rem .7rem;text-align:center;position:relative}
+.graphBtn,.reviewTab{display:grid;gap:.48rem;border:1px solid var(--rule);background:white;border-radius:.86rem;align-content:center}
+.graphBtn:hover,.reviewTab:hover{border-color:var(--blue)}
+.graphBtn .i{margin:auto;width:1.6rem;height:1.6rem}
+.graphBtn b,.reviewTab b{font-size:1.08rem;letter-spacing:-.016em}
+.graphBtn small{color:var(--muted);font-size:.8rem}
+.linker{text-align:center;font-size:1.8rem;color:var(--blue)}
+.map .twins{display:grid;gap:.53rem}
+.map .twins .graphBtn{padding:.85rem .5rem;gap:.21rem}
+.map .twins .graphBtn b{font-size:1rem}
+.mapReadout{display:grid;grid-template-columns:1fr 1.75fr;gap:2rem;padding:1.38rem 1.62rem;margin-top:1.2rem;border-radius:.87rem;background:#e8ecff}
+.mapReadout .caption{color:var(--violet);margin-bottom:.42rem}
+.mapReadout p{font-size:1.035rem;align-self:center}
+.files{display:grid;grid-template-columns:1fr 1.48fr;overflow:hidden;border-radius:1rem;background:white;border:1px solid var(--rule)}
+.tree{background:#202330;color:white;padding:1.22rem;display:flex;flex-direction:column;min-height:18.25rem}
+.tree .caption,.fileText .caption,.network+.mapReadout .caption{font-variant-ligatures:none;text-transform:none;letter-spacing:.02em}
+.tree .caption{color:#adb6ce;margin:.38rem .55rem .58rem;font-size:.69rem}
+.tree button{color:#f2f5ff;display:flex;gap:.6rem;padding:.5rem .64rem;align-items:center;font-family:var(--mono);font-size:.92rem;border-radius:.52rem}
+.tree button:hover{background:#30354b}
+.tree button[aria-pressed=true]{background:#485cef;color:white}
+.tree .sub{padding-left:2rem}
+.fileText{padding:1.65rem 2rem;display:grid;align-content:center}
+.fileText .caption{margin-bottom:.7rem;color:var(--violet)}
+.fileText p{margin-top:.75rem;max-width:44ch}
+.fileText blockquote{border-left:3px solid var(--blue);padding:.2rem 0 .2rem 1.05rem;color:var(--muted);margin-top:1.15rem;font-size:.97rem}
+.fileText h3{font-size:1.8rem}
+.trace{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;align-items:center}
+.trail{display:grid;gap:.64rem}
+.trail button{position:relative;display:flex;flex-direction:column;align-items:start;gap:.24rem;background:white;border:1px solid var(--rule);border-radius:.85rem;padding:.85rem 2.8rem .85rem 1rem}
+.trail button:not(:last-child):after{content:"";position:absolute;height:.7rem;bottom:-.7rem;left:1.65rem;border-left:1px solid #8594cc}
+.trail button[aria-pressed=true]{background:#e9edff;border-color:var(--blue)}
+.trail button:hover{border-color:var(--blue)}
+.trail code{color:var(--violet);font-weight:600;font-size:.83rem}
+.trail .i{position:absolute;top:calc(50% - .5em);right:1.1rem}
+#traceText{font-size:1.32rem;line-height:1.38;letter-spacing:-.018em;margin:.83rem 0 1.34rem}
+.traceDetail{padding-right:1rem}
+.review{display:grid;grid-template-columns: .83fr 1.17fr;gap:1.3rem;align-items:stretch}
+.tabsCol{display:grid;gap:.62rem}
+.reviewTab{gap:.26rem;padding:.8rem 1.1rem}
+.reviewTab small{font-size:.91rem;color:var(--muted)}
+.reviewTab[aria-pressed=true] small{color:#ebedff}
+.review .ink{display:flex;flex-direction:column;justify-content:center;padding:2rem}
+.review .ink h3{font-size:1.75rem;margin:.76rem 0}
+.review .ink p{font-size:1.07rem;max-width:46ch}
+.review .ink .caption{color:var(--acid)}
+.review .ink .link{margin-top:1.5rem;align-self:start}
+.network{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,3.9rem);gap:1.2rem 7%;padding:0 .12rem}
+.network svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:visible}
+.network .graphBtn{padding:.22rem .76rem;gap:.14rem;grid-column:var(--c);grid-row:var(--r)}
+.network b{font-size:.97rem}
+.network small{font-family:var(--mono);font-size:.7rem}
+.network .graphBtn.dep{border:1.5px solid var(--blue);background:#eff1ff;color:var(--violet)}
+.network .graphBtn.dim{background:var(--paper);color:var(--muted)}
+.network .graphBtn.dim:hover{color:var(--blue)}
+.network .edge{fill:none;stroke:#a6aebe;stroke-width:1.6;marker-end:url(#tip);opacity:.57}
+.network .edge.on{stroke:var(--blue);stroke-width:2.4;marker-end:url(#tipOn);opacity:1}
+.network .edge.off{opacity:.16}
+.network+.mapReadout{padding:1rem 1.42rem;grid-template-columns:1fr 2.3fr}
+#planDetail,#planDeps{max-width:none}#planDetail{font-size:.97rem}
+.plan.slide{padding-block:1.35rem}
+#planName{font-size:1.3rem}
+#planDeps{font-size:.8rem;margin-top:.23rem;color:#37416a}
+.plan .lower{margin-top:.72rem}
+.sample{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--rule);border-radius:1.1rem;overflow:hidden}
+.checklist{padding:1.3rem 1.6rem;background:white}
+.checklist button{display:flex;align-items:center;justify-content:space-between;gap:.8rem;width:100%;padding:1.05rem 0}
+.checklist button+button{border-top:1px solid var(--rule)}
+.checklist small{display:block;color:var(--muted);margin-top:.35rem;font-size:.88rem;line-height:1.35}
+.switch{position:relative;flex:none;width:2.78rem;height:1.53rem;border-radius:1rem;background:#ced1d9;transition:background .2s}
+.switch:after{content:"";position:absolute;left:.19rem;top:.19rem;background:white;height:1.15rem;width:1.15rem;border-radius:50%;transition:transform .18s;box-shadow:0 1px 4px #0002}
+[aria-checked=true] .switch{background:var(--blue)}
+[aria-checked=true] .switch:after{transform:translateX(1.25rem)}
+.verdict{display:flex;flex-direction:column;justify-content:center;padding:2rem;transition:background .22s}
+.verdict.ok{background:#dff5df}
+.verdict.wait{background:#f9ebd9}
+.verdict .i{width:2.2rem;height:2.2rem;margin-bottom:1.18rem;stroke-width:1.55}
+.verdict h3{font-size:1.92rem}
+.verdict p{margin-top:.8rem;max-width:39ch}
+.verdict.ok .i{color:var(--green)}.verdict.wait .i{color:var(--hot)}
+.end h2{font-size:clamp(3rem,5vw,4.65rem);line-height:1}
+.end .summary{display:grid;gap:1.45rem}
+.end .summary section{padding-top:1.04rem;border-top:1px solid #c9cdd2}
+.end h3{font-size:1.32rem;margin-bottom:.42rem;letter-spacing:-.025em}
+.end .summary p{color:var(--muted)}
+.end .primary{padding:.91rem 1.2rem;margin-top:1.56rem}
+.end .link{margin-top:.72rem}
+
+
+dialog{width:min(33rem,100%);height:100vh;height:100dvh;max-width:100%;max-height:100dvh;position:fixed;inset:0 0 0 auto;color:var(--ink);background:var(--paper);border:0;border-left:1px solid #0001;margin:0;padding:0;overflow:auto;overscroll-behavior:contain}
+dialog[open]{display:flex;flex-direction:column;animation:enter .18s ease-out}
+@keyframes enter{from{transform:translateX(1.6rem);opacity:.4}}
+dialog::backdrop{background:#0f162852;backdrop-filter:blur(3px)}
+body:has(dialog[open]){overflow:hidden}
+.dialogHead{display:flex;position:sticky;top:0;justify-content:space-between;align-items:center;gap:1rem;padding:.92rem 1.5rem;background:var(--paper);border-bottom:1px solid var(--rule);z-index:2}
+.dialogHead h2{font-size:1.38rem;margin-right:auto}.dialogHead{gap:.4rem}
+#askHere{color:var(--violet)}.dialogHead .round{flex:none}
+@media(max-width:430px){.dialogHead h2{font-size:1.12rem}}
+.dialogBody{padding:1.45rem 1.55rem 2.4rem;font-size:.94rem;line-height:1.48}
+.dialogBody .caption{margin-bottom:.6rem;color:var(--violet)}
+.dialogBody h3{font-size:1.32rem;margin-bottom:.64rem}
+.dialogBody h4{font-size:1.03rem;margin:1.2rem 0 .42rem}
+.dialogBody code{font-size:.9em}
+.dialogBody p+p{margin-top:.58rem}
+.dialogBody .link{margin-top:1rem;font-size:.86rem}
+.dialogBody ul,.dialogBody ol{padding-left:1.22rem}
+.dialogBody li+li{margin-top:.65rem}
+.dialogBody li::marker{color:var(--blue)}
+.dialogBody hr{border:0;border-top:1px solid var(--rule);margin:1.4rem 0}
+.dialogBody .topic{padding:1rem 1.1rem;border:1px solid var(--rule);border-radius:.77rem;background:white;margin:.76rem 0}
+.topic h4{margin-top:.17rem}
+.topic .caption{margin-top:0}
+.dialogBody .toc{list-style:none;padding:0;display:grid;gap:.3rem}
+.toc li+li{margin:0}
+.toc button{display:flex;align-items:center;padding:.83rem .7rem;gap:.95rem;width:100%;border-radius:.58rem;line-height:1.3}
+.toc button:hover,.toc button[aria-current]{background:#e7eaff;color:var(--violet)}
+.toc .num{color:var(--muted)}
+.toc button[aria-current] .num{color:var(--violet)}
+.toc button[aria-current]{font-weight:650}
+.toc .i{margin-left:auto}
+dialog details{margin:.66rem 0;background:white;border:1px solid var(--rule);border-radius:.74rem;padding:.96rem 1.05rem}
+dialog summary{cursor:pointer;font-weight:600;line-height:1.38}
+dialog summary::marker{color:var(--blue)}
+dialog summary code{color:var(--violet);font-size:.84rem}
+dialog .source-text{border-top:1px solid var(--rule);padding-top:.9rem;margin-top:.85rem;font-size:.9rem;overflow-wrap:anywhere}
+dialog .source-text table{border-collapse:collapse;margin:.72rem 0;font-size:.83rem}
+.source-text td,.source-text th{vertical-align:top;padding:.47rem .3rem;text-align:left;border-bottom:1px solid var(--rule)}
+.source-text :is(p,ol,ul,blockquote){margin:.76rem 0}
+.source-text :first-child{margin-top:0}
+.source-text li code:first-child{color:var(--violet);font-weight:600}
+.dialogBody .doc{display:inline-flex;max-width:100%;overflow-wrap:anywhere;align-items:center;gap:.33rem;font-family:var(--mono);font-size:.81rem;text-decoration:none;padding:.25rem 0}
+.doc:hover{text-decoration:underline}
+.dialogBody label{display:block;font-weight:600;margin:.95rem 0 .48rem}
+textarea{border:1px solid #b5bbc6;background:white;border-radius:.65rem;padding:.86rem;width:100%;display:block;min-height:7.6rem;line-height:1.43;resize:vertical}
+.questionActions{display:flex;gap:.55rem;margin:1rem 0;align-items:center;flex-wrap:wrap}
+.qCtx{white-space:pre-line;font-size:.87rem;padding:.86rem 1rem;border-radius:.72rem;background:#e9ecff;overflow-wrap:anywhere}
+.qCtx .caption{margin-bottom:.36rem}
+.qMeta{font-size:.84rem;color:var(--muted);margin-top:.46rem;white-space:pre-line;overflow-wrap:anywhere}
+.qEntry{white-space:pre-wrap;overflow-wrap:anywhere;max-height:14rem;overflow:auto}
+.qBtns{display:flex;flex-wrap:wrap;gap:.88rem;align-items:center}
+.qBtns button:last-child{margin-left:auto;color:#944327}
+#status{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);z-index:12;background:var(--ink);color:white;padding:.78rem 1rem;border-radius:.65rem;font-size:.85rem;width:max-content;max-width:88vw}
+#qStatus{color:var(--green);font-weight:550;font-size:.9rem;margin:.75rem 0}
+#qStatus:empty{display:none}
+#qCopy{font-size:.83rem;min-height:6rem}
+.sr{position:absolute;top:0;left:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(min-width:901px) and (min-aspect-ratio: 33/20){
+ :root{font-size:clamp(15px,2.11vh,24px)}
+ .slide{padding-block:1.65rem}.body{margin-top:1.5rem}.bar{min-height:4.6rem}.top{height:4rem}
+ .hero h1{font-size:min(8.4vw,6.91rem)}
+}
+@media(min-width:901px) and (max-height:787px){.slide{padding-block:1.42rem}.body{margin-top:1.3rem}.lower{margin-top:1rem}.top{height:3.7rem}.bar{min-height:4.1rem}.heroArt svg{max-height:65vh}.plan h2{font-size:2.5rem}.network{grid-template-rows:repeat(3,3.5rem);row-gap:1rem}.explain{padding:1.2rem 1.45rem}.hero h1{font-size:min(8vw,6.4rem)}}
+@media(min-width:901px) and (max-height:675px){
+ .top{height:3.34rem}.bar{min-height:3.7rem;padding-block:.36rem}.body{margin-top:1rem}
+ .slide{padding-block:1.15rem}.eyebrow{margin-bottom:.52rem}.lead{margin-top:.58rem}
+ .mapReadout,.network+.mapReadout{margin-top:.8rem;padding:.78rem 1.24rem}
+ .effects li{padding-block:.35rem}.reviewTab{padding-block:.66rem}.tree button{padding-block:.4rem}
+ .split h2,h2{font-size:2.65rem}
+}
+@media(max-width:1050px){
+ .split{gap:2.75rem}.scope{gap:1.44rem}.flow button{padding:.9rem}.network{column-gap:5.5%}.network .graphBtn{padding:.25rem .46rem}.map{grid-template-columns:1fr .35fr 1.15fr .35fr 1.15fr .35fr 1.15fr}
+ .receipt{padding:1.76rem 1.55rem}.money{font-size:2.55rem}.map .graphBtn{padding-inline:.42rem}
+}
+@media(max-width:900px){
+ .wrap{width:91%}.hero h1{font-size:clamp(3.5rem,8.7vw,5.6rem)}.hero .lead{font-size:1.1rem}
+ .slide{padding-block:1.8rem}.split{gap:1.4rem}.scope{gap:1.3rem}.trace{gap:1.4rem}.files{grid-template-columns:.87fr 1.13fr}
+ .lead{font-size:1.04rem}.explain{gap:1.7rem}.explain section+section{padding-left:1.7rem}
+ .flow button{padding:.86rem .67rem}.flow button strong{font-size:.98rem}.receiptGrid section+section{padding-left:.8rem}
+ .example .choice button{min-width:0;font-size:.96rem;padding-inline:.8rem}.money{font-size:2.1rem}
+ .scope .choice button{padding-inline:.53rem}
+ .reviewTab{padding:.94rem}.review .ink{padding:1.42rem}
+ .receipt{padding:1.5rem 1rem}.tree{padding:1rem}.fileText{padding:1.28rem}.bar .row{gap:.75rem}
+ .map .graphBtn b{font-size:.99rem}.map .graphBtn small{font-size:.77rem}.network{grid-template-rows:repeat(3,4.3rem)}
+}
+@media(max-width:730px){
+ :root{font-size:16px}
+ .app{display:flex}.wrap{width:90%}
+ .top{height:3.8rem;gap:.2rem}.brand{font-size:1.15rem}.brand small,.actions .label,.optional,#steps{display:none}
+ .actions{gap:.28rem}.actions .control,.actions .round{padding:.53rem;min-height:2.56rem;min-width:2.56rem}
+ .slide{padding:1.55rem 0 1.82rem}.hero,.split,.scope,.review,.files,.sample,.trace,.explain,.mapReadout,.network+.mapReadout{grid-template-columns:1fr}
+ .hero{gap:.6rem}.hero .lead{font-size:1.05rem;margin:.98rem 0 1.14rem}.hero h1{font-size:clamp(3.17rem,13.5vw,5rem);line-height:.99}
+ .hero .eyebrow{margin-bottom:.91rem}.heroArt{max-width:26rem;justify-self:center}.heroArt svg{max-height:39vh}
+ .bar{gap:.3rem;min-height:4.1rem}.bar .control:last-child{padding:.6rem .85rem;min-width:0}
+ .bar .round{height:2.48rem;width:2.48rem}.bar .row{gap:.45rem}.bar .actions{gap:.37rem}
+ .bar .sources{margin:0;padding:.5rem;min-width:2.45rem}.sources .label{display:none}
+ footer{position:sticky;bottom:0;background:var(--paper);z-index:3}main{min-width:0}
+ h2,.split h2,.end h2{font-size:clamp(2rem,8vw,2.7rem)}.split h2 br{display:none}
+ .split .link{margin-top:1rem}
+ .lead{font-size:1.04rem}.eyebrow{font-size:.66rem;margin-bottom:.73rem}
+ .body{margin-top:1.35rem}.lower{gap:.82rem}.example{margin-top:1.24rem}.example .choice{width:100%}.example .choice button{font-size:.93rem}
+ .pane,.review .ink,.verdict,.checklist,.fileText{padding:1.26rem}
+ .flow{grid-template-columns:1fr 1fr;gap:.47rem}.flow button{padding:.8rem;min-height:0;gap:.58rem}
+ .flow li:last-child{grid-column:span 2}.flow li:last-child button{flex-direction:row;align-items:center}
+ .flow .i{top:.73rem;right:.86rem}
+ .explain{padding:1rem;gap:1rem}.explain section+section{border-top:1px solid #caced2;border-left:0;padding:1rem 0 0}
+ .explain .prompt{font-size:1.18rem}.explain p{font-size:1rem}.map{grid-template-columns:1fr 1.1fr;gap:.55rem}.map .graphBtn{padding:1rem .5rem}.twins .graphBtn small{display:none}.map .linker{display:none}
+ .mapReadout{padding:1rem;gap:.52rem}.mapReadout h3{font-size:1.33rem}
+ .tree{min-height:0;padding:.72rem}.fileText h3{font-size:1.44rem}.traceDetail{padding-right:0}
+ .trace .trail button,.reviewTab{padding:.75rem 1rem}.trace .trail button{padding-right:2.4rem}.trail .i{right:.8rem}#traceText{font-size:1.16rem}
+ .network{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:.5rem}
+ .network .graphBtn{grid-column:auto;grid-row:auto;min-height:4.28rem;padding:.5rem}.network svg,.plan .lower>span{display:none}
+ .choice{flex-wrap:wrap}.choice button{font-size:.88rem;padding-inline:.62rem}
+ .end .summary{gap:1rem}.dialogBody{padding:1.2rem}.dialogHead{padding:.63rem 1.15rem}
+ .money{font-size:clamp(1.59rem,7.2vw,2.36rem)}.receiptGrid{gap:.56rem}.receipt code{font-size:.84rem}
+ .number{font-size:.85rem}.sample{border-radius:.87rem}
+}
+@media(max-width:370px){.wrap{width:92%}.actions .round{min-width:2.14rem}.flow button strong{font-size:.88rem}.graphBtn b{font-size:.88rem}.hero .lead{font-size:1rem}.bar .control{font-size:.82rem}.map .graphBtn b{font-size:.85rem}.map .twins .graphBtn b{font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{
+ :root{font-size:14px}body{background:white}.wrap{width:96%}
+ .top,.bar,dialog,.link,.end .primary,#status,.optional{display:none!important}
+ .slide,.slide[hidden]{display:block!important;break-after:page;padding:1.3cm 0}
+ .slide:last-child{break-after:auto}.slide:before{content:"sdd-spec2   /   " attr(data-title);display:block;margin-bottom:2rem;font-family:var(--mono);color:var(--muted)}
+ *{print-color-adjust:exact}main,.app{display:block} .heroArt svg{max-height:65vh}
+ @page{size:landscape;margin:12mm}
+}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M21 12H4m7-7-7 7 7 7"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+<symbol id="index" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.3"/><rect x="14" y="3" width="7" height="7" rx="1.3"/><rect x="3" y="14" width="7" height="7" rx="1.3"/><rect x="14" y="14" width="7" height="7" rx="1.3"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21 14a4 4 0 0 1-4 4H9l-5.7 3v-5.8A5 5 0 0 1 3 13V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/><path d="M8 8.5h8M8 12.5h5"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 3 2.5 4.5v14Q8 17 12 20q4-3 9.5-1.5v-14Q16 3 12 6Zm0 0v14"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="paper" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6M9 17h4"/></symbol>
+<symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+<symbol id="branch" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/></symbol>
+<symbol id="pen" viewBox="0 0 24 24"><path d="m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1Zm10-10 4 4M3 21h18"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></symbol>
+<symbol id="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 2.8 2.8L16.5 9"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6m4-6v6"/></symbol>
+</svg>
+<div class="app">
+<header class="top wrap">
+ <button class="brand" data-go="start" title="На первый слайд"><svg viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="m18 1 18 9-18 9L0 10zm-18 17 4.5-2.3L18 22.5l13.5-6.8L36 18l-18 9zm0 8 4.5-2.3L18 30.5l13.5-6.8L36 26l-18 9z"/></svg>sdd-spec2<small>Проект решения</small></button>
+ <nav class="actions" aria-label="Презентация">
+  <button class="control" data-panel="toc" title="Содержание" aria-label="Содержание"><svg class="i"><use href="#index"/></svg><span class="label">Содержание</span></button>
+  <button class="control outlined" data-panel="questions" title="Задать вопрос или оставить замечание" aria-label="Задать вопрос или оставить замечание"><svg class="i"><use href="#chat"/></svg><span class="label">Задать вопрос</span><span id="qCount" hidden></span></button>
+  <button class="round" id="fullscreen" aria-label="На весь экран" title="На весь экран (F)"><svg class="i"><use href="#full"/></svg></button>
+ </nav>
+</header>
+<main class="wrap" id="deck">
+<article class="slide" id="start" data-title="От задачи до плана" data-refs="entry code-baseline workflow" data-extra="approach">
+ <div class="hero">
+  <section>
+   <div class="eyebrow">Черновик от 14 декабря 2026</div>
+   <h1>От задачи <em>до плана</em></h1>
+   <p class="lead">Как <b>sdd-spec2</b> превращает просьбу «давайте скидку от 10 000 ₽» в правило, которое команда сможет реализовать и проверить.</p>
+   <button class="link" data-panel="approach">Чем отличается от sdd-spec <svg class="i"><use href="#up"/></svg></button>
+  </section>
+  <figure class="heroArt">
+   <svg viewBox="0 0 670 592" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Три слоя решения. Выберите код, спецификацию или план для перехода к слайду.">
+    <defs>
+     <linearGradient id="blueTop" x2=".9" y2=".6"><stop stop-color="#647aff"/><stop offset=".72" stop-color="#3c52ef"/><stop offset="1" stop-color="#2d43e0"/></linearGradient>
+     <linearGradient id="blackTop" x2="1" y2="1"><stop stop-color="#363c5b"/><stop offset="1" stop-color="#17192a"/></linearGradient>
+     <linearGradient id="paperTop" x2=".9" y2="1"><stop stop-color="#f7f8ff"/><stop offset="1" stop-color="#fcfdff"/></linearGradient>
+     <pattern id="lines" width="6" height="8" patternUnits="userSpaceOnUse"><path d="M0 0V8" stroke="#5261c4" stroke-opacity=".46" stroke-width="1.6"/></pattern>
+     <filter id="softShadow" x="-.55" y="-.55" width="2.1" height="2.1"><feGaussianBlur stdDeviation="14"/></filter>
+     <g id="sheet"><rect x="0" y="0" width="313" height="232" rx="15"/></g>
+     <g id="taskMark"><rect width="25" height="25" rx="5" fill="#dbfb78"/><path d="m6 12 5 5 9-11" stroke="#192155" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </defs>
+    <g aria-hidden="true" fill="none" stroke="#a0a9c5" stroke-width="1.1">
+     <path d="M72 146 323 20l296 148M320 20v280M76 154v261M594 152v287M353 271v302" stroke-dasharray="4 6"/>
+     <path d="M76 403v24M64 415h24M582 434h24m-12-12v24M320 9v22m-11-11h22M341 570h24m-12-12v24"/>
+    </g>
+    <g class="layer" tabindex="0" role="link" data-go="boundary" aria-label="Код. Открыть пример со скидкой">
+     <g transform="matrix(.91 .48 -.91 .48 302 285)">
+      <use href="#sheet" y="24" x="18" fill="#142354" opacity=".2" filter="url(#softShadow)"/>
+      <use href="#sheet" x="11" y="11" fill="#101120"/>
+      <use href="#sheet" class="face" fill="url(#blackTop)" stroke="#0d1236" stroke-width="1.4"/>
+      <g fill="none" stroke-linecap="round" stroke-width="7">
+       <path d="M32 119h18m14 0h73m-94 21h77m64-21h40" stroke="#7087d5"/>
+       <path d="M32 161h50m13 0h48m-101 21h16m-26 21h26" stroke="#a0adff"/>
+       <path d="M74 182h65m-65 21h100" stroke="#dbfb78"/>
+      </g>
+      <path d="m219 169-18 14 18 14m45-28 18 14-18 14m-16-38-15 47" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+     </g>
+     <path d="M201 459H59l-22 22" stroke="#737c98" fill="none"/><circle cx="201" cy="459" r="5" fill="#dbfb78" stroke="#242740" stroke-width="2"/>
+     <text x="25" y="508" font-size="18" font-weight="600" fill="#292d40">01  Код</text>
+    </g>
+    <g class="layer" tabindex="0" role="link" data-go="files" aria-label="Спецификация. Открыть документы">
+     <g transform="matrix(.91 .48 -.91 .48 302 163)">
+      <use href="#sheet" y="16" x="15" fill="#050d49" opacity=".26" filter="url(#softShadow)"/>
+      <use href="#sheet" x="12" y="12" fill="#c0c7ea" stroke="#6872ab"/>
+      <use href="#sheet" x="6" y="6" fill="#e4e7ff" stroke="#8c97bd"/>
+      <use href="#sheet" class="face" fill="url(#paperTop)" stroke="#8792be" stroke-width="1.4"/>
+      <g fill="#b0b9de">
+       <rect x="28" y="109" width="135" height="8" rx="4"/><rect x="28" y="127" width="104" height="8" rx="4"/>
+       <rect x="28" y="147" width="89" height="13" rx="5" fill="#3446cc"/>
+       <rect x="28" y="175" width="156" height="7" rx="3"/><rect x="28" y="192" width="127" height="7" rx="3"/>
+      </g>
+      <rect x="213" y="160" width="76" height="45" fill="url(#lines)" rx="5"/>
+      <rect x="230" y="154" width="59" height="11" fill="#748aff" rx="4"/>
+     </g>
+     <path d="M451 384h157l24-24" stroke="#737c98" fill="none"/><circle cx="451" cy="384" r="5" fill="#354bea" stroke="#fff" stroke-width="1.7"/>
+     <text x="648" y="345" text-anchor="end" stroke="#f8f8f4" stroke-width="5" paint-order="stroke" fill="#262a3a" font-size="17.5" font-weight="600">02  Спецификация</text>
+    </g>
+    <g class="layer" tabindex="0" role="link" data-go="plan" aria-label="План. Открыть зависимости задач">
+     <g transform="matrix(.91 .48 -.91 .48 302 40)">
+      <use href="#sheet" x="21" y="20" fill="#2435ac" opacity=".29" filter="url(#softShadow)"/>
+      <use href="#sheet" x="11" y="11" fill="#1e2ea4"/>
+      <use href="#sheet" x="4" y="4" fill="#536bfa" stroke="#8290fc"/>
+      <use href="#sheet" class="face" fill="url(#blueTop)" stroke="#2438d0" stroke-width="1.7"/>
+      <rect x="26" y="23" width="92" height="18" rx="4" fill="#fafbff"/>
+      <g fill="#94a4ff"><circle cx="252" cy="31" r="6"/><circle cx="271" cy="31" r="6"/><circle cx="290" cy="31" r="6"/></g>
+      <path d="M26 57h260" stroke="#899cff" stroke-width="1.5"/>
+      <use href="#taskMark" x="29" y="77"/><use href="#taskMark" x="29" y="127"/>
+      <rect x="30" y="178" width="23" height="23" rx="4" fill="none" stroke="#c8d1ff" stroke-width="3"/>
+      <g fill="#ebefff">
+       <rect x="74" y="78" width="142" height="10" rx="4"/>
+       <rect x="74" y="128" width="175" height="10" rx="4"/>
+       <rect x="74" y="178" width="128" height="10" rx="4"/>
+      </g>
+      <path d="M77 99h82m-82 50h115m-115 50h72" stroke="#9aa9ff" stroke-width="6" stroke-linecap="round"/>
+      <rect x="265" y="78" width="25" height="10" rx="4" fill="#a4b3fe"/>
+      <rect x="265" y="128" width="25" height="10" rx="4" fill="#a4b3fe"/>
+      <rect x="265" y="178" width="25" height="10" rx="4" fill="#a4b3fe"/>
+     </g>
+     <circle cx="460" cy="147" r="5" fill="#dcfd73" stroke="#2133c6" stroke-width="1.3"/>
+     <path d="M460 142V82l27-27h139" stroke="#737c98" fill="none"/>
+     <text x="495" y="42" font-size="18" font-weight="600" fill="#293cc5">03  План</text>
+    </g>
+   </svg>
+  </figure>
+ </div>
+</article>
+<article class="slide" id="boundary" data-title="Скидка ровно на границе" data-refs="code-baseline acceptance change-type" data-extra="refactor" hidden>
+ <div class="split">
+  <section>
+   <div class="eyebrow">Пример из дизайна</div>
+   <h2>Скидка от&nbsp;10 000&nbsp;₽.<br> <em>А ровно на пороге?</em></h2>
+   <p class="lead">В примере код даёт скидку 10 % только при превышении порога. Покупатель ожидает скидку уже при заказе ровно на 10 000 ₽.</p>
+   <div class="example">
+    <div class="caption">Выберите сумму заказа</div>
+    <div class="choice" role="group" aria-label="Сумма заказа" id="amount">
+     <button data-sum="9000">9 000 ₽</button><button data-sum="10000">10 000 ₽</button><button data-sum="11000">11 000 ₽</button>
+    </div>
+   </div>
+   <button class="link" data-panel="refactor">Что меняется при рефакторинге <svg class="i"><use href="#up"/></svg></button>
+  </section>
+  <section class="receipt" aria-live="polite">
+   <div class="total"><span>Сумма заказа</span><strong id="sum"></strong></div>
+   <div class="receiptGrid">
+    <section><div class="caption">Скидка сейчас</div><div class="money" id="oldDiscount"></div><code>сумма &gt; 10 000</code></section>
+    <section><div class="caption">После правки</div><div class="money blue" id="newDiscount"></div><code>сумма ≥ 10 000</code></section>
+   </div>
+   <p id="receiptNote"></p>
+  </section>
+ </div>
+</article>
+<article class="slide" id="workflow" data-title="Пять этапов подготовки" data-refs="workflow hints acceptance plan" data-extra="limits" hidden>
+ <div class="eyebrow">Работа над изменением</div>
+ <h2>Пять этапов в одном черновике</h2>
+ <p class="lead">По умолчанию агент доходит до плана. Выберите этап, чтобы увидеть, что уже можно проверить на примере скидки.</p>
+ <div class="body">
+  <ol class="flow" id="phases" aria-label="Этапы подготовки"></ol>
+  <div class="explain" aria-live="polite">
+   <section><div class="caption" id="phaseCaption"></div><p class="prompt" id="phaseExample"></p></section>
+   <section><div class="caption">На что обратить внимание</div><p id="phaseCheck"></p></section>
+  </div>
+ </div>
+ <div class="lower">
+  <p class="note"><svg class="i"><use href="#info"/></svg>Первую постановку и каждое её изменение оркестратор сразу показывает человеку.</p>
+  <button class="link" data-panel="limits">Когда агент ждёт ответа <svg class="i"><use href="#up"/></svg></button>
+ </div>
+</article>
+<article class="slide" id="revision" data-title="Возврат к постановке" data-refs="hints workflow trace" data-extra="limits" hidden>
+ <div class="eyebrow">Уточнение во время планирования</div>
+ <h2>«Только для интернет-магазина»</h2>
+ <p class="lead">План почти готов, когда пользователь уточняет, где действует скидка. Сравните две версии и посмотрите, что придётся пересмотреть.</p>
+ <div class="scope body">
+  <section class="pane">
+   <div class="caption">Где действует новый порог</div>
+   <div class="choice" role="group" aria-label="Границы задачи" id="channels">
+    <button data-channel="all">Все заказы</button><button data-channel="web">Только онлайн</button>
+   </div>
+   <div class="caption">Скидка при сумме 10 000 ₽</div>
+   <div class="outcomes">Интернет-магазин<strong>1 000 ₽</strong></div>
+   <div class="outcomes">Розница<strong id="storeDiscount" class="blue"></strong></div>
+   <p class="muted small" id="scopeNote"></p>
+  </section>
+  <ol class="effects" id="effects" aria-live="polite"></ol>
+ </div>
+</article>
+<article class="slide" id="roles" data-title="Роли и границы самостоятельности" data-refs="autonomy explorers profiles fpf simplicity" data-extra="autonomy" hidden>
+ <div class="eyebrow">Распределение работы</div>
+ <h2>Кто принимает решение?</h2>
+ <p class="lead">Оркестратор ведёт диалог. Архитектор в отдельной сессии сверяет факты и пишет документы. Выберите участника на схеме.</p>
+ <div class="body">
+  <div class="map" id="roleMap" role="group" aria-label="Участники подготовки">
+   <button class="graphBtn" data-role="human"><svg class="i"><use href="#person"/></svg><b>Пользователь</b><small>Цель и границы</small></button>
+   <span class="linker" aria-hidden="true">↔</span>
+   <button class="graphBtn" data-role="orchestrator"><svg class="i"><use href="#branch"/></svg><b>Оркестратор</b><small>Диалог и журнал</small></button>
+   <span class="linker" aria-hidden="true">↔</span>
+   <button class="graphBtn" data-role="architect"><svg class="i"><use href="#pen"/></svg><b>Архитектор</b><small>Решение и план</small></button>
+   <span class="linker" aria-hidden="true">↔</span>
+   <div class="twins"><button class="graphBtn" data-role="code"><b>Исследователь А</b><small>Расчёт скидки</small></button><button class="graphBtn" data-role="tests"><b>Исследователь Б</b><small>Покрытие тестами</small></button></div>
+  </div>
+  <div class="mapReadout" aria-live="polite"><div><div class="caption" id="roleName"></div><h3 id="roleTitle"></h3></div><p id="roleText"></p></div>
+ </div>
+ <div class="lower"><button class="link" data-panel="autonomy">Что можно решить без пользователя <svg class="i"><use href="#up"/></svg></button><button class="link" data-panel="profiles">Как выбирают модели <svg class="i"><use href="#up"/></svg></button></div>
+</article>
+<article class="slide" id="files" data-title="Документы и продолжение работы" data-refs="layout progress diagrams trace" data-extra="resume" hidden>
+ <div class="eyebrow">Что остаётся после сессии</div>
+ <h2>Начните со <em>spec.md</em></h2>
+ <p class="lead">Небольшая правка помещается в одном документе. Для сложного изменения дизайн и план можно вынести по отдельности.</p>
+ <div class="lower">
+  <div class="choice" id="fileModes" role="group" aria-label="Размер задачи"><button data-mode="small">Скидка</button><button data-mode="big">Сам sdd-spec2</button></div>
+  <button class="link" data-panel="resume">Как продолжить после перерыва <svg class="i"><use href="#up"/></svg></button>
+ </div>
+ <div class="files" style="margin-top:1rem">
+  <div class="tree" id="tree" role="group" aria-label="Документы изменения"></div>
+  <section class="fileText" aria-live="polite"><div class="caption" id="fileName"></div><h3 id="fileTitle"></h3><p id="filePurpose"></p><blockquote id="fileExample"></blockquote></section>
+ </div>
+</article>
+<article class="slide" id="trace" data-title="От решения к проверке" data-refs="trace identifiers plan workflow" data-extra="replace" hidden>
+ <div class="eyebrow">Реальный фрагмент спецификации sdd-spec2</div>
+ <h2>Почему план входит в результат?</h2>
+ <p class="lead">Вопрос из обсуждения стал проверяемым условием. Откройте любую запись, чтобы проследить эту связь.</p>
+ <div class="trace body">
+  <div class="trail" id="chain" role="group" aria-label="Связи документов"></div>
+  <div class="traceDetail" aria-live="polite">
+   <div class="caption" id="traceCaption"></div>
+   <p id="traceText"></p>
+   <p id="traceNote" class="muted"></p>
+   <button class="link" style="margin-top:1.23rem" data-panel="replace">Что происходит при замене решения <svg class="i"><use href="#up"/></svg></button>
+  </div>
+ </div>
+</article>
+<article class="slide" id="review" data-title="Ревью и разбор замечаний" data-refs="review judge simplicity progress" data-extra="finding" hidden>
+ <div class="eyebrow">Проверка проекта решения</div>
+ <h2>Как заметить лишнее ограничение?</h2>
+ <p class="lead">Представим, что требование обещает выгрузить все заказы, а критерий ограничивает файл тысячей строк. Кто заметит расхождение?</p>
+ <div class="review body">
+  <div class="tabsCol" id="checks" role="group" aria-label="Уровни проверки">
+   <button class="reviewTab" data-check="cli"><b>SDD CLI</b><small>Структура и ссылки</small></button>
+   <button class="reviewTab" data-check="consistency"><b>Согласованность</b><small>Линза consistency</small></button>
+   <button class="reviewTab" data-check="simplicity"><b>Простота</b><small>Линза simplicity</small></button>
+   <button class="reviewTab" data-check="judge"><b>Судья</b><small>Если есть замечания</small></button>
+  </div>
+  <div class="pane ink" aria-live="polite">
+   <div class="caption" id="checkTag"></div><h3 id="checkTitle"></h3><p id="checkText"></p>
+   <button class="link" data-panel="finding">Что нашло ревью самого sdd-spec2 <svg class="i"><use href="#up"/></svg></button>
+  </div>
+ </div>
+ <div class="lower"><p class="note"><svg class="i"><use href="#info"/></svg>По запросу две независимые сессии читают одну версию. При отказе от ревью содержание проверяет человек.</p></div>
+</article>
+<article class="slide plan" id="plan" data-title="Восемь задач и их зависимости" data-refs="plan entry explorers review handoff" data-extra="finding" hidden>
+ <div class="eyebrow">План разработки sdd-spec2</div>
+ <h2>Что можно делать параллельно?</h2>
+ <p class="lead">После определения ролей можно работать над документами, журналом и исследованиями. Выберите задачу, чтобы увидеть её прямые зависимости.</p>
+ <div class="body">
+  <div class="network" id="network" role="group" aria-label="Граф зависимостей восьми задач">
+   <svg id="arcs" aria-hidden="true"><defs>
+    <marker id="tip" markerWidth="6" markerHeight="6" refX="5.4" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#77829a"/></marker>
+    <marker id="tipOn" markerWidth="6" markerHeight="6" refX="5.4" refY="3" orient="auto"><path d="M0 0 6 3 0 6Z" fill="#354bea"/></marker>
+   </defs><g id="edges"></g></svg>
+  </div>
+  <div class="mapReadout" aria-live="polite"><div><div class="caption" id="planId"></div><h3 id="planName"></h3></div><div><p id="planDetail"></p><p id="planDeps"></p></div></div>
+ </div>
+ <div class="lower"><span class="small muted">Стрелка ведёт от необходимого результата к следующей задаче.</span><button class="link" data-panel="task">Как проверить задачу <svg class="i"><use href="#up"/></svg></button></div>
+</article>
+<article class="slide" id="handoff" data-title="Условия начала реализации" data-refs="handoff autonomy review" data-extra="handoff" hidden>
+ <div class="eyebrow">Передача в sdd-apply</div>
+ <h2>Можно начинать реализацию?</h2>
+ <p class="lead">Предположим, комплект готов и техническая проверка прошла. Переключите условия и посмотрите, как изменится решение.</p>
+ <div class="sample body">
+  <div class="checklist" id="inputs" role="group" aria-label="Условия передачи">
+   <button role="switch" aria-checked="true" id="order"><span><b>Есть поручение реализовать</b><small>Пользователь попросил начать работу над кодом.</small></span><span class="switch"></span></button>
+   <button role="switch" aria-checked="false" id="resolved"><span><b>Все вопросы закрыты</b><small>Каждый выбор уже отражён в документах.</small></span><span class="switch"></span></button>
+   <button role="switch" aria-checked="true" id="reviewed"><span><b>Агентское ревью проведено</b><small>Команда запросила независимую проверку.</small></span><span class="switch"></span></button>
+  </div>
+  <section class="verdict wait" id="decision" aria-live="polite">
+   <svg class="i"><use href="#pause"/></svg><h3 id="resultTitle"></h3><p id="resultText"></p><p id="resultNote" class="small muted"></p>
+  </section>
+ </div>
+ <div class="lower">
+  <span class="small muted">Это учебный пример. Переключатели ничего не запускают.</span>
+  <button class="link" data-panel="handoff">Что получит исполнитель <svg class="i"><use href="#up"/></svg></button>
+ </div>
+</article>
+<article class="slide end" id="finish" data-title="Итог и границы решения" data-refs="workflow review handoff" data-extra="finding" hidden>
+ <div class="split">
+  <section>
+   <div class="eyebrow">Итог обсуждения в черновике</div>
+   <h2>План готов. <br><em>Когда начинать, решаете вы.</em></h2>
+   <p class="lead">Вернёмся к самому sdd-spec2. Что команда могла проверить по материалам от 14 декабря?</p>
+   <button class="control primary" data-panel="questions"><svg class="i"><use href="#chat"/></svg>Вопросы и замечания <span id="endCount"></span></button>
+  </section>
+  <div class="summary">
+   <section><h3>20 требований и 78 критериев</h3><p>Восьми задачам сопоставлены результаты и способы проверки. У спецификации есть единый вход для чтения.</p><button class="link" data-panel="all">Открыть все требования <svg class="i"><use href="#up"/></svg></button></section>
+   <section><h3>Две правки после ревью</h3><p>Команда уточнила проверку входа и границы интеграции. После этих правок повторное агентское ревью не проводили.</p><button class="link" data-panel="finding">Разобрать замечания <svg class="i"><use href="#up"/></svg></button></section>
+   <section><h3>Открытых вопросов нет</h3><p>В черновике нет поручения на реализацию. Замена уже принятого плана во время исполнения осталась за рамками этой версии.</p></section>
+  </div>
+ </div>
+</article>
+</main>
+<footer class="wrap">
+ <div class="bar">
+  <div class="row"><button class="control sources" data-panel="sources" title="Материалы слайда" aria-label="Источники слайда"><svg class="i"><use href="#book"/></svg><span class="label">Источники</span></button></div>
+  <div class="row"><div class="number"><strong id="current">01</strong><span>/</span><span id="count">11</span></div><nav id="steps" aria-label="Перейти на слайд"></nav></div>
+  <div class="actions">
+   <button id="prev" class="round outlined" aria-label="Предыдущий слайд" title="Предыдущий слайд (←)"><svg class="i"><use href="#back"/></svg></button>
+   <button id="next" class="control primary"><span>Далее</span><svg class="i"><use href="#arrow"/></svg></button>
+  </div>
+ </div>
+</footer>
+</div>
+<dialog id="panel" aria-labelledby="panelTitle">
+ <div class="dialogHead"><h2 id="panelTitle"></h2><button class="round outlined" id="askHere" data-panel="questions" aria-label="Задать вопрос об этом разделе" title="Задать вопрос об этом разделе"><svg class="i"><use href="#chat"/></svg></button><button aria-label="Закрыть" title="Закрыть (Esc)" id="closePanel" class="round"><svg class="i"><use href="#close"/></svg></button></div>
+ <div class="dialogBody" id="panelBody"></div>
+</dialog>
+<div id="status" role="status" hidden></div>
+<div class="sr" id="announce" aria-live="polite"></div>
+<noscript>Для переключения слайдов и просмотра источников включите JavaScript в браузере.</noscript>
+<!-- Снимок требований и критериев из spec.md от 14.12.2026. -->
+<template id="requirements">
+<details data-req="entry"><summary><code>REQ-entry</code><br>Добавление отдельного скилла</summary><div class="source-text">
+<p>Пользователь может выбрать <code>sdd-spec2</code> отдельно от <code>sdd-spec</code>. Новый скилл
+использует подходящие операции SDD CLI. Для работы с другим форматом данных
+или другими условиями запуска добавляем отдельные операции.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> У нового скилла собственная точка входа. В изменении отсутствуют правки исходников <code>skills/sdd-spec/</code>.</li>
+<li><code>AC-2</code> Для отправки поручения в сессию агента используется действующая операция CLI. Для проверки комплекта <code>sdd-spec2</code> предусмотрена отдельная операция, которая понимает обе раскладки документов.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L43">spec.md · строка 43 ↗</a></div></details>
+<details data-req="code-baseline"><summary><code>REQ-code-baseline</code><br>Изменение назначения спецификации</summary><div class="source-text">
+<p>Сейчас можно исследовать исходную
+идею, а для изменения требований
+предусмотрена ссылка на действующую спецификацию.</p>
+<p><strong>В новом процессе</strong> уточняем уже сфокусированную задачу. Доступные факты о системе
+проверяем по коду, тестам и конфигурации. Поиск самой задачи оставляем за пределами
+скилла. При реализации и приёмке используем материалы изменения и актуальные
+решения пользователя. После завершения комплект объясняет историю решения.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Для сформулированной правки с проверяемыми предпосылками агент переходит к уточнению границ без повторного поиска цели.</li>
+<li><code>AC-2</code> Если старый комплект и действующий код расходятся, описание «сейчас» опирается на проверенную реализацию. Старое решение не становится обязательством для новой задачи.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L54">spec.md · строка 54 ↗</a></div></details>
+<details data-req="workflow"><summary><code>REQ-workflow</code><br>Изменение порядка подготовки</summary><div class="source-text">
+<p>Сейчас работа организована вокруг исследования,
+черновика, пересмотра и планирования. Для рефакторинга
+есть отдельный маршрут. <strong>В новом процессе</strong> функциональные изменения,
+рефакторинг и смешанные задачи проходят одни и те же пять этапов. Если локальный
+рефакторинг понадобился уже при реализации в согласованных границах, начинать
+подготовку отдельной спецификации не требуется.</p>
+<ol>
+<li>Проблема, цель, границы и ограничения.</li>
+<li>Требования и применимые сценарии.</li>
+<li>Критерии приёмки рядом с требованиями.</li>
+<li>Техническое решение.</li>
+<li>План задач.</li>
+</ol>
+<p>По умолчанию поручение подготовить спецификацию включает высокоуровневый
+план. Если пользователь ограничил работу более ранним этапом, оркестратор
+останавливается на нём. Для начала реализации
+нужно поручение пользователя.</p>
+<p>Каждую часть можно пересмотреть с любого последующего этапа. При существенной
+правке агент показывает, что изменилось, почему и на что повлияло.</p>
+<p>Проверки учитывают, какую часть комплекта уже подготовили. Пока формулируют
+требования, критерии могут отсутствовать. К завершению работы над критериями
+они должны покрывать все сценарии. Однозначные ошибки в пределах своих полномочий
+агент исправляет сам. Этап можно завершить, когда исправлены все относящиеся
+к нему ошибки.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> На каждом из пяти этапов пользователь может прочитать готовую часть, дать замечания или запросить агентское ревью.</li>
+<li><code>AC-2</code> Если при планировании обнаружено новое ограничение поведения, агент возвращается к требованию, показывает последствия для критериев, дизайна и плана и сохраняет незатронутые решения.</li>
+<li><code>AC-3</code> Для смешанной задачи пользователь видит один комплект и общий план. Из них понятно, какое поведение меняется и какое сохраняется. При обнаружении локального рефакторинга в ходе работы повторно выбирать вид задачи не требуется.</li>
+<li><code>AC-4</code> Сценарии успеха и отказа можно показать без критериев на этапе требований. Если при завершении работы над критериями проверяется только успех, этап остаётся открытым до добавления проверки отказа.</li>
+<li><code>AC-5</code> По поручению «подготовь спецификацию» пользователь получает и план без отдельной команды. По поручению «подготовь только требования и критерии» работа заканчивается до дизайна и плана. В обоих случаях реализация не запускается.</li>
+<li><code>AC-6</code> Агент исправляет однозначную опечатку в ссылке самостоятельно. Если выбор основания меняет поведение и решения ещё нет, пользователь видит спорный фрагмент и вопрос. Независимую часть черновика можно дорабатывать до ответа.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L70">spec.md · строка 70 ↗</a></div></details>
+<details data-req="hints"><summary><code>REQ-hints</code><br>Добавление подсказок по ходу работы</summary><div class="source-text">
+<p><strong>Как только постановка готова, оркестратор всегда предлагает её сверить.</strong>
+Даже для небольшой правки пользователю важно сразу увидеть, как агент понял
+цель и границы задачи. Ошибка здесь повлияет на все последующие этапы.</p>
+<p><strong>При каждом изменении постановки</strong> оркестратор сразу показывает, что было,
+что стало, почему и на что это повлияет. Это правило действует на любом этапе,
+включая подготовку плана.</p>
+<p>Для остальных результатов оркестратор оценивает, удобно ли уже рассмотреть
+их целиком и насколько дороже будет исправить ошибку позже. Связанные
+результаты можно показать вместе. В подсказке оркестратор даёт ссылку на
+нужный фрагмент и объясняет, на что обратить внимание.</p>
+<p>Пользователь может в любой момент открыть черновик, изменить направление работы
+или запросить агентское ревью. Подсказка не требует ответа или согласования.
+Оркестратор продолжает работу в пределах поручения. Если для продолжения нужен
+выбор пользователя, оркестратор отдельно задаёт конкретный вопрос. До ответа
+можно готовить независимые части спецификации.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Пока архитектор готовит сценарии, пользователь может прочитать уже записанные сценарии и дать замечания, даже если оркестратор ещё не предлагал посмотреть этот раздел.</li>
+<li><code>AC-2</code> Оркестратор даёт ссылку на требование с критериями и отмечает, какой граничный случай стоит посмотреть. Если пользователь не ответил на подсказку, открытый вопрос не появляется и ревью не запускается. По поручению подготовить всю спецификацию работа продолжается до плана.</li>
+<li><code>AC-3</code> Если пользователь попросил дождаться его замечаний после требований, оркестратор показывает требования и ждёт замечаний до перехода к критериям.</li>
+<li><code>AC-4</code> Если пользователь уже указал новое поведение, оркестратор показывает разницу с прежним вариантом и её последствия без повторного запроса. Если при этом обнаружился нерешённый вопрос о поведении, оркестратор задаёт его и откладывает только зависящую от ответа часть работы.</li>
+<li><code>AC-5</code> Для простой правки без уточняющих вопросов оркестратор до перехода к требованиям предлагает сверить цель и границы задачи, даёт ссылку на постановку и продолжает работу без ожидания ответа.</li>
+<li><code>AC-6</code> При планировании пользователь сужает область изменения. Оркестратор сразу показывает прежнюю и новую границы задачи, причину изменения и затронутые требования, критерии, дизайн и задачи. Пользователю не приходится ждать итогового показа или сравнивать версии файлов.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L108">spec.md · строка 108 ↗</a></div></details>
+<details data-req="layout"><summary><code>REQ-layout</code><br>Изменение раскладки документов</summary><div class="source-text">
+<p><strong>Нефункциональное требование к удобству ревью.</strong> Сейчас
+для обычного изменения готовят предложение, спецификации по возможностям и общий дизайн.
+В <code>sdd-spec2</code> человек читает документы по порядку. Сначала он узнаёт, какую
+проблему решаем и что изменится. Сразу под каждым требованием видит, как
+проверить результат. Затем знакомится с техническим решением и планом работ.</p>
+<p>Для небольшой задачи достаточно одного содержательного файла. По мере
+проработки дизайн и план можно выделить или вернуть в общий документ.
+В рабочей раскладке документы для чтения лежат в корне изменения,
+а состояние и журнал — в подкаталоге <code>state/</code>.</p>
+<p>Если без ответа пользователя непонятна причина выбора, автор кратко поясняет
+её там, где описан выбор. Читателю не приходится открывать журнал. Короткие
+блоки YAML уместны, когда помогают понять сам текст, например порядок работ.</p>
+<p>В <code>sdd-spec</code> после правок предлагают отдельную редактуру.
+В <code>sdd-spec2</code> к ней переходят только по просьбе пользователя.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Локальная правка с одним решением и одной задачей описана целиком без пустых разделов и обязательных переходов между файлами.</li>
+<li><code>AC-2</code> При отдельном дизайне и плане из главного документа понятны цель, границы, изменение поведения и общий подход. Ссылки ведут к деталям.</li>
+<li><code>AC-3</code> Для одного сквозного результата в нескольких модулях деление по доменам не обязательно. При обнаружении самостоятельных целей агент выносит границы на обсуждение.</li>
+<li><code>AC-4</code> Прочитав документы по порядку без журнала и служебных ссылок, рецензент может объяснить, что меняется, какие ограничения повлияли на решение и как проверить результат.</li>
+<li><code>AC-5</code> После обычной правки оркестратор продолжает работу без вопроса о редактуре. По просьбе пользователя отредактировать текст через <code>humanizer-ru</code> агент выполняет отдельный проход в указанных границах.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L140">spec.md · строка 140 ↗</a></div></details>
+<details data-req="acceptance"><summary><code>REQ-acceptance</code><br>Изменение формы требований</summary><div class="source-text">
+<p>Сегодняшний формат
+связывает требование с критериями внутри спецификации одной возможности.
+В новом комплекте автор выбирает форму, в которой проще проверить обязательство.
+Функциональное требование можно выразить сценарием, правилом, инвариантом,
+таблицей или формулой. Пользовательская история поясняет потребность.
+Нефункциональное требование задаёт характеристику качества или ограничение.</p>
+<p>Если цель задачи — изменить структуру кода, описываем целевую структуру
+и указываем, какое поведение нужно сохранить. Если локальная перестройка кода
+помогает реализовать функцию, достаточно отразить её в дизайне или плане
+в пределах самостоятельности архитектора.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> У каждого требования есть хотя бы один критерий с условиями и наблюдаемым результатом. Если история охватывает успех и отказ, критериями покрыты оба случая.</li>
+<li><code>AC-2</code> Правило, выраженное таблицей, можно проверить по её комбинациям без копирования строк в отдельные истории.</li>
+<li><code>AC-3</code> Если скрыть критерии, согласованное поведение, включая пороги и граничные условия, остаётся однозначным. Способ проверки можно изменить без пересмотра самого обязательства.</li>
+<li><code>AC-4</code> Для чистого рефакторинга по критериям можно отдельно проверить достижение целевой структуры и сравнить поведение с исходной реализацией при одинаковых условиях. Новый пользовательский сценарий для этого не требуется.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L168">spec.md · строка 168 ↗</a></div></details>
+<details data-req="change-type"><summary><code>REQ-change-type</code><br>Изменение представления текущего и будущего поведения</summary><div class="source-text">
+<p>Сейчас операция указана в записи
+требования. В <code>sdd-spec2</code> она видна уже в заголовке. В техническом дизайне
+также сравниваем исходное и предлагаемое устройство. Для большого комплекта
+нужна сводка с переходами к деталям.</p>
+<table>
+<thead>
+<tr>
+<th>Характер</th>
+<th>Что видит читатель</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Добавление</td>
+<td>Какая новая возможность или гарантия появится</td>
+</tr>
+<tr>
+<td>Изменение</td>
+<td>Как работает сейчас, что меняется при тех же условиях, что существенно сохранить</td>
+</tr>
+<tr>
+<td>Удаление</td>
+<td>Какое существующее поведение исчезнет, какой результат ожидается после удаления</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> В комплекте со всеми тремя операциями их видно по оглавлению. Замена одного поведения другим показана одним изменением.</li>
+<li><code>AC-2</code> Для изменения и удаления указаны проверяемые источники исходного поведения и основание предлагаемого результата. Пробел в источниках явно обозначен. При изменении архитектуры видно, как устроены затронутые компоненты до и после.</li>
+<li><code>AC-3</code> Критерий удаления проверяет результат для потребителя. Если пользователь отказался от нереализованной идеи, его решение остаётся в журнале.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L189">spec.md · строка 189 ↗</a></div></details>
+<details data-req="identifiers"><summary><code>REQ-identifiers</code><br>Изменение ссылок на критерии</summary><div class="source-text">
+<p>В действующем шаблоне
+у требования и критерия отдельные смысловые имена. В <code>sdd-spec2</code> короткие
+смысловые идентификаторы получают требования (<code>REQ-</code>), технические решения
+(<code>DEC-</code>) и задачи (<code>TASK-</code>). Имя сохраняется при правке заголовка и перестановке
+разделов. Новое обязательство получает собственный идентификатор.</p>
+<p>Внутри требования у критерия есть локальный номер. Например, для второго
+критерия в <code>REQ-explorers</code> достаточно <code>AC-2</code>. Из плана, замечаний ревью и других
+разделов на него ссылаются как на <code>AC-explorers-2</code>. Выданные имена и номера
+не используют повторно.</p>
+<p>При удалении критерия его текст убирают. Под списком действующих критериев
+того же требования оставляют только номера удалённых.
+Если удалений не было, дополнительная строка не нужна.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> После вставки требования, перестановки разделов и правки заголовков ссылки на прежние требования, технические решения и задачи ведут к тем же элементам.</li>
+<li><code>AC-2</code> У двух требований есть критерий с номером 1. CLI различает их по полным ссылкам и сообщает об ошибке, если в плане указан только локальный номер.</li>
+<li><code>AC-3</code> У требования были критерии с номерами 1, 2 и 3. После удаления третьего в спецификации от него остался только номер. В новой сессии по одной спецификации следующему критерию присваивают номер 4.</li>
+<li><code>AC-4</code> Если остались только номера удалённых критериев, при завершении этапа CLI сообщает, что требование не покрыто. Ссылка из плана на удалённый критерий даёт ошибку.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L208">spec.md · строка 208 ↗</a></div></details>
+<details data-req="trace"><summary><code>REQ-trace</code><br>Изменение контроля оснований</summary><div class="source-text">
+<p>Сейчас
+вопросы и решения хранятся в разных файлах. В новом процессе оркестратор ведёт
+единый журнал в формате JSONL, по одному событию на строку.
+<strong>Каждое решение человека оркестратор записывает сразу</strong>,
+включая изменение или отмену прежнего решения. Какие ещё события сохранять,
+решает оркестратор.</p>
+<p>Чтобы был понятен смысл решения, оркестратор сохраняет вопрос или исходное
+поручение и дословный ответ. Для этого достаточно одной записи. Новые события
+добавляются в конец журнала. Уже записанные события остаются неизменными.
+У вопроса один номер на всё обсуждение, у каждого события свой.</p>
+<p>Когда архитектор формулирует требование или существенное решение, он сразу
+указывает основание. Это может быть исходное поручение, конкретное решение
+из журнала или ограничение проекта. Оркестратор сохраняет указанные связи
+и запускает их техническую проверку через CLI. Соответствие текста смыслу
+ответов проверяется при ревью.</p>
+<p>При отмене или замене решения CLI до записи проверяет корректность нового
+события и существование исходного решения в журнале. После отмены или замены
+прежнее решение целиком теряет силу. При замене одно или несколько новых
+решений явно сохраняют все договорённости, которые продолжают действовать.
+Если смысл уточнения неясен, оркестратор задаёт вопрос до продолжения
+затронутой работы.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> По требованию можно найти указанное архитектором основание, а по решению — связанные требования. При делегировании видны пределы поручения и автор выбора. Делегирование прежнего списка не закрывает новые вопросы.</li>
+<li><code>AC-2</code> На любом этапе при сверке комплекта CLI выявляет в действующих требованиях ссылки на отсутствующее, отменённое или заменённое решение. В истории журнала ссылка на предшественника допустима.</li>
+<li><code>AC-3</code> Если из двух условий изменилось одно, новые решения явно содержат новое условие и сохранённое второе. Оба можно проверить без восстановления части старого решения. Архитектор обновил затронутые требования, критерии, дизайн и план.</li>
+<li><code>AC-4</code> Сразу после выбора пользователя решение уже есть в журнале, даже если этап ещё продолжается. Пересмотр добавляет событие со ссылкой на исходный выбор. Все прежние байты журнала сохранены в начале файла.</li>
+<li><code>AC-5</code> После отмены без замены прежний ответ больше не служит основанием. Если выбор по-прежнему нужен, вопрос снова открыт. Новая сессия видит этот пробел и не восстанавливает отменённое решение.</li>
+<li><code>AC-6</code> При попытке отменить или заменить решение без указания его номера либо с номером отсутствующего решения CLI сообщает об ошибке. В каждом случае журнал остаётся побайтно неизменным.</li>
+<li><code>AC-7</code> Ответ из двух абзацев занимает одну строку журнала. При чтении этой строки как объекта JSON восстанавливается дословный ответ со всеми переносами строк.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L232">spec.md · строка 232 ↗</a></div></details>
+<details data-req="profiles"><summary><code>REQ-profiles</code><br>Добавление ролей в sdd-setup</summary><div class="source-text">
+<p>Пользователь настраивает профили запуска агентов <code>sdd-spec2</code> на привычном
+шаге выбора ролей в <code>sdd-setup</code>.
+Он видит, какие роли используют каждый профиль, и может выбрать параметры
+для себя или проекта. Перед запуском агента <code>sdd-spec2</code> читает действующий
+профиль через CLI. Настройки записывает только <code>sdd-setup</code>.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Через <code>sdd-setup</code> можно найти и настроить профиль каждой роли, которую запускает <code>sdd-spec2</code>, включая судью. Если профиль общий, до записи видны все роли, которых коснётся изменение.</li>
+<li><code>AC-2</code> Пользователь выбирает для судьи другую модель. При подготовке следующего запуска CLI возвращает эту модель и источник настройки. Остальные профили сохраняют свои значения. Сам <code>sdd-spec2</code> файлы настроек не меняет.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L271">spec.md · строка 271 ↗</a></div></details>
+<details data-req="autonomy"><summary><code>REQ-autonomy</code><br>Изменение границ самостоятельности</summary><div class="source-text">
+<p>Сейчас
+даже локальная передача <code>Clock</code> может потребовать выбора пользователя.
+В <code>sdd-spec2</code> оркестратор и архитектор всегда работают раздельно с возможностью
+выбирать разные модели. Архитектор сам принимает локальные решения в согласованных
+границах. Значимость определяется последствиями.</p>
+<p>Если пользователь делегирует выбор, оркестратор фиксирует, какие именно
+вопросы он передал агенту. Даже поручение «реши все открытые вопросы»
+охватывает только список на момент поручения.
+Нужна ли отдельная запись о выборе самого агента, решает оркестратор.
+Если он сохраняет такой выбор, то указывает автора, обоснование и область
+применения решения.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> И для короткой правки, и при обнаружении новой сложности диалог остаётся у оркестратора, авторство комплекта — у архитектора.</li>
+<li><code>AC-2</code> Локальный выбор структуры данных не задерживает работу. Новое обязательство для потребителей или изменение границ модуля без принятого основания показано пользователю до закрепления в решении.</li>
+<li><code>AC-3</code> Локальное решение агента может остаться без отдельной записи. Если оркестратор его записал, видны автор и обоснование. Выбор агента нельзя выдать за требование пользователя.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L284">spec.md · строка 284 ↗</a></div></details>
+<details data-req="explorers"><summary><code>REQ-explorers</code><br>Изменение работы с исследователями</summary><div class="source-text">
+<p>Сейчас оркестратор запускает
+исследователя, сохраняет отдельные файлы обмена и может продолжить сессию для
+нового поручения. В <code>sdd-spec2</code> архитектор сам запрашивает нужное исследование,
+читает выводы из сессии и сохраняет значимые факты с источниками.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Два независимых вопроса об одной кодовой базе можно исследовать параллельно. Каждый получает новую сессию, даже если предыдущий исследователь уже свободен.</li>
+<li><code>AC-2</code> При доступной сессии уточнение исходного вопроса продолжается в ней. Архитектор получает ответ без обязательных файлов запроса, запуска и результата.</li>
+<li><code>AC-3</code> После закрытия сессий по сохранённым материалам можно проверить существенные выводы и границы поиска.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L305">spec.md · строка 305 ↗</a></div></details>
+<details data-req="progress"><summary><code>REQ-progress</code><br>Изменение контроля прогресса</summary><div class="source-text">
+<p>Сейчас оркестратор сам записывает
+состояние и собирает свидетельства запусков. В новом процессе он периодически
+сверяет прогресс, сохраняет результат сам или поручает запись архитектору
+и проверяет её.</p>
+<p>Даже в небольшой задаче состояние и журнал хранятся раздельно. Состояние
+описывает, что готово, где остановились и с чего продолжить. Оркестратор
+обновляет его после каждого содержательного результата, перед ожиданием
+ответа пользователя и периодически на длительных этапах.</p>
+<p>Формат служебных данных обеспечивается при записи. Оркестратор сверяет
+связи в комплекте через CLI при возобновлении работы в новой сессии,
+перед показом промежуточного результата пользователю, перед агентским ревью
+и перед коммитом. Если проверка прошла успешно, а её состав и проверяемые
+данные остались прежними, повторять её не нужно.</p>
+<p>Коммит в Git фиксирует завершение логического этапа. В небольшой задаче
+несколько результатов можно подготовить за один этап и зафиксировать весь
+комплект одним коммитом.</p>
+<p>Для небольшой задачи требования, дизайн и план помещаются в <code>spec.md</code>.
+При любой раскладке агенты могут добавить <code>context.md</code> для находок, которые
+сложно вывести из кода или дорого получить повторно.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> До завершения задачи доступны созданная часть документов, открытые вопросы и ближайшее действие. Пользователь может изменить направление или поставить работу на паузу.</li>
+<li><code>AC-2</code> После потери всех сессий новая пара агентов по файлам восстанавливает последнее сохранённое состояние, действующее поручение и незавершённую часть без повторного запроса известных ответов.</li>
+<li><code>AC-3</code> У простой правки с одним уточнением в корне изменения лежит только <code>spec.md</code>. В <code>state/</code> лежат состояние и журнал. Обновление следующего шага не меняет журнал.</li>
+<li><code>AC-4</code> Если находку трудно воспроизвести, по записи в <code>context.md</code> можно установить вывод, его источник и границы применимости. В новой сессии агент может использовать актуальный вывод без повторения всего поиска.</li>
+<li><code>AC-5</code> На длинном этапе в состоянии виден промежуточный прогресс. Если агент остановился за уточнением, по файлам уже можно восстановить последний результат, открытый вопрос и следующий шаг.</li>
+<li><code>AC-6</code> Для задачи, пройденной за один логический этап, достаточно одного коммита на весь комплект. Если работу разбили на несколько логических этапов, завершение каждого отражено в истории Git.</li>
+<li><code>AC-7</code> После успешной проверки пользователь заменил решение. Даже если Markdown остался прежним, перед следующим показом результата CLI обнаруживает ссылку на устаревшее решение. Если затем ссылку исправили и проверка прошла, её результат можно использовать для ревью и коммита того же комплекта.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L318">spec.md · строка 318 ↗</a></div></details>
+<details data-req="fpf"><summary><code>REQ-fpf</code><br>Изменение условий применения FPF</summary><div class="source-text">
+<p>Сейчас
+архитектор загружает FPF при первом содержательном поручении. В <code>sdd-spec2</code>
+он подключает FPF к конкретной нерешённой проблеме на любом этапе либо
+по просьбе пользователя. Для программного дизайна и его ревью всегда применяется
+<code>sdd-code-design</code>.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Для ясной локальной правки по существующему образцу достаточно исследования кода, <code>sdd-code-design</code> и проверки простоты. Загрузка FPF не требуется.</li>
+<li><code>AC-2</code> Если при планировании выявлен конфликт гарантий и нет очевидного решения, архитектор применяет подходящий метод FPF, объясняет вывод в затронутом разделе и возвращает существенный выбор пользователю. Отдельного отчёта по методике нет.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L356">spec.md · строка 356 ↗</a></div></details>
+<details data-req="simplicity"><summary><code>REQ-simplicity</code><br>Изменение подхода к простоте</summary><div class="source-text">
+<p><strong>Нефункциональное требование к качеству решения.</strong> Сейчас
+есть авторская проверка и линза <code>simplicity</code>. В <code>sdd-spec2</code> автор всегда применяет <code>simplicity</code>, начиная с выбора
+подхода. Проверка охватывает требования, план и рекомендации ревью.
+Кто предлагает дополнительный механизм, тот обосновывает его необходимость
+требованием, ограничением или конкретным риском.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Если существующий механизм закрывает задачу, в дизайн не попадает абстракция для гипотетического расширения. Существенный выбор объяснён через более простой вариант и его ограничения.</li>
+<li><code>AC-2</code> Для новой проверки, состояния или обработки редкого отказа понятны основание, последствия, достаточность существующих мер и стоимость усложнения. Неподтверждённое предположение не становится обязательством.</li>
+<li><code>AC-3</code> Если достаточно одного очевидного подхода, автор не придумывает формальные альтернативы. Существенно разные варианты сравниваются по одинаковым условиям.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L369">spec.md · строка 369 ↗</a></div></details>
+<details data-req="diagrams"><summary><code>REQ-diagrams</code><br>Удаление отдельного этапа визуализации</summary><div class="source-text">
+<p>Сейчас по запросу готовят отдельные
+пояснения с Archify, HTML и превью. В <code>sdd-spec2</code> полезные схемы входят прямо
+в обсуждение и документы. Для презентации команде или углублённого ревью
+при необходимости можно отдельно подготовить интерактивное представление,
+например HTML с переходами между решениями и их основаниями. Подготовка
+такого представления не входит в обычный процесс.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Изменение связей компонентов можно показать в терминале псевдографикой, в Markdown — Mermaid или псевдографикой. Для чтения не требуются Archify, HTML и снимки.</li>
+<li><code>AC-2</code> Очевидная правка описана текстом без пустого раздела для схем.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L383">spec.md · строка 383 ↗</a></div></details>
+<details data-req="plan"><summary><code>REQ-plan</code><br>Изменение глубины плана</summary><div class="source-text">
+<p>Сейчас план включает
+путь к проверке и способ запуска или подготовки. В <code>sdd-spec2</code> до начала
+реализации пользователь видит, какие компоненты меняются, что используется
+повторно, порядок работ и способ проверки результата. Для каждого критерия
+понятно, что проверять и какой результат ожидать. Путь к тесту и команду
+запуска можно определить при исполнении.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> По обзору нескольких задач понятны границы правок, причины зависимостей и возможности параллельной работы. Одна простая задача обходится без дублирующей сводки.</li>
+<li><code>AC-2</code> Оркестратор может сопоставить каждый критерий с задачей и способом проверки. Для понимания плана не нужны сигнатуры будущих методов и точные команды тестов.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L397">spec.md · строка 397 ↗</a></div></details>
+<details data-req="review"><summary><code>REQ-review</code><br>Изменение состава независимого ревью</summary><div class="source-text">
+<p>Сейчас запускаются также <code>premortem</code>,
+проектные линзы и, при готовом плане, <code>plan</code>. Для первого варианта <code>sdd-spec2</code>
+при запрошенном ревью работают две линзы. <code>consistency</code> проверяет полноту и
+согласованность, <code>simplicity</code> — необходимость решений и мер. Обе учитывают
+готовность материала. Рецензент <code>consistency</code> сверяет требования и критерии
+с действующими решениями в обе стороны. Он ищет как добавленные без основания
+условия, так и пропущенные договорённости.</p>
+<p><strong>При отказе от агентского ревью ответственность за содержательные проверки
+берёт на себя пользователь.</strong> Технические проверки через CLI сохраняются.
+Сам по себе отказ от ревью не запускает реализацию.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> При ревью требований две свежие сессии независимо читают одну версию и возвращают свои находки. Отсутствие будущего плана не считается дефектом.</li>
+<li><code>AC-2</code> При ревью плана те же две линзы проверяют также связи с критериями, зависимости, риски и лишнюю сложность. Незавершённая проверка видна пользователю.</li>
+<li><code>AC-3</code> При корректных ссылках рецензент <code>consistency</code> обнаруживает лишний лимит в критерии и пропуск условия из ответа пользователя. При явном отказе от ревью оркестратор фиксирует решение и оставляет содержательную проверку пользователю. Успех CLI не засчитывается как проведённое ревью.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L411">spec.md · строка 411 ↗</a></div></details>
+<details data-req="judge"><summary><code>REQ-judge</code><br>Добавление независимой оценки замечаний</summary><div class="source-text">
+<p>Сейчас сводку готовит автор.
+В <code>sdd-spec2</code> при наличии находок их разбирает отдельный судья. Он проверяет
+проблему и предлагаемое исправление по отдельности, объединяет дубли, объясняет
+расхождения и выделяет допустимые автоматические правки.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Два сообщения об одной проблеме дают один пункт со ссылками на оба отчёта. Судья может подтвердить проблему, отклонив избыточное исправление с объяснением причины.</li>
+<li><code>AC-2</code> Однозначное расхождение с ответом пользователя исправляет архитектор под контролем оркестратора. Пользователь видит фактическую правку. Новый выбор остаётся вопросом.</li>
+<li><code>AC-3</code> При отсутствии находок сводка не требует запуска судьи. При наличии отклонённых рекомендаций доступны их основания и оригиналы.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L431">spec.md · строка 431 ↗</a></div></details>
+<details data-req="handoff"><summary><code>REQ-handoff</code><br>Изменение перехода к реализации</summary><div class="source-text">
+<p>Сейчас исполнитель проверяет,
+утвердил ли пользователь комплект. Даже один открытый вопрос
+мешает начать работу.</p>
+<p>В <code>sdd-spec2</code> <strong>любой открытый вопрос блокирует начало всей реализации</strong>.
+Пользователь может ответить сам или поручить агенту принять решение.
+При делегировании вопрос закрывается, когда агент сделал выбор и отразил
+его в материалах изменения. Поручение охватывает только текущий список
+вопросов. Новые вопросы решает
+пользователь. Это относится и к существенным пробелам в требованиях,
+обнаруженным уже во время реализации.</p>
+<p>Отсутствие агентского ревью спецификации не мешает приступить к работе.
+Оркестратор показывает, что проверено, какие замечания остались и на что
+они влияют. Если замечание требует выбора по требованиям, оркестратор
+выносит его в открытые вопросы.</p>
+<p>Когда все вопросы решены, достаточно действующего поручения пользователя
+на реализацию. Оркестратор сохраняет его в журнале вместе с контекстом
+и передаёт работу в <code>sdd-apply</code>. Отдельные отметки об утверждении комплекта
+и разрешении на реализацию не нужны.</p>
+<p><code>sdd-apply</code> выбирает операцию CLI по расположению файла состояния в каталоге
+изменения. Файл <code>state.yaml</code> в корне указывает на <code>sdd-spec</code>, а
+<code>state/state.yaml</code> — на <code>sdd-spec2</code>. Отдельное поле для формата не требуется.</p>
+<p>Для приёма плана из <code>sdd-spec2</code> предусмотрена отдельная операция CLI.
+Ей достаточно связей задач с критериями и описания проверок. Технические
+подробности запуска можно добавить при подготовке задачи. Изменения
+в <code>sdd-apply</code> ограничены приёмом нового комплекта и подготовкой данных
+для штатного исполнения. Пользователь передаёт исходный комплект без
+ручной переработки. Проверки, ревью кода и приёмка проходят в обычном порядке.</p>
+<p><strong>Критерии приёмки</strong></p>
+<ul>
+<li><code>AC-1</code> Пользователь прочитал план и отказался от агентского ревью. Оркестратор сохранил этот факт. Пока пользователь не поручил реализацию, работа над кодом не началась.</li>
+<li><code>AC-2</code> При одном открытом вопросе и поручении «начинай» ни одна задача реализации не запущена, включая независимую. После восстановления сессии видны поручение и нерешённый вопрос.</li>
+<li><code>AC-3</code> Пользователь ответил на последний вопрос. Если поручение на реализацию действует, исполнитель начинает без повторного запроса, даже когда агентского ревью спецификации не было.</li>
+<li><code>AC-4</code> Пользователь поручил агенту решить два открытых вопроса. До принятия обоих решений реализация не начинается. Если появился третий вопрос, агент показывает его пользователю. В журнале можно установить границы исходного поручения.</li>
+<li><code>AC-5</code> При отсутствии открытых вопросов пользователь поручил начать с известными замечаниями. В журнале видны дословное поручение и показанные риски. Исполнитель видит оставшиеся замечания.</li>
+<li><code>AC-6</code> Для плана внутри <code>spec.md</code> и для отдельного <code>tasks.md</code> роли <code>sdd-apply</code> получают исходные документы, задачи, зависимости, критерии и сведения о проверках. В обоих случаях задачу доводят до приёмки со штатными проверками и ревью кода. Пользователю не приходится переписывать план или создавать файлы старого формата.</li>
+<li><code>AC-7</code> В плане указано, как проверить каждый критерий, но нет путей к тестам и команд. <code>sdd-apply</code> принимает такой план. Если хотя бы один критерий остался без проверки, принять результат задачи нельзя.</li>
+<li><code>AC-8</code> По поручению пользователя отдельная операция запускает работу с планом <code>sdd-spec2</code> внутри <code>spec.md</code> без создания <code>tasks.md</code> и записи об утверждении. Если есть открытый вопрос, операция сообщает о нём и не создаёт состояние исполнения.</li>
+<li><code>AC-9</code> При прямом вызове <code>sdd-apply</code> выбирает формат по единственному файлу состояния. Перенос плана из <code>spec.md</code> в <code>tasks.md</code> не меняет выбор. Если присутствуют оба файла состояния или нет ни одного, запуск останавливается с указанием обоих путей.</li>
+</ul>
+<a class="doc" target="_blank" rel="noopener" href="spec.md#L444">spec.md · строка 444 ↗</a></div></details>
+</template>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), many=s=>[...document.querySelectorAll(s)];
+const text=(selector,value)=>{$(selector).textContent=value};
+const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon=id=>'<svg class="i" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const two=n=>String(n).padStart(2,'0');
+const slides=many('article.slide'), panel=$('#panel'), body=$('#panelBody');
+const choice=(selector,attr,key)=>many(selector+' ['+attr+']').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute(attr)===String(key)));
+const context={};
+let current=0;
+const slide=()=>slides[current];
+const referenceList=()=>slide().dataset.refs.split(' ');
+function group(selector,attr,initial,fn){
+ const update=key=>{choice(selector,'data-'+attr,key);fn(key)};
+ $(selector).addEventListener('click',e=>{const b=e.target.closest('button[data-'+attr+']');if(b) update(b.dataset[attr]);});
+ update(initial);
+}
+const money=n=>n.toLocaleString('ru-RU')+' ₽';
+group('#amount','sum','10000',value=>{
+ const total=Number(value),old=total>10000?total/10:0,now=total>=10000?total/10:0;
+ text('#sum',money(total));text('#oldDiscount',money(old));text('#newDiscount',money(now));
+ text('#receiptNote',old!==now?'Меняется один случай. При заказе ровно на 10 000 ₽ покупатель сэкономит 1 000 ₽.':total>10000?'Выше порога обе версии дают скидку 10 %. Формулу расчёта сохраняем.':'Ниже порога обе версии дают нулевую скидку. Проверьте, что произойдёт ровно на границе.');
+ context.boundary='Сумма '+money(total)+'. Скидка сейчас '+money(old)+', после правки '+money(now)+'.';
+});
+const phases=[
+ ['Постановка','Цель и границы','Давать скидку 10 % и при сумме ровно 10 000 ₽. Сохранить размер скидки и округление.','Правильно ли агент понял задачу? Он сразу предлагает сверить цель и границы, пока ошибка не перешла в план.'],
+ ['Требования','Правило для покупателя','При сумме от 10 000 ₽ включительно покупатель получает скидку 10 %. При меньшей сумме платит полную цену.','Условие границы должно быть понятно из самого требования. На этом этапе можно комментировать сценарии ещё до появления критериев.'],
+ ['Критерии','Наблюдаемый результат','Для заказов на 9 000, 10 000 и 11 000 ₽ ожидаем скидки 0, 1 000 и 1 100 ₽ соответственно.','Проверяем и новое поведение, и сохранённое. К завершению этапа у каждого сценария должен быть критерий, в том числе при отказе.'],
+ ['Дизайн','Как устроить расчёт','Вынесем расчёт в локальную функцию. Заменим строгое сравнение на включительное и сохраним формулу.','Функцию можно проверить без оформления заказа. Для такой локальной правки достаточно одного решения с понятным обоснованием.'],
+ ['План','Задача и проверка','Изменить расчёт и его вызов при оформлении заказа. Сравнить скидки для трёх сумм на обоих путях.','Нужны затронутые компоненты, зависимости и проверка каждого критерия. Пути к тестам и точные команды можно определить во время реализации.']
+];
+$('#phases').innerHTML=phases.map(([name],i)=>'<li><button data-phase="'+i+'"><span class="num">'+two(i+1)+'</span>'+icon(i===4?'ok':'arrow')+'<strong>'+name+'</strong></button></li>').join('');
+group('#phases','phase','0',idx=>{
+ const [name,caption,example,check]=phases[idx];
+ text('#phaseCaption',caption);text('#phaseExample',example);text('#phaseCheck',check);
+ context.workflow='Этап '+(+idx+1)+' · '+name+' · '+example;
+});
+group('#channels','channel','web',key=>{
+ const online=key==='web';
+ text('#storeDiscount',online?'0 ₽':'1 000 ₽');
+ text('#scopeNote',online?'В рознице порог по-прежнему нужно превысить.':'Первоначально команда планировала изменить правило во всех каналах.');
+ const changes=online?[
+  ['Требование','При заказе ровно на 10 000 ₽ скидку даёт только интернет-магазин.'],
+  ['Критерии','Проверить оба канала. Онлайн скидка составит 1 000 ₽, в рознице — 0 ₽.'],
+  ['Дизайн','Учесть канал продажи при сравнении суммы с порогом. Ставка и округление остаются прежними.'],
+  ['План','Проверить расчёт и оформление заказа в обоих каналах. Расчёт по-прежнему можно вынести в одну функцию.']
+ ]:[
+  ['Требование','Скидка действует для всех заказов от 10 000 ₽ включительно.'],
+  ['Критерии','Проверить суммы ниже порога, на границе и выше. На границе скидка составит 1 000 ₽.'],
+  ['Дизайн','Вынести расчёт в отдельную функцию и изменить одно сравнение. Канал продажи на выбор условия не влияет.'],
+  ['План','Сравнить результат при прямом вызове функции и при оформлении заказа.']
+ ];
+ $('#effects').innerHTML=changes.map(([label,what],i)=>'<li><span class="circle">'+(i+1)+'</span><div><b>'+label+'</b><p>'+what+'</p></div></li>').join('');
+ context.revision=online?'Уточнение пользователя. Порог включаем только онлайн.':'Первая версия. Порог включаем для всех заказов.';
+});
+const roles={
+ human:['Пользователь','Определяет результат','Может сузить задачу до онлайн-заказов, попросить паузу или передать агенту конкретные открытые вопросы. Если появится новый выбор, оркестратор вернётся с ним к человеку.'],
+ orchestrator:['Оркестратор','Ведёт обсуждение','Работает в сессии пользователя, сразу записывает решения в журнал, показывает изменения и проверяет связи через CLI. Авторство документов поручает архитектору даже для небольшой задачи.'],
+ architect:['Архитектор','Отвечает за решение','Сверяет поведение с кодом, тестами и конфигурацией. Пишет требования, дизайн и план, указывает основания. Может выделить расчёт в функцию. Изменение условий скидки выносит на обсуждение.'],
+ code:['Исследователь А','Где проверяется порог?','По поручению архитектора находит место расчёта и возвращает исходный фрагмент, условия применимости и пробелы. Уточнение этого же вопроса можно продолжить в той же доступной сессии.'],
+ tests:['Исследователь Б','Что проверяют тесты?','Независимый поиск идёт в новой сессии и может идти параллельно с первым. Вывод получает архитектор напрямую. Существенные находки он сохраняет со ссылками на источники.']
+};
+group('#roleMap','role','architect',id=>{
+ const [name,title,detail]=roles[id];text('#roleName',name);text('#roleTitle',title);text('#roleText',detail);context.roles=name+' · '+title;
+});
+let fileMode='small',fileKey='spec';
+const documents={
+ spec:['spec.md','Задача целиком','Цель, ограничения, исходное поведение и критерии читаются по порядку. Для небольшой задачи здесь же помещаются дизайн и план.','Скидка от 10 000 ₽. В одном документе видны правило, три контрольные суммы и проверка расчёта.'],
+ design:['design.md','Обоснование выбора','Архитектор описывает, как меняется устройство решения, и объясняет, почему достаточно выбранного подхода.','Исследователями управляет архитектор. Оркестратор продолжает вести диалог и сохранять решения.'],
+ tasks:['tasks.md','Порядок работы','Каждой задаче сопоставлены зависимости и ожидаемые результаты проверок.','Проверку обеих раскладок комплекта можно завершить после появления операции сверки в TASK-trace.'],
+ context:['context.md','Находки для продолжения','Здесь можно оставить то, что дорого искать повторно. Для каждой находки важны источник и границы применимости.','Как открытый вопрос влияет на запуск, пришлось проследить по нескольким участкам кода CLI.'],
+ state:['state/state.yaml','Где мы остановились','Оркестратор обновляет состояние после содержательного результата и перед паузой. Здесь есть открытые вопросы, связи и ближайшее действие.','Пример паузы. Подготовлены требования. Нужно уточнить, действует ли правило для розничных заказов.'],
+ journal:['state/journal.jsonl','Что решил пользователь','Новые события дописывают в конец журнала. Каждое решение сохраняют сразу вместе с вопросом или поручением и дословным ответом.','Если решение изменилось, новую запись связывают с прежней. Исходные слова остаются в истории.']
+};
+function showFile(key){
+ fileKey=key;const large=fileMode==='big';
+ const [name,title,purpose,example]=documents[key];choice('#tree','data-file',key);
+ text('#fileName',name);text('#fileTitle',large&&key==='spec'?'Вход в большой комплект':title);
+ text('#filePurpose',large&&key==='spec'?'Документ объясняет, зачем нужен отдельный скилл, что меняется относительно sdd-spec и какие требования можно проверить.':purpose);
+ text('#fileExample',large?({spec:'Отсюда читатель переходит к сопоставлению процессов, техническому решению и плану из восьми задач.',state:'На 14 декабря открыт черновик. Журнал заканчивается событием J-64. Вопросов по текущему объёму нет.',journal:'В J-49 зафиксировано, что высокоуровневый план входит в обычное поручение на спецификацию.'}[key]||example):example);
+ context.files=(large?'Комплект sdd-spec2':'Пример со скидкой')+' · '+name;
+}
+group('#fileModes','mode','small',mode=>{
+ fileMode=mode;const big=mode==='big',root=big?['spec','design','tasks','context']:['spec'];
+ const button=k=>'<button data-file="'+k+'" class="'+(root.includes(k)?'':'sub')+'">'+icon('paper')+documents[k][0].split('/').pop()+'</button>';
+ $('#tree').innerHTML='<span class="caption">sdd/changes/'+(big?'sdd-spec2':'discount')+'/</span>'+root.map(button).join('')+'<span class="caption" style="margin-top:.82rem">└ state/</span>'+button('state')+button('journal');
+ showFile('spec');
+});
+$('#tree').onclick=e=>{const b=e.target.closest('[data-file]');if(b)showFile(b.dataset.file)};
+const trail=[
+ ['J-49','Решение пользователя','Журнал · вопрос Q-22','Входит ли подготовка высокоуровневого плана в обычное поручение на спецификацию?','Ответ из журнала — «по планированию ответ да». Теперь для подготовки плана не нужна отдельная команда.'],
+ ['REQ-workflow','Требование к ходу работы','Спецификация · требование','По умолчанию поручение подготовить спецификацию включает высокоуровневый план.','У правила есть исключение. Если пользователь просил только требования и критерии, до дизайна и плана агент не идёт.'],
+ ['AC-workflow-5','Критерий приёмки','Спецификация · пятый критерий','Два поручения должны привести к разным результатам. В первом случае есть план. Во втором работа заканчивается на критериях.','Для REQ-workflow это AC-5. Полная ссылка сохраняет связь с требованием и отличает критерий от AC-5 в другом разделе.'],
+ ['TASK-workflow','Проверка в плане','План · проверка поведения','Сравнить обычное поручение с явной остановкой на критериях. Отдельно проверить просьбу дождаться замечаний после требований.','Во всех случаях код остаётся прежним. Запуск реализации требует отдельного поручения.']
+];
+$('#chain').innerHTML=trail.map(([id,name],k)=>'<button data-chain="'+k+'"><code>'+id+'</code><b>'+name+'</b>'+icon('arrow')+'</button>').join('');
+group('#chain','chain','0',i=>{
+ const [id,title,label,excerpt,note]=trail[i];text('#traceCaption',label);text('#traceText',excerpt);text('#traceNote',note);context.trace=id+' · '+title;
+});
+const reviews={
+ cli:['Техническая проверка','Формально всё связано','CLI может подтвердить, что у требования есть критерий, а у критерия есть проверка. Если ссылки верны, ограничение в тысячу строк останется незамеченным.'],
+ consistency:['Ревью по запросу','Откуда взялась тысяча строк?','Рецензент сверяет договорённости с требованием и критерием в обе стороны. Он обнаружит, что у лимита нет основания, и покажет, какое обещание нарушено.'],
+ simplicity:['Ревью по запросу','Обязательно ли вводить лимит?','Рецензент проверяет риск и цену дополнительной меры. Если мешает расход памяти, можно рассмотреть обработку порциями с сохранением всех заказов.'],
+ judge:['Независимая оценка','Проблема и решение — два вопроса','Судья объединяет дубли и проверяет находку отдельно от рекомендации. Архитектор может убрать необоснованный лимит. Ввести новое ограничение вправе пользователь.']
+};
+group('#checks','check','consistency',key=>{
+ const [tag,title,prose]=reviews[key];text('#checkTag',tag);text('#checkTitle',title);text('#checkText',prose);context.review=key+' · '+title;
+});
+// Зависимости из таблицы в начале tasks.md. Столбец и строка задают только расположение узлов.
+const tasks={
+ roles:['Вход и роли',1,2,[],'Определить вход в скилл, полномочия и настройку профилей через sdd-setup.','Убедиться, что sdd-spec2 вызывается отдельно, а сессии используют назначенные профили. Отправку поручений проверяем уже здесь.'],
+ documents:['Документы',2,1,['roles'],'Подготовить единый вход через spec.md для малой и большой задачи.','Прочитать оба комплекта без журнала. Проверить, что понятны причины, ожидаемое поведение, ограничения и расположение деталей.'],
+ trace:['Журнал и связи',2,2,['roles'],'Связать состояние, журнал и документы. Добавить техническую сверку обеих раскладок.','Заменить решение и убедиться, что CLI обнаружит прежнюю ссылку. Проверить оба варианта расположения плана. Здесь полностью закрывается AC-entry-2.'],
+ explorers:['Исследования',2,3,['roles'],'Дать архитектору возможность напрямую ставить вопросы исследователям и получать выводы.','Сопоставить два независимых запроса и уточнение первого. Сверить отдельные сессии и сохранённые основания выводов.'],
+ workflow:['Этапы работы',3,2,['documents','trace'],'Организовать пять этапов с подсказками, паузами и пересмотром затронутых частей.','Уточнить на этапе плана, что скидка действует только онлайн. Сверить изменение границ, критерия для розницы, дизайна и плана.'],
+ plan:['Дизайн и план',3,1,['documents'],'Показать простой подход, зависимости задач и способы проверки критериев.','Проверить для каждого критерия задачу, условия и ожидаемый результат. Необоснованный новый механизм должен быть замечен.'],
+ review:['Ревью',4,1,['trace','workflow','plan'],'Организовать две независимые проверки одной версии и разбор находок судьёй.','Подставить лишний лимит при корректных ссылках. Проверить, что рецензент найдёт расхождение, а судья оценит проблему и предложенную меру отдельно.'],
+ handoff:['Передача плана',4,3,['trace','plan'],'Подготовить приём плана из обеих раскладок в sdd-apply. Ревью спецификации остаётся добровольным.','При открытом вопросе выполнение не начинается. После ответа и при действующем поручении обе раскладки принимаются без ручной переработки.']
+};
+let activeTask='workflow';
+const network=$('#network');
+for(const [key,[label,c,r]] of Object.entries(tasks)){
+ const b=document.createElement('button');b.className='graphBtn';b.style.setProperty('--c',c);b.style.setProperty('--r',r);b.dataset.task=key;
+ b.innerHTML='<b>'+label+'</b><small>TASK-'+key+'</small>';network.append(b);
+}
+function drawArcs(){
+ if($('#plan').hidden||!$('#arcs').clientWidth)return;
+ const nodes={};
+ for(const b of many('[data-task]'))nodes[b.dataset.task]={left:b.offsetLeft,right:b.offsetLeft+b.offsetWidth,mid:b.offsetTop+b.offsetHeight/2,top:b.offsetTop,bottom:b.offsetTop+b.offsetHeight};
+ const segs=[];
+ for(const [key,t] of Object.entries(tasks)){
+  for(const dep of t[3]){
+   const a=nodes[dep],b=nodes[key],x=a.right+1,y=a.mid,u=b.left-4,v=b.mid;
+   const on=key===activeTask,hot=on||activeTask==='roles';
+   const endY=v+(key==='workflow'?(dep==='documents'?-9:9):key==='review'&&dep==='plan'?-15:0);
+   let d='M'+x+' '+y+' C'+[x+(u-x)*.52,y,x+(u-x)*.48,endY,u,endY].join(' ');
+   if(dep==='trace'&&key==='review'){
+    const k=nodes.workflow, lane=(k.top+nodes.plan.bottom)/2,split=(x+k.left)/2;
+    d='M'+x+' '+(y-10)+' H'+(split-8)+' Q'+split+' '+(y-10)+' '+split+' '+(y-18)+' V'+(lane+8)+' Q'+split+' '+lane+' '+(split+8)+' '+lane+' H'+(u-32)+' Q'+(u-21)+' '+lane+' '+(u-21)+' '+(lane-10)+' V'+(v+8)+' Q'+(u-21)+' '+v+' '+(u-13)+' '+v+' H'+u;
+   }else if(dep==='trace'&&key==='handoff'){
+    const k=nodes.workflow,split=(x+k.left)*.5;
+    d='M'+x+' '+(y+10)+' H'+(split-8)+' Q'+split+' '+(y+10)+' '+split+' '+(y+18)+' V'+(v-8)+' Q'+split+' '+v+' '+(split+8)+' '+v+' H'+u;
+   }else if(dep==='plan'&&key==='handoff'){
+    const bend=x+(u-x)*.38;
+    d='M'+x+' '+(y+10)+' H'+(bend-8)+' Q'+bend+' '+(y+10)+' '+bend+' '+(y+18)+' V'+(v-21)+' Q'+bend+' '+(v-12)+' '+(bend+9)+' '+(v-12)+' H'+u;
+   }else if(dep==='workflow'&&key==='review'){
+    const bend=u-14;
+    d='M'+x+' '+y+' H'+(bend-9)+' Q'+bend+' '+y+' '+bend+' '+(y-9)+' V'+(v+23)+' Q'+bend+' '+(v+15)+' '+(bend+8)+' '+(v+15)+' H'+u;
+   }
+   segs.push([on,'<path class="edge '+(on?'on':hot?'':'off')+'" d="'+d+'"/>']);
+  }
+ }
+ $('#edges').innerHTML=segs.sort((a,b)=>Number(a[0])-Number(b[0])).map(x=>x[1]).join('');
+}
+new ResizeObserver(drawArcs).observe(network);
+group('#network','task',activeTask,id=>{
+ activeTask=id;const [name,,,deps,goal]=tasks[id];
+ for(const b of many('[data-task]')){
+  const required=deps.includes(b.dataset.task);
+  b.classList.toggle('dep',required);b.classList.toggle('dim',id!=='roles'&&!required&&b.dataset.task!==id);
+ }
+ text('#planId','TASK-'+id);text('#planName',name);text('#planDetail',goal);
+ const line=deps.length? (deps.length===1?'Нужен результат задачи ':'Нужны результаты задач ')+deps.map(x=>'«'+tasks[x][0]+'»').join(', ')+'.':'С этой задачи можно начать. Зависимостей нет.';
+ text('#planDeps',line);context.plan='TASK-'+id+' · '+name+'. '+line;drawArcs();
+});
+function simulate(){
+ const [order,resolved,reviewed]=many('#inputs button').map(b=>b.getAttribute('aria-checked')==='true');
+ const ok=order&&resolved;
+ $('#decision').className='verdict '+(ok?'ok':'wait');
+ $('#decision use').setAttribute('href',ok?'#ok':'#pause');
+ text('#resultTitle',ok?'Можно передать план':!resolved?'Остаётся открытый вопрос':'Нужно поручение на реализацию');
+ text('#resultText',ok?'Оркестратор может передать комплект в sdd-apply. Отдельная отметка об утверждении не нужна.':!resolved?(order?'Даже независимые задачи ждут. После последнего ответа действующее поручение позволит начать без повторной команды.':'До старта нужны и решение по вопросу, и поручение начать реализацию.'):'Подготовка плана сама по себе не даёт права менять код.');
+ text('#resultNote',reviewed?'Ревью помогает найти пробелы. Оно не даёт разрешения на старт.':'Без агентского ревью можно начинать при выполнении двух основных условий.');
+ context.handoff='Поручение '+(order?'есть':'отсутствует')+', вопросы '+(resolved?'закрыты':'открыты')+', ревью '+(reviewed?'проведено':'не проводилось')+'.';
+}
+$('#inputs').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.setAttribute('aria-checked',b.getAttribute('aria-checked')!=='true');simulate()};
+simulate();
+
+const info={
+ approach:['Как выбрать скилл','Два самостоятельных входа',
+ 'В черновике sdd-spec2 предлагается как отдельный скилл. Существующий sdd-spec сохраняет свой процесс.',
+ ['Когда задача ещё формируется','В sdd-spec можно начать с исследования идеи. В sdd-spec2 пользователь уже выбрал задачу и хочет сверить границы.'],
+ ['Как описывают «сейчас»','В sdd-spec отправной точкой для изменения требований может служить действующая спецификация. В sdd-spec2 архитектор устанавливает поведение по коду, тестам и конфигурации. При расхождении со старым решением он показывает результат проверки.'],
+ ['Что получает команда','В sdd-spec для перехода к плану нужно отдельное поручение. В sdd-spec2 подготовка по умолчанию включает план. При явном ограничении работа заканчивается раньше.']],
+ refactor:['Рефакторинг','Функцию можно выделить и без изменения скидки',
+ 'В обоих случаях используются те же пять этапов. Меняется цель, которую команда обязана проверить.',
+ ['Меняем правило скидки','Даём скидку и на заказ ровно в 10 000 ₽. Выделение локальной функции упрощает проверку и остаётся частью дизайна.'],
+ ['Выделяем расчёт','Структурное требование теперь самостоятельное. Расчёт можно вызвать без обработчика. Для 9 000, 10 000 и 11 000 ₽ должны сохраниться прежние скидки 0, 0 и 1 100 ₽.'],
+ ['Откуда берутся факты','Суммы взяты из учебного примера design.md. Для реального изменения архитектор сначала проверит код и тесты проекта.']],
+ limits:['Условия остановки','Что означает ответ или пауза',
+ 'Первую постановку предлагают сверить до начала требований. Каждое её изменение показывают сразу с причиной и последствиями.',
+ ['«Предлагаю сверить постановку»','Это подсказка. Ответ не обязателен. Агент продолжает работу в пределах поручения. Молчание не означает согласия.'],
+ ['«После требований дождись меня»','Агент сохраняет результат и ждёт замечаний. Если поручено подготовить только требования и критерии, работа завершится до дизайна.'],
+ ['«Какой канал продаж учитываем?»','Если решение ещё неизвестно, оркестратор показывает варианты, последствия и рекомендацию. До ответа можно продолжать независимые части черновика.']],
+ autonomy:['Границы самостоятельности','Что изменится для потребителя?',
+ 'На примере выгрузки хорошо видна разница между техническим приёмом и новым условием для пользователя.',
+ ['Можно выбрать самостоятельно','Если обработка данных порциями сохраняет все заказы, формат и срок, архитектор может выбрать её внутри согласованных ограничений.'],
+ ['Нужно обсудить','Ограничение числа строк изменит результат. При отсутствии основания оркестратор должен сначала показать последствия и получить решение.'],
+ ['Как оценивают сложность','Автор обосновывает каждый новый механизм конкретным риском или требованием. В программном дизайне и ревью он использует sdd-code-design. К FPF обращается для нерешённого вопроса или по просьбе пользователя.']],
+ profiles:['Профили запуска','Модель выбирается для роли',
+ 'Оркестратор ведёт текущую сессию. Для других ролей профили разрешает SDD CLI. Изменять их можно через sdd-setup.',
+ ['Архитектор и исследователь','В проекте решения используются существующие профили sdd-architect и sdd-explorer.'],
+ ['Рецензенты и судья','Обе линзы используют профиль sdd-spec-reviewer в отдельных сессиях. Профиль судьи позволяет выбрать модель независимо от рецензентов.'],
+ ['Что важно при настройке','Изменение общего профиля затрагивает несколько ролей. Перед записью sdd-setup показывает весь затронутый список.']],
+ resume:['Продолжение работы','Как восстановить контекст',
+ 'Даже если все агентские сессии закрылись, сохранённые документы сообщают, что готово и какого решения не хватает.',
+ ['1. Прочитать состояние','В state/state.yaml оркестратор находит текущий этап, открытые вопросы и ближайшее действие.'],
+ ['2. Сверить журнал','В state/journal.jsonl сохраняются решения и их изменения. События после последнего сохранения состояния нужно учесть в затронутых частях.'],
+ ['3. Проверить комплект','Оркестратор сверяет ссылки и полноту для достигнутого этапа. При необходимости вернётся к находкам в context.md. Известные ответы заново не запрашивает.']],
+ replace:['Замена решения','Как сохранили условие про context.md',
+ 'В журнале самого sdd-spec2 запись J-21 объединяла несколько условий. Её целиком заменили, сохранив исходную запись в истории.',
+ ['J-29 · Дополнение журнала','Новые события добавляют в конец. Прежние записи сохраняют исходные ответы.'],
+ ['J-30 · Два файла','Состояние хранит текущую точку продолжения, журнал хранит историю решений.'],
+ ['J-41 · Сохранённое условие','Возможность оставить неочевидные находки в context.md явно перенесли в новое решение. CLI обнаружит ссылку на устаревшее J-21. Пропажу смысла заметит рецензент или человек.']],
+ finding:['Ревью sdd-spec2','Что исправили в самом проекте решения',
+ 'По поручению J-62 две линзы проверили один черновик. Судья разобрал замечания. В журнале сохранились два уточнения.',
+ ['C1 → J-63 · Когда критерий проверяем','Проверку обеих раскладок требовали завершить в первой задаче, хотя команда сверки появлялась позже. В TASK-roles осталась отправка поручений. Полное закрытие AC-entry-2 отнесли к TASK-trace.'],
+ ['C2 → J-64 · Что считать продолжением','Для обычного возобновления уточнили приём нового комплекта. Замена уже принятого плана через revised_plan требует отдельного разбора и осталась за рамками первого объёма.'],
+ ['Статус на 14 декабря','Состав задач и условия приёмки сохранили. После этих правок комплект не проходил повторное агентское ревью. Реализацию на тот момент ещё не поручили.']],
+ handoff:['Передача плана','Как sdd-apply узнаёт формат',
+ 'При передаче исполнитель получает исходные документы, задачи, зависимости, критерии и способы проверки. План может находиться внутри spec.md или в tasks.md.',
+ ['Выбор комплекта','Для sdd-spec2 ориентиром служит state/state.yaml. Для sdd-spec файл state.yaml лежит в корне изменения. Если присутствуют оба признака или отсутствуют оба, выбор следует остановить.'],
+ ['Делегирование','Поручение решить открытые вопросы охватывает только текущий список. Каждый ответ нужно отразить в материалах. Новый вопрос возвращается пользователю.'],
+ ['Проверка результата','Команды и пути к тестам можно добавить при подготовке задач. Для приёмки необходима проверка каждого критерия. Ревью кода и приёмка сохраняют обычный порядок.']]
+};
+const sourcePaths={
+ start:['spec.md','design.md','tasks.md'],boundary:['design.md#L65'],workflow:['design.md#L8','tasks.md#L133'],
+ revision:['design.md#L86','tasks.md#L133'],roles:['design.md#L92','context.md#L5'],
+ files:['design.md#L154','state/state.yaml'],trace:['state/journal.jsonl#L49','tasks.md#L133','design.md#L180'],
+ review:['design.md#L382','state/review/judge.md','state/state.yaml#L78'],
+ plan:['tasks.md#L9','state/review/judge.md'],handoff:['design.md#L417','context.md#L20','tasks.md#L208'],
+ finish:['state/state.yaml#L70','state/review/judge.md','tasks.md#L259']
+};
+const reqTemplate=$('#requirements').content;
+const reqIndex=Array.from(reqTemplate.querySelectorAll('details'));
+// Связи из state/state.yaml. Критерии REQ-entry разделены между двумя задачами.
+const refsForTask={roles:'entry code-baseline profiles autonomy',documents:'layout acceptance change-type diagrams',trace:'trace progress identifiers entry',workflow:'workflow hints',explorers:'explorers',plan:'plan simplicity fpf',review:'review judge',handoff:'handoff'};
+const reqKeys=()=>slide().id==='plan'?refsForTask[activeTask].split(' '):referenceList();
+const button=(label,name)=>'<button class="link" data-panel="'+name+'">'+escapeHtml(label)+icon('up')+'</button>';
+const topic=([h,p])=>'<section class="topic"><h4>'+escapeHtml(h)+'</h4><p>'+escapeHtml(p)+'</p></section>';
+const doclink=file=>'<a class="doc" target="_blank" rel="noopener" href="'+file+'">'+file.replace('#L',' · строка ')+icon('up')+'</a>';
+let mode='',savedSelection='',selectedReq='',returnTo=null;
+function showPanel(title,content){
+ text('#panelTitle',title);body.innerHTML=content;
+ $('#askHere').hidden=mode==='questions'||mode==='toc';
+ if(!panel.open)panel.showModal();
+ panel.scrollTop=0;$('#closePanel').focus({preventScroll:true});
+}
+function addRequirements(keys,firstOpen){
+ for(const key of keys){
+  const source=reqIndex.find(node=>node.dataset.req===key);
+  if(!source)continue;
+  const clone=source.cloneNode(true);clone.open=firstOpen===key;body.appendChild(clone);
+ }
+}
+function readSelection(){
+ const sel=window.getSelection();if(!sel||sel.isCollapsed)return '';
+ if(!slide().contains(sel.anchorNode)&&!(panel.open&&body.contains(sel.anchorNode)))return '';
+ return sel.toString().trim().slice(0,800);
+}
+function captureSelection(){
+ savedSelection=readSelection();
+ const node=window.getSelection()?.anchorNode;
+ selectedReq=savedSelection&&node?.parentElement?.closest('details[data-req]')?.dataset.req||'';
+}
+function openPanel(name){
+ const prior=mode;
+ mode=name;
+ if(name==='questions'){openQuestions(prior);return}
+ returnTo=null;
+ if(name==='toc'){
+  showPanel('Содержание','<ol class="toc">'+slides.map((s,i)=>'<li><button data-go="'+s.id+'" '+(i===current?'aria-current="page"':'')+'><span class="num">'+two(i+1)+'</span>'+s.dataset.title+(i===current?icon('arrow'):'')+'</button></li>').join('')+'</ol><hr><p class="muted small">Переключайте слайды стрелками ← и → или свайпом. Esc закрывает панель. F включает полноэкранный режим.</p>'+button('Все требования и критерии','all'));
+ }else if(name==='sources'||name==='all'){
+  const all=name==='all',keys=all?reqIndex.map(n=>n.dataset.req):reqKeys();
+  const extra=slide().dataset.extra;
+  let title=all?'Все требования':'Источники слайда';
+  let textHead=all?'<div class="caption">spec.md · 14 декабря 2026</div><p>20 требований и 78 критериев приёмки. Раскройте раздел для чтения.</p>':'<div class="caption">Слайд '+two(current+1)+' / '+slide().dataset.title+'</div><p>Требования и критерии из черновика от 14 декабря 2026 года.</p>';
+  if(!all&&extra) textHead+=button(info[extra][0],extra);
+  showPanel(title,textHead);
+  addRequirements(keys);
+  if(!all)body.insertAdjacentHTML('beforeend',button('Посмотреть все требования','all'));
+  const paths=all?['spec.md','design.md','tasks.md','state/state.yaml']:sourcePaths[slide().id];
+  body.insertAdjacentHTML('beforeend','<hr><h3>Файлы проекта</h3><p class="muted small">Ссылки на исходники работают рядом с комплектом в репозитории.</p>'+paths.map(p=>'<div>'+doclink(p)+'</div>').join(''));
+ }else if(name==='task'){
+  const t=tasks[activeTask];
+  showPanel('Проверка задачи','<div class="caption">TASK-'+activeTask+'</div><h3>'+t[0]+'</h3><p>'+t[4]+'</p>'+topic(['Что проверить',t[5]])+'<p class="muted small">Связанные требования</p>');
+  addRequirements(reqKeys());
+  const line={roles:24,documents:54,trace:73,workflow:133,explorers:169,plan:183,review:194,handoff:208};
+  body.insertAdjacentHTML('beforeend','<div>'+doclink('tasks.md#L'+line[activeTask])+'</div>');
+ }else if(info[name]){
+  const [title,heading,lead,...sections]=info[name];
+  showPanel(title,'<h3>'+heading+'</h3><p>'+lead+'</p>'+sections.map(topic).join('')+button('К источникам слайда','sources'));
+ }
+ if(name!=='toc')body.insertAdjacentHTML('beforeend','<div>'+button('Задать вопрос об этом разделе','questions')+'</div>');
+}
+const draftKey='sdd-spec2-presentation-20261214';
+let saved=[],local=true,activeContext=null,drafts=new Map();
+try{
+ const read=JSON.parse(localStorage.getItem(draftKey)||'[]');
+ if(Array.isArray(read))saved=read.filter(q=>q&&typeof q.note==='string'&&typeof q.title==='string'&&typeof q.meta==='string'&&slides.some(s=>s.id===q.id));
+}catch{local=false}
+function updateCount(){
+ $('#qCount').hidden=!saved.length;text('#qCount',saved.length);text('#endCount',saved.length?'· '+saved.length:'');
+}
+function persist(){
+ try{localStorage.setItem(draftKey,JSON.stringify(saved))}catch{local=false}
+ updateCount();
+}
+function formatQuestion(q){
+ return ['sdd-spec2 · '+q.title,q.meta,'',q.note].filter(s=>s!==undefined).join('\n');
+}
+function contextNote(prior){
+ if(!savedSelection)captureSelection();
+ const selected=savedSelection;
+ const open=prior?many('#panelBody details[open]').map(d=>d.dataset.req):[];
+ const relevant=selectedReq?[selectedReq]:open.length?open:reqKeys();
+ const currentTitle='Слайд '+two(current+1)+' · '+slide().dataset.title;
+ const meta=[context[slide().id],prior?$('#panelTitle').textContent:'',selected?'«'+selected+'»':'',relevant.map(k=>'REQ-'+k).join(' · ')].filter(Boolean).join('\n');
+ return {id:slide().id,title:currentTitle,meta};
+}
+function rememberDraft(){
+ const field=$('#noteText');
+ if(field&&activeContext){if(field.value.trim())drafts.set(activeContext.id,{...activeContext,note:field.value});else drafts.delete(activeContext.id)}
+}
+function openQuestions(prior){
+ const here=contextNote(prior);savedSelection='';selectedReq='';
+ returnTo=prior&&prior!=='questions'?{name:prior,title:$('#panelTitle').textContent,nodes:[...body.childNodes],top:panel.scrollTop}:null;
+ const previous=drafts.get(here.id);
+ activeContext=previous?{...previous}:here;
+ const describe=q=>'<div class="caption">'+escapeHtml(q.title)+'</div>'+escapeHtml(q.meta);
+ showPanel('Вопросы и замечания',
+ '<div class="qCtx">'+describe(activeContext)+'</div>'+
+ (previous&&previous.meta!==here.meta?'<div id="draftInfo" class="small muted">Черновик относится к предыдущему выбору. <button class="link" id="useHere">Привязать к текущему фрагменту</button></div>':'')+
+ '<label for="noteText">Что обсудить или изменить?</label><textarea id="noteText" placeholder="Например, почему здесь агент продолжает работу?" maxlength="6000"></textarea>'+
+ '<p class="small muted" style="margin-top:.46rem">Прямой отправки нет. Скопируйте вопрос с контекстом и вставьте в чат с агентом.</p>'+
+ '<div class="questionActions"><button class="control primary" id="copyNow">Скопировать с контекстом</button><button class="control outlined" id="saveNow">Сохранить</button></div>'+
+ '<p id="qStatus" role="status"></p><textarea id="qCopy" hidden readonly aria-label="Текст для копирования"></textarea>'+
+ (returnTo?'<div><button id="resumePanel" class="link">'+icon('back')+'Вернуться к разделу</button></div>':'')+'<hr><div id="notesList"></div>');
+ if(returnTo)$('#resumePanel').onclick=()=>{
+  rememberDraft();mode=returnTo.name;showPanel(returnTo.title,'');
+  body.replaceChildren(...returnTo.nodes);panel.scrollTop=returnTo.top;returnTo=null;
+ };
+ function useCurrent(){
+  activeContext=here;$('.qCtx').innerHTML=describe(here);$('#draftInfo')?.remove();
+  rememberDraft();$('#qCopy').hidden=true;text('#qStatus','');
+ }
+ if($('#useHere'))$('#useHere').onclick=useCurrent;
+ $('#noteText').value=previous?.note||'';
+ $('#noteText').oninput=()=>{text('#qStatus','');$('#qCopy').hidden=true;rememberDraft()};
+ const get=()=>{
+  const note=$('#noteText').value.trim();
+  if(!note){text('#qStatus','Сначала введите вопрос или замечание.');$('#noteText').focus();return}
+  return {...activeContext,note};
+ };
+ $('#copyNow').onclick=()=>{const q=get();if(q)copyText(formatQuestion(q))};
+ $('#saveNow').onclick=()=>{
+  const q=get();if(!q)return;
+  saved.push(q);drafts.delete(q.id);$('#noteText').value='';$('#qCopy').hidden=true;
+  useCurrent();persist();renderNotes();text('#qStatus',local?'Сохранено в этом браузере.':'Сохранено до закрытия страницы. Скачайте список.');
+ };
+ renderNotes();$('#noteText').focus({preventScroll:true});
+}
+function renderNotes(){
+ const list=$('#notesList');
+ list.innerHTML='<h3>Сохранённые вопросы · '+saved.length+'</h3><p class="small muted">'+(local?'Заметки доступны в этом браузере.':'Хранилище браузера недоступно. Скачайте записи до закрытия страницы.')+' Они не меняют спецификацию.</p>'+
+ (saved.length?'<div class="questionActions"><button class="control outlined" id="copyList">Скопировать все</button><button class="control outlined" id="download">Скачать .md</button></div>':'')+
+ saved.map((q,i)=>'<section class="topic"><div class="caption">'+escapeHtml(q.title)+'</div><p class="qEntry">'+escapeHtml(q.note)+'</p><p class="qMeta">'+escapeHtml(q.meta)+'</p><div class="qBtns"><button class="link" data-copy="'+i+'">Копировать</button><button class="link" data-go="'+q.id+'">К слайду</button><button class="link" data-remove="'+i+'">Удалить</button></div></section>').join('');
+ if(saved.length){
+  const all=()=>saved.map(q=>'## '+formatQuestion(q)).join('\n\n');
+  $('#copyList').onclick=()=>copyText(all());
+  $('#download').onclick=()=>{
+   const link=document.createElement('a');link.download='sdd-spec2-questions.md';
+   link.href=URL.createObjectURL(new Blob(['# Вопросы к презентации\n\n'+all()+'\n'],{type:'text/markdown;charset=utf-8'}));
+   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+  };
+ }
+}
+async function copyText(value){
+ const status=$('#qStatus'),fallback=$('#qCopy');
+ try{
+  await navigator.clipboard.writeText(value);fallback.hidden=true;status.textContent='Скопировано. Вставьте в чат с агентом.';
+ }catch{
+  status.textContent='Скопируйте выделенный текст вручную.';fallback.hidden=false;fallback.value=value;fallback.focus();fallback.select();
+ }
+ status.scrollIntoView({block:'nearest'});
+}
+function closePanel(){if(panel.open){rememberDraft();panel.close()}mode='';savedSelection='';selectedReq='';returnTo=null}
+panel.addEventListener('cancel',e=>{e.preventDefault();closePanel()});
+$('#closePanel').onclick=closePanel;
+panel.addEventListener('click',e=>{if(e.target===panel&&e.clientX<panel.getBoundingClientRect().left)closePanel()});
+$('#steps').innerHTML=slides.map((s,i)=>'<button data-go="'+s.id+'" title="'+two(i+1)+' · '+s.dataset.title+'" aria-label="'+(i+1)+'. '+s.dataset.title+'"></button>').join('');
+text('#count',two(slides.length));
+function show(index,record=true){
+ if(index<0||index>=slides.length)return;
+ closePanel();current=index;
+ slides.forEach((s,i)=>{s.hidden=i!==index;s.classList.toggle('show',i===index)});
+ many('#steps button').forEach((b,i)=>{b.classList.toggle('past',i<index);if(i===index)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ text('#current',two(index+1));
+ $('#prev').disabled=!index;
+ text('#next span',index===slides.length-1?'В начало':index===0?'К примеру':'Далее');
+ $('#next use').setAttribute('href',index===slides.length-1?'#back':'#arrow');
+ const title=slide().dataset.title;
+ document.title=title+' · sdd-spec2';text('#announce','Слайд '+(index+1)+' из '+slides.length+'. '+title);
+ if(record&&location.hash!=='#'+slide().id){
+  try{history.pushState(null,'','#'+slide().id)}catch{location.hash=slide().id}
+ }
+ window.scrollTo(0,0);
+ if(slide().id==='plan')requestAnimationFrame(drawArcs);
+}
+const findSlide=id=>slides.findIndex(s=>s.id===id);
+window.addEventListener('hashchange',()=>show(Math.max(0,findSlide(location.hash.slice(1))),false));
+$('#prev').onclick=()=>show(current-1);
+$('#next').onclick=()=>show((current+1)%slides.length);
+document.addEventListener('pointerdown',e=>{
+ if(e.target.closest('[data-panel="questions"]'))captureSelection();
+ else{savedSelection='';selectedReq=''}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-go],[data-panel],[data-remove],[data-copy]');if(!b)return;
+ if(b.dataset.go){show(findSlide(b.dataset.go));return}
+ if(b.dataset.copy!==undefined){copyText(formatQuestion(saved[Number(b.dataset.copy)]));return}
+ if(b.dataset.remove!==undefined){
+  if(!b.dataset.confirm){b.textContent='Точно удалить?';b.dataset.confirm='yes';return}
+  saved.splice(Number(b.dataset.remove),1);persist();renderNotes();return;
+ }
+ if(b.dataset.panel){
+  if(mode==='questions')rememberDraft();
+  openPanel(b.dataset.panel);
+ }
+});
+async function fullscreen(){
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{$('#status').hidden=false;text('#status','Браузер не разрешил полноэкранный режим.');setTimeout(()=>$('#status').hidden=true,3500)}
+}
+$('#fullscreen').hidden=!document.fullscreenEnabled;
+$('#fullscreen').onclick=fullscreen;
+document.addEventListener('fullscreenchange',()=>{
+ const label=document.fullscreenElement?'Выйти из полноэкранного режима':'На весь экран';
+ $('#fullscreen').title=label+' (F)';$('#fullscreen').setAttribute('aria-label',label);
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.defaultPrevented)return;
+ if(panel.open){
+  if(e.key==='Escape'&&!e.isComposing){e.preventDefault();closePanel()}
+  return;
+ }
+ if((e.key==='Enter'||e.key===' ')&&e.target.closest('g[data-go]')){e.preventDefault();show(findSlide(e.target.closest('g').dataset.go));return}
+ if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(current-1)}
+ if(e.key==='ArrowRight'||e.key==='PageDown'||(e.key===' '&&!e.target.closest('button,a'))){e.preventDefault();show(current+1)}
+ if(e.key==='Home'||e.key==='End'){e.preventDefault();show(e.key==='Home'?0:slides.length-1)}
+ if(e.code==='KeyF'&&document.fullscreenEnabled)fullscreen();
+ if(e.key==='?'){e.preventDefault();openPanel('questions')}
+});
+let touch;
+$('#deck').addEventListener('touchstart',e=>{
+ touch=e.touches.length===1&&!e.target.closest('button,a,[role=link]')?e.touches[0]:null;
+},{passive:true});
+$('#deck').addEventListener('touchend',e=>{
+ if(!touch||panel.open||readSelection())return;
+ const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+ if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))show(current+(dx<0?1:-1));touch=null;
+},{passive:true});
+updateCount();show(Math.max(0,findSlide(location.hash.slice(1))),false);
+</script>
+</body>
+</html>

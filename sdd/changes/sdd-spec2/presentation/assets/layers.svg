@@ -1,0 +1,72 @@
+<svg width="670" height="592" viewBox="0 0 670 592" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+ <linearGradient id="blueTop" x2=".9" y2=".6"><stop stop-color="#647aff"/><stop offset=".72" stop-color="#3c52ef"/><stop offset="1" stop-color="#2d43e0"/></linearGradient>
+ <linearGradient id="blackTop" x2="1" y2="1"><stop stop-color="#363c5b"/><stop offset="1" stop-color="#17192a"/></linearGradient>
+ <linearGradient id="paperTop" x2=".9" y2="1"><stop stop-color="#f7f8ff"/><stop offset="1" stop-color="#fcfdff"/></linearGradient>
+ <pattern id="lines" width="6" height="8" patternUnits="userSpaceOnUse"><path d="M0 0V8" stroke="#5261c4" stroke-opacity=".46" stroke-width="1.6"/></pattern>
+ <filter id="softShadow" x="-.55" y="-.55" width="2.1" height="2.1"><feGaussianBlur stdDeviation="14"/></filter>
+ <g id="sheet"><rect x="0" y="0" width="313" height="232" rx="15"/></g>
+ <g id="taskMark"><rect width="25" height="25" rx="5" fill="#dbfb78"/><path d="m6 12 5 5 9-11" stroke="#192155" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+</defs>
+<g aria-hidden="true" fill="none" stroke="#a0a9c5" stroke-width="1.1">
+ <path d="M72 146 323 20l296 148M320 20v280M76 154v261M594 152v287M353 271v302" stroke-dasharray="4 6"/>
+ <path d="M76 403v24M64 415h24M582 434h24m-12-12v24M320 9v22m-11-11h22M341 570h24m-12-12v24"/>
+</g>
+<g>
+ <g transform="matrix(.91 .48 -.91 .48 302 285)">
+  <use xlink:href="#sheet" y="24" x="18" fill="#142354" opacity=".2" filter="url(#softShadow)"/>
+  <use xlink:href="#sheet" x="11" y="11" fill="#101120"/>
+  <use xlink:href="#sheet" class="face" fill="url(#blackTop)" stroke="#0d1236" stroke-width="1.4"/>
+  <g fill="#9daaf4">
+   <rect x="30" y="130" width="105" height="13" rx="6.5" fill="#dbfb78"/>
+   <rect x="30" y="158" width="141" height="8" rx="4"/>
+   <rect x="30" y="177" width="121" height="8" rx="4"/>
+   <rect x="30" y="196" width="81" height="8" rx="4"/>
+  </g>
+  <g transform="translate(238 166)" fill="none">
+   <circle r="49" stroke="#fff" stroke-width="6"/>
+   <circle r="29" stroke="#a0adff" stroke-width="6"/>
+   <circle r="11" fill="#dbfb78"/>
+   <path d="M0 0V-74" stroke="#dbfb78" stroke-width="6"/>
+   <path d="M0-57-15-70v-21L0-78l15-13v21z" fill="#dbfb78"/>
+  </g>
+ </g>
+</g>
+<g>
+ <g transform="matrix(.91 .48 -.91 .48 302 163)">
+  <use xlink:href="#sheet" y="16" x="15" fill="#050d49" opacity=".26" filter="url(#softShadow)"/>
+  <use xlink:href="#sheet" x="12" y="12" fill="#c0c7ea" stroke="#6872ab"/>
+  <use xlink:href="#sheet" x="6" y="6" fill="#e4e7ff" stroke="#8c97bd"/>
+  <use xlink:href="#sheet" class="face" fill="url(#paperTop)" stroke="#8792be" stroke-width="1.4"/>
+  <g fill="#b0b9de">
+   <rect x="28" y="109" width="135" height="8" rx="4"/><rect x="28" y="127" width="104" height="8" rx="4"/>
+   <rect x="28" y="147" width="89" height="13" rx="5" fill="#3446cc"/>
+   <rect x="28" y="175" width="156" height="7" rx="3"/><rect x="28" y="192" width="127" height="7" rx="3"/>
+  </g>
+  <rect x="213" y="160" width="76" height="45" fill="url(#lines)" rx="5"/>
+  <rect x="230" y="154" width="59" height="11" fill="#748aff" rx="4"/>
+ </g>
+</g>
+<g>
+ <g transform="matrix(.91 .48 -.91 .48 302 40)">
+  <use xlink:href="#sheet" x="21" y="20" fill="#2435ac" opacity=".29" filter="url(#softShadow)"/>
+  <use xlink:href="#sheet" x="11" y="11" fill="#1e2ea4"/>
+  <use xlink:href="#sheet" x="4" y="4" fill="#536bfa" stroke="#8290fc"/>
+  <use xlink:href="#sheet" class="face" fill="url(#blueTop)" stroke="#2438d0" stroke-width="1.7"/>
+  <rect x="26" y="23" width="92" height="18" rx="4" fill="#fafbff"/>
+  <g fill="#94a4ff"><circle cx="252" cy="31" r="6"/><circle cx="271" cy="31" r="6"/><circle cx="290" cy="31" r="6"/></g>
+  <path d="M26 57h260" stroke="#899cff" stroke-width="1.5"/>
+  <use xlink:href="#taskMark" x="29" y="77"/><use xlink:href="#taskMark" x="29" y="127"/>
+  <rect x="30" y="178" width="23" height="23" rx="4" fill="none" stroke="#c8d1ff" stroke-width="3"/>
+  <g fill="#ebefff">
+   <rect x="74" y="78" width="142" height="10" rx="4"/>
+   <rect x="74" y="128" width="175" height="10" rx="4"/>
+   <rect x="74" y="178" width="128" height="10" rx="4"/>
+  </g>
+  <path d="M77 99h82m-82 50h115m-115 50h72" stroke="#9aa9ff" stroke-width="6" stroke-linecap="round"/>
+  <rect x="265" y="78" width="25" height="10" rx="4" fill="#a4b3fe"/>
+  <rect x="265" y="128" width="25" height="10" rx="4" fill="#a4b3fe"/>
+  <rect x="265" y="178" width="25" height="10" rx="4" fill="#a4b3fe"/>
+ </g>
+</g>
+   </svg>

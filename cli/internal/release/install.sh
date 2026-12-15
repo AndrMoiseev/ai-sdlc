@@ -217,5 +217,19 @@ for target in ${targets//,/ }; do
     [[ -s "$dir/skills/sdd-setup/SKILL.md" ]] || die "Missing file: $project/$dir/skills/sdd-setup/SKILL.md."
 done
 echo "SDD $version is installed. Open the project in a new agent session."
+# sdd-setup resumes its Herdr steps with the newly loaded CLI and skills.
+if [[ $mode == install && ${SDD_SKIP_HERDR:-} != 1 ]]; then
+    herdr_home=${HERDR_APP_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/herdr-app}
+    if { command -v herdr-app >/dev/null || [[ -d $herdr_home ]]; } &&
+        "$mise" exec -- sdd herdr --help >/dev/null 2>&1; then
+        printf 'Optional Herdr mods for all your projects: %s/mods\n' "$herdr_home"
+        read -r -p 'Install or update the bundled SDD mods? [y/N] ' answer || answer=n
+        case $answer in
+            [yY]|[yY][eE][sS])
+                "$mise" exec -- sdd herdr install ||
+                    die "SDD $version is installed. Check the mods with 'mise exec -- sdd herdr status' before retrying 'mise exec -- sdd herdr install'." ;;
+        esac
+    fi
+fi
 if [[ $targets == *codex* ]]; then echo 'In Codex, run $sdd-setup.'; fi
 if [[ $targets == *claude* ]]; then echo 'In Claude Code, run /sdd-setup.'; fi
