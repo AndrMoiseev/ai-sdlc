@@ -54,19 +54,26 @@ const (
 )
 
 type module struct {
-	nameRef       // Local name, possibly containing multiple package segments.
-	fullName, pkg string
-	path          []string // Declared module names from the top level through this module.
-	parent        *module
-	children      []*module
-	kind          moduleKind
-	external      bool
-	composition   bool
-	inherit       bool
-	exports       []nameRef // nil means all directly owned packages; [] means none.
-	exportsAt     location
-	dependencies  []nameRef
-	grants        map[*module]location
+	nameRef            // Local name, possibly containing multiple package segments.
+	fullName, pkg      string
+	purpose, flavor    string
+	implementationRoot string
+	path               []string // Declared module names from the top level through this module.
+	parent             *module
+	children           []*module
+	kind               moduleKind
+	external           bool
+	composition        bool
+	inherit            bool
+	exports            []nameRef // nil means all directly owned packages; [] means none.
+	exportsAt          location
+	dependencies       []nameRef
+	grants             map[*module]grant
+}
+
+type grant struct {
+	by *module
+	at location
 }
 
 type Declaration struct {
@@ -293,7 +300,6 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 	defer delete(r.active, v)
 	var submodules *field
 	var composition *nameRef
-	var implementationRoot string
 	var hasKind bool
 	isRoot := m.parent == nil
 	for _, f := range r.mapping(n, m.at.Pointer) {
@@ -306,15 +312,17 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 		case f.key == "modules" && !m.external:
 			submodules = &f
 		case f.key == "implementationRoot" && !isRoot && !m.external:
-			implementationRoot, _ = r.stringValue(f.node, f.at.Pointer, true)
+			m.implementationRoot, _ = r.stringValue(f.node, f.at.Pointer, true)
 		case f.key == "compositionRoot" && !m.external:
 			if name, ok := r.stringValue(f.node, f.at.Pointer, true); ok {
 				composition = &nameRef{name, yamlLocation(f.node, f.at.Pointer)}
 			}
 		case f.key == "purpose" && !isRoot:
-			r.stringValue(f.node, f.at.Pointer, false)
+			m.purpose, _ = r.stringValue(f.node, f.at.Pointer, false)
 		case f.key == "flavor" && !isRoot:
-			if flavor, ok := r.stringValue(f.node, f.at.Pointer, false); ok && !slices.Contains(moduleFlavors, flavor) {
+			flavor, ok := r.stringValue(f.node, f.at.Pointer, false)
+			m.flavor = flavor
+			if ok && !slices.Contains(moduleFlavors, flavor) {
 				r.issue("INVALID_FLAVOR", fmt.Sprintf("Неизвестный флейвор %q. Допустимые значения — %s.", flavor, strings.Join(moduleFlavors, ", ")), yamlLocation(f.node, f.at.Pointer))
 			}
 		case f.key == "kind" && m.parent == d.root:
@@ -353,8 +361,8 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 	}
 	// The implementation root changes the JVM package of children only.
 	childBase := m.pkg
-	if implementationRoot != "" {
-		childBase += "." + implementationRoot
+	if m.implementationRoot != "" {
+		childBase += "." + m.implementationRoot
 	}
 	if submodules != nil {
 		for _, child := range r.mapping(submodules.node, submodules.at.Pointer) {
@@ -420,11 +428,9 @@ func (r *reader) resolve(d *Declaration, m *module) {
 		}
 	}
 	for _, c := range m.children {
-		c.grants = make(map[*module]location)
+		c.grants = make(map[*module]grant)
 		if c.inherit {
-			for target, at := range m.grants {
-				c.grants[target] = at
-			}
+			maps.Copy(c.grants, m.grants)
 		}
 		for _, dep := range c.dependencies {
 			target := neighbors[dep.name]
@@ -442,7 +448,7 @@ func (r *reader) resolve(d *Declaration, m *module) {
 			case c.kind == service && target.kind == regular:
 				r.issue("SERVICE_TO_REGULAR", fmt.Sprintf("Служебный модуль %s не может зависеть от обычного %s.", c.fullName, target.fullName), dep.at, target.at)
 			default:
-				c.grants[target] = dep.at
+				c.grants[target] = grant{c, dep.at}
 				r.declared.addModules(c, target, moduleDependency{at: dep.at})
 			}
 		}

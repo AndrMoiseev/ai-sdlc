@@ -214,7 +214,11 @@ func stage(root fs.FS, dir, next string, mod HerdrMod, install bool) error {
 		return nil
 	}
 	for name := range mod.Files {
-		data, err := fs.ReadFile(root, path.Join("mods", mod.Name, name))
+		source := path.Join("mods", mod.Name, name)
+		if mod.fileViewer() && strings.HasPrefix(name, "shared/") {
+			source = name
+		}
+		data, err := fs.ReadFile(root, source)
 		if err != nil {
 			return err
 		}

@@ -115,7 +115,7 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 		related := []location{target.exportsAt}
 		if explicit {
 			message += fmt.Sprintf(" Доступ к модулю %s уже разрешён.", target.fullName)
-			related = append(related, grant)
+			related = append(related, grant.at)
 		}
 		return deny("TARGET_NOT_EXPORTED", message, related...)
 	}

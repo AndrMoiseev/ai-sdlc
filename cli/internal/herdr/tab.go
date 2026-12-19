@@ -23,11 +23,9 @@ type openingAgent struct {
 	PID     int    `json:"pid"`
 }
 
-func specTab(file, address string, info []byte) map[string]any {
+func fileTab(mod, name, file, address string, info []byte) map[string]any {
 	props := map[string]any{"file": file}
-	tab := map[string]any{
-		"mod": "sdd-spec2", "name": filepath.Base(filepath.Dir(file)), "props": props,
-	}
+	tab := map[string]any{"mod": mod, "name": name, "props": props}
 	var terminal struct {
 		Address    string
 		State      string
@@ -56,6 +54,14 @@ func specTab(file, address string, info []byte) map[string]any {
 // OpenSpec accepts a future spec.md. The tab reads drafts independently
 // so a missing file or an unfinished edit cannot prevent it from opening.
 func OpenSpec(file string, stdout, stderr io.Writer) error {
+	return openTab("sdd-spec2", filepath.Base(filepath.Dir(file)), file, stdout, stderr)
+}
+
+func OpenModules(file string, stdout, stderr io.Writer) error {
+	return openTab("sdd-modules", "Модули · "+filepath.Base(filepath.Dir(file)), file, stdout, stderr)
+}
+
+func openTab(mod, name, file string, stdout, stderr io.Writer) error {
 	address := os.Getenv("HC_TERMINAL_ID")
 	var info []byte
 	if address != "" {
@@ -66,10 +72,10 @@ func OpenSpec(file string, stdout, stderr io.Writer) error {
 		var err error
 		if info, err = cmd.Output(); err != nil {
 			info = nil
-			fmt.Fprintln(stderr, "Не удалось определить сессию Herdr. Вкладка откроется без чата.")
+			fmt.Fprintln(stderr, "Не удалось определить сессию Herdr. Вкладка откроется в текущем пространстве.")
 		}
 	}
-	params, err := json.Marshal(specTab(file, address, info))
+	params, err := json.Marshal(fileTab(mod, name, file, address, info))
 	if err != nil {
 		return err
 	}

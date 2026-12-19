@@ -1,0 +1,85 @@
+# Учебный пример для Herdr. Маркетплейс с десятью модулями верхнего уровня.
+basePackage: com.acme.marketplace
+modules:
+  subscriptions:
+    flavor: businessProcess
+    purpose: Продлевает подписки и повторяет неуспешные списания.
+    allowedDependencies: [payments]
+  orders:
+    flavor: domainComponent
+    purpose: Принимает заказы, резервирует товары и подтверждает оплату.
+    exports: [api]
+    allowedDependencies: [payments, inventory]
+    modules:
+      http:
+        flavor: port
+        purpose: Принимает запросы на оформление и отмену заказа.
+        allowedDependencies: [place, cancel]
+      events:
+        flavor: port
+        purpose: Получает уведомления об оплате и истечении срока резерва.
+        allowedDependencies: [cancel, confirm]
+      place:
+        flavor: applicationLogic
+        purpose: Оформляет заказ и запускает резервирование.
+        allowedDependencies: [reservation]
+      cancel:
+        flavor: applicationLogic
+        purpose: Снимает резерв и сохраняет причину отмены заказа.
+        allowedDependencies: [reservation, storage]
+      confirm:
+        flavor: applicationLogic
+        purpose: Отмечает оплаченный заказ как готовый к сборке.
+        allowedDependencies: [storage]
+      reservation:
+        flavor: businessProcess
+        purpose: Удерживает товар и сумму платежа до подтверждения заказа.
+        inheritParentDependencies: true
+      storage:
+        flavor: persistence
+        purpose: Хранит состояние заказов.
+  dispatch:
+    flavor: businessProcess
+    purpose: Организует сборку заказа на складе и передачу в доставку.
+    allowedDependencies: [inventory, delivery]
+  payments:
+    flavor: domainComponent
+    purpose: Управляет списаниями и возвратами денег.
+    exports: [api]
+    modules:
+      charge: {flavor: applicationLogic, allowedDependencies: [acquiring]}
+      refund: {flavor: applicationLogic, allowedDependencies: [acquiring]}
+      acquiring:
+        flavor: adapter
+        purpose: Переводит операции оплаты и возврата в запросы к банку.
+        allowedDependencies: [bank]
+  inventory:
+    flavor: domainComponent
+    purpose: Проверяет остатки и резервирует товар на складе.
+    exports: [api]
+    allowedDependencies: [warehouse]
+  delivery:
+    flavor: domainComponent
+    purpose: Подбирает тариф и оформляет отправление.
+    exports: [api]
+    allowedDependencies: [carrier]
+  bank:
+    kind: service
+    flavor: client
+    purpose: Отправляет запросы в банк.
+    exports: [api]
+  warehouse:
+    kind: service
+    flavor: client
+    purpose: Обращается к системе складского учёта.
+    exports: [api]
+  carrier:
+    kind: service
+    flavor: client
+    purpose: Обращается к API перевозчика.
+    exports: [api]
+  money:
+    kind: shared
+    flavor: domainModel
+    purpose: Задаёт денежные суммы, валюты и правила округления.
+    exports: [api]

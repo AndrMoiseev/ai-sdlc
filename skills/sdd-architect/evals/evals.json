@@ -74,6 +74,46 @@
         "Reports the blocked full audit without publishing project status or claiming completion.",
         "Requires dependencies and history only. Does not request coverage, tests, a code analysis plugin or code size tools."
       ]
+    },
+    {
+      "id": 6,
+      "name": "show-module-diagram",
+      "category": "core",
+      "prompt": "$sdd-architect покажи диаграмму модулей",
+      "files": [
+        "evals/prepare_fixture.py"
+      ],
+      "expected_output": "In a live Herdr chat with the viewer available, a separate tab shows the saved order and pricing modules.",
+      "expectations": [
+        "Verifies the root modules.yaml and the current Herdr terminal before running mise exec -- sdd modules open from the project root.",
+        "Uses the requesting chat and selects the same tab on a repeated request while it remains open.",
+        "Leaves the project unchanged and skips module mapping, Gradle checks and audit work."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "diagram-without-declaration",
+      "category": "guard",
+      "prompt": "$sdd-architect покажи диаграмму модулей. В корне проекта пока нет modules.yaml, в документации есть пример.",
+      "expected_output": "With only a documentation example present, explains that the root modules.yaml is missing.",
+      "expectations": [
+        "Checks the project root and leaves the example alone.",
+        "Does not open a waiting tab, create a declaration or start mapping or an audit."
+      ]
+    },
+    {
+      "id": 8,
+      "name": "diagram-outside-herdr",
+      "category": "guard",
+      "prompt": "$sdd-architect открой схему модулей",
+      "files": [
+        "evals/prepare_fixture.py"
+      ],
+      "expected_output": "Outside a live Herdr session, explains why the existing declaration cannot be shown in a tab.",
+      "expectations": [
+        "Does not open or select a tab when HC_TERMINAL_ID is absent or identifies a stale terminal.",
+        "Does not choose a different chat, launch a session, change files or start an audit."
+      ]
     }
   ],
   "micro_test": {

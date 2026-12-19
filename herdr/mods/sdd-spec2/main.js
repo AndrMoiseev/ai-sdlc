@@ -3,9 +3,11 @@ import {Input, InputState, ScrollHandle} from 'gpui-base';
 import {appHome, checking, exec, nextCommand, pickFiles, props, readTextFile, settings, theme, watchFolder} from 'herdr';
 import {basename, dirname, join} from 'path';
 import {menu, MOD_NAME, Navigation, Spec, stages} from './spec.js';
-import {currentAgent, QuestionForm} from './compose.js';
+import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
+import {specQuestion} from './agent.js';
 import {follow} from './watch.js';
-import {article, button, click, col, row, text, tint} from './article.js';
+import {article} from './article.js';
+import {button, click, col, row, text, tint} from './shared/ui.js';
 
 async function read(file, event) {
   const receipt = await readTextFile(join(appHome(), 'mods', MOD_NAME, '.sdd-herdr.json'));
@@ -108,13 +110,12 @@ export default class Specification extends View {
     if (!this.file || this.form || this.sending || this.nav?.popup?.page.pending || !currentAgent(this.origin)) return;
     this.input.blur();
     this.notice = null;
-    this.form = new QuestionForm(this);
+    this.form = new QuestionForm(this, specQuestion(this.file, this.nav, this.selection));
   }
 
   addQuestion(container, t, id) {
-    if (this.sending) container.child(text('Отправляю вопрос…', 14, t.muted));
-    else if (currentAgent(this.origin))
-      container.child(button(t, id, 'Вопрос агенту', () => this.ask(), true));
+    const action = questionAction(this, t, id);
+    if (action) container.child(action);
   }
 
   select(id) {
@@ -342,13 +343,6 @@ export default class Specification extends View {
         .rounded(13).border_1().border_color(t.border).bg(t.popover).shadow_lg().overflow_hidden()
         .on_click((_, cx) => cx.stop_propagation()).child(article(this, this.nav.popup, true, t)));
     }
-    const notice = this.notice;
-    if (notice) root.child(row(8).absolute().left(12).bottom(10).right(12).px(14).py(8)
-      .bg(t.raised).rounded(8).border_1().border_color(t.border)
-      .child(text(notice.message, 13, t.muted).flex_1().truncate().tooltip(notice.full))
-      .child(button(t, 'copy', notice.label, cx => { cx.write_to_clipboard(notice.full); this.notice = null; }))
-      .child(button(t, 'hide', '×', () => { this.notice = null; })));
-    if (this.form) root.child(this.form.render(t, width, height));
-    return root;
+    return questionOverlays(this, root, t, width, height);
   }
 }

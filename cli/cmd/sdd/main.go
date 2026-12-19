@@ -65,6 +65,7 @@ func runHerdr(command string, args []string, stdout, stderr io.Writer) int {
 
 var root = group("sdd", commands{
 	"presentation": runPresentation,
+	"modules":      group("sdd modules", commands{"read": runModules, "open": runModules}),
 	"herdr":        group("sdd herdr", commands{"install": runHerdr, "status": runHerdr, "uninstall": runHerdr}),
 	"release":      group("sdd release", commands{"check": runRelease, "update": runRelease}),
 	"version":      runVersion,

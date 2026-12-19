@@ -25,6 +25,19 @@ func TestHerdrCommands(t *testing.T) {
 	}
 }
 
+func TestModulesUsage(t *testing.T) {
+	for _, command := range []string{"read", "open"} {
+		var out, diagnostics bytes.Buffer
+		if code := run([]string{"modules", command, "--help"}, &out, &diagnostics); code != 0 ||
+			!strings.Contains(out.String(), "sdd modules "+command) || !strings.Contains(out.String(), "modules.yaml") {
+			t.Fatalf("%s: %d %s %s", command, code, &out, &diagnostics)
+		}
+		if code := run([]string{"modules", command, "--file", "other.yaml"}, &out, &diagnostics); code != 2 {
+			t.Fatalf("%s accepted a different file: %d", command, code)
+		}
+	}
+}
+
 func TestModuleInstructionsExamples(t *testing.T) {
 	var out, diagnostics bytes.Buffer
 	if code := run([]string{"lint", "kotlin-modules", "--instructions"}, &out, &diagnostics); code != 0 || diagnostics.Len() != 0 {

@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "focusable": true,
+  "palette": [
+    {
+      "title": "Открыть схему модулей",
+      "words": "sdd-modules modules.yaml architecture зависимости архитектура модули",
+      "command": "tab.new",
+      "args": { "name": "Модули", "mod": "sdd-modules" }
+    }
+  ]
+}

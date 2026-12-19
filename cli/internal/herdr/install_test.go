@@ -102,6 +102,10 @@ func TestInstallBundle(t *testing.T) {
 		return fstest.MapFS{
 			"mods/" + name + "/mod.json": file("{}"), "mods/" + name + "/main.js": file(name),
 			"mods/sdd-shared/mod.json": file("{}"), "mods/sdd-shared/main.js": file("shared"),
+			"mods/sdd-spec2/mod.json": file("{}"), "mods/sdd-spec2/main.js": file("spec"),
+			"mods/sdd-modules/mod.json": file("{}"), "mods/sdd-modules/main.js": file("modules"),
+			"shared/compose.js":                   file("question form"),
+			"mods/" + name + "/shared/compose.js": file("own form"),
 		}
 	}
 	original, next := makeBundle("sdd-deck"), makeBundle("sdd-deck-v2")
@@ -124,9 +128,13 @@ func TestInstallBundle(t *testing.T) {
 		t.Fatal(err)
 	}
 	next["mods/sdd-shared/main.js"] = file("new shared")
+	next["shared/compose.js"] = file("updated form")
 	install(next, "2.0.0", "install")
 	install(original, "1.0.0", "install")
 	check("sdd-deck/main.js", "sdd-deck")
+	check("sdd-deck/shared/compose.js", "own form")
+	check("sdd-spec2/shared/compose.js", "updated form")
+	check("sdd-modules/shared/compose.js", "updated form")
 	check("sdd-deck-v2/main.js", "sdd-deck-v2")
 	check("sdd-shared/main.js", "new shared")
 	check("sdd-shared/jsconfig.json", "editor")

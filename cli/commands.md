@@ -16,6 +16,7 @@ mise exec -- sdd skill shared check-plan --change add-export
 | Проверка и обновление SDD в проекте | [release](#release) |
 | Установка, обновление и удаление модов Herdr | [herdr](#herdr) |
 | Как подготовить, проверить и открыть презентацию | [presentation](#presentation) |
+| Интерактивная схема из `modules.yaml` в Herdr | [modules](#modules) |
 | Правила модулей и формат `modules.yaml` | [lint kotlin-modules --instructions](#lint-kotlin-modules) |
 | Проверка границ модулей Kotlin/JVM | [lint kotlin-modules](#lint-kotlin-modules) |
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
@@ -68,6 +69,21 @@ mise exec -- sdd version
 Стабильная версия старше её RC, номера версий и RC сравниваются как числа. Сборка `dev` уступает любому релизу. Совместимые версии используют одно имя. При несовместимом изменении [просмотрщик](../herdr/README.md) следующего поколения получит имя `sdd-presentation-v2` и сможет работать рядом с `sdd-presentation`. Моды других поколений видны в `other_mods` и остаются на месте при установке и удалении.
 
 Чтобы обновить комплект после смены проектного релиза, выполните `sdd herdr install` из обновлённого CLI. Команда `sdd release update` меняет только CLI и скиллы проекта.
+
+## modules
+
+Из корня приложения с [декларацией модулей](formats/modules/declaration.md) выполните `mise exec -- sdd modules open`. Для другого каталога укажите путь к файлу. Следующие команды открывают и читают [учебный пример магазина](../docs/examples/modules/shop/modules.yaml) из документации.
+
+```sh
+mise exec -- sdd modules open --file docs/examples/modules/shop/modules.yaml
+mise exec -- sdd modules read --file docs/examples/modules/shop/modules.yaml
+```
+
+`open` открывает [схему модулей](../herdr/README.md#схема-модулей) в запущенном Herdr с [установленным комплектом модов](#herdr). Вкладка читает файл самостоятельно и обновляется после сохранения. Если файл ещё не создан, вкладка дождётся его появления. При запуске из чата агента в Herdr на схеме можно [задать ему вопрос](../herdr/README.md#вопрос-по-схеме) об открытом уровне, модуле или зависимости.
+
+`read` проверяет декларацию тем же кодом, что и `lint kotlin-modules --model-only`, и печатает JSON с полями `basePackage` и `modules`. Для каждого модуля `id` указывает на его место в декларации, `parent` содержит идентификатор родителя или пустую строку для верхнего уровня. В каждой связи из `dependencies` поле `target` указывает на цель, `declaredBy` на модуль, который объявил разрешение. Унаследованное разрешение сохраняет ссылку на предка. Автоматический доступ к общим API и экспорту предков в этот список не входит.
+
+Для обеих команд путь по умолчанию — `./modules.yaml`. Сборка Gradle для просмотра не нужна. При ошибке чтения или проверки `read` пишет диагностику в stderr и завершается с кодом 1.
 
 ## presentation
 

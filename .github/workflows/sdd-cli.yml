@@ -183,7 +183,12 @@ jobs:
           mise -C "$project" exec "$tool" -- sdd herdr status |
             jq -e --arg version "$version" '.version == $version and (.mods | length > 0)
               and all(.mods[]; .state == "current" and .installed_version == $version)'
-          diff -r -x .sdd-herdr.json herdr/mods "$HERDR_APP_HOME/mods"
+          expected="$RUNNER_TEMP/expected-mods"
+          cp -R herdr/mods "$expected"
+          for viewer in sdd-spec2 sdd-modules; do
+            cp -R herdr/shared "$expected/$viewer/shared"
+          done
+          diff -r -x .sdd-herdr.json "$expected" "$HERDR_APP_HOME/mods"
           mise -C "$project" exec "$tool" -- sdd herdr uninstall
           [[ -z "$(ls -A "$HERDR_APP_HOME/mods")" ]]
           mise -C "$project" exec "$tool" -- env HOME="$RUNNER_TEMP" sdd skill setup inspect-roles |
