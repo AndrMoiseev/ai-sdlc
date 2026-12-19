@@ -10,6 +10,7 @@ abstract class SddCollectModuleDependencies extends DefaultTask {
     @InputFile @PathSensitive(PathSensitivity.NONE)
     abstract RegularFileProperty getCollector()
     @Input abstract ListProperty<String> getProjectPaths()
+    @Input abstract ListProperty<String> getExternalPackages()
     @OutputFile abstract RegularFileProperty getFacts()
     @Inject abstract ExecOperations getExecOperations()
 
@@ -17,7 +18,7 @@ abstract class SddCollectModuleDependencies extends DefaultTask {
     void collectDependencies() {
         def dirs = classDirectories.files.findAll { it.isDirectory() }.sort()
         def jar = collector.get().asFile
-        def arguments = [facts.get().asFile.absolutePath] + dirs.collect { it.absolutePath }
+        def arguments = [facts.get().asFile.absolutePath] + externalPackages.get().collect { '--external=' + it } + dirs.collect { it.absolutePath }
         execOperations.javaexec {
             classpath(jar)
             mainClass.set('dev.aisdlc.modules.CollectDependencies')
@@ -30,6 +31,7 @@ gradle.projectsEvaluated { build ->
     def root = build.rootProject
     if (root.projectDir.canonicalFile != new File(System.getenv('SDD_MODULES_ROOT')).canonicalFile) return
     def selected = new JsonSlurper().parseText(System.getenv('SDD_MODULES_PROJECTS')) as List
+    def external = new JsonSlurper().parseText(System.getenv('SDD_MODULES_EXTERNAL')) as List
     def sources = [:]
     root.allprojects.each { project ->
         def main = project.extensions.findByType(SourceSetContainer)?.findByName('main')
@@ -43,6 +45,7 @@ gradle.projectsEvaluated { build ->
         task.collector.set(new File(System.getenv('SDD_MODULES_COLLECTOR')))
         task.facts.set(new File(System.getenv('SDD_MODULES_FACTS')))
         task.projectPaths.set(sources.keySet().collect { it.path }.sort())
+        task.externalPackages.set(external)
         sources.each { project, main ->
             task.dependsOn(project.tasks.named(main.classesTaskName))
             task.classDirectories.from(main.output.classesDirs)

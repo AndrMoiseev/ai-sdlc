@@ -11,9 +11,9 @@ type jvmClass struct {
 	exported  bool
 }
 
-func (d *Declaration) packageOwner(pkg string) *module {
+func packageOwner(packages map[string]*module, pkg string) *module {
 	for p := pkg; p != ""; {
-		if m := d.packages[p]; m != nil {
+		if m := packages[p]; m != nil {
 			return m
 		}
 		dot := strings.LastIndexByte(p, '.')
@@ -26,7 +26,7 @@ func (d *Declaration) packageOwner(pkg string) *module {
 }
 
 func (d *Declaration) classify(name, pkg string) jvmClass {
-	owner := d.packageOwner(pkg)
+	owner := packageOwner(d.packages, pkg)
 	return jvmClass{name: name, pkg: pkg, owner: owner, exported: owner != nil && owner.exportsPackage(pkg)}
 }
 
@@ -80,7 +80,7 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 	}
 	consumer := source
 	if source.composition {
-		if target.within(source.parent) {
+		if !target.external && target.within(source.parent) {
 			return nil
 		}
 		consumer = source.parent // Outside its subtree the composition root uses its parent's rights.
@@ -98,15 +98,18 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 	if source == target {
 		return nil
 	}
-	if consumer.shared && !target.shared {
+	if consumer.kind == shared && target.kind == regular {
 		return deny("SHARED_TO_REGULAR", fmt.Sprintf("Общая ветвь %s обращается к обычному модулю %s.", source.fullName, target.fullName), source.at, target.at)
+	}
+	if consumer.kind == service && target.kind == regular {
+		return deny("SERVICE_TO_REGULAR", fmt.Sprintf("Служебная ветвь %s обращается к обычному модулю %s.", source.fullName, target.fullName), source.at, target.at)
 	}
 	if !consumer.within(target.parent) {
 		return deny("MODULE_NOT_VISIBLE", fmt.Sprintf("Подмодуль %s виден только в поддереве %s. Используйте публичный контракт доступного предка.", target.fullName, target.parent.fullName), target.at)
 	}
 	grant, explicit := consumer.grants[target]
 	ancestor := consumer.within(target)
-	sharedAPI := !consumer.shared && target.shared && target.parent == d.root
+	sharedAPI := consumer.kind != shared && target.kind == shared && target.parent == d.root
 	if !to.exported {
 		message := fmt.Sprintf("Пакет %s находится вне экспорта %s. Используйте публичный контракт этого модуля.", to.pkg, target.fullName)
 		related := []location{target.exportsAt}
@@ -120,7 +123,9 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 		return nil
 	}
 	message := fmt.Sprintf("У %s нет разрешения обращаться к %s.", source.fullName, target.fullName)
-	if consumer.parent == target.parent {
+	if consumer == d.root {
+		message += " Обратитесь к библиотеке из модуля с явным разрешением."
+	} else if consumer.parent == target.parent || target.external || target.kind == service && target.parent == d.root {
 		message += fmt.Sprintf(" Если связь нужна и не замкнёт цикл, объявите %q в allowedDependencies у %s.", target.name, consumer.fullName)
 	} else if _, parentGrant := consumer.parent.grants[target]; parentGrant {
 		message += fmt.Sprintf(" Разрешение есть у %s. Проверьте inheritParentDependencies у %s.", consumer.parent.fullName, consumer.fullName)

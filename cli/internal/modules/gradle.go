@@ -78,7 +78,7 @@ func CollectorPath() (string, error) {
 	return installAsset(filepath.Join(cache, "sdd", "modules"), "archunit-collector.jar", collectorJar)
 }
 
-func collect(ctx context.Context, root string, projects []string, logs io.Writer) (*os.File, error) {
+func collect(ctx context.Context, root string, projects, external []string, logs io.Writer) (*os.File, error) {
 	wrapper := filepath.Join(root, gradle.Wrapper)
 	if st, err := os.Stat(wrapper); err != nil || !st.Mode().IsRegular() {
 		return nil, fmt.Errorf("Gradle Wrapper %s отсутствует в %s", gradle.Wrapper, root)
@@ -101,13 +101,18 @@ func collect(ctx context.Context, root string, projects []string, logs io.Writer
 	if err != nil {
 		return nil, err
 	}
-	// Isolate simultaneous runs of different collectors or scopes in the same checkout.
-	key := strings.Join([]string{filepath.Base(filepath.Dir(jar)), filepath.Base(filepath.Dir(script)), string(scope)}, "\n")
+	packages, err := json.Marshal(external)
+	if err != nil {
+		return nil, err
+	}
+	// Only the external package names affect collection, not access permissions.
+	key := strings.Join([]string{filepath.Base(filepath.Dir(jar)), filepath.Base(filepath.Dir(script)), string(scope), string(packages)}, "\n")
 	facts := filepath.Join(root, ".gradle", "sdd", "modules", digest([]byte(key)), "dependencies.csv")
 	cmd := gradle.Command(ctx, root, script, ":sddCollectModuleDependencies")
 	cmd.Dir = root
 	cmd.Env = append(cmd.Environ(), "SDD_MODULES_ROOT="+root, "SDD_MODULES_INIT="+script,
-		"SDD_MODULES_COLLECTOR="+jar, "SDD_MODULES_FACTS="+facts, "SDD_MODULES_PROJECTS="+string(scope))
+		"SDD_MODULES_COLLECTOR="+jar, "SDD_MODULES_FACTS="+facts, "SDD_MODULES_PROJECTS="+string(scope),
+		"SDD_MODULES_EXTERNAL="+string(packages))
 	cmd.WaitDelay = 2 * time.Second
 	tail := gradle.LogTail{Limit: 8192}
 	stream := io.MultiWriter(logs, &tail)

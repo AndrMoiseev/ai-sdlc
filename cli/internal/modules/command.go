@@ -94,7 +94,7 @@ func lint(ctx context.Context, root string, modelOnly bool, projects []string, l
 	}
 	d, issues := parseDeclaration(raw)
 	if len(issues) == 0 && !modelOnly {
-		facts, err := collect(ctx, abs, projects, logs)
+		facts, err := collect(ctx, abs, projects, sortedModuleNames(d.external), logs)
 		if err != nil {
 			return incomplete("JVM_COLLECTION", err)
 		}

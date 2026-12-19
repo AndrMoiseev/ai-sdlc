@@ -1,6 +1,7 @@
 package modules
 
 import (
+	"slices"
 	"strings"
 	"testing"
 )
@@ -77,6 +78,66 @@ func TestModuleAccess(t *testing.T) {
 	}
 }
 
+func TestImplementationRoot(t *testing.T) {
+	const input = `basePackage: shop
+modules:
+  sales:
+    exports: [api]
+    compositionRoot: wiring
+    modules:
+      orders:
+        allowedDependencies: [pricing.rules]
+        exports: [api]
+        implementationRoot: impl.v2
+        modules:
+          api: {inheritParentDependencies: true}
+      pricing.rules: {exports: [api]}
+    implementationRoot: internal
+`
+	d, err := ParseDeclaration([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for pkg, want := range map[string][]string{
+		"sales.api":                         {"sales"},
+		"sales.internal":                    {"sales"},
+		"sales.orders":                      {"sales"},
+		"sales.wiring":                      {"sales"},
+		"sales.internal.wiring":             {"sales", "sales.wiring"},
+		"sales.internal.orders.api":         {"sales", "sales.orders"},
+		"sales.internal.orders.impl.v2.api": {"sales", "sales.orders", "sales.orders.api"},
+		"sales.internal.pricing.rules.api":  {"sales", "sales.pricing.rules"},
+	} {
+		if got := d.PackagePath("shop." + pkg); !slices.Equal(got, want) {
+			t.Errorf("%s: got %v, want %v", pkg, got, want)
+		}
+	}
+
+	const facts = `sdd-archunit,1
+class,Main,shop
+class,Sale,shop.sales.api
+class,Wiring,shop.sales.internal.wiring
+class,Order,shop.sales.internal.orders.impl.v2.api
+class,Price,shop.sales.internal.pricing.rules.api
+class,Secret,shop.sales.internal.pricing.rules.hidden
+dependency,Main,Wiring,Main.kt,1,start
+dependency,Wiring,Secret,Wiring.kt,2,construct
+dependency,Order,Sale,Order.kt,2,implement ancestor API
+dependency,Order,Price,Order.kt,3,use inherited permission
+dependency,Order,Secret,Order.kt,4,access private class
+end,6,5
+`
+	issues, _, err := d.checkFacts(strings.NewReader(facts))
+	if err != nil || len(issues) != 1 {
+		t.Fatalf("issues=%+v err=%v", issues, err)
+	}
+	v := issues[0]
+	if v.RuleID != "TARGET_NOT_EXPORTED" || v.SourceModule != "sales.orders.api" || v.TargetModule != "sales.pricing.rules" ||
+		len(v.Related) != 2 || v.Related[1].Pointer != "/modules/sales/modules/orders/allowedDependencies/0" {
+		t.Fatalf("unexpected diagnostic: %+v", v)
+	}
+}
+
 func TestModuleFlavorValues(t *testing.T) {
 	for _, flavor := range []string{
 		"domainComponent", "technicalComponent", "domainModel", "applicationLogic", "businessProcess",
@@ -96,11 +157,28 @@ func TestInvalidDeclarations(t *testing.T) {
 		{"basePackage: !!str {}", "EXPECTED_STRING", "/basePackage"},
 		{"modules: []", "EXPECTED_MAPPING", "/modules"},
 		{"kind: shared", "INVALID_FIELD", "/kind"},
+		{"implementationRoot: internal", "INVALID_FIELD", "/implementationRoot"},
+		{"modules: {a: {implementationRoot: null}}", "EXPECTED_STRING", "/modules/a/implementationRoot"},
+		{"modules: {a: {implementationRoot: ''}}", "INVALID_PACKAGE_NAME", "/modules/a/implementationRoot"},
+		{"modules: {a: {implementationRoot: impl..v2}}", "INVALID_PACKAGE_NAME", "/modules/a/implementationRoot"},
 		{"flavor: client", "INVALID_FIELD", "/flavor"},
 		{"modules: {a: {flavor: projection}}", "INVALID_FLAVOR", "/modules/a/flavor"},
 		{"modules: {a: {flavor: DomainModel}}", "INVALID_FLAVOR", "/modules/a/flavor"},
 		{"modules: {a: {flavor: [client, adapter]}}", "EXPECTED_STRING", "/modules/a/flavor"},
 		{"modules: {a: {kind: other}}", "INVALID_KIND", "/modules/a/kind"},
+		{"modules: {a: {kind: external}}", "INVALID_KIND", "/modules/a/kind"},
+		{"external: []", "EXPECTED_MAPPING", "/external"},
+		{"external: {com.bank: {}}", "MISSING_KIND", "/external/com.bank"},
+		{"external: {com.bank: {kind: regular}}", "INVALID_KIND", "/external/com.bank/kind"},
+		{"external: {com..bank: {kind: shared}}", "INVALID_PACKAGE_NAME", "/external/com..bank"},
+		{"external: {com.bank: {kind: service, modules: {}}}", "INVALID_FIELD", "/external/com.bank/modules"},
+		{"external: {com.bank: {kind: shared, allowedDependencies: []}}", "INVALID_FIELD", "/external/com.bank/allowedDependencies"},
+		{"external: {com.bank: {kind: service}, com.bank.api: {kind: shared}}", "OVERLAPPING_MODULES", "/external/com.bank.api"},
+		{"external: {com.bank: {kind: service}}\nmodules: {com.bank: {}}", "OVERLAPPING_MODULES", "/external/com.bank"},
+		{"modules: {a: {external: {}}}", "INVALID_FIELD", "/modules/a/external"},
+		{"external: {com.bank: {kind: service}}\nmodules: {a: {allowedDependencies: [bank]}}", "INVALID_DEPENDENCY", "/modules/a/allowedDependencies/0"},
+		{"modules: {a: {kind: service, allowedDependencies: [b]}, b: {}}", "SERVICE_TO_REGULAR", "/modules/a/allowedDependencies/0"},
+		{"modules: {a: {kind: service}, b: {modules: {a: {}, c: {allowedDependencies: [a]}}}}", "AMBIGUOUS_DEPENDENCY", "/modules/b/modules/c/allowedDependencies/0"},
 		{"modules: {a: {inheritParentDependencies: false}}", "INVALID_FIELD", "/modules/a/inheritParentDependencies"},
 		{"modules: {a: {modules: {b: {kind: shared}}}}", "INVALID_FIELD", "/modules/a/modules/b/kind"},
 		{"modules: {a: {modules: {b: {inheritParentDependencies: 'true'}}}}", "EXPECTED_BOOLEAN", "/modules/a/modules/b/inheritParentDependencies"},
@@ -108,9 +186,12 @@ func TestInvalidDeclarations(t *testing.T) {
 		{"modules: {a: {exports: [api], exports: []}}", "DUPLICATE_KEY", "/modules/a/exports"},
 		{"modules: {a: {allowedDependencies: [a]}}", "INVALID_DEPENDENCY", "/modules/a/allowedDependencies/0"},
 		{"modules: {a: {allowedDependencies: [unknown]}}", "INVALID_DEPENDENCY", "/modules/a/allowedDependencies/0"},
+		{"modules: {a: {implementationRoot: internal, modules: {b: {}, c: {allowedDependencies: [internal.b]}}}}", "INVALID_DEPENDENCY", "/modules/a/modules/c/allowedDependencies/0"},
 		{"compositionRoot: wiring\nmodules: {a: {allowedDependencies: [wiring]}}", "INVALID_DEPENDENCY", "/modules/a/allowedDependencies/0"},
 		{"modules: {a: {kind: shared, allowedDependencies: [b]}, b: {}}", "SHARED_TO_REGULAR", "/modules/a/allowedDependencies/0"},
 		{"modules: {a: {exports: [internal], modules: {internal.b: {}}}}", "EXPORT_OVERLAPS_CHILD", "/modules/a/exports/0"},
+		{"modules: {a: {exports: [internal], implementationRoot: internal, modules: {b: {}}}}", "EXPORT_OVERLAPS_CHILD", "/modules/a/exports/0"},
+		{"modules: {a: {exports: [internal.wiring.api], implementationRoot: internal, compositionRoot: wiring}}", "EXPORT_OVERLAPS_CHILD", "/modules/a/exports/0"},
 		{"modules: {a: {exports: [wiring.api], compositionRoot: wiring}}", "EXPORT_OVERLAPS_CHILD", "/modules/a/exports/0"},
 		{"compositionRoot: a\nmodules: {a.b: {}}", "OVERLAPPING_MODULES", "/compositionRoot"},
 		{"modules: {a..b: {}}", "INVALID_PACKAGE_NAME", "/modules/a..b"},
