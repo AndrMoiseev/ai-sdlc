@@ -100,6 +100,87 @@ func TestLayoutsAndStableIDs(t *testing.T) {
 	}
 }
 
+func TestDecisionTreeAndDependencies(t *testing.T) {
+	const choices = "## Design\n\n### DEC-jobs. Background jobs\n\nRun in the background.\n\n" +
+		"#### Cost\n\nAn extra worker.\n\n##### DEC-retry. Retries\n\n" +
+		"Retry if the worker\nloses its lease.\n\nAt most three times.\n\n" +
+		"### DEC-file. Store the file\n\nKeep a single result.\n\n" +
+		"#### DEC-publish. Publish once\n\nAttempts from `DEC-retry` may overlap.\n\n" +
+		"##### DEC-key. Unique key\n\nKeep the first key.\n\n#### Alternatives\n\nUse content IDs.\n\n" +
+		"##### DEC-clean. Cleanup\n\nDelete the extra files. See `DEC-retry`.\n\n"
+	const trace = `  DEC-jobs: {events: [J-1]}
+  DEC-retry: {sources: [worker.go]}
+  DEC-file: {events: [J-1]}
+  DEC-publish: {sources: [writer.go], depends_on: [DEC-retry]}
+  DEC-key: {events: [J-1]}
+  DEC-clean: {events: [J-1]}
+`
+	for _, file := range []string{"design.md", "spec.md"} {
+		content := example()
+		content[statePath] = []byte(strings.Replace(snapshot, "[J-1]", "[J-1], decisions: [DEC-file]", 1) + trace)
+		content["spec.md"] = []byte(requirement + active)
+		content[file] = append(content[file], choices...)
+		content["spec.md"] = append(content["spec.md"], plan...)
+		report := mustCheck(t, content, "plan")
+		want := map[string]*Decision{
+			"DEC-jobs":    {Children: []string{"DEC-retry"}},
+			"DEC-retry":   {Parent: "DEC-jobs", Dependents: []string{"DEC-publish"}},
+			"DEC-file":    {Children: []string{"DEC-publish", "DEC-clean"}},
+			"DEC-publish": {Parent: "DEC-file", DependsOn: []string{"DEC-retry"}, Children: []string{"DEC-key"}},
+			"DEC-key":     {Parent: "DEC-publish"},
+			"DEC-clean":   {Parent: "DEC-file"},
+		}
+		if !reflect.DeepEqual(report.Decisions, want) {
+			t.Errorf("%s: wrong decision tree: %v", file, report.Decisions)
+		}
+		view, err := readSpec(content, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		summaries := map[string]string{}
+		for _, section := range view.Sections {
+			summaries[section.ID] = section.Summary
+		}
+		if summaries["DEC-retry"] != "Retry if the worker\nloses its lease." ||
+			summaries["DEC-publish"] != "Attempts from [DEC-retry](#DEC-retry) may overlap." ||
+			!slices.Equal(view.State.Trace["DEC-publish"].DependsOn, []string{"DEC-retry"}) {
+			t.Fatalf("%s: missing summary or dependency: %+v", file, view)
+		}
+	}
+}
+
+func TestInvalidDecisionDependencies(t *testing.T) {
+	content := example()
+	content["spec.md"] = []byte(requirement + design + "### DEC-key. Key\n\nUse a unique key.\n\n## DEC-job. Job\n\nSubmit once.\n")
+	for _, tc := range []struct{ from, to, want string }{
+		{"REQ-export", "DEC-key", "belongs to a DEC-"},
+		{"DEC-file", "REQ-export", "invalid or duplicate"},
+		{"DEC-file", "DEC-file", "invalid or duplicate"},
+		{"DEC-file", "DEC-job, DEC-job", "invalid or duplicate"},
+		{"DEC-job", "DEC-absent", "DEC-absent"},
+		{"DEC-key", "DEC-file", "parent"},
+		{"DEC-file", "DEC-key", "cycle"},
+	} {
+		content[statePath] = []byte(strings.Split(snapshot, "trace:")[0] + "trace:\n  " + tc.from + ": {depends_on: [" + tc.to + "]}\n")
+		expectError(t, content, "brief", tc.want)
+	}
+	for _, ref := range []string{"DEC-file", "DEC-key"} {
+		content[statePath] = []byte(snapshot + "  DEC-file: {depends_on: [DEC-job]}\n  DEC-job: {depends_on: [" + ref + "]}\n")
+		expectError(t, content, "brief", "cycle")
+	}
+}
+
+func TestUnfinishedDecisionDoesNotBorrowSummary(t *testing.T) {
+	content := example()
+	content["spec.md"] = []byte(requirement + active + "## DEC-file. File\n\n### DEC-key. Key\n\nUnique.\n")
+	mustCheck(t, content, "acceptance")
+	expectError(t, content, "design", "DEC-file: start")
+	view, err := readSpec(content, "")
+	if err != nil || view.Sections[1].Summary != "" || view.Sections[2].Summary != "Unique." {
+		t.Fatalf("draft: %+v, %v", view, err)
+	}
+}
+
 func TestPlanReferences(t *testing.T) {
 	const overview = "| Task | Criterion |\n|---|---|\n| Export | `AC-export-3` |\n\n"
 	for _, file := range []string{"spec.md", "tasks.md"} {

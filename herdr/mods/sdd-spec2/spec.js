@@ -42,6 +42,7 @@ export class Spec {
     this.anchors = new Map();
     this.coverage = new Map();
     this.usedBy = new Map();
+    this.dependents = new Map();
     this.revisions = new Map();
     this.eventCount = event_count;
     this.questions = new Map(Object.entries(question_events));
@@ -68,6 +69,14 @@ export class Spec {
       register(page.id, page);
       pages.push(page);
       while (parents.length && (parents.at(-1).file !== file || parents.at(-1).level >= page.level)) parents.pop();
+      if (id?.startsWith('DEC-')) {
+        // A descriptive heading can group details without becoming a decision.
+        const parent = parents.findLast(p => p.label !== p.file);
+        page.decisionPath = parent?.decisionPath ? [...parent.decisionPath, parent.id] : [];
+        page.details = [];
+        parent?.details?.push(id);
+        for (const ref of page.basis?.depends_on ?? []) addLink(this.dependents, ref, id);
+      }
       parents.at(-1)?.children.push(page.id);
       if (page.level) parents.push(page);
       if (!this.anchors.has(file)) this.anchors.set(file, page.id);
@@ -99,6 +108,19 @@ export class Spec {
         if (this.targets.get(id).page.group === page.group) item.children.push(id);
       }
       for (const id of item.children) this.targets.get(id).parent = page.id;
+    }
+    // The overview is a reading aid, not an authored section or another
+    // parent. Search should still lead to the original paragraph.
+    const design = this.groups.get('Дизайн');
+    const decisions = design.filter(page => page.decisionPath);
+    if (decisions.length === 1) {
+      this.designStart = decisions[0].id;
+    } else if (decisions.length > 1) {
+      const title = 'Ключевые решения', file = decisions[0].file;
+      const overview = {id: 'design#overview', label: file, file, group: 'Дизайн', title, indexTitle: title,
+        search: title.toLowerCase(), parts: [], keyDecisions: decisions.filter(page => !page.decisionPath.length)};
+      register(overview.id, overview);
+      design.unshift(overview);
     }
     // State and linked events are popup destinations only, never index entries.
     register('state', {id: 'state', label: 'Состояние', title: 'Ход работы', state});
@@ -150,7 +172,7 @@ export class Spec {
 function searchText({id, title, indexTitle, label, parts, task, basis}, targets) {
   return [id, title, indexTitle, label, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : p.markdown),
     task?.covers, task?.depends_on, ...(task?.verification ?? []).flatMap(v => [v.criteria, v.test_description]),
-    basis?.sources, basis?.decisions, ...Object.entries(basis?.scenarios ?? {})]
+    basis?.sources, basis?.decisions, basis?.depends_on, ...Object.entries(basis?.scenarios ?? {})]
     .join(' ').toLowerCase();
 }
 
@@ -161,6 +183,12 @@ export class Navigation {
     this.collapsed = new Set();
     for (const id of previous?.collapsed ?? []) {
       if (spec.targets.get(id)?.children?.length) this.collapsed.add(id);
+    }
+    // Fold new decision branches once, including those added to a live
+    // draft. Reloading a file must not undo an explicit expansion.
+    for (const page of spec.groups.get('Дизайн')) {
+      if (page.details?.length && !previous?.spec.targets.get(page.id)?.page.details?.length)
+        this.collapsed.add(page.id);
     }
     for (const [group, id] of this.positions) {
       const old = previous.spec.targets.get(id);
@@ -181,6 +209,7 @@ export class Navigation {
   preferred(group) {
     const id = this.positions.get(group);
     if (group && this.spec.targets.get(id)?.page.group === group) return id;
+    if (group === 'Дизайн' && this.spec.designStart) return this.spec.designStart;
     return this.spec.groups.get(group)?.[0]?.id;
   }
 

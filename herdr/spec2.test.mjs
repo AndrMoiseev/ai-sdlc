@@ -81,6 +81,7 @@ test('the brief, requirements, design and plan have independent lists and select
     assert.ok(nav.select('REQ-mail'));
     assert.ok(nav.select(nav.preferred('Дизайн')));
     assert.equal(nav.group, 'Дизайн');
+    assert.equal(nav.current, 'DEC-date');
     assert.deepEqual(spec.find(nav.group, '').map(p => p.id), compact ? ['spec.md#решения', 'DEC-date'] : ['DEC-date']);
     assert.ok(nav.select(nav.preferred('План')));
     assert.deepEqual(spec.find(nav.group, '').map(p => p.id), ['TASK-format', 'TASK-export']);
@@ -127,6 +128,73 @@ test('the outline follows headings within a tab and file, including skipped leve
   assert.equal(nav.current, 'TASK-csv');
   nav.select('TASK-csv');
   assert.equal(nav.outline('').find(row => row.selected).id, 'TASK-csv');
+});
+
+test('design starts with key decisions and keeps cross-branch references out of the tree', () => {
+  for (const file of ['spec.md', 'design.md']) {
+    const sections = [
+      {file: 'spec.md', level: 1, title: 'Заказы'},
+      {file: 'spec.md', level: 2, id: 'REQ-export', title: 'Скачать отчёт'},
+      {file, level: 2, title: 'Устройство'},
+      {file, level: 3, id: 'DEC-jobs', title: 'Задания', summary: 'Работа в фоне.'},
+      {file, level: 5, id: 'DEC-retry', title: 'Повторы', summary: 'Есть повторы.'},
+      {file, level: 3, id: 'DEC-store', title: 'Хранение', summary: 'Один файл.',
+        parts: [{markdown: 'Один файл.\n\nБез почтовой копии.'}]},
+      {file, level: 4, id: 'DEC-publish', title: 'Публикация'},
+      {file, level: 5, id: 'DEC-key', title: 'Уникальный ключ'},
+      {file, level: 4, title: 'После публикации'},
+      {file, level: 5, id: 'DEC-clean', title: 'Очистка'},
+      {file, level: 3, id: 'DEC-format', title: 'Даты'}
+    ];
+    const state = {trace: {
+      'REQ-export': {decisions: ['DEC-retry']},
+      'DEC-publish': {depends_on: ['DEC-retry', 'DEC-format']}
+    }};
+    const spec = new Spec({sections, state}), nav = new Navigation(spec);
+    nav.select(nav.preferred('Дизайн'));
+    const overview = spec.targets.get(nav.current).page;
+    assert.equal(overview.title, 'Ключевые решения');
+    assert.deepEqual(overview.keyDecisions.map(p => [p.id, p.summary]), [
+      ['DEC-jobs', 'Работа в фоне.'], ['DEC-store', 'Один файл.'], ['DEC-format', undefined]
+    ]);
+    const context = requestContext('/spec.md', nav, {page: 'DEC-store', text: 'Один файл.'});
+    assert.equal(context.source, file);
+    assert.equal(context.section, 'DEC-store');
+    assert.equal(context.quote, 'Один файл.');
+    const ids = query => nav.outline(query).map(row => row.id);
+    const initial = [overview.id, file + '#устройство', 'DEC-jobs', 'DEC-store', 'DEC-format'];
+    assert.deepEqual(ids(''), initial);
+    assert.deepEqual(ids('уникальный'), [file + '#устройство', 'DEC-store', 'DEC-publish', 'DEC-key']);
+    assert.deepEqual(ids(''), initial);
+    assert.deepEqual(spec.usedBy.get('DEC-retry'), ['REQ-export']);
+    assert.deepEqual(spec.dependents.get('DEC-retry'), ['DEC-publish']);
+    assert.deepEqual(spec.dependents.get('DEC-format'), ['DEC-publish']);
+    assert.deepEqual(spec.targets.get('DEC-key').page.decisionPath, ['DEC-store', 'DEC-publish']);
+    assert.deepEqual(spec.targets.get('DEC-clean').page.decisionPath, ['DEC-store']);
+    assert.deepEqual(spec.targets.get('DEC-store').page.details, ['DEC-publish', 'DEC-clean']);
+    nav.select('DEC-publish');
+    assert.ok(nav.collapsed.has('DEC-publish'));
+    assert.ok(nav.open('DEC-retry'));
+    assert.equal(topic(requestContext('/spec.md', nav)), 'DEC-publish  →  DEC-retry');
+    assert.ok(nav.back());
+    assert.equal(nav.current, 'DEC-publish');
+    assert.ok(nav.collapsed.has('DEC-jobs'));
+    nav.toggle('DEC-publish');
+    const updated = new Navigation(new Spec({sections, state}), nav);
+    assert.equal(updated.current, 'DEC-publish');
+    assert.deepEqual([...updated.collapsed], ['DEC-jobs']);
+  }
+});
+
+test('a single decision opens directly and branches arriving in a draft start folded', () => {
+  const data = example(), nav = new Navigation(new Spec(data));
+  assert.equal(nav.preferred('Дизайн'), 'DEC-date');
+  data.sections.splice(5, 0, {file: 'design.md', level: 3, id: 'DEC-child', title: 'Деталь'});
+  const updated = new Navigation(new Spec(data), nav);
+  updated.select(updated.preferred('Дизайн'));
+  assert.deepEqual(updated.outline('').map(r => r.id), ['design#overview', 'DEC-date']);
+  updated.select('DEC-child');
+  assert.equal(updated.outline('').at(-1).selected, true);
 });
 
 test('criteria use their real local numbers and full targets even in a folded or filtered outline', () => {

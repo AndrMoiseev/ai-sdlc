@@ -96,7 +96,7 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 	}
 	report := &Report{
 		Stage: stage, Documents: []string{"spec.md"}, Requirements: map[string][]string{}, NextAcceptance: map[string]string{},
-		Decisions: []string{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
+		Decisions: map[string]*Decision{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
 		LastEvent: journal.last, Review: s.Review, Checks: s.Checks,
 	}
 	for _, name := range documents[1:] {
@@ -144,7 +144,7 @@ func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
 			d.ByEvent[event] = append(d.ByEvent[event], id)
 		}
 		for _, decision := range links.Decisions {
-			if !strings.HasPrefix(id, "REQ-") || !slices.Contains(d.Decisions, decision) {
+			if !strings.HasPrefix(id, "REQ-") || d.Decisions[decision] == nil {
 				return fmt.Errorf("%s: invalid decision link %s", id, decision)
 			}
 		}
@@ -186,7 +186,31 @@ func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
 			return fmt.Errorf("%s: no active acceptance criteria", id)
 		}
 	}
-	return nil
+	return d.checkDecisions(s)
+}
+
+func (d *documentSet) checkDecisions(s *state) error {
+	// A detail cannot serve as the basis for its own ancestor, even via
+	// another branch. Check the two kinds of edges together.
+	graph := make(map[string][]string)
+	for id, decision := range d.Decisions {
+		if decision.Parent != "" {
+			graph[id] = append(graph[id], decision.Parent)
+		}
+		decision.DependsOn = s.Trace[id].DependsOn
+		for _, ref := range decision.DependsOn {
+			target := d.Decisions[ref]
+			if target == nil || ref == decision.Parent {
+				return fmt.Errorf("%s: missing decision or repeated parent in depends_on: %s", id, ref)
+			}
+			target.Dependents = append(target.Dependents, id)
+			graph[id] = append(graph[id], ref)
+		}
+	}
+	for _, decision := range d.Decisions {
+		slices.Sort(decision.Dependents)
+	}
+	return checkDependencies(graph)
 }
 
 func (d *documentSet) checkPlan() error {

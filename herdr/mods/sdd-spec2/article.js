@@ -58,6 +58,7 @@ export function article(view, target, popup, t) {
   const head = col(5).flex_none().px(view.inset).py(popup ? 14 : 20).border_b(1).border_color(t.border);
   const bar = row(8).flex_wrap().child(text(label, 13, t.accent, 600).truncate());
   if (file && page.id === label && !popup) bar.child(text('·   ' + file, 12, t.muted));
+  if (page.decisionPath?.length === 0) bar.child(text('·   Ключевое решение', 13, t.muted, 550));
   if (page.state?.stage) bar.child(text('·   Этап «' + stages[page.state.stage] + '»', 13, t.muted, 550));
   if (event && spec.history.length > 1) bar.child(text('Событие ' + (spec.history.indexOf(event) + 1)
     + ' из ' + spec.history.length, 13, t.muted));
@@ -68,6 +69,15 @@ export function article(view, target, popup, t) {
     bar.child(button(t, 'close', 'Закрыть', () => view.closePopup()));
   }
   head.child(bar);
+  if (page.decisionPath?.length) {
+    const path = row(5).flex_wrap();
+    for (const ref of page.decisionPath) {
+      const parent = spec.targets.get(ref).page;
+      path.child(click(text(parent.title, 14, t.accent, 550), key + '-parent-' + ref,
+        () => popup ? view.open(ref) : view.select(ref)).tooltip(ref)).child(text('›', 15, t.muted));
+    }
+    head.child(path);
+  }
   if (!event && !page.pending) head.child(text(title, popup ? 20 : 23, t.foreground, 650));
   area.child(head);
   const body = col(14).id(key).min_h(0).flex_1().overflow_y_scrollbar().px(view.inset).pt(16).pb(36);
@@ -86,18 +96,29 @@ export function article(view, target, popup, t) {
   const paragraph = (caption, value) => {
     if (value) body.child(block(t, caption).child(text(value, 15, t.foreground)));
   };
-  const markdown = (raw, index) => TextView.markdown(key + '-body-' + index, raw.replace(/!\[/g, '\\!['))
+  const markdown = (raw, index, owner = page) => TextView.markdown(key + '-body-' + index, raw.replace(/!\[/g, '\\!['))
     .raw_html(false).selectable(true).scrollable(false).text_size(16).text_color(t.foreground).w_full()
     .on_selection_change(s => {
       if (s?.text && !view.form)
-        view.selection = {page: id, text: s.text, acceptance: page.parts[index].acceptance};
+        view.selection = {page: owner.id, text: s.text, acceptance: owner.parts[index]?.acceptance};
     })
     .on_link_click((url, cx) => {
-      const ref = spec.resolve(file, url);
+      const ref = spec.resolve(owner.file, url);
       if (ref) view.open(ref);
       else view.notice = {message: 'Нет ссылки в комплекте · ' + url, full: url, label: 'Копировать адрес'};
       cx.notify();
     });
+  if (page.keyDecisions) {
+    for (const decision of page.keyDecisions) {
+      const entry = col(8).flex_none().pb(16).border_b(1).border_color(t.border);
+      const heading = row(8).py(4).rounded(6).hover(el => el.bg(t.hover))
+        .child(text(decision.title, 18, t.accent, 650).flex_1()).child(text('›', 18, t.muted));
+      entry.child(click(heading, key + '-key-' + decision.id, () => view.select(decision.id)).tooltip(decision.id));
+      if (decision.summary) entry.child(markdown(decision.summary, decision.id, decision));
+      body.child(entry);
+    }
+    return area.child(body);
+  }
   for (const [i, part] of (page.parts ?? []).entries()) {
     const ref = part.acceptance;
     if (!ref) {
@@ -113,15 +134,28 @@ export function article(view, target, popup, t) {
       .border_l(active ? 5 : 2).border_color(active ? t.accent : t.border)
       .child(heading).child(markdown(part.markdown, i)));
   }
-  if (page.children?.length && (popup || !page.parts.length)) {
-    const contents = block(t, 'В этом разделе');
-    for (const child of page.children) {
-      const section = spec.targets.get(child).page;
-      contents.child(click(row(8).rounded(6).p(8).hover(e => e.bg(t.hover))
-        .child(text(section.title, 15, t.accent).flex_1()).child(text('↗', 14, t.muted)),
-      key + '-child-' + child, () => view.open(child)));
+  const relatedSections = (caption, refs, inline = false) => {
+    if (!refs?.length) return;
+    const contents = block(t, caption);
+    for (const ref of refs) {
+      const section = spec.targets.get(ref)?.page;
+      if (!section) {
+        contents.child(links([ref]));
+        continue;
+      }
+      const line = row(8).rounded(6).p(8).hover(e => e.bg(t.hover))
+        .child(text(section.title, 15, t.accent).flex_1()).child(text(inline ? '›' : '↗', 14, t.muted));
+      contents.child(click(line, key + '-section-' + serial++, () => inline ? view.select(ref) : view.open(ref)).tooltip(ref));
     }
     body.child(contents);
+  };
+  if (page.decisionPath) {
+    relatedSections('Детали решения', page.details, !popup);
+    relatedSections('Зависит от', basis?.depends_on);
+    relatedSections('От этого решения зависят', spec.dependents.get(id));
+  }
+  if (popup || !page.parts.length) {
+    relatedSections('В этом разделе', page.children?.filter(ref => !page.details?.includes(ref)));
   }
   if (task) {
     sectionLinks('Зависит от', task.depends_on);

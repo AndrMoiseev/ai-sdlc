@@ -238,7 +238,9 @@ export default class Specification extends View {
       caption = col(3).py(8);
       if (page.label !== page.file || page.file === 'context.md')
         caption.child(text(page.file === 'context.md' ? 'Контекст' : page.label, 12, color, 550).truncate());
-      caption.child(text(page.indexTitle, 14, t.foreground, selected || expanded !== undefined ? 600 : 400));
+      const keyDecision = page.decisionPath?.length === 0;
+      caption.child(text(page.indexTitle, keyDecision ? 15 : 14, t.foreground,
+        selected || keyDecision || page.keyDecisions || (expanded !== undefined && !page.decisionPath) ? 600 : 400));
     }
     item.child(click(caption.flex_1().pr(8), 'nav-' + id, () => this.select(id))
       .tooltip(acceptance ? id + ' · ' + description : page.title));
@@ -263,7 +265,7 @@ export default class Specification extends View {
         .child(text(group, tight ? 13 : 15, active ? t.accent : t.foreground, active ? 650 : 500));
       bar.child(page ? click(tab.hover(el => el.bg(t.hover)), 'tab-' + group, () => {
         this.select(page);
-        this.showIndex = compact;
+        this.showIndex = compact && group !== 'Дизайн';
       }) : tab.opacity(0.45).tooltip('Пока нет материалов'));
     }
     if (!menuOnly) bar.child(div().flex_1());
