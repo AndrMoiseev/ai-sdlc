@@ -66,7 +66,9 @@ baseline проверок. Совпадение имён само по себе 
 - **База знаний** `KnowledgeBase` kind:concept
 - **Бенчмарк** `Benchmark` kind:concept
 - **Верификация** `Verification` kind:process
+- **Вид модуля** `ModuleKind` kind:value
 - **Вид работы** `WorkKind` kind:value
+- **Внешний модуль** `ExternalModule` kind:concept
 - **Возможность** `Capability` kind:concept
 - **Волна исполнения** `Wave` kind:concept
 - **Вопрос** `Question` kind:entity
@@ -89,6 +91,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Комплект модов Herdr** `HerdrModBundle` kind:value
 - **Конфигурация аудита** `AuditConfiguration` kind:value
 - **Контрольная точка** `Checkpoint` kind:concept
+- **Корневой пакет реализации** `ImplementationRoot` kind:value
 - **Критерий приёмки** `Acceptance` kind:entity
 - **Критерий целого** `Criterion` kind:entity
 - **Линза** `Lens` kind:value
@@ -127,6 +130,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Синхронизация спецификаций** `Sync` kind:process
 - **Скилл** `Skill` kind:entity
 - **Слайд** `Slide` kind:entity
+- **Служебный модуль** `ServiceModule` kind:concept
 - **Снимок** `Snapshot` kind:value
 - **Событие журнала решений** `DecisionEvent` kind:value
 - **Событие процесса** `ProcessEvent` kind:value
@@ -474,11 +478,22 @@ baseline проверок. Совпадение имён само по себе 
 - **Related**: Проверка, Линза, Заключение по критериям.
 - **Source**: [проверки задачи](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [проверки целого](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/refactoring.py), [линзы ревью](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/review_policy.py), [заключение по критериям](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/verification_results.py).
 
+### Вид модуля
+
+- **Definition**: Значение `kind`, которое определяет правила зависимостей архитектурного модуля. Модуль приложения бывает обычным (`regular`), общим (`shared`) или служебным (`service`).
+- **Related**: Архитектурный модуль, Внешний модуль, Служебный модуль, Флейвор модуля.
+- **Source**: [правила зависимостей](../cli/formats/modules/declaration.md#виды-модулей).
+
 ### Вид работы
 
 - **Definition**: Значение `work_kind`, выбирающее контракт `change` или `refactoring`, включая корень документов, допустимые записи и правила проверки.
 - **NOT**: Версия схемы: одинаковая версия не делает контракты двух видов работы одинаковыми.
 - **Source**: [выбор схемы](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [рабочие корни](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/paths.py).
+
+### Внешний модуль
+
+- **Definition**: Пакет сторонней библиотеки и его подпакеты, для которых приложение объявляет правила доступа по полному имени JVM-пакета в разделе `external`. Вид внешнего модуля задают явно как `service` или `shared`.
+- **Source**: [внешние модули](../cli/formats/modules/declaration.md#внешние-модули).
 
 ### Возможность
 
@@ -601,6 +616,12 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: Зафиксированное основание продолжения SDD-работы, связывающее принятую Git-точку с машинным состоянием в `state.yaml` и читаемым контекстом в `state.md`.
 - **NOT**: Утверждение комплекта или разрешение на новые действия.
 - **Source**: [read_checkpoint](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [операции checkpoint](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/checkpoints.py).
+
+### Корневой пакет реализации
+
+- **Definition**: Подпакет архитектурного модуля, относительно которого задают пакеты его непосредственных подмодулей и точки сборки.
+- **Usage**: Поле `implementationRoot` в `modules.yaml`. Например, при значении `internal` подмодулю `sales.orders` соответствует пакет `sales.internal.orders` относительно `basePackage`.
+- **Source**: [корневой пакет реализации в справочнике модулей](../cli/formats/modules/declaration.md#корневой-пакет-реализации).
 
 ### Критерий приёмки
 
@@ -827,6 +848,11 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Часть презентации с собственным идентификатором, к которой можно вернуться по ссылке или привязать замечание.
 - **Related**: Презентация.
+
+### Служебный модуль
+
+- **Definition**: Модуль вида `service`, зависимость от публичного API которого можно объявить на любом уровне дерева. Доступ к общим модулям он получает автоматически, к другим служебным — по разрешению.
+- **Source**: [правила зависимостей](../cli/formats/modules/declaration.md#виды-модулей).
 
 ### Снимок
 

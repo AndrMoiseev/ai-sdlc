@@ -23,9 +23,8 @@ func (g dependencyGraph) add(source, target string, dep moduleDependency) {
 	}
 }
 
-func (g dependencyGraph) addReference(dep moduleDependency) {
-	from, to := dep.source.owner, dep.target.owner
-	if from == nil || to == nil || from == to {
+func (g dependencyGraph) addModules(from, to *module, dep moduleDependency) {
+	if from == nil || to == nil || from == to || to.external {
 		return
 	}
 	// Compare the two branches at their first differing module. When one

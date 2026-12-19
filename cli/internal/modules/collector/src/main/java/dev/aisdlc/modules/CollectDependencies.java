@@ -19,13 +19,20 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Stream;
 
-/** Emits only dependencies between classes supplied by the application's Gradle source sets. */
+/** Emits application dependencies and direct references to selected external packages. */
 public final class CollectDependencies {
+    private static final String EXTERNAL = "--external=";
+
     public static void main(String[] args) throws IOException {
         Path output = Path.of(args[0]);
         List<Path> directories = new ArrayList<>();
         Set<String> names = new TreeSet<>();
+        Set<String> external = new HashSet<>();
         for (int i = 1; i < args.length; i++) {
+            if (args[i].startsWith(EXTERNAL)) {
+                external.add(args[i].substring(EXTERNAL.length()));
+                continue;
+            }
             Path dir = Path.of(args[i]);
             directories.add(dir);
             try (Stream<Path> files = Files.walk(dir)) {
@@ -47,14 +54,24 @@ public final class CollectDependencies {
         Files.createDirectories(output.getParent());
         Path temporary = Files.createTempFile(output.getParent(), "dependencies-", ".tmp");
         try {
-            write(temporary, names, classes);
+            write(temporary, names, classes, external);
             Files.move(temporary, output, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } finally {
             Files.deleteIfExists(temporary);
         }
     }
 
-    private static void write(Path file, Set<String> names, JavaClasses classes) throws IOException {
+    private static boolean selectedPackage(String pkg, Set<String> external) {
+        while (!pkg.isEmpty()) {
+            if (external.contains(pkg)) return true;
+            int dot = pkg.lastIndexOf('.');
+            if (dot < 0) break;
+            pkg = pkg.substring(0, dot);
+        }
+        return false;
+    }
+
+    private static void write(Path file, Set<String> names, JavaClasses classes, Set<String> external) throws IOException {
         Set<String> application = new HashSet<>(names);
         long count = 0;
         try (BufferedWriter out = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
@@ -65,10 +82,12 @@ public final class CollectDependencies {
                 List<Dependency> dependencies = new ArrayList<>(origin.getDirectDependenciesFromSelf());
                 dependencies.sort(null);
                 for (Dependency dep : dependencies) {
-                    String target = dep.getTargetClass().getName();
-                    if (!application.contains(target)) continue;
+                    JavaClass target = dep.getTargetClass();
+                    boolean local = application.contains(target.getName());
+                    // ArchUnit also emits a dependency on the component class for array types.
+                    if (!local && (external.isEmpty() || target.isArray() || !selectedPackage(target.getPackageName(), external))) continue;
                     SourceCodeLocation at = dep.getSourceCodeLocation();
-                    row(out, "dependency", name, target, at.getSourceFileName(),
+                    row(out, local ? "dependency" : "external", name, target.getName(), at.getSourceFileName(),
                             Integer.toString(at.getLineNumber()), dep.getDescription());
                     count++;
                 }

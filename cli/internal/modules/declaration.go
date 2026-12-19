@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -44,13 +45,22 @@ var moduleFlavors = []string{
 	"client", "adapter", "persistence", "port", "presentation",
 }
 
+type moduleKind string
+
+const (
+	regular moduleKind = "regular"
+	shared  moduleKind = "shared"
+	service moduleKind = "service"
+)
+
 type module struct {
 	nameRef       // Local name, possibly containing multiple package segments.
 	fullName, pkg string
 	path          []string // Declared module names from the top level through this module.
 	parent        *module
 	children      []*module
-	shared        bool
+	kind          moduleKind
+	external      bool
 	composition   bool
 	inherit       bool
 	exports       []nameRef // nil means all directly owned packages; [] means none.
@@ -64,6 +74,7 @@ type Declaration struct {
 	baseAt   location
 	root     *module
 	packages map[string]*module
+	external map[string]*module // Absolute package names, outside the application tree.
 }
 
 func readDeclarationFile(root string) ([]byte, error) {
@@ -96,7 +107,7 @@ func ParseDeclaration(raw []byte) (*Declaration, error) {
 	return model, nil
 }
 
-// ModulePaths lists every declared module, including composition roots and empty modules.
+// ModulePaths lists application modules, including composition roots and empty modules.
 func (d *Declaration) ModulePaths() [][]string {
 	paths := make([][]string, 0, len(d.packages))
 	for _, m := range d.packages {
@@ -108,7 +119,7 @@ func (d *Declaration) ModulePaths() [][]string {
 
 // PackagePath returns the declared ancestors and direct owner, or nil for unowned code.
 func (d *Declaration) PackagePath(pkg string) []string {
-	if m := d.packageOwner(pkg); m != nil {
+	if m := packageOwner(d.packages, pkg); m != nil {
 		return m.path
 	}
 	return nil
@@ -138,8 +149,10 @@ func yamlLocation(n *yaml.Node, path string) location {
 }
 
 type reader struct {
-	issues []diagnostic
-	active map[*yaml.Node]bool
+	issues   []diagnostic
+	active   map[*yaml.Node]bool
+	globals  map[string]*module
+	declared dependencyGraph
 }
 
 func (r *reader) issue(id, msg string, at location, related ...location) {
@@ -247,14 +260,25 @@ func parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
 		r.invalidYAML(err)
 		return nil, r.issues
 	}
-	root := &module{nameRef: nameRef{at: yamlLocation(doc.Content[0], "")}}
-	d := &Declaration{root: root, packages: make(map[string]*module)}
+	root := &module{nameRef: nameRef{at: yamlLocation(doc.Content[0], "")}, kind: regular}
+	d := &Declaration{root: root, packages: make(map[string]*module), external: make(map[string]*module)}
 	r.readModule(d, root, doc.Content[0])
 	if d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
 		r.issue("MISSING_BASE_PACKAGE", "Укажите базовый JVM-пакет приложения в basePackage.", root.at)
 	}
 	if len(r.issues) == 0 {
-		r.resolve(root)
+		r.globals = maps.Clone(d.external)
+		for _, child := range root.children {
+			if ext := d.external[child.name]; ext != nil {
+				r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Имя %q уже занято модулем приложения.", child.name), ext.at, child.at)
+			}
+			if child.kind == service {
+				r.globals[child.name] = child
+			}
+		}
+		r.declared = dependencyGraph{}
+		r.resolve(d, root)
+		r.issues = append(r.issues, r.declared.cycles()...)
 	}
 	return d, r.issues
 }
@@ -269,15 +293,21 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 	defer delete(r.active, v)
 	var submodules *field
 	var composition *nameRef
+	var implementationRoot string
+	var hasKind bool
 	isRoot := m.parent == nil
 	for _, f := range r.mapping(n, m.at.Pointer) {
 		switch {
 		case f.key == "basePackage" && isRoot:
 			d.base, _ = r.stringValue(f.node, f.at.Pointer, true)
 			d.baseAt = f.at
-		case f.key == "modules":
+		case f.key == "external" && isRoot:
+			r.readExternal(d, f)
+		case f.key == "modules" && !m.external:
 			submodules = &f
-		case f.key == "compositionRoot":
+		case f.key == "implementationRoot" && !isRoot && !m.external:
+			implementationRoot, _ = r.stringValue(f.node, f.at.Pointer, true)
+		case f.key == "compositionRoot" && !m.external:
 			if name, ok := r.stringValue(f.node, f.at.Pointer, true); ok {
 				composition = &nameRef{name, yamlLocation(f.node, f.at.Pointer)}
 			}
@@ -288,15 +318,20 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 				r.issue("INVALID_FLAVOR", fmt.Sprintf("Неизвестный флейвор %q. Допустимые значения — %s.", flavor, strings.Join(moduleFlavors, ", ")), yamlLocation(f.node, f.at.Pointer))
 			}
 		case f.key == "kind" && m.parent == d.root:
+			hasKind = true
 			if kind, ok := r.stringValue(f.node, f.at.Pointer, false); ok {
-				if kind != "regular" && kind != "shared" {
-					r.issue("INVALID_KIND", "В поле kind допустимы regular и shared.", f.at)
+				m.kind = moduleKind(kind)
+				switch {
+				case m.kind == service || m.kind == shared:
+				case m.external:
+					r.issue("INVALID_KIND", "Для внешнего модуля укажите kind: service или kind: shared.", f.at)
+				case m.kind != regular:
+					r.issue("INVALID_KIND", "В поле kind допустимы regular, shared и service.", f.at)
 				}
-				m.shared = kind == "shared"
 			}
 		case f.key == "exports" && !isRoot:
 			m.exports, m.exportsAt = r.names(f), f.at
-		case f.key == "allowedDependencies" && !isRoot:
+		case f.key == "allowedDependencies" && !isRoot && !m.external:
 			m.dependencies = r.names(f)
 		case f.key == "inheritParentDependencies" && !isRoot && m.parent != d.root:
 			b := value(f.node)
@@ -307,8 +342,19 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 			r.issue("INVALID_FIELD", fmt.Sprintf("Поле %q недопустимо на этом уровне декларации.", f.key), f.at)
 		}
 	}
+	if m.external {
+		if !hasKind {
+			r.issue("MISSING_KIND", "Для внешнего модуля укажите kind: service или kind: shared.", m.at)
+		}
+		return
+	}
 	if isRoot {
 		m.pkg = d.base
+	}
+	// The implementation root changes the JVM package of children only.
+	childBase := m.pkg
+	if implementationRoot != "" {
+		childBase += "." + implementationRoot
 	}
 	if submodules != nil {
 		for _, child := range r.mapping(submodules.node, submodules.at.Pointer) {
@@ -316,16 +362,35 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 				r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное локальное имя модуля %q.", child.key), child.at)
 				continue
 			}
-			c := r.addChild(d, m, nameRef{child.key, child.at}, false)
+			c := r.addChild(d, m, childBase, nameRef{child.key, child.at}, false)
 			r.readModule(d, c, child.node)
 		}
 	}
 	if composition != nil {
-		r.addChild(d, m, *composition, true)
+		r.addChild(d, m, childBase, *composition, true)
 	}
 }
 
-func (r *reader) addChild(d *Declaration, parent *module, ref nameRef, composition bool) *module {
+func (r *reader) readExternal(d *Declaration, f field) {
+	var entries []*module
+	for _, entry := range r.mapping(f.node, f.at.Pointer) {
+		if !validName(entry.key) {
+			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное имя внешнего JVM-пакета %q.", entry.key), entry.at)
+			continue
+		}
+		for _, other := range entries {
+			if overlaps(other.pkg, entry.key) {
+				r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Внешние пакеты %q и %q пересекаются.", entry.key, other.pkg), entry.at, other.at)
+			}
+		}
+		m := &module{nameRef: nameRef{entry.key, entry.at}, fullName: entry.key, pkg: entry.key, parent: d.root, external: true}
+		entries = append(entries, m)
+		d.external[m.pkg] = m
+		r.readModule(d, m, entry.node)
+	}
+}
+
+func (r *reader) addChild(d *Declaration, parent *module, childBase string, ref nameRef, composition bool) *module {
 	for _, other := range parent.children {
 		if overlaps(other.name, ref.name) {
 			r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Имена соседей %q и %q совпадают или одно включает другое.", ref.name, other.name), ref.at, other.at)
@@ -335,21 +400,22 @@ func (r *reader) addChild(d *Declaration, parent *module, ref nameRef, compositi
 	if parent != d.root {
 		name = parent.fullName + "." + name
 	}
-	m := &module{nameRef: ref, parent: parent, fullName: name, pkg: parent.pkg + "." + ref.name,
-		path: append(slices.Clone(parent.path), name), composition: composition, shared: parent.shared}
+	m := &module{nameRef: ref, parent: parent, fullName: name, pkg: childBase + "." + ref.name,
+		path: append(slices.Clone(parent.path), name), composition: composition, kind: parent.kind}
 	parent.children = append(parent.children, m)
 	d.packages[m.pkg] = m
 	return m
 }
 
-func (r *reader) resolve(m *module) {
+func (r *reader) resolve(d *Declaration, m *module) {
 	neighbors := make(map[string]*module, len(m.children))
-	declared := dependencyGraph{}
 	for _, c := range m.children {
 		neighbors[c.name] = c
 		for _, export := range m.exports {
-			if overlaps(export.name, c.name) {
-				r.issue("EXPORT_OVERLAPS_CHILD", fmt.Sprintf("Экспорт %s.%s пересекается с пакетом %s. Экспортировать можно только собственные пакеты модуля.", m.fullName, export.name, c.fullName), export.at, c.at)
+			pkg := m.pkg + "." + export.name
+			if overlaps(pkg, c.pkg) {
+				r.issue("EXPORT_OVERLAPS_CHILD", fmt.Sprintf("Экспорт %s пересекается с пакетом %s. Экспортировать можно только собственные пакеты модуля.",
+					strings.TrimPrefix(pkg, d.base+"."), strings.TrimPrefix(c.pkg, d.base+".")), export.at, c.at)
 			}
 		}
 	}
@@ -362,17 +428,24 @@ func (r *reader) resolve(m *module) {
 		}
 		for _, dep := range c.dependencies {
 			target := neighbors[dep.name]
+			global := r.globals[dep.name]
+			if target == nil || target == c || target.composition {
+				target = global
+			}
 			switch {
-			case target == nil || target == c || target.composition:
-				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("У %s нет доступного соседа %q. Укажите точный локальный ключ другого модуля из того же словаря modules.", c.fullName, dep.name), dep.at, c.at)
-			case c.shared && !target.shared:
+			case global != nil && target != global:
+				r.issue("AMBIGUOUS_DEPENDENCY", fmt.Sprintf("Имя %q обозначает и соседа, и модуль верхнего уровня.", dep.name), dep.at, target.at, global.at)
+			case target == nil || c.within(target):
+				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("У %s нет доступной зависимости %q. Укажите ключ соседа, служебного модуля верхнего уровня или полный пакет из external.", c.fullName, dep.name), dep.at, c.at)
+			case c.kind == shared && target.kind == regular:
 				r.issue("SHARED_TO_REGULAR", fmt.Sprintf("Общий модуль %s не может зависеть от обычного %s.", c.fullName, target.fullName), dep.at, target.at)
+			case c.kind == service && target.kind == regular:
+				r.issue("SERVICE_TO_REGULAR", fmt.Sprintf("Служебный модуль %s не может зависеть от обычного %s.", c.fullName, target.fullName), dep.at, target.at)
 			default:
 				c.grants[target] = dep.at
-				declared.add(c.fullName, target.fullName, moduleDependency{at: dep.at})
+				r.declared.addModules(c, target, moduleDependency{at: dep.at})
 			}
 		}
-		r.resolve(c)
+		r.resolve(d, c)
 	}
-	r.issues = append(r.issues, declared.cycles()...)
 }

@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -51,7 +52,6 @@ func TestGradleModuleLint(t *testing.T) {
 		return result, logs.String()
 	}
 	const build = "plugins { id 'org.jetbrains.kotlin.jvm' version '2.4.21' }\nrepositories { mavenCentral() }\n"
-	const model = "basePackage: shop\nmodules:\n  catalog: {exports: [api]}\n  sales: "
 	for _, multi := range []bool{false, true} {
 		name := "single project"
 		if multi {
@@ -82,6 +82,15 @@ func TestGradleModuleLint(t *testing.T) {
 			write(filepath.Join(lib, "src/main/java/shop/catalog/hidden/Secret.java"), "package shop.catalog.hidden; public class Secret { public int number() { return 2; } }")
 			call := filepath.Join(app, "src/main/kotlin/shop/sales/Order.kt")
 			source := "package shop.sales\nfun order(): Int = shop.catalog.api.PublicType().number()\n"
+			model := "basePackage: shop\nmodules:\n  catalog: {exports: [api]}\n  sales: "
+			allowed := "catalog"
+			if multi {
+				// Only the real Gradle task verifies that the embedded collector receives
+				// external package names with configuration caching enabled.
+				model = "external: {java.time: {kind: service}}\n" + model
+				source += "fun today() = java.time.LocalDate.now()\n"
+				allowed += ", java.time"
+			}
 			write(call, source)
 			yaml := filepath.Join(root, "modules.yaml")
 			write(yaml, model+"{allowedDependencies: [typo]}\n")
@@ -111,7 +120,12 @@ func TestGradleModuleLint(t *testing.T) {
 			if result.Diagnostics[0].RuleID != "MISSING_DEPENDENCY" || result.Diagnostics[0].Location.File != "Order.kt" {
 				t.Fatal(result)
 			}
-			write(yaml, model+"{allowedDependencies: [catalog]}\n")
+			if multi && !slices.ContainsFunc(result.Diagnostics, func(d diagnostic) bool {
+				return d.RuleID == "MISSING_DEPENDENCY" && d.TargetModule == "java.time" && d.Target == "java.time.LocalDate"
+			}) {
+				t.Fatalf("missing external dependency: %+v", result)
+			}
+			write(yaml, model+"{allowedDependencies: ["+allowed+"]}\n")
 			result, logs := run(root, 0)
 			if result.Statistics == nil || result.Statistics.Classes != 3 || !strings.Contains(logs, ":sddCollectModuleDependencies UP-TO-DATE") {
 				t.Fatalf("YAML-only change did not reuse the three compiled classes: %+v\n%s", result, logs)

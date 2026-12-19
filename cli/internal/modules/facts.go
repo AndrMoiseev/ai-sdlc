@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"strconv"
+	"strings"
 )
 
 type statistics struct {
@@ -14,8 +15,8 @@ type statistics struct {
 	Dependencies     int `json:"dependencies"`
 }
 
-// Read the inventory before checking any edges. Uncovered application classes
-// are deliberately in this inventory; library classes are outside the model.
+// The inventory contains only application classes. A library can be an edge
+// target, but never owns an application class or contributes a source file.
 func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, error) {
 	classes := map[string]jvmClass{}
 	dependencies := dependencyGraph{}
@@ -27,15 +28,22 @@ func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, err
 		if class.owner == nil && class.pkg != d.base {
 			uncovered++
 		}
-	}, func(from, to, file string, line int, evidence string) {
-		source, target := classes[from], classes[to]
-		at := location{File: file, Line: line}
-		dependencies.addReference(moduleDependency{at: at, source: source, target: target, evidence: evidence})
+	}, func(edge dependencyFact) error {
+		source, target := classes[edge.from], classes[edge.to]
+		if pkg := edge.externalPackage; pkg != "" {
+			owner := packageOwner(d.external, pkg)
+			if owner == nil {
+				return fmt.Errorf("необъявленная внешняя цель в отчёте ArchUnit: %s", edge.to)
+			}
+			target = jvmClass{name: edge.to, pkg: pkg, owner: owner, exported: owner.exportsPackage(pkg)}
+		}
+		dependencies.addModules(source.owner, target.owner, moduleDependency{at: edge.at, source: source, target: target, evidence: edge.evidence})
 		if v := d.boundary(source, target); v != nil {
-			v.Location = &at
-			v.Evidence = evidence
+			v.Location = &edge.at
+			v.Evidence = edge.evidence
 			issues = append(issues, *v)
 		}
+		return nil
 	})
 	stats.UncoveredClasses = uncovered
 	if err != nil {
@@ -49,8 +57,11 @@ func DependencyReport(facts []byte) ([]byte, error) {
 	var out bytes.Buffer
 	writer := csv.NewWriter(&out)
 	writer.Write([]string{"from", "to"})
-	_, err := readFacts(bytes.NewReader(facts), nil, func(from, to, _ string, _ int, _ string) {
-		writer.Write([]string{from, to})
+	_, err := readFacts(bytes.NewReader(facts), nil, func(edge dependencyFact) error {
+		if edge.externalPackage != "" {
+			return nil
+		}
+		return writer.Write([]string{edge.from, edge.to})
 	})
 	if err != nil {
 		return nil, err
@@ -59,7 +70,31 @@ func DependencyReport(facts []byte) ([]byte, error) {
 	return out.Bytes(), writer.Error()
 }
 
-func readFacts(input io.Reader, onClass func(string, string), onEdge func(string, string, string, int, string)) (statistics, error) {
+type dependencyFact struct {
+	from, to        string
+	at              location
+	evidence        string
+	externalPackage string
+}
+
+func parseDependency(row []string, classes map[string]bool) (dependencyFact, error) {
+	line, err := strconv.Atoi(row[4])
+	edge := dependencyFact{from: row[1], to: row[2], at: location{File: row[3], Line: line}, evidence: row[5]}
+	validTarget := classes[edge.to]
+	if row[0] == "external" {
+		dot := strings.LastIndexByte(edge.to, '.')
+		validTarget = !classes[edge.to] && dot > 0 && dot < len(edge.to)-1
+		if validTarget {
+			edge.externalPackage = edge.to[:dot]
+		}
+	}
+	if !classes[edge.from] || !validTarget || err != nil || line < 0 {
+		return dependencyFact{}, fmt.Errorf("некорректная JVM-ссылка %s → %s", edge.from, edge.to)
+	}
+	return edge, nil
+}
+
+func readFacts(input io.Reader, onClass func(string, string), onEdge func(dependencyFact) error) (statistics, error) {
 	reader := csv.NewReader(input)
 	reader.FieldsPerRecord = -1
 	header, err := reader.Read()
@@ -83,13 +118,15 @@ func readFacts(input io.Reader, onClass func(string, string), onEdge func(string
 			if onClass != nil {
 				onClass(row[1], row[2])
 			}
-		case row[0] == "dependency" && len(row) == 6:
-			line, err := strconv.Atoi(row[4])
-			if !classes[row[1]] || !classes[row[2]] || err != nil || line < 0 {
-				return stats, fmt.Errorf("некорректная JVM-ссылка %s → %s", row[1], row[2])
+		case (row[0] == "dependency" || row[0] == "external") && len(row) == 6:
+			edge, err := parseDependency(row, classes)
+			if err != nil {
+				return stats, err
 			}
 			stats.Dependencies++
-			onEdge(row[1], row[2], row[3], line, row[5])
+			if err := onEdge(edge); err != nil {
+				return stats, err
+			}
 		case row[0] == "end" && len(row) == 3:
 			if stats.Classes == 0 || strconv.Itoa(stats.Classes) != row[1] || strconv.Itoa(stats.Dependencies) != row[2] {
 				return stats, fmt.Errorf("число классов или ссылок в отчёте ArchUnit не совпадает с итогом")
