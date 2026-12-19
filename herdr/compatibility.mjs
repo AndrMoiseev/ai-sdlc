@@ -4,10 +4,10 @@ import { isDeepStrictEqual } from 'node:util';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MOD_NAME, ASSETS_DIR, readPresentation } from '../cli/internal/herdr/mods/sdd-presentation/presentation.js';
-import schema from '../cli/internal/herdr/mods/sdd-presentation/presentation.schema.json' with {type:'json'};
+import { MOD_NAME, ASSETS_DIR, readPresentation } from './mods/sdd-presentation/presentation.js';
+import schema from './mods/sdd-presentation/presentation.schema.json' with {type:'json'};
 
-const mods = 'cli/internal/herdr/mods';
+const mods = 'herdr/mods';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const stable = /^sdd-v([0-9]+)\.([0-9]+)\.([0-9]+)$/;
 

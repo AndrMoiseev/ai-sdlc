@@ -94,6 +94,10 @@ type decisionJournal struct {
 }
 
 func readJournal(data []byte) (*decisionJournal, error) {
+	return scanJournal(data, nil)
+}
+
+func scanJournal(data []byte, visit func(*decisionEvent)) (*decisionJournal, error) {
 	journal := &decisionJournal{decisions: map[string]bool{}, superseded: map[string]string{}}
 	for line := 1; len(data) > 0; line++ {
 		raw, rest, ok := bytes.Cut(data, []byte("\n"))
@@ -117,6 +121,9 @@ func readJournal(data []byte) (*decisionJournal, error) {
 		}
 		journal.last = e.ID
 		journal.decisions[e.ID] = e.Type == "decision" || e.Type == "revision"
+		if visit != nil {
+			visit(e)
+		}
 	}
 	return journal, nil
 }

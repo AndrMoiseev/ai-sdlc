@@ -68,6 +68,50 @@ func heading(title string) (id, name string, err error) {
 	return id, strings.TrimSpace(name), nil
 }
 
+// A deeper descriptive heading stays inside its requirement, decision or
+// task. The reader and the checker must agree on where local numbers apply.
+type sectionCursor struct {
+	id    string
+	level int
+}
+
+func (c *sectionCursor) advance(h *ast.Heading, source []byte) (bool, string, error) {
+	text := strings.TrimSpace(string(h.Lines().Value(source)))
+	id, name, err := heading(text)
+	if err != nil {
+		return false, "", err
+	}
+	if id == "" {
+		if c.id != "" && h.Level > c.level {
+			return false, "", nil
+		}
+		name = text
+	}
+	c.id, c.level = id, h.Level
+	return true, name, nil
+}
+
+func acceptanceID(requirement, number string) string {
+	return "AC-" + strings.TrimPrefix(requirement, "REQ-") + "-" + number
+}
+
+func taskBlock(id string, block *ast.FencedCodeBlock, source []byte) bool {
+	return strings.HasPrefix(id, "TASK-") && string(block.Language(source)) == "yaml"
+}
+
+func (task *Task) readBlock(data []byte) error {
+	if task.Covers != nil {
+		return fmt.Errorf("%s: duplicate task block", task.ID)
+	}
+	if err := decodeYAML(data, task); err != nil {
+		return fmt.Errorf("%s: %w", task.ID, err)
+	}
+	if task.Covers == nil {
+		return fmt.Errorf("%s: missing covers", task.ID)
+	}
+	return nil
+}
+
 func (d *documentSet) planFile() string {
 	if slices.Contains(d.Documents, "tasks.md") {
 		return "tasks.md"
@@ -107,10 +151,11 @@ func (d *documentSet) parse(file string, source []byte) error {
 	}
 	root := goldmark.DefaultParser().Parse(text.NewReader(source))
 	isPlanFile := file == d.planFile()
-	var id string
-	level, highest := 0, 0
+	var section sectionCursor
+	highest := 0
 	var used map[int]bool
 	reserve := func(match []string, active bool) error {
+		id := section.id
 		if match == nil || !strings.HasPrefix(id, "REQ-") {
 			return fmt.Errorf("%s: expected a local AC-number under a requirement", id)
 		}
@@ -122,7 +167,7 @@ func (d *documentSet) parse(file string, source []byte) error {
 		highest = max(highest, number)
 		d.NextAcceptance[id] = fmt.Sprintf("AC-%d", highest+1)
 		if active {
-			full := "AC-" + strings.TrimPrefix(id, "REQ-") + "-" + match[1]
+			full := acceptanceID(id, match[1])
 			d.Requirements[id] = append(d.Requirements[id], full)
 			d.acceptance[full] = id
 		}
@@ -132,21 +177,18 @@ func (d *documentSet) parse(file string, source []byte) error {
 	// not define requirements, criteria or tasks.
 	for node := root.FirstChild(); node != nil; node = node.NextSibling() {
 		if n, ok := node.(*ast.Heading); ok {
-			next, title, err := heading(strings.TrimSpace(string(n.Lines().Value(source))))
+			start, title, err := section.advance(n, source)
 			if err != nil {
 				return err
 			}
-			if next != "" || n.Level <= level {
-				id = next
-				level = n.Level
-			}
-			if next != "" {
-				if err := d.addSection(file, id, title); err != nil {
+			if start && section.id != "" {
+				if err := d.addSection(file, section.id, title); err != nil {
 					return err
 				}
 				highest, used = 0, map[int]bool{}
 			}
 		}
+		id := section.id
 		// The overview has no required heading. Only requirements can use
 		// local numbers. Coverage still comes exclusively from task YAML.
 		if isPlanFile && !strings.HasPrefix(id, "REQ-") {
@@ -195,18 +237,12 @@ func (d *documentSet) parse(file string, source []byte) error {
 				}
 			}
 		case *ast.FencedCodeBlock:
-			if !strings.HasPrefix(id, "TASK-") || string(n.Language(source)) != "yaml" {
+			if !taskBlock(id, n, source) {
 				continue
 			}
 			task := &d.Tasks[len(d.Tasks)-1]
-			if task.Covers != nil {
-				return fmt.Errorf("%s: duplicate task block", id)
-			}
-			if err := decodeYAML(n.Lines().Value(source), task); err != nil {
-				return fmt.Errorf("%s: %w", id, err)
-			}
-			if task.Covers == nil {
-				return fmt.Errorf("%s: missing covers", id)
+			if err := task.readBlock(n.Lines().Value(source)); err != nil {
+				return err
 			}
 		}
 	}

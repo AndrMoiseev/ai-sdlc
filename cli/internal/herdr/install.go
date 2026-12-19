@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 	"syscall"
+
+	source "github.com/AndrMoiseev/ai-sdlc/herdr"
 )
 
 func appHome() (string, error) {
@@ -44,7 +46,7 @@ func Run(command, version string, args []string, stdout, stderr io.Writer) int {
 	}
 	home, err := appHome()
 	if err == nil {
-		err = run(assets, home, version, command, stdout)
+		err = run(source.Files, home, version, command, stdout)
 	}
 	if err != nil {
 		fmt.Fprintln(stderr, "sdd herdr "+command+":", err)

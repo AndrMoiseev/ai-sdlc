@@ -1,12 +1,12 @@
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import schema from '../cli/internal/herdr/mods/sdd-presentation/presentation.schema.json' with {type:'json'};
-import { coverLinkAt, graphColumns, questionContext, readPresentation, selectedRefs, selection, slideHistory } from '../cli/internal/herdr/mods/sdd-presentation/presentation.js';
-import { change, mapAction, mapDescriptions } from '../cli/internal/herdr/mods/sdd-presentation/map.js';
-import { mapLayout, statesLayout } from '../cli/internal/herdr/mods/sdd-presentation/map-layout.js';
-import { sequenceAction } from '../cli/internal/herdr/mods/sdd-presentation/sequence.js';
-import { stateAction, stateSelection } from '../cli/internal/herdr/mods/sdd-presentation/states.js';
+import schema from './mods/sdd-presentation/presentation.schema.json' with {type:'json'};
+import { coverLinkAt, graphColumns, questionContext, readPresentation, selectedRefs, selection, slideHistory } from './mods/sdd-presentation/presentation.js';
+import { change, mapAction, mapDescriptions } from './mods/sdd-presentation/map.js';
+import { mapLayout, statesLayout } from './mods/sdd-presentation/map-layout.js';
+import { sequenceAction } from './mods/sdd-presentation/sequence.js';
+import { stateAction, stateSelection } from './mods/sdd-presentation/states.js';
 
 function load(slide, manifest = {}, sources) {
   return readPresentation(schema, name => JSON.stringify({

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import schema from '../cli/internal/herdr/mods/sdd-presentation/presentation.schema.json' with {type:'json'};
+import schema from './mods/sdd-presentation/presentation.schema.json' with {type:'json'};
 import { questionContext, readPresentation, savedSelection, selectedRefs, selection, slideAction }
-  from '../cli/internal/herdr/mods/sdd-presentation/presentation.js';
-import { codeRows } from '../cli/internal/herdr/mods/sdd-presentation/code.js';
-import { revealFrame } from '../cli/internal/herdr/mods/sdd-presentation/reveal.js';
+  from './mods/sdd-presentation/presentation.js';
+import { codeRows } from './mods/sdd-presentation/code.js';
+import { revealFrame } from './mods/sdd-presentation/reveal.js';
 
 function read(body, reveal) {
   const files = {

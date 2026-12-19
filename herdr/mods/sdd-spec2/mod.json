@@ -1,0 +1,12 @@
+{
+  "place": "none",
+  "focusable": true,
+  "palette": [
+    {
+      "title": "Открыть спецификацию SDD",
+      "words": "sdd-spec2 spec постановка требования критерии дизайн план состояние",
+      "command": "tab.new",
+      "args": { "name": "Спецификация", "mod": "sdd-spec2" }
+    }
+  ]
+}

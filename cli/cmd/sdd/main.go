@@ -105,6 +105,8 @@ var root = group("sdd", commands{
 			"append-event": spec2.Run,
 			"save-state":   spec2.Run,
 			"check":        spec2.Run,
+			"read":         runSpec2Viewer,
+			"open":         runSpec2Viewer,
 		}),
 		"spec": group("sdd skill spec", commands{
 			"render-simplicity-instructions": simplicity.Run,

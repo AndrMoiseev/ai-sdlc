@@ -18,24 +18,24 @@ var questionID = regexp.MustCompile(`^Q-[1-9][0-9]*$`)
 var eventID = regexp.MustCompile(`^J-[1-9][0-9]*$`)
 
 type state struct {
-	Stage         string            `yaml:"stage"`
-	Assignment    string            `yaml:"assignment"`
-	Progress      string            `yaml:"progress"`
-	NextStep      string            `yaml:"next_step"`
-	OpenQuestions map[string]string `yaml:"open_questions"`
-	NextQuestion  string            `yaml:"next_question,omitempty"`
-	LastEvent     string            `yaml:"last_event"`
-	Trace         map[string]basis  `yaml:"trace,omitempty"`
-	Sessions      map[string]string `yaml:"sessions,omitempty"`
-	Checks        string            `yaml:"checks,omitempty"`
-	Review        string            `yaml:"review,omitempty"`
+	Stage         string            `yaml:"stage" json:"stage"`
+	Assignment    string            `yaml:"assignment" json:"assignment"`
+	Progress      string            `yaml:"progress" json:"progress"`
+	NextStep      string            `yaml:"next_step" json:"next_step"`
+	OpenQuestions map[string]string `yaml:"open_questions" json:"open_questions"`
+	NextQuestion  string            `yaml:"next_question,omitempty" json:"next_question,omitempty"`
+	LastEvent     string            `yaml:"last_event" json:"last_event"`
+	Trace         map[string]basis  `yaml:"trace,omitempty" json:"trace,omitempty"`
+	Sessions      map[string]string `yaml:"sessions,omitempty" json:"-"`
+	Checks        string            `yaml:"checks,omitempty" json:"checks,omitempty"`
+	Review        string            `yaml:"review,omitempty" json:"review,omitempty"`
 }
 
 type basis struct {
-	Events    []string            `yaml:"events,omitempty"`
-	Sources   []string            `yaml:"sources,omitempty"`
-	Decisions []string            `yaml:"decisions,omitempty"`
-	Scenarios map[string][]string `yaml:"scenarios,omitempty"`
+	Events    []string            `yaml:"events,omitempty" json:"events,omitempty"`
+	Sources   []string            `yaml:"sources,omitempty" json:"sources,omitempty"`
+	Decisions []string            `yaml:"decisions,omitempty" json:"decisions,omitempty"`
+	Scenarios map[string][]string `yaml:"scenarios,omitempty" json:"scenarios,omitempty"`
 }
 
 func decodeYAML(data []byte, target any) error {

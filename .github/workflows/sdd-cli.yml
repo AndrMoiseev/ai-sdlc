@@ -45,7 +45,7 @@ jobs:
         run: |
           mise install node@26.14.0
           mise exec node@26.14.0 -- node --test --test-isolation=none --test-concurrency=1 herdr/*.test.mjs
-          mise exec node@26.14.0 -- node cli/internal/herdr/open.mjs --check sdd/changes/sdd-spec2/presentation/presentation.json
+          mise exec node@26.14.0 -- node herdr/open.mjs --check sdd/changes/sdd-spec2/presentation/presentation.json
       - name: Select the last published stable SDD release
         id: stable
         env:
@@ -66,7 +66,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             cli/go.mod
-            cli/internal/herdr/mods
+            herdr/mods
             sdd/changes/sdd-spec2/presentation
           sparse-checkout-cone-mode: false
       - name: Read the stable release with the current viewer
@@ -183,7 +183,7 @@ jobs:
           mise -C "$project" exec "$tool" -- sdd herdr status |
             jq -e --arg version "$version" '.version == $version and (.mods | length > 0)
               and all(.mods[]; .state == "current" and .installed_version == $version)'
-          diff -r -x .sdd-herdr.json cli/internal/herdr/mods "$HERDR_APP_HOME/mods"
+          diff -r -x .sdd-herdr.json herdr/mods "$HERDR_APP_HOME/mods"
           mise -C "$project" exec "$tool" -- sdd herdr uninstall
           [[ -z "$(ls -A "$HERDR_APP_HOME/mods")" ]]
           mise -C "$project" exec "$tool" -- env HOME="$RUNNER_TEMP" sdd skill setup inspect-roles |

@@ -54,7 +54,7 @@ func TestInstallationRecord(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	old := HerdrMod{"sdd-test", "1.0.0", hashes}
+	old := HerdrMod{Name: "sdd-test", Version: "1.0.0", Files: hashes}
 	raw, _ := json.Marshal(old)
 	files[receipt] = &fstest.MapFile{Data: raw}
 	files["jsconfig.json"] = file("personal")
@@ -68,6 +68,13 @@ func TestInstallationRecord(t *testing.T) {
 		if err != nil || got.State != tc.state {
 			t.Fatalf("%s: %+v %v", tc.version, got, err)
 		}
+	}
+	// A CLI moved to a different path must refresh the reader even when
+	// the version and the JavaScript files are unchanged.
+	moved := old
+	moved.Reader = "/example/bin/sdd"
+	if got, err := inspect(files, moved); err != nil || got.State != "outdated" {
+		t.Fatalf("stale reader: %+v %v", got, err)
 	}
 	delete(files, "fonts/a.ttf")
 	files["main.js"] = file("edited")
