@@ -1,17 +1,23 @@
 import {div} from 'gpui-kit';
 import {Textarea, TextareaState} from 'gpui-base';
 import {agents, focused, hc, run, terminals} from 'herdr';
-import {openingAgent, Question, questionError, ready, requestContext, topic} from './agent.js';
-import {button, click, col, row, text, tint} from './article.js';
+import {openingAgent, Question, questionError, ready} from './agent.js';
+import {button, click, col, row, text, tint} from './ui.js';
 
 export function currentAgent(origin) {
   if (origin) return openingAgent(origin, focused()?.space, agents(), terminals());
 }
 
+export function questionAction(view, t, id) {
+  if (view.sending) return text('Отправляю вопрос…', 14, t.muted).flex_none();
+  if (currentAgent(view.origin)) return button(t, id, 'Вопрос агенту', () => view.ask(), true);
+}
+
 export class QuestionForm {
-  constructor(view) {
+  constructor(view, context) {
     this.view = view;
-    this.question = new Question(requestContext(view.file, view.nav, view.selection));
+    this.context = context;
+    this.question = new Question(context.prompt);
     this.input = TextareaState.new({rows: 4, placeholder: 'Что вы хотите уточнить?'});
     this.input.on('change', (_, cx) => { cx.notify(); });
     this.input.focus();
@@ -60,16 +66,13 @@ export class QuestionForm {
   }
 
   render(t, width, height) {
-    const {context} = this.question;
+    const {context} = this;
     const agent = currentAgent(this.view.origin);
-    const path = topic(context);
     const details = col(5).flex_none().p(12).rounded(8).bg(tint(t))
-      .child(text(path, 14, t.accent, 600));
+      .child(text(context.topic, 14, t.accent, 600));
     if (context.title) details.child(text(context.title, 15, t.foreground, 550));
-    if (context.criterion) details.child(text(context.criterion, 14, t.foreground));
-    if (context.quote) details.child(text('«' + context.quote + '»', 14, t.foreground));
-    const file = context.file + (context.source && context.source !== 'spec.md' ? ' · ' + context.source : '');
-    details.child(text(file, 12, t.muted).truncate().tooltip(file));
+    for (const line of context.details) details.child(text(line, 14, t.foreground));
+    details.child(text(context.file, 12, t.muted).truncate().tooltip(context.file));
     const form = col(14).id('question-content').min_h(0).overflow_y_scrollbar().p(20)
       .child(text('Вопрос агенту', 20, t.foreground, 650).flex_none())
       .child(details)
@@ -102,8 +105,19 @@ export class QuestionForm {
       .child(click(div().absolute().inset_0(), 'question-shade', () => this.close()))
       .child(col().id('question').w(Math.min(600, width - 20)).max_h(height - 24).bg(t.popover)
         .border_1().border_color(t.border).rounded(12).shadow_lg().overflow_hidden()
-        // The article underneath takes keyboard focus on mouse down, before click.
+        // The view underneath takes keyboard focus on mouse down, before click.
         .on_mouse_down('left', (_, cx) => cx.stop_propagation())
         .on_click((_, cx) => cx.stop_propagation()).child(form));
   }
+}
+
+export function questionOverlays(view, root, t, width, height) {
+  const notice = view.notice;
+  if (notice) root.child(row(8).absolute().left(12).bottom(10).right(12).px(14).py(8)
+    .bg(t.raised).rounded(8).border_1().border_color(t.border)
+    .child(text(notice.message, 13, t.muted).flex_1().truncate().tooltip(notice.full))
+    .child(button(t, 'copy', notice.label, cx => { cx.write_to_clipboard(notice.full); view.notice = null; }))
+    .child(button(t, 'hide', '×', () => { view.notice = null; })));
+  if (view.form) root.child(view.form.render(t, width, height));
+  return root;
 }

@@ -1,26 +1,10 @@
 import {div} from 'gpui-kit';
-import {h_flex, v_flex, TextView} from 'gpui-base';
+import {TextView} from 'gpui-base';
+import {button, click, col, row, text, tint} from './shared/ui.js';
 import {actors, eventTypes, stages} from './spec.js';
-
-export const col = (gap = 0) => v_flex().min_w(0).gap(gap);
-export const row = (gap = 0) => h_flex().min_w(0).items_center().gap(gap);
-export const text = (value, size, color, weight = 400) => div().min_w(0).text_size(size)
-  .line_height(1.42).font_weight(weight).text_color(color).child(value);
-export const click = (el, id, act) => el.id(id).cursor_pointer().on_click((_, cx) => {
-  cx.stop_propagation();
-  act(cx);
-  cx.notify();
-});
-export function button(t, id, label, act, primary = false) {
-  const el = row().flex_none().px(12).py(7).rounded(7).bg(primary ? t.solid : t.raised)
-    .border_1().border_color(primary ? t.solid : t.border)
-    .child(text(label, 13, primary ? t.solid_foreground : t.foreground, 550));
-  return act ? click(el.hover(e => e.opacity(0.8)), id, act) : el.opacity(0.45);
-}
 
 const block = (t, label) => col(8).flex_none().pt(15).border_t(1).border_color(t.border)
   .child(text(label, 13, t.muted, 600));
-export const tint = t => t.accent.slice(0, 7) + '18';
 
 function eventCard(view, event, active, t, links) {
   const {id, actor, type, question_id, supersedes} = event;

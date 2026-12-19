@@ -1,0 +1,40 @@
+# Учебный пример для Herdr. Магазин с вложенными модулями и внешней библиотекой.
+basePackage: com.acme.shop
+compositionRoot: bootstrap
+modules:
+  sales:
+    purpose: Оформляет заказы и принимает оплату.
+    flavor: domainComponent
+    exports: [api]
+    allowedDependencies: [catalog]
+    implementationRoot: internal
+    compositionRoot: wiring
+    modules:
+      orders:
+        flavor: applicationLogic
+        purpose: Проверяет заказ, рассчитывает цену и запрашивает оплату.
+        exports: [api]
+        allowedDependencies: [pricing, payment]
+        inheritParentDependencies: true
+        modules:
+          register: {flavor: businessProcess, inheritParentDependencies: true, allowedDependencies: [storage]}
+          storage: {flavor: persistence, exports: [api]}
+      pricing: {flavor: domainModel, purpose: Рассчитывает цену заказа.}
+      payment: {flavor: adapter, allowedDependencies: [bank]}
+  catalog:
+    flavor: domainComponent
+    purpose: Публикует товары и цены.
+    exports: [api]
+  bank:
+    kind: service
+    flavor: client
+    purpose: Отправляет запросы банку.
+    exports: [api]
+    allowedDependencies: [com.vendor.bank]
+  money:
+    kind: shared
+    flavor: domainModel
+    purpose: Определяет сумму и валюту.
+    exports: [api]
+external:
+  com.vendor.bank: {kind: service, flavor: client, exports: [payments]}

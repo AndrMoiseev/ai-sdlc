@@ -25,6 +25,10 @@ type HerdrMod struct {
 	Reader  string            `json:"reader,omitempty"`
 }
 
+func (m HerdrMod) fileViewer() bool {
+	return m.Name == "sdd-spec2" || m.Name == "sdd-modules"
+}
+
 var releaseTag = regexp.MustCompile(`^([0-9]+)\.([0-9]+)\.([0-9]+)(?:-rc\.([1-9][0-9]*))?$`)
 
 func validVersion(v string) bool { return v == "dev" || releaseTag.MatchString(v) }
@@ -119,7 +123,20 @@ func bundledMods(root fs.FS, version string) ([]HerdrMod, error) {
 			return nil, fmt.Errorf("incomplete bundled mod %s", name)
 		}
 		mod := HerdrMod{Name: name, Version: version, Files: files}
-		if name == "sdd-spec2" {
+		if mod.fileViewer() {
+			// Each viewer gets its own copy. Herdr may keep a different
+			// version of the other mod, or it may not be installed.
+			shared, err := fs.Sub(root, "shared")
+			if err != nil {
+				return nil, err
+			}
+			common, err := fileHashes(shared)
+			if err != nil {
+				return nil, err
+			}
+			for file, hash := range common {
+				files[path.Join("shared", file)] = hash
+			}
 			// Use this release's Markdown and YAML reader even when the chosen
 			// project has no CLI. Never source tools from a dropped directory.
 			mod.Reader, err = os.Executable()
