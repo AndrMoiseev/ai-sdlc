@@ -24,17 +24,26 @@ var (
 )
 
 type Report struct {
-	Stage          string              `json:"stage"`
-	Documents      []string            `json:"documents"`
-	Requirements   map[string][]string `json:"requirements"`
-	NextAcceptance map[string]string   `json:"next_acceptance"`
-	Decisions      []string            `json:"decisions"`
-	Tasks          []Task              `json:"tasks"`
-	OpenQuestions  map[string]string   `json:"open_questions"`
-	ByEvent        map[string][]string `json:"by_event"`
-	LastEvent      string              `json:"last_event"`
-	Review         string              `json:"review,omitempty"`
-	Checks         string              `json:"checks,omitempty"`
+	Stage          string               `json:"stage"`
+	Documents      []string             `json:"documents"`
+	Requirements   map[string][]string  `json:"requirements"`
+	NextAcceptance map[string]string    `json:"next_acceptance"`
+	Decisions      map[string]*Decision `json:"decisions"`
+	Tasks          []Task               `json:"tasks"`
+	OpenQuestions  map[string]string    `json:"open_questions"`
+	ByEvent        map[string][]string  `json:"by_event"`
+	LastEvent      string               `json:"last_event"`
+	Review         string               `json:"review,omitempty"`
+	Checks         string               `json:"checks,omitempty"`
+}
+
+// Decision keeps refinement and reliance distinct. Both can lead to a review,
+// but only the Markdown outline determines where a decision is read.
+type Decision struct {
+	Parent     string   `json:"parent,omitempty"`
+	Children   []string `json:"children,omitempty"`
+	DependsOn  []string `json:"depends_on,omitempty"`
+	Dependents []string `json:"dependents,omitempty"`
 }
 
 type Task struct {
@@ -71,8 +80,31 @@ func heading(title string) (id, name string, err error) {
 // A deeper descriptive heading stays inside its requirement, decision or
 // task. The reader and the checker must agree on where local numbers apply.
 type sectionCursor struct {
+	sectionHeading
+	path []sectionHeading
+}
+
+type sectionHeading struct {
 	id    string
 	level int
+}
+
+func (c *sectionCursor) parentDecision() string {
+	if len(c.path) > 1 {
+		if id := c.path[len(c.path)-2].id; strings.HasPrefix(id, "DEC-") {
+			return id
+		}
+	}
+	return ""
+}
+
+// Only the opening paragraph belongs in the overview. In particular a list,
+// a code example or the first paragraph of a nested heading is not a summary.
+func decisionSummary(h *ast.Heading, source []byte) []byte {
+	if paragraph, ok := h.NextSibling().(*ast.Paragraph); ok {
+		return paragraph.Lines().Value(source)
+	}
+	return nil
 }
 
 func (c *sectionCursor) advance(h *ast.Heading, source []byte) (bool, string, error) {
@@ -87,7 +119,15 @@ func (c *sectionCursor) advance(h *ast.Heading, source []byte) (bool, string, er
 		}
 		name = text
 	}
-	c.id, c.level = id, h.Level
+	// An ordinary heading can end a branch, but cannot be a decision's
+	// parent. Keep only the named sections still enclosing this heading.
+	for len(c.path) > 0 && c.path[len(c.path)-1].level >= h.Level {
+		c.path = c.path[:len(c.path)-1]
+	}
+	c.sectionHeading = sectionHeading{id, h.Level}
+	if id != "" {
+		c.path = append(c.path, c.sectionHeading)
+	}
 	return true, name, nil
 }
 
@@ -119,7 +159,7 @@ func (d *documentSet) planFile() string {
 	return "spec.md"
 }
 
-func (d *documentSet) addSection(file, id, title string) error {
+func (d *documentSet) addSection(file, id, title, parent string) error {
 	if first, exists := d.elements[id]; exists {
 		return fmt.Errorf("duplicate %s (first in %s)", id, first)
 	}
@@ -134,7 +174,10 @@ func (d *documentSet) addSection(file, id, title string) error {
 		if slices.Contains(d.Documents, "design.md") {
 			expected = "design.md"
 		}
-		d.Decisions = append(d.Decisions, id)
+		d.Decisions[id] = &Decision{Parent: parent}
+		if parent != "" {
+			d.Decisions[parent].Children = append(d.Decisions[parent].Children, id)
+		}
 	case "TASK":
 		expected = d.planFile()
 		d.Tasks = append(d.Tasks, Task{ID: id, Title: title})
@@ -182,8 +225,11 @@ func (d *documentSet) parse(file string, source []byte) error {
 				return err
 			}
 			if start && section.id != "" {
-				if err := d.addSection(file, section.id, title); err != nil {
+				if err := d.addSection(file, section.id, title, section.parentDecision()); err != nil {
 					return err
+				}
+				if strings.HasPrefix(section.id, "DEC-") && d.atLeast("design") && len(decisionSummary(n, source)) == 0 {
+					return fmt.Errorf("%s: start the decision with a summary paragraph", section.id)
 				}
 				highest, used = 0, map[int]bool{}
 			}

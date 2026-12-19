@@ -448,9 +448,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Архитектурное решение
 
-- **Definition**: Запись `sdd_record: decision` с ID `DEC-…`, которая фиксирует выбор в дизайне и связывает его с требованиями изменения либо критериями целого при рефакторинге.
+- **Definition**: Выбор в дизайне с устойчивым именем `DEC-…`. В `sdd-spec` это запись `sdd_record: decision`, связанная с требованиями изменения либо критериями целого при рефакторинге. В `sdd-spec2` это раздел Markdown. Вложенное решение детализирует родительское. Решения без родительского решения входят в обзор «Ключевые решения». Дополнительные зависимости задаёт `depends_on` в `trace`.
 - **NOT**: Решение пользователя о поручении, согласовании или судьбе находки.
-- **Source**: [записи изменения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [записи рефакторинга](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/refactoring.py).
+- **Source**: [решения в sdd-spec2](../skills/sdd-spec2/references/plan.md#от-ключевых-решений-к-деталям), [записи изменения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [записи рефакторинга](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/refactoring.py).
 
 ### Архитектурный модуль
 

@@ -29,6 +29,7 @@ type section struct {
 	ID      string   `json:"id,omitempty"`
 	Title   string   `json:"title"`
 	Level   int      `json:"level"`
+	Summary string   `json:"summary,omitempty"`
 	Anchors []string `json:"anchors,omitempty"`
 	Parts   []part   `json:"parts"`
 	Task    *Task    `json:"task,omitempty"`
@@ -213,6 +214,9 @@ func (s *Spec) document(file string, source []byte) error {
 			start := lineStart(lines.At(0).Start)
 			finish(start)
 			current = section{File: file, ID: cursor.id, Title: title, Level: n.Level}
+			if strings.HasPrefix(current.ID, "DEC-") {
+				current.Summary = linkReferences(bytes.TrimSpace(decisionSummary(n, source)))
+			}
 			offset = afterLine(lines.At(lines.Len() - 1).Start)
 			if !bytes.HasPrefix(bytes.TrimSpace(source[start:offset]), []byte("#")) {
 				offset = afterLine(offset) // Setext underline

@@ -35,6 +35,7 @@ type basis struct {
 	Events    []string            `yaml:"events,omitempty" json:"events,omitempty"`
 	Sources   []string            `yaml:"sources,omitempty" json:"sources,omitempty"`
 	Decisions []string            `yaml:"decisions,omitempty" json:"decisions,omitempty"`
+	DependsOn []string            `yaml:"depends_on,omitempty" json:"depends_on,omitempty"`
 	Scenarios map[string][]string `yaml:"scenarios,omitempty" json:"scenarios,omitempty"`
 }
 
@@ -86,6 +87,15 @@ func readState(data []byte) (*state, error) {
 		for _, source := range links.Sources {
 			if blank(source) {
 				return nil, fmt.Errorf("%s: empty source", id)
+			}
+		}
+		if links.DependsOn != nil && !strings.HasPrefix(id, "DEC-") {
+			return nil, fmt.Errorf("%s: depends_on in trace belongs to a DEC- section", id)
+		}
+		for i, ref := range links.DependsOn {
+			if !elementID.MatchString(ref) || !strings.HasPrefix(ref, "DEC-") ||
+				ref == id || slices.Contains(links.DependsOn[:i], ref) {
+				return nil, fmt.Errorf("%s: invalid or duplicate decision dependency %q", id, ref)
 			}
 		}
 	}
