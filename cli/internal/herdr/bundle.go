@@ -4,23 +4,17 @@ package herdr
 import (
 	"cmp"
 	"crypto/sha256"
-	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io/fs"
 	"maps"
+	"os"
 	"path"
 	"regexp"
 	"slices"
 	"strings"
 )
-
-// Each directory name is the Herdr identity shared by compatible releases.
-// Only a breaking change to that mod gets a new name, e.g. sdd-presentation-v2.
-//
-//go:embed mods package.json open.mjs
-var assets embed.FS
 
 const receipt = ".sdd-herdr.json"
 
@@ -28,6 +22,7 @@ type HerdrMod struct {
 	Name    string            `json:"name"`
 	Version string            `json:"version"`
 	Files   map[string]string `json:"files"`
+	Reader  string            `json:"reader,omitempty"`
 }
 
 var releaseTag = regexp.MustCompile(`^([0-9]+)\.([0-9]+)\.([0-9]+)(?:-rc\.([1-9][0-9]*))?$`)
@@ -96,6 +91,8 @@ func fileHashes(dir fs.FS) (map[string]string, error) {
 	return files, err
 }
 
+// Each directory name is the Herdr identity shared by compatible releases.
+// Only a breaking change to that mod gets a new name, e.g. sdd-presentation-v2.
 func bundledMods(root fs.FS, version string) ([]HerdrMod, error) {
 	if !validVersion(version) {
 		return nil, fmt.Errorf("invalid SDD version %q", version)
@@ -121,7 +118,16 @@ func bundledMods(root fs.FS, version string) ([]HerdrMod, error) {
 		if files["mod.json"] == "" || (files["main.js"] == "" && files["link.js"] == "") {
 			return nil, fmt.Errorf("incomplete bundled mod %s", name)
 		}
-		bundle = append(bundle, HerdrMod{name, version, files})
+		mod := HerdrMod{Name: name, Version: version, Files: files}
+		if name == "sdd-spec2" {
+			// Use this release's Markdown and YAML reader even when the chosen
+			// project has no CLI. Never source tools from a dropped directory.
+			mod.Reader, err = os.Executable()
+			if err != nil {
+				return nil, err
+			}
+		}
+		bundle = append(bundle, mod)
 	}
 	return bundle, nil
 }
@@ -187,7 +193,7 @@ func inspect(dir fs.FS, want HerdrMod) (status, error) {
 		result.State = "outside-bundle"
 	case compareVersion(old.Version, want.Version) > 0:
 		result.State = "newer"
-	case old.Version != want.Version || !maps.Equal(actual, want.Files):
+	case old.Version != want.Version || old.Reader != want.Reader || !maps.Equal(actual, want.Files):
 		result.State = "outdated"
 	default:
 		result.State = "current"

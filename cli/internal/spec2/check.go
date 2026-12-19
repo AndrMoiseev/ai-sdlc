@@ -19,6 +19,8 @@ const (
 	journalPath = "state/journal.jsonl"
 )
 
+var documents = []string{"spec.md", "design.md", "tasks.md", "context.md"}
+
 // HasPlan is for discovery only. A task heading is enough to find a candidate,
 // including one with errors which must be explained by Check.
 func HasPlan(root string) bool {
@@ -48,13 +50,25 @@ func readFile(root, name string) ([]byte, error) {
 // Check accepts an absolute change directory. An explicit stage selects the
 // completeness rules, never the validity of references already present.
 func Check(root, stage string) (*Report, error) {
-	if err := directory(filepath.Join(root, "state")); err != nil {
+	content, err := readBundle(root, true)
+	if err != nil {
+		return nil, err
+	}
+	return checkBundle(content, stage)
+}
+
+func readBundle(root string, requireState bool) (map[string][]byte, error) {
+	files := documents
+	if err := directory(filepath.Join(root, "state")); err == nil {
+		files = append([]string{statePath, journalPath}, documents...)
+	} else if requireState || !os.IsNotExist(err) {
 		return nil, err
 	}
 	content := make(map[string][]byte)
-	for _, name := range []string{statePath, journalPath, "spec.md", "design.md", "tasks.md", "context.md"} {
+	for _, name := range files {
 		raw, err := readFile(root, name)
-		if os.IsNotExist(err) && (name == "design.md" || name == "tasks.md" || name == "context.md") {
+		required := requireState && (name == "spec.md" || name == statePath || name == journalPath)
+		if !required && os.IsNotExist(err) {
 			continue
 		}
 		if err != nil {
@@ -62,7 +76,7 @@ func Check(root, stage string) (*Report, error) {
 		}
 		content[name] = raw
 	}
-	return checkBundle(content, stage)
+	return content, nil
 }
 
 func checkBundle(content map[string][]byte, stage string) (*Report, error) {
@@ -85,7 +99,7 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 		Decisions: []string{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
 		LastEvent: journal.last, Review: s.Review, Checks: s.Checks,
 	}
-	for _, name := range []string{"design.md", "tasks.md", "context.md"} {
+	for _, name := range documents[1:] {
 		if _, ok := content[name]; ok {
 			report.Documents = append(report.Documents, name)
 		}

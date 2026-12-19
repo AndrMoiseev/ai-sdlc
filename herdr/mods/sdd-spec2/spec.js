@@ -1,0 +1,251 @@
+export const MOD_NAME = 'sdd-spec2';
+export const stages = {brief: 'Постановка', requirements: 'Требования', acceptance: 'Критерии приёмки',
+  design: 'Дизайн', plan: 'План'};
+export const actors = {user: 'Пользователь', architect: 'Архитектор', orchestrator: 'Оркестратор'};
+export const eventTypes = {decision: 'Решение', revision: 'Пересмотр', cancellation: 'Отмена', note: 'Заметка'};
+
+export const menu = ['Постановка', 'Требования', 'Дизайн', 'План'];
+const groupByPrefix = {REQ: 'Требования', DEC: 'Дизайн', TASK: 'План'};
+const groupByFile = {'design.md': 'Дизайн', 'tasks.md': 'План'};
+const slug = title => title.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
+
+function addLink(index, key, id) {
+  if (!index.has(key)) index.set(key, []);
+  const links = index.get(key);
+  if (!links.includes(id)) links.push(id);
+}
+
+function registerCriteria(page, register) {
+  const scenarios = page.basis?.scenarios ?? {};
+  const byCriterion = new Map();
+  for (const [name, refs] of Object.entries(scenarios)) {
+    for (const ref of refs ?? []) addLink(byCriterion, ref, name);
+  }
+  for (const {acceptance, markdown} of page.parts) {
+    if (!acceptance) continue;
+    const item = register(acceptance, page);
+    const names = byCriterion.get(acceptance);
+    const title = names?.length === 1 && scenarios[names[0]].length === 1 ? names[0] : '';
+    item.acceptance = acceptance;
+    item.description = markdown;
+    item.label = 'AC-' + acceptance.split('-').at(-1);
+    item.preview = title || markdown.replace(/\s+/g, ' ');
+    item.search = [acceptance, item.label, title, markdown].join(' ').toLowerCase();
+  }
+}
+
+// Links only resolve within this in-memory spec. In particular, AC numbers
+// are indexed by their full names, never inferred from a position in a list.
+export class Spec {
+  constructor({sections, state, event_count = 0, question_events = {}, history = [], warnings = []}) {
+    this.targets = new Map();
+    this.anchors = new Map();
+    this.coverage = new Map();
+    this.usedBy = new Map();
+    this.revisions = new Map();
+    this.eventCount = event_count;
+    this.questions = new Map(Object.entries(question_events));
+    this.history = history;
+    this.warnings = warnings;
+    this.state = state;
+    this.groups = new Map(menu.map(group => [group, []]));
+    const register = (id, page) => {
+      if (this.targets.has(id)) throw Error('Повторяется идентификатор ' + id);
+      const item = {page};
+      this.targets.set(id, item);
+      if (page.file && !id.includes('#')) this.anchors.set(page.file + '#' + id.toLowerCase(), id);
+      return item;
+    };
+    const parents = [], pages = [];
+    for (const section of sections) {
+      const {file, id, title, task} = section;
+      const group = groupByPrefix[id?.split('-')[0]] ?? groupByFile[file] ?? 'Постановка';
+      const anchor = file + '#' + slug(id ? id + '. ' + title : title);
+      let key = anchor;
+      for (let n = 1; this.anchors.has(key); n++) key = anchor + '-' + n;
+      const page = {...section, id: id || key, label: id || file, group, title: title || group, children: [],
+        basis: state?.trace?.[id], parts: section.parts ?? []};
+      register(page.id, page);
+      pages.push(page);
+      while (parents.length && (parents.at(-1).file !== file || parents.at(-1).level >= page.level)) parents.pop();
+      parents.at(-1)?.children.push(page.id);
+      if (page.level) parents.push(page);
+      if (!this.anchors.has(file)) this.anchors.set(file, page.id);
+      this.anchors.set(key, page.id);
+      for (const heading of section.anchors ?? []) this.anchors.set(file + '#' + slug(heading), page.id);
+      registerCriteria(page, register);
+      for (const ref of task?.covers ?? []) addLink(this.coverage, ref, page.id);
+      for (const ref of [...(task?.depends_on ?? []), ...(page.basis?.events ?? []), ...(page.basis?.decisions ?? [])])
+        addLink(this.usedBy, ref, page.id);
+    }
+    // Keep the brief separate from the REQ entries nested under its headings.
+    // Compact specs can also wrap decisions or tasks in their own heading.
+    for (let i = pages.length - 1; i >= 0; i--) {
+      const page = pages[i];
+      if (page.file !== 'spec.md' || page.label !== page.file || page.level <= 1 || !page.children.length) continue;
+      const groups = new Set(page.children.map(id => this.targets.get(id).page.group));
+      if (groups.size === 1 && !groups.has('Требования')) page.group = groups.values().next().value;
+    }
+    for (const page of pages) {
+      this.groups.get(page.group).push(page);
+      const overview = page.id === this.anchors.get('spec.md') && page.label === 'spec.md' && page.level === 1;
+      page.indexTitle = overview ? 'Обзор' : page.title;
+      page.search = searchText(page, this.targets);
+      // The article can link across tabs. The outline connects only entries
+      // in the same tab, with each criterion under its own requirement.
+      const item = this.targets.get(page.id);
+      item.children = page.parts.filter(p => p.acceptance).map(p => p.acceptance);
+      for (const id of page.children) {
+        if (this.targets.get(id).page.group === page.group) item.children.push(id);
+      }
+      for (const id of item.children) this.targets.get(id).parent = page.id;
+    }
+    // State and linked events are popup destinations only, never index entries.
+    register('state', {id: 'state', label: 'Состояние', title: 'Ход работы', state});
+    for (const event of history) {
+      if (event.supersedes) addLink(this.revisions, event.supersedes, event.id);
+      register(event.id, {id: event.id, label: event.id, title: event.decision || event.context, event});
+    }
+    this.waiting = !this.anchors.has('spec.md');
+    this.first = this.anchors.get('spec.md') ?? pages[0]?.id;
+    this.title = this.waiting ? 'Черновик' : this.targets.get(this.first).page.title;
+  }
+
+  target(id) {
+    const target = this.targets.get(id);
+    if (target) return target;
+    if (/^J-[1-9]\d*$/.test(id) && Number(id.slice(2)) <= this.eventCount)
+      return {page: {id, label: id, title: 'Событие ' + id, pending: true}};
+  }
+
+  find(group, text) {
+    const pages = this.groups.get(group) ?? [];
+    const query = text.trim().toLowerCase();
+    return query ? pages.filter(page => page.search.includes(query)) : pages;
+  }
+
+  match(group, query) {
+    const id = query.trim();
+    const exact = this.targets.get(id) ?? this.targets.get(this.resolve('spec.md', '#' + id));
+    if (exact?.page.group === group) return exact;
+    const page = this.find(group, query)[0];
+    if (!page) return;
+    const local = page.parts.find(p => p.acceptance && this.targets.get(p.acceptance).label === id.toUpperCase());
+    return this.targets.get(local?.acceptance ?? page.id);
+  }
+
+  // Markdown headings can be localized and percent-encoded. Keep anchors
+  // scoped to their own file even when two documents share a heading.
+  resolve(file, url) {
+    let link;
+    try { link = decodeURIComponent(url).replace(/^\.\//, ''); } catch { return; }
+    const event = /^(?:state\/journal\.jsonl)?#(J-[1-9]\d*)$/.exec(link)?.[1];
+    if (event && this.target(event)) return event;
+    if (link.startsWith('#') && this.targets.has(link.slice(1))) return link.slice(1);
+    const key = link.startsWith('#') ? file + link : link;
+    return this.anchors.get(key.toLowerCase());
+  }
+}
+
+function searchText({id, title, indexTitle, label, parts, task, basis}, targets) {
+  return [id, title, indexTitle, label, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : p.markdown),
+    task?.covers, task?.depends_on, ...(task?.verification ?? []).flatMap(v => [v.criteria, v.test_description]),
+    basis?.sources, basis?.decisions, ...Object.entries(basis?.scenarios ?? {})]
+    .join(' ').toLowerCase();
+}
+
+export class Navigation {
+  constructor(spec, previous) {
+    this.spec = spec;
+    this.positions = new Map(previous?.positions);
+    this.collapsed = new Set();
+    for (const id of previous?.collapsed ?? []) {
+      if (spec.targets.get(id)?.children?.length) this.collapsed.add(id);
+    }
+    for (const [group, id] of this.positions) {
+      const old = previous.spec.targets.get(id);
+      if (old?.acceptance && !spec.targets.has(id)) this.positions.set(group, old.page.id);
+    }
+    this.current = spec.targets.has(previous?.current) ? previous.current : this.preferred(previous?.group) ?? spec.first;
+    this.stack = [];
+    if (previous && (this.current === previous.current || !previous.current)) {
+      for (const id of previous.stack) {
+        if (!spec.target(id)) break;
+        this.stack.push(id);
+      }
+    }
+  }
+
+  get group() { return this.spec.targets.get(this.current)?.page.group ?? menu[0]; }
+
+  preferred(group) {
+    const id = this.positions.get(group);
+    if (group && this.spec.targets.get(id)?.page.group === group) return id;
+    return this.spec.groups.get(group)?.[0]?.id;
+  }
+
+  select(id) {
+    const group = this.spec.targets.get(id)?.page.group;
+    if (!group) return false;
+    for (let parent = this.spec.targets.get(id).parent; parent; parent = this.spec.targets.get(parent).parent)
+      this.collapsed.delete(parent);
+    this.positions.set(group, id);
+    this.current = id;
+    this.stack = [];
+    return true;
+  }
+
+  toggle(id) {
+    if (!this.spec.targets.get(id)?.children?.length) return;
+    if (!this.collapsed.delete(id)) this.collapsed.add(id);
+  }
+
+  outline(text) {
+    const query = text.trim().toLowerCase();
+    const {targets, groups} = this.spec;
+    const rows = [];
+    let active = this.current;
+    for (let id = targets.get(active)?.parent; id && !query; id = targets.get(id).parent) {
+      if (this.collapsed.has(id)) active = id;
+    }
+    const visit = (id, depth) => {
+      const {page, search, children} = targets.get(id);
+      const row = {id, depth, selected: active === id};
+      rows.push(row);
+      if (children?.length && !query) row.expanded = !this.collapsed.has(id);
+      let lastChild;
+      if (row.expanded !== false) {
+        for (const child of children ?? []) lastChild = visit(child, depth + 1) ?? lastChild;
+      }
+      if (lastChild) lastChild.last = true;
+      // Search through folded branches without changing them. Keep the
+      // path to each result, but do not count those ancestors as matches.
+      if (query && !lastChild && !(search ?? page.search).includes(query)) {
+        rows.pop();
+        return;
+      }
+      return row;
+    };
+    for (const page of groups.get(this.group)) {
+      if (!targets.get(page.id).parent) visit(page.id, 0);
+    }
+    return rows;
+  }
+
+  open(id) {
+    const target = this.spec.target(id);
+    if (!target) return false;
+    if (id === this.current) this.stack = [];
+    else if (this.popup?.page.event && target.page.event)
+      this.stack[this.stack.length - 1] = id;
+    else {
+      const index = this.stack.indexOf(id);
+      if (index < 0) this.stack.push(id);
+      else this.stack.splice(index + 1);
+    }
+    return true;
+  }
+
+  back() { return !!this.stack.pop(); }
+  get popup() { return this.spec.target(this.stack.at(-1)); }
+}

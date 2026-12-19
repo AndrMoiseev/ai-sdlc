@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { questionAgent, questionStore } from '../cli/internal/herdr/mods/sdd-presentation/questions.js';
+import { questionAgent, questionStore } from './mods/sdd-presentation/questions.js';
 
 const home = '/personal/herdr';
 const file = '/project/deck/presentation.json';

@@ -60,7 +60,7 @@ func TestSharedCheckStages(t *testing.T) {
 }
 
 func TestSpec2Operations(t *testing.T) {
-	for _, name := range []string{"append-event", "save-state", "check"} {
+	for _, name := range []string{"append-event", "save-state", "check", "read", "open"} {
 		var out, diagnostics bytes.Buffer
 		code := run([]string{"skill", "spec2", name, "--help"}, &out, &diagnostics)
 		if code != 0 || !strings.Contains(out.String(), "sdd skill spec2 "+name) {

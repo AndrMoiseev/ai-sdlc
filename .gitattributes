@@ -6,7 +6,8 @@
 # Keep embedded CLI templates and contract hashes identical on all build runners.
 /cli/** text=auto eol=lf
 /cli/**/*.jar binary
-/cli/internal/herdr/mods/**/*.ttf binary
+/herdr/** text=auto eol=lf
+/herdr/mods/**/*.ttf binary
 /scripts/** text=auto eol=lf
 /packages/** text=auto eol=lf
 /skills/** text=auto eol=lf

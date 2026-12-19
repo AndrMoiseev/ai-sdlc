@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkSchema, generation, latestStable } from './compatibility.mjs';
-import schema from '../cli/internal/herdr/mods/sdd-presentation/presentation.schema.json' with {type:'json'};
-import { MOD_NAME, readPresentation } from '../cli/internal/herdr/mods/sdd-presentation/presentation.js';
-import mod from '../cli/internal/herdr/mods/sdd-presentation/mod.json' with {type:'json'};
+import schema from './mods/sdd-presentation/presentation.schema.json' with {type:'json'};
+import { MOD_NAME, readPresentation } from './mods/sdd-presentation/presentation.js';
+import mod from './mods/sdd-presentation/mod.json' with {type:'json'};
 
 test('сравнение берёт стабильный релиз SDD, исключая текущий тег, RC, черновики и посторонние релизы', () => {
   const published = tag_name => ({tag_name, draft:false, prerelease:false, published_at:'2026-12-01'});

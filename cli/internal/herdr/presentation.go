@@ -6,6 +6,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+
+	source "github.com/AndrMoiseev/ai-sdlc/herdr"
 )
 
 // RunPresentation uses the reader from the running CLI's bundle. It needs
@@ -30,7 +32,7 @@ func RunPresentation(command, file string, stdout, stderr io.Writer) error {
 	for _, name := range []string{"open.mjs", "package.json", viewer + "presentation.schema.json",
 		viewer + "presentation.js", viewer + "map.js", viewer + "sequence.js", viewer + "states.js",
 		viewer + "tables.js", viewer + "code.js", viewer + "entity-diagram.js", viewer + "reveal.js"} {
-		data, err := assets.ReadFile(name)
+		data, err := source.Files.ReadFile(name)
 		if err != nil {
 			return err
 		}
