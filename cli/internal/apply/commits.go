@@ -112,12 +112,6 @@ func candidateEvent(state, task, event mapping, directory string) (any, error) {
 			return nil, reject("setup_pending", "Resolve all planned setup")
 		}
 	}
-	if workKind(object(state["basis"])) == "refactoring" && !truth(task["baseline_checks"]) {
-		return nil, reject("baseline_missing", "Capture existing checks before preparing a refactoring result")
-	}
-	if err := checkRegistryCurrent(state, task); err != nil {
-		return nil, err
-	}
 	result, err := freezeCandidate(state, task, event, directory)
 	if err != nil {
 		return nil, err
@@ -360,10 +354,6 @@ func commitEvent(state, task, event mapping, directory string) (any, error) {
 		confirmed := object(commits[len(commits)-1])
 		if err := confirmCommit(state, task, confirmed); err != nil {
 			return nil, err
-		}
-		if workKind(basis) == "refactoring" {
-			registry := object(task["check_registry"])
-			registry["confirmed_revision"], registry["confirmation_event"] = registry["revision"], event["event_id"]
 		}
 		task["status"], task["integration_active"] = "accepted", false
 		delete(task, "repairing_result")

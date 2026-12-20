@@ -87,7 +87,7 @@ func procedureEvidence(state, task, c mapping, stage string, before mapping, dir
 			return nil, reject("evidence_basis", "Procedure evidence must name its exact check, role, stage and outcome")
 		}
 	}
-	if _, e := authorizeExplorer(state, task, str(latest["role_id"]), stage, directory, false, false); e != nil {
+	if _, e := authorizeExplorer(state, task, str(latest["role_id"]), stage, false, false); e != nil {
 		return nil, e
 	}
 	outcome := latest["outcome"]
@@ -171,7 +171,7 @@ func reusableChecks(state, task mapping, checks []any, stage string, before mapp
 			}
 			validated[rel] = true
 		}
-		if _, e := authorizeExplorer(state, task, str(item["role_id"]), stage, directory, false, false); e != nil {
+		if _, e := authorizeExplorer(state, task, str(item["role_id"]), stage, false, false); e != nil {
 			return nil, nil, e
 		}
 		reuse[id] = item
@@ -180,15 +180,12 @@ func reusableChecks(state, task mapping, checks []any, stage string, before mapp
 	return reuse, refs, nil
 }
 func runChecks(state, task, event, p mapping, directory string) (any, error) {
-	if e := checkRegistryCurrent(state, task); e != nil {
-		return nil, e
-	}
 	stage := str(p["stage"])
 	if !includes([]string{"baseline", "self", "independent", "integration"}, stage) {
 		return nil, reject("check_stage", "Unknown verification stage")
 	}
 	roleID := str(p["role_id"])
-	role, e := authorizeExplorer(state, task, roleID, stage, directory, true, true)
+	role, e := authorizeExplorer(state, task, roleID, stage, true, true)
 	if e != nil {
 		return nil, e
 	}
@@ -232,10 +229,7 @@ func runChecks(state, task, event, p mapping, directory string) (any, error) {
 		return nil, e
 	}
 	expires := checkNumber(budget["expires"])
-	checks, e := registryChecks(state, task, directory)
-	if e != nil {
-		return nil, e
-	}
+	checks := array(task["checks"])
 	reuse, refs, e := reusableChecks(state, task, checks, stage, before, directory)
 	if e != nil {
 		return nil, e
@@ -329,9 +323,6 @@ func runChecks(state, task, event, p mapping, directory string) (any, error) {
 	}
 	unchanged := checkSame(before, after)
 	record := mapping{"schema_version": 1, "change_id": state["change_id"], "run_id": state["run_id"], "task_id": object(task["plan"])["id"], "role_id": roleID, "stage": stage, "before": before, "after": after, "outputs": outputs, "registry_revision": object(task["check_registry"])["revision"], "registered_checks": checkClone(executed)}
-	if workKind(object(state["basis"])) == "refactoring" {
-		record["work_kind"] = "refactoring"
-	}
 	rel := checkLogPath(state, task, event)
 	full, e := contained(directory, rel)
 	if e != nil {

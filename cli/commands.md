@@ -5,7 +5,7 @@
 Большинство команд, которые начинают работу с проектом, принимают текущий рабочий каталог CLI за корень проекта. Запускайте их через mise из этого каталога. Например, чтобы проверить план изменения `add-export`, выполните:
 
 ```sh
-mise exec -- sdd skill shared check-plan --change add-export
+mise exec -- sdd skill spec check --change add-export --stage plan
 ```
 
 Из другого каталога используйте `mise -C "<проект>" exec -- sdd …` и передавайте абсолютные пути. Ниже `sdd` обозначает тот же бинарник. Если проект ещё не настроен, см. [установку CLI](README.md#установка-через-mise) и [проверку среды SDD](../skills/sdd-shared/references/runtime-setup.md#базовые-проверки).
@@ -22,8 +22,7 @@ mise exec -- sdd skill shared check-plan --change add-export
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
 | Управление агентскими сессиями | [agent](#agent) |
 | Измерения и состояние аудита | [skill architect](#skill-architect) |
-| Просмотр спецификации в Herdr, журнал решений, состояние и сверка комплекта `sdd-spec2` | [skill spec2](#skill-spec2) |
-| Ревью спецификации и материалы исследователя | [skill spec](#skill-spec) |
+| Просмотр спецификации в Herdr, журнал решений, состояние и сверка комплекта `sdd-spec` | [skill spec](#skill-spec) |
 | Выполнение плана | [skill apply](#skill-apply) |
 | Проверка комплекта, роли и контрольные точки | [skill shared](#skill-shared) |
 
@@ -108,7 +107,7 @@ mise exec -- sdd presentation open docs/delivery/presentation.json
 
 Без агентской сессии [вопросы к презентации](../herdr/README.md#вопросы-к-презентации) можно сохранить в личном каталоге Herdr. При открытии из терминала агента появляется возможность отправить вопрос в этот чат после подтверждения. Сохранённые вопросы автоматически не отправляются.
 
-[Правила формата](formats/presentation/overview.md) общие для всех презентаций. Профильные скиллы определяют, о чём рассказать конкретной аудитории. Например, [sdd-spec2](../skills/sdd-spec2/references/presentation.md) помогает представить решение команде по материалам изменения.
+[Правила формата](formats/presentation/overview.md) общие для всех презентаций. Профильные скиллы определяют, о чём рассказать конкретной аудитории. Например, [sdd-spec](../skills/sdd-spec/references/presentation.md) помогает представить решение команде по материалам изменения.
 
 ## lint kotlin-modules
 
@@ -275,19 +274,19 @@ sdd skill architect write-audit-state --report-dir AUDIT [--input FILE]
 
 `read-audit-state` проверяет структуру [state.json](formats/architect/state.md) и печатает документ. `check-audit-state` дополнительно сверяет поручения, результаты, наблюдения хоста и обязательные файлы аудита. Возвращает `valid` и `issues`, при расхождениях даёт код 1. Во время исследования сверяет пройденную часть очереди и указывает в `investigation` следующую группу или причину остановки. `write-audit-state` читает новый документ из `--input` либо stdin, проверяет его и сохраняет в `AUDIT/state.json`. Для фазы `complete` CLI также сверяет свидетельства завершения. Ошибки данных и файлов дают 1, неверный синтаксис команды — 2.
 
-## skill spec2
+## skill spec
 
 Для [просмотра в Herdr](../herdr/README.md#просмотр-спецификации) укажите путь к корневому файлу изменения.
 
 ```sh
-mise exec -- sdd skill spec2 open --file sdd/changes/add-export/spec.md
+mise exec -- sdd skill spec open --file sdd/changes/add-export/spec.md
 ```
 
 `open` открывает вкладку в запущенном Herdr с [установленным комплектом модов](#herdr). Путь можно указать до создания каталога и документов. Вкладка сама покажет их по мере сохранения. При запуске из терминала Herdr команда определяет его пространство по `HC_TERMINAL_ID`. Команда возвращает идентификаторы пространства, вкладки и панели.
 
 Кнопка [Вопрос агенту](../herdr/README.md#вопрос-агенту) доступна, пока работает сессия агента, из которой вызвали `open`. После отправки вопроса с контекстом Herdr переключается на вкладку этого агента. При открытии из палитры или обычного терминала кнопки нет.
 
-`sdd skill spec2 read --file PATH/TO/spec.md` выводит в JSON разделы, критерии, связи задач и состояние для мода. Для ссылок на журнал команда возвращает число событий `event_count` и последние связанные записи для открытых вопросов в `question_events`. Флаг `--event J-1` добавляет в `history` выбранное событие и всю цепочку связанных с ним записей в порядке появления в журнале.
+`sdd skill spec read --file PATH/TO/spec.md` выводит в JSON разделы, критерии, связи задач и состояние для мода. Для ссылок на журнал команда возвращает число событий `event_count` и последние связанные записи для открытых вопросов в `question_events`. Флаг `--event J-1` добавляет в `history` выбранное событие и всю цепочку связанных с ним записей в порядке появления в журнале.
 
 Команда работает без Herdr и ничего не создаёт. Пока документов нет, `sections` пуст. Состояние доступно независимо от документов. Ошибки разбора блоков связей, состояния и журнала попадают в `warnings`. Для проверки полноты и связей используйте `check`.
 
@@ -304,9 +303,9 @@ mise exec -- sdd skill spec2 open --file sdd/changes/add-export/spec.md
 Из корня проекта работайте с изменением в `sdd/changes/ID/`.
 
 ```text
-sdd skill spec2 append-event --change ID --request FILE
-sdd skill spec2 save-state --change ID --request FILE
-sdd skill spec2 check --change ID [--stage brief|requirements|acceptance|design|plan]
+sdd skill spec append-event --change ID --request FILE
+sdd skill spec save-state --change ID --request FILE
+sdd skill spec check --change ID [--stage brief|requirements|acceptance|design|plan]
 ```
 
 Первая команда принимает событие в JSON. Она присваивает ему `id` и
@@ -314,7 +313,7 @@ sdd skill spec2 check --change ID [--stage brief|requirements|acceptance|design|
 Отмена и замена требуют ссылки `supersedes` на существующее решение.
 Вторая команда принимает полный снимок хода работы в YAML и заменяет
 `state/state.yaml` без обращения к журналу и документам. Связи в снимок
-не входят. [Формат запросов](../skills/sdd-spec2/references/trace.md).
+не входят. [Формат запросов](../skills/sdd-spec/references/trace.md).
 
 `check` читает оба файла, `spec.md`, вынесенные части дизайна и плана и `context.md`, если он есть.
 Без `--stage` полнота проверяется до этапа из состояния включительно.
@@ -324,8 +323,8 @@ sdd skill spec2 check --change ID [--stage brief|requirements|acceptance|design|
 исполнения, но позволяет проверить черновик. Успех даёт код 0, ошибка данных
 или операции — код 1 и поле `error`, ошибка аргументов или вывода — код 2.
 
-Запишите основания и связи в одном [блоке `yaml trace`](../skills/sdd-spec2/references/trace.md#связи-в-markdown)
-внутри соответствующего раздела Markdown. Обозначьте [ограничения и допущения](../skills/sdd-spec2/references/conditions.md)
+Запишите основания и связи в одном [блоке `yaml trace`](../skills/sdd-spec/references/trace.md#связи-в-markdown)
+внутри соответствующего раздела Markdown. Обозначьте [ограничения и допущения](../skills/sdd-spec/references/conditions.md)
 отдельными заголовками в `spec.md`. Оба вида разделов необязательны.
 С этапа `brief` у каждого из них должен быть вводный абзац.
 
@@ -357,7 +356,7 @@ sdd skill spec2 check --change ID [--stage brief|requirements|acceptance|design|
 сразу после заголовка. С этапа `acceptance` каждое требование, включая родителя,
 должно иметь собственный критерий. Запишите критерии до первого вложенного
 требования. С этапа `design` каждому решению, включая вложенные, нужны
-вводный абзац и непустой [индекс изменений](../skills/sdd-spec2/references/trace.md#индекс-изменений)
+вводный абзац и непустой [индекс изменений](../skills/sdd-spec/references/trace.md#индекс-изменений)
 в его блоке `yaml trace`. Например, для обработчика почтовых копий
 
 ```yaml
@@ -374,7 +373,7 @@ changes:
 определяется точной строкой с учётом регистра. CLI проверяет уже записанные
 данные на любом этапе. Ошибку вызывают неизвестная область или операция,
 повтор объекта в одном решении и разные операции для одного объекта в разных
-решениях. За [сравнение с работающим кодом](../skills/sdd-spec2/references/design.md),
+решениях. За [сравнение с работающим кодом](../skills/sdd-spec/references/design.md),
 полноту контрактов и достоверность расчётов отвечает автор.
 
 В `read` исходный индекс доступен в `sections[].basis.changes`. Команды
@@ -392,39 +391,14 @@ changes:
 `REQ-…` и `DEC-…`. Поля `parent` и `children` показывают вложенность, `depends_on`
 и `dependents` — дополнительные связи в обе стороны. Пустые связи пропущены.
 В записи требования `criteria` содержит его собственные критерии, `decisions` —
-связанные решения. По этим полям можно [проследить последствия правки](../skills/sdd-spec2/references/workflow.md#как-пересмотреть-показанную-часть).
-
-## skill spec
-
-### Инструкции для ревью
-
-```text
-sdd skill spec render-simplicity-instructions [--model MODEL]
-```
-
-Выводит JSON с текстом инструкций в `instructions` и именем выбранного профиля в `profile`. При наличии точного профиля CLI добавляет его к общим правилам, иначе ищет профиль семейства OpenAI, Claude или Kimi. Если модель не указана или семейство неизвестно, возвращает общие правила и `profile: null`. Пустой идентификатор или пробелы по краям дают код 1.
-
-```sh
-sdd skill spec render-simplicity-instructions --model kimi-k3
-```
-
-### Материалы исследователя
-
-У каждой подкоманды один аргумент `--request FILE`. Запросы и ответы различаются по операции. [Поля запросов explorer](formats.md#поручения-explorer).
-
-| Вызов | Результат |
-|---|---|
-| [`sdd skill spec create-explorer-directory --request FILE`](formats/explorer/requests/create-directory.md) | Создаёт каталог в системной временной области с учётом исключённых корней. Выводит абсолютный путь как JSON-строку. |
-| [`sdd skill spec save-explorer-request --request FILE`](formats/explorer/requests/save-request.md) | Проверяет возможности, выбор агента и расположение разрешённых выходов. Записывает новый `<id>.request.json`. |
-| [`sdd skill spec save-explorer-artifact --request FILE`](formats/explorer/requests/save-artifact.md) | Сохраняет JSON под указанным свободным именем, например `<id>.launch.json` с фактическими данными запуска. |
-| [`sdd skill spec save-explorer-result --request FILE`](formats/explorer/requests/save-result.md) | Сверяет результат с идентификатором, типом, областью и основанием поручения. Записывает новый `<id>.result.json`. |
-| [`sdd skill spec recover-explorer-result --request FILE`](formats/explorer/requests/recover.md) | Сверяет сохранённые ссылки, SHA-256, текущий basis и сведения о запуске. Читайте `status` и `reason` даже при коде 0. |
-
-Три операции сохранения при успешной записи возвращают путь и хэш. Код 1 у `save-explorer-request` означает, что хосту недостаёт возможностей, код 2 — ошибка аргументов, чтения, формата или записи. После сохранения запроса роль запускает оркестратор.
+связанные решения. По этим полям можно [проследить последствия правки](../skills/sdd-spec/references/workflow.md#как-пересмотреть-показанную-часть).
 
 ## skill apply
 
-Команда выполняет план из `sdd-spec` или `sdd-spec2` по поручению пользователя. Для `state.yaml` в корне изменения используйте `validate` и `initialize`. Для `state/state.yaml` используйте `initialize-from-spec2`. Если есть оба файла или нет ни одного, запуск останавливается.
+По поручению пользователя `sdd-apply` выполняет план из `sdd-spec`. Для запуска
+нужен `state/state.yaml` в каталоге изменения. Если этот файл отсутствует или
+рядом с `spec.md` лежит конфликтующий `state.yaml`, CLI остановит запуск.
+Начатое исполнение можно возобновить без повторной инициализации.
 
 Имя операции следует за `sdd skill apply`. Параметр `--request FILE` указывает JSON-файл с аргументами операции. Каталог операций и типов событий можно открыть без файла.
 
@@ -440,9 +414,8 @@ sdd skill apply read --request /work/requests/read.json
 | Операция | Что делает |
 |---|---|
 | [`help`](formats/apply/operations/help.md) | Возвращает каталог или описание одной операции либо события. |
-| [`validate`](formats/apply/operations/validate.md) | Проверяет документы, утверждение плана и поручение на исполнение. Возвращает основание для запуска. |
-| [`initialize`](formats/apply/operations/initialize.md) | Повторяет проверку и создаёт состояние и панель нового исполнения. Для допуска задач нужна изоляция рабочих деревьев. Существующее исполнение продолжают через `read` и событие `resume`. |
-| [`initialize-from-spec2`](formats/apply/operations/initialize-from-spec2.md) | Принимает план `sdd-spec2` в `spec.md` или `tasks.md` без отдельного утверждения. При незакрытом вопросе останавливается до создания состояния исполнения. |
+| [`validate`](formats/apply/operations/validate.md) | Проверяет план, открытые вопросы и поручение на исполнение. Возвращает основание для запуска. |
+| [`initialize`](formats/apply/operations/initialize.md) | Принимает план `sdd-spec` в `spec.md` или `tasks.md` без отдельного утверждения. При незакрытом вопросе останавливается до создания состояния исполнения. |
 | [`read`](formats/apply/operations/read.md) | По умолчанию выводит компактное состояние, включая ревизию, блокировки и статусы задач. С `view=full` возвращает манифест со ссылками на объекты. |
 | [`read-object`](formats/apply/operations/read_object.md) | Читает один объект по ссылке из манифеста с проверкой его целостности. |
 | [`audit`](formats/apply/operations/audit.md) | Проверяет объекты, всю цепочку событий и индекс их идентификаторов. |
@@ -460,6 +433,9 @@ sdd skill apply read --request /work/requests/read.json
 ## skill shared
 
 ### Проверка документов и плана
+
+Эти команды работают с записями `sdd_record`. Комплект с корневым `spec.md`
+проверяет [sdd skill spec check](#skill-spec).
 
 ```text
 sdd skill shared check-documents --change ID [--work-kind change|refactoring]

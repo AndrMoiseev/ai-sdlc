@@ -26,7 +26,7 @@ type HerdrMod struct {
 }
 
 func (m HerdrMod) fileViewer() bool {
-	return m.Name == "sdd-spec2" || m.Name == "sdd-modules"
+	return m.Name == "sdd-spec" || m.Name == "sdd-modules"
 }
 
 var releaseTag = regexp.MustCompile(`^([0-9]+)\.([0-9]+)\.([0-9]+)(?:-rc\.([1-9][0-9]*))?$`)

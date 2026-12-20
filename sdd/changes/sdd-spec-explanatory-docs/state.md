@@ -118,10 +118,10 @@ review_consent documents: USER-review-explanation, completed.
 
 ## Проверенные факты
 
-- В [draft](../../../skills/sdd-spec/flows/draft.md) после подготовки
+- В draft после подготовки
   документов выполняется структурная проверка и предлагается независимое ревью.
   Поясняющие документы пока не предусмотрены.
-- В [формате документов](../../../skills/sdd-spec/references/document-format.md)
+- В формате документов
   манифест документной стадии содержит proposal, design и specs. Дополнительные
   пояснения сейчас в этот комплект не входят.
 - [Archify](../../../.agents/skills/archify/SKILL.md) поддерживает architecture,

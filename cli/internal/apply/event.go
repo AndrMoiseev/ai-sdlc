@@ -93,7 +93,7 @@ func applyEvent(directory string, raw any) (any, error) {
 		return nil, err
 	}
 	task := object(object(state["tasks"])[str(event["task_id"])])
-	if kind == "commit" || kind == "revised_plan" || kind == "candidate" && truth(object(task["worktree"])["integrated"]) {
+	if kind == "commit" || kind == "candidate" && truth(object(task["worktree"])["integrated"]) {
 		head, err := gitText(str(object(state["basis"])["project_root"]), "rev-parse", "HEAD")
 		if err != nil {
 			return nil, err
@@ -131,13 +131,13 @@ func reduce(state, event mapping, directory string) (any, error) {
 		return recordSpecConflict(state, event, directory)
 	}
 	switch kind {
-	case "role_result", "review_result", "role_register", "verification_result", "finalize", "resume", "revised_plan":
+	case "role_result", "review_result", "role_register", "verification_result", "finalize", "resume":
 	default:
 		if state["status"] != "active" || truth(state["blockers"]) {
 			return nil, reject("run_blocked", pythonRepr(state["blockers"]))
 		}
 	}
-	if kind != "role_result" && kind != "resume" && kind != "revised_plan" {
+	if kind != "role_result" && kind != "resume" {
 		basis := object(state["basis"])
 		if _, legacy := basis["manifest"]; legacy || intValue(basis["schema_version"]) != 2 {
 			return nil, reject("basis_migration", "Reconcile legacy document manifests into the current execution basis")
@@ -181,7 +181,7 @@ func reduce(state, event mapping, directory string) (any, error) {
 		return transitionWorktree(state, task, event, directory)
 	case "candidate":
 		return candidateEvent(state, task, event, directory)
-	case "checks_register", "checks_extend", "checks_revise", "check_setup", "check_run", "procedure_begin", "procedure_result":
+	case "checks_register", "checks_extend", "check_setup", "check_run", "procedure_begin", "procedure_result":
 		return verificationEvent(state, task, event, directory)
 	case "role_register", "role_result":
 		return roleEvent(state, task, event, directory)
@@ -199,7 +199,7 @@ func reduce(state, event mapping, directory string) (any, error) {
 		return gitTransition(state, task, event, directory)
 	case "commit", "accept":
 		return commitEvent(state, task, event, directory)
-	case "resume", "revised_plan", "finalize":
+	case "resume", "finalize":
 		return recoveryEvent(state, task, event, directory)
 	default:
 		return nil, fmt.Errorf("unknown_event: %s", kind)
@@ -223,7 +223,7 @@ func recordSpecConflict(state, event mapping, directory string) (any, error) {
 		return nil, err
 	}
 	state["blockers"] = append(array(state["blockers"]), mapping{"reason": "spec_conflict", "task_id": event["task_id"],
-		"resume_condition": "Revised approved plan and execution instruction", "material": material})
+		"resume_condition": "Return the conflict to sdd-spec and preserve the admitted plan", "material": material})
 	state["status"] = "blocked"
 	return mapping{"return_to": "sdd-spec", "material": material}, nil
 }

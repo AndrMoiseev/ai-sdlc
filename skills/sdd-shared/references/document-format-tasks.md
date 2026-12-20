@@ -1,8 +1,6 @@
 # Формат задач и проверок
 
-Читай вместе с [общей основой](document-format.md) перед созданием, изменением
-или проверкой tasks и при исполнении verification в sdd-apply. Разрешение
-планирования и финальный gate проверяй по [plan](../../sdd-spec/flows/plan.md).
+Читай вместе с [общей основой](document-format.md) для проверки записей в `tasks.md`.
 
 Запись `sdd_record: task` содержит number, covers, depends_on, status, verification
 и необязательный cannot_parallel_with сверх id/sdd_record. Каждый AC изменения,

@@ -17,12 +17,6 @@ func currentTaskSource(state, task mapping) (mapping, error) {
 	if !includes([]string{"verifying", "reviewing", "integrating", "committing", "accepted"}, str(task["status"])) {
 		return nil, reject("check_phase", "Prepare the task commit before verification")
 	}
-	if err := checkRegistryCurrent(state, task); err != nil {
-		return nil, err
-	}
-	if workKind(object(state["basis"])) == "refactoring" && !truth(task["baseline_checks"]) {
-		return nil, reject("baseline_missing", "Capture existing checks before freezing a refactoring result")
-	}
 	source, err := snapshot(state, taskRoot(state, task))
 	if err != nil {
 		return nil, err
@@ -45,22 +39,8 @@ func attempts(task mapping, stage string) mapping {
 	return mapping{"evidence": evidence, "procedures": procedures}
 }
 
-func taskCriteria(state, task mapping) []string {
-	criteria := map[string]bool{}
-	for _, id := range localCriteria(state, task) {
-		criteria[id] = true
-	}
-	if workKind(object(state["basis"])) == "refactoring" {
-		for _, id := range stringArray(object(task["plan"])["preserves"]) {
-			criteria[id] = true
-		}
-	}
-	result := []string{}
-	for id := range criteria {
-		result = append(result, id)
-	}
-	sort.Strings(result)
-	return result
+func taskCriteria(task mapping) []string {
+	return sortedSet(checkIDs(object(task["plan"])["covers"]))
 }
 
 func independentRole(state, task mapping, roleID, kind string) (mapping, error) {
@@ -147,11 +127,8 @@ func latestEvidence(task mapping, stage string, checks []any) (map[string]mappin
 	return latest, order
 }
 
-func evidenceRefs(state, task mapping, stage, directory string) ([]any, error) {
-	checks, err := registryChecks(state, task, directory)
-	if err != nil {
-		return nil, err
-	}
+func evidenceRefs(task mapping, stage, directory string) ([]any, error) {
+	checks := array(task["checks"])
 	latest, order := latestEvidence(task, stage, checks)
 	sort.Strings(order)
 	result := []any{}
@@ -168,15 +145,15 @@ func evidenceRefs(state, task mapping, stage, directory string) ([]any, error) {
 }
 
 func verificationPacket(state, task mapping, directory, stage string) (mapping, error) {
-	basis, err := explorerBasis(state, task, "checks", stage, directory)
+	basis, err := explorerBasis(state, task, "checks", stage)
 	if err != nil {
 		return nil, err
 	}
-	refs, err := evidenceRefs(state, task, stage, directory)
+	refs, err := evidenceRefs(task, stage, directory)
 	if err != nil {
 		return nil, err
 	}
-	return mapping{"stage": stage, "basis": basis, "criteria": taskCriteria(state, task), "evidence_refs": refs}, nil
+	return mapping{"stage": stage, "basis": basis, "criteria": taskCriteria(task), "evidence_refs": refs}, nil
 }
 
 func registeredChecks(state, record mapping) ([]any, error) {
@@ -236,10 +213,7 @@ func validTaskEvidence(state, task mapping, directory, stage string) ([]any, err
 }
 
 func validTaskEvidenceAtSource(state, task, source mapping, directory, stage string) ([]any, error) {
-	checks, err := registryChecks(state, task, directory)
-	if err != nil {
-		return nil, err
-	}
+	checks := array(task["checks"])
 	latest, order := latestEvidence(task, stage, checks)
 	if len(checks) == 0 || len(order) != len(checks) {
 		return nil, reject("required_checks", "Every required command/procedure must pass")
@@ -284,7 +258,7 @@ func validTaskEvidenceAtSource(state, task, source mapping, directory, stage str
 			}
 			validated[hash] = true
 		}
-		role, err := authorizeExplorer(state, task, str(item["role_id"]), str(item["stage"]), directory, false, false)
+		role, err := authorizeExplorer(state, task, str(item["role_id"]), str(item["stage"]), false, false)
 		if err != nil {
 			return nil, err
 		}
@@ -329,7 +303,7 @@ func validateEvidenceRefs(state, task mapping, stage string, basis mapping, refs
 			record["stage"] != stage || digest(record["before"]) != digest(basis["source"]) || digest(record["after"]) != digest(basis["source"]) {
 			return reject("verification_basis", "Conclusion evidence must belong to this task, stage and unchanged source")
 		}
-		role, err := authorizeExplorer(state, task, str(record["role_id"]), stage, directory, false, false)
+		role, err := authorizeExplorer(state, task, str(record["role_id"]), stage, false, false)
 		if err != nil {
 			return err
 		}
@@ -380,14 +354,11 @@ func applicableVerificationAtSource(state, task, source mapping, directory, stag
 			return nil, err
 		}
 	}
-	basis, err := explorerBasisAtSource(state, task, source, "checks", directory)
-	if err != nil {
-		return nil, err
-	}
+	basis := explorerBasisAtSource(state, task, source, "checks")
 	if digest(result["basis"]) != digest(basis) || result["attempts_hash"] != digest(attempts(task, stage)) {
 		return nil, reject("verification_stale", "Source, registry or applicable check attempt changed after the conclusion")
 	}
-	refs, err := evidenceRefs(state, task, stage, directory)
+	refs, err := evidenceRefs(task, stage, directory)
 	if err != nil {
 		return nil, err
 	}
@@ -448,14 +419,11 @@ func verificationResultEvent(state, task, event mapping, directory string) (any,
 	if err != nil {
 		return nil, err
 	}
-	basis, err := explorerBasisAtSource(state, task, source, "checks", directory)
-	if err != nil {
-		return nil, err
-	}
+	basis := explorerBasisAtSource(state, task, source, "checks")
 	if digest(payload["basis"]) != digest(basis) {
 		return nil, reject("verification_basis", "Use the current source, manifest and complete registry basis")
 	}
-	refs, err := evidenceRefs(state, task, stage, directory)
+	refs, err := evidenceRefs(task, stage, directory)
 	if err != nil {
 		return nil, err
 	}
@@ -483,7 +451,7 @@ func verificationResultEvent(state, task, event mapping, directory string) (any,
 		seen[id] = true
 		identifiers = append(identifiers, id)
 	}
-	if !sameMembers(identifiers, taskCriteria(state, task)) {
+	if !sameMembers(identifiers, taskCriteria(task)) {
 		return nil, reject("verification_criteria", "Cover every applicable criterion exactly once, without foreign criteria")
 	}
 	outcome := "passed"

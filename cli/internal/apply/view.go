@@ -243,7 +243,7 @@ func (e *execution) compact() (mapping, error) {
 		task := object(value)
 		result := selectFields(task, "status", "attempt", "blockers", "review_limit", "review_rounds_started",
 			"review_rounds_completed", "active_review", "test_repair_limit", "test_repair_cycles_started", "active_repair")
-		result["verification"] = taskVerification(state, task, e.directory)
+		result["verification"] = taskVerification(state, task)
 		tasks[id] = result
 	}
 	roles := mapping{}
@@ -268,7 +268,7 @@ func (e *execution) compact() (mapping, error) {
 	return result, nil
 }
 
-func taskVerification(state, task mapping, directory string) mapping {
+func taskVerification(state, task mapping) mapping {
 	stages := map[string]bool{}
 	for _, field := range []string{"evidence", "verification_results"} {
 		for _, item := range array(task[field]) {
@@ -290,7 +290,7 @@ func taskVerification(state, task mapping, directory string) mapping {
 		if err != nil {
 			return nil, err
 		}
-		return explorerBasisAtSource(state, task, source, "checks", directory)
+		return explorerBasisAtSource(state, task, source, "checks"), nil
 	})
 	result := mapping{}
 	for stage := range stages {

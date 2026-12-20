@@ -72,11 +72,18 @@ func TestSharedCheckStages(t *testing.T) {
 	}
 }
 
-func TestSpec2Operations(t *testing.T) {
-	for _, name := range []string{"append-event", "save-state", "check", "read", "open"} {
-		var out, diagnostics bytes.Buffer
-		code := run([]string{"skill", "spec2", name, "--help"}, &out, &diagnostics)
-		if code != 0 || !strings.Contains(out.String(), "sdd skill spec2 "+name) {
+func TestSpecOperations(t *testing.T) {
+	operations := []string{"append-event", "check", "open", "read", "save-state"}
+	var out, diagnostics bytes.Buffer
+	want := "Usage: sdd skill spec <" + strings.Join(operations, "|") + ">\n"
+	if code := run([]string{"skill", "spec", "--help"}, &out, &diagnostics); code != 0 || out.String() != want {
+		t.Fatalf("help: %d, stdout %s, stderr %s", code, &out, &diagnostics)
+	}
+	for _, name := range operations {
+		out.Reset()
+		diagnostics.Reset()
+		code := run([]string{"skill", "spec", name, "--help"}, &out, &diagnostics)
+		if code != 0 || !strings.Contains(out.String(), "sdd skill spec "+name) {
 			t.Errorf("%s: %d, stdout %s, stderr %s", name, code, &out, &diagnostics)
 		}
 	}

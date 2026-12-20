@@ -2,6 +2,6 @@
 
 Путь от каталога работы — `decisions.md`. Каждая существенная развилка получает отдельный заголовок с устойчивым якорем. Запишите вариант, статус, автора, того, кто принял решение, и источник. На эту запись может ссылаться закрытый вопрос.
 
-[Шаблон документа](../../../skills/sdd-spec/templates/discussion-decisions.md) · [Правила формата](../../../skills/sdd-shared/references/document-format-discussion.md).
+[Правила формата](../../../skills/sdd-shared/references/document-format-discussion.md).
 
 [Все форматы SDD CLI](../../formats.md).

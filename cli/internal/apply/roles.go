@@ -3,38 +3,11 @@ package apply
 import (
 	"fmt"
 	"path/filepath"
-	"sort"
 	"strings"
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/explorer"
 )
-
-func documentPaths(basis mapping) ([]string, error) {
-	if documents := stringArray(basis["document_paths"]); len(documents) != 0 {
-		return documents, nil
-	}
-	paths := []string{"proposal.md", "design.md", "tasks.md"}
-	if workKind(basis) == "change" {
-		root := str(basis["project_root"])
-		relative, err := filepath.Rel(root, str(basis["change_root"]))
-		if err != nil {
-			return nil, err
-		}
-		prefix := filepath.ToSlash(relative) + "/"
-		tracked, err := gitBytes(root, "ls-tree", "-r", "--name-only", "-z", "HEAD")
-		if err != nil {
-			return nil, err
-		}
-		for _, name := range strings.Split(string(tracked), "\x00") {
-			if strings.HasPrefix(name, prefix+"specs/") && strings.HasSuffix(name, "/spec.md") {
-				paths = append(paths, strings.TrimPrefix(name, prefix))
-			}
-		}
-	}
-	sort.Strings(paths)
-	return paths, nil
-}
 
 func (e *execution) assignmentBasis(args mapping) (mapping, error) {
 	kind, stage := str(args["kind"]), str(args["stage"])
@@ -44,8 +17,6 @@ func (e *execution) assignmentBasis(args mapping) (mapping, error) {
 	if kind == "checks" && !includes([]string{"baseline", "self", "independent", "integration"}, stage) {
 		return nil, reject("assignment_stage", "Use an applicable task stage")
 	}
-	// A refactoring may inherit checks from previously accepted tasks. Use the
-	// same state and registry selection as role registration.
 	state, err := e.readState()
 	if err != nil {
 		return nil, err
@@ -57,10 +28,10 @@ func (e *execution) assignmentBasis(args mapping) (mapping, error) {
 			return nil, reject("unknown_task", "Unknown TASK-ID")
 		}
 	}
-	return explorerBasis(state, task, kind, stage, e.directory)
+	return explorerBasis(state, task, kind, stage)
 }
 
-func explorerBasis(state, task mapping, kind, stage, directory string) (mapping, error) {
+func explorerBasis(state, task mapping, kind, stage string) (mapping, error) {
 	if task == nil && kind != "research" {
 		return nil, reject("assignment_scope", "Checks require a task scope")
 	}
@@ -68,26 +39,20 @@ func explorerBasis(state, task mapping, kind, stage, directory string) (mapping,
 	if err != nil {
 		return nil, err
 	}
-	return explorerBasisAtSource(state, task, source, kind, directory)
+	return explorerBasisAtSource(state, task, source, kind), nil
 }
 
-func explorerBasisAtSource(state, task, source mapping, kind, directory string) (mapping, error) {
+func explorerBasisAtSource(state, task, source mapping, kind string) mapping {
 	basis := object(state["basis"])
-	paths, err := documentPaths(basis)
-	if err != nil {
-		return nil, err
-	}
+	paths := stringArray(basis["document_paths"])
 	result := mapping{"run_id": state["run_id"], "change_id": state["change_id"], "source": source,
 		"manifest": digest(mapping{"head": basis["head"], "document_paths": paths})}
 	if kind == "checks" {
-		checks, err := registryChecks(state, task, directory)
-		if err != nil {
-			return nil, err
-		}
+		checks := array(task["checks"])
 		result["registry_revision"] = intValue(object(task["check_registry"])["revision"])
 		result["checks"] = checks
 	}
-	return result, nil
+	return result
 }
 
 func meaningful(value any) bool { return strings.TrimSpace(str(value)) != "" }
@@ -105,7 +70,7 @@ func nonemptyStrings(value any) bool {
 	return true
 }
 
-func validateExplorerAssignment(state, task, role mapping, directory string) error {
+func validateExplorerAssignment(state, task, role mapping) error {
 	assignment := object(role["assignment"])
 	if err := explorer.Validate(assignment); err != nil {
 		return err
@@ -122,7 +87,7 @@ func validateExplorerAssignment(state, task, role mapping, directory string) err
 	if kind == "checks" && (task == nil || !includes([]string{"baseline", "self", "independent", "integration"}, stage)) {
 		return reject("assignment_stage", "Use an applicable task stage")
 	}
-	basis, err := explorerBasis(state, task, kind, stage, directory)
+	basis, err := explorerBasis(state, task, kind, stage)
 	if err != nil {
 		return err
 	}
@@ -153,7 +118,7 @@ func validateExplorerAssignment(state, task, role mapping, directory string) err
 	return nil
 }
 
-func authorizeExplorer(state, task mapping, roleID, stage, directory string, active, current bool) (mapping, error) {
+func authorizeExplorer(state, task mapping, roleID, stage string, active, current bool) (mapping, error) {
 	role := object(object(state["roles"])[roleID])
 	if role["kind"] != "explorer" || role["task_id"] != object(task["plan"])["id"] ||
 		role["status"] != "active" && (active || role["status"] != "finished") {
@@ -164,7 +129,7 @@ func authorizeExplorer(state, task mapping, roleID, stage, directory string, act
 		return nil, reject("assignment_stage", "Explorer must hold a checks assignment for this exact stage")
 	}
 	if current {
-		if err := validateExplorerAssignment(state, task, role, directory); err != nil {
+		if err := validateExplorerAssignment(state, task, role); err != nil {
 			return nil, err
 		}
 	}
@@ -262,7 +227,7 @@ func roleEvent(state, task, event mapping, directory string) (any, error) {
 		return nil, reject("host_limits", "Fresh context mechanism unavailable; distinguish busy slots from unsupported host")
 	}
 	if roleKind == "explorer" {
-		if err := validateExplorerAssignment(state, task, payload, directory); err != nil {
+		if err := validateExplorerAssignment(state, task, payload); err != nil {
 			return nil, err
 		}
 	}
@@ -270,17 +235,12 @@ func roleEvent(state, task, event mapping, directory string) (any, error) {
 	role["task_id"], role["status"], role["registered_at"], role["registered_revision"] = taskID, "active", now(), intValue(state["revision"])+1
 	roles[roleID] = role
 	sources := mapping{}
-	paths, err := documentPaths(basis)
-	if err != nil {
-		return nil, err
-	}
+	paths := stringArray(basis["document_paths"])
 	for _, path := range paths {
 		sources[path] = filepath.Join(str(basis["change_root"]), filepath.FromSlash(path))
 	}
 	packet := mapping{"task": nil, "project_root": project, "execution_directory": directory, "role": role, "sources": sources}
-	if includes(paths, "spec.md") {
-		packet["spec_review"], packet["spec_checks"] = basis["spec_review"], basis["spec_checks"]
-	}
+	packet["spec_review"], packet["spec_checks"] = basis["spec_review"], basis["spec_checks"]
 	if roleKind == "explorer" {
 		packet["assignment"] = role["assignment"]
 	}
@@ -306,13 +266,6 @@ func roleEvent(state, task, event mapping, directory string) (any, error) {
 			delete(selection, "inventory")
 			packet["worktree"] = selection
 			packet["worktree_state"] = mapping{"path": "state.json", "task_id": taskID}
-		}
-		if workKind(basis) == "refactoring" {
-			context, err := refactoringContext(state, task, directory)
-			if err != nil {
-				return nil, err
-			}
-			packet["work_kind"], packet["refactoring"] = "refactoring", context
 		}
 		effects, err := pendingEffects(directory, state, "worktree_refresh")
 		if err != nil {

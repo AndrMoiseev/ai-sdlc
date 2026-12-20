@@ -1,8 +1,11 @@
 # Maintaining sdd-apply
 
-Run the repository's `scripts/tests/sdd/check_packages.py sdd-apply` to validate
-the shipped instructions, links, schemas and fixtures. The command and dependencies
-are documented in the repository README.
+From the repository root, run the package check with its locked dependencies
+to validate the shipped instructions, links, schemas and fixtures.
+
+```sh
+mise exec -- uv run --locked --script "$PWD/scripts/tests/sdd/check_packages.py" sdd-apply
+```
 
 Use the [Explorer evaluation](../evals/explorer.md) or the
 [boundary-test evaluation](../evals/refactoring-tests.md) for an explicitly

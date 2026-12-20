@@ -158,20 +158,6 @@ func waitingReasons(state mapping, id string) ([]any, []string) {
 	return reasons, text
 }
 
-func localCriteria(state, task mapping) []string {
-	plan := object(task["plan"])
-	if covers, exists := plan["covers"]; exists {
-		return stringArray(covers)
-	}
-	result := []string{}
-	for _, id := range sortedKeys(object(state["acceptance"])) {
-		if record := object(object(state["acceptance"])[id]); record["task"] == plan["id"] {
-			result = append(result, str(record["id"]))
-		}
-	}
-	return result
-}
-
 func technicalDebt(state mapping) []any {
 	result := []any{}
 	tasks := object(state["tasks"])
@@ -222,12 +208,12 @@ func dashboardProjection(state mapping, directory string) (mapping, error) {
 		waiting, text := waitingReasons(state, id)
 		waitingByID[id] = waiting
 		projected = append(projected, mapping{
-			"id": id, "status": task["status"], "criteria": localCriteria(state, task), "attempt": task["attempt"],
+			"id": id, "status": task["status"], "criteria": stringArray(object(task["plan"])["covers"]), "attempt": task["attempt"],
 			"review":  fmt.Sprintf("%v/%v", task["review_rounds_started"], task["review_limit"]),
 			"repair":  fmt.Sprintf("%v/%v", task["test_repair_cycles_started"], task["test_repair_limit"]),
 			"commits": commits, "evidence": evidence, "blockers": task["blockers"], "depends_on": stringArray(plan["depends_on"]),
 			"cannot_parallel_with": stringArray(plan["cannot_parallel_with"]), "waiting": waiting, "waiting_text": text,
-			"verification": taskVerification(state, task, directory),
+			"verification": taskVerification(state, task),
 		})
 	}
 	for _, wave := range waves {
@@ -365,16 +351,6 @@ var projectionOrder = map[string]string{
 	"conclusion":           "status id role_id",
 	"references":           "check_id log sha256",
 	"checks":               "check_id criteria location status reason",
-	"check_report":         "schema_version stage work_kind change_id errors warnings checkpoint_status discussion_status review_status approval_status tasks progress",
-	"checkpoint_status":    "schema_version operation status work_kind change_id checkpoint_ref head accepted_commit dirty changes diagnostics exit_code",
-	"discussion_status":    "open_questions blocking_questions complete provenance",
-	"review_status":        "required_lenses coverage reports complete unresolved_findings unfinished_fixes reused_decisions",
-	"coverage":             "consistency simplicity premortem plan",
-	"approval_status":      "approved ready applicability work_authorizations provenance",
-	"changes":              "status path",
-	"diagnostics":          "code message",
-	"errors":               "code path element_id message",
-	"warnings":             "code path element_id message",
 }
 
 func projectionKeys(value mapping, field string) []string {

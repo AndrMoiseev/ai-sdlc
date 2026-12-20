@@ -82,20 +82,14 @@ func workKind(value mapping) string {
 }
 
 func executionPath(basis mapping) (string, error) {
-	kind := workKind(basis)
-	root := "changes"
-	switch kind {
-	case "change":
-	case "refactoring":
-		root = "refactoring"
-	default:
-		return "", reject("state_root", "Unsupported work kind")
+	if workKind(basis) != "change" || !includes(stringArray(basis["document_paths"]), "spec.md") {
+		return "", reject("state_root", "Expected an execution based on spec.md in sdd/changes")
 	}
 	change := str(basis["change_id"])
 	if !workID.MatchString(change) || len(change) > 64 {
 		return "", reject("state_root", "Invalid work identity")
 	}
-	directory, err := contained(str(basis["project_root"]), filepath.Join("sdd", root, change, "execution"))
+	directory, err := contained(str(basis["project_root"]), filepath.Join("sdd", "changes", change, "execution"))
 	if err != nil {
 		return "", err
 	}
@@ -116,7 +110,7 @@ func openExecution(directory string) (*execution, error) {
 	}
 	manifest := object(value)
 	if intValue(manifest["schema_version"]) != 3 {
-		return nil, reject("state_version", "Expected execution state schema 3; preserve legacy execution and explicitly reconcile its approved plan before migration")
+		return nil, reject("state_version", "Expected execution state schema 3")
 	}
 	actual := manifest["integrity"]
 	delete(manifest, "integrity")

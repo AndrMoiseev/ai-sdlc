@@ -1,14 +1,13 @@
 # Профили запуска
 
-SDD CLI фиксирует привязку каждой роли к профилю. Изменение параметров общего профиля затрагивает все его роли. Обе линзы ревью `sdd-spec2` используют одну роль рецензента в отдельных сессиях. Судью можно настроить независимо.
+SDD CLI фиксирует привязку каждой роли к профилю. Изменение параметров общего профиля затрагивает все его роли. Обе линзы ревью `sdd-spec` используют одну роль рецензента в отдельных сессиях. Судью можно настроить независимо.
 
 | Профиль | Агентские роли |
 | --- | --- |
-| `sdd-architect` | `sdd-spec.architect`, `sdd-spec2.architect` |
-| `sdd-explorer` | `sdd-spec.explorer`, `sdd-spec2.explorer`, `sdd-apply.explorer` |
-| `sdd-spec-reviewer` | `sdd-spec.reviewer`, `sdd-spec2.reviewer` |
-| `sdd-judge` | `sdd-spec2.judge` |
-| `sdd-editor` | `sdd-spec.editor` |
+| `sdd-architect` | `sdd-spec.architect` |
+| `sdd-explorer` | `sdd-spec.explorer`, `sdd-apply.explorer` |
+| `sdd-spec-reviewer` | `sdd-spec.reviewer` |
+| `sdd-judge` | `sdd-spec.judge` |
 | `sdd-executor` | `sdd-apply.executor` |
 | `sdd-reviewer` | `sdd-apply.reviewer` |
 

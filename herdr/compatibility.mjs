@@ -99,7 +99,7 @@ export async function checkRelease(dir, tag) {
       checkSchema(json(join(old,name,file)),json(resolve(root,mods,name,file)),name + '/' + file);
     }
     if (name === MOD_NAME) {
-      const example = resolve(dir,'sdd/changes/sdd-spec2/presentation');
+      const example = resolve(dir,'herdr/examples/sdd-spec');
       const deck = await readPresentation(schema, file=>readFileSync(join(example,file),'utf8'));
       for (const {body} of deck.slides) {
         if (body.image && !statSync(join(example,ASSETS_DIR,body.image)).isFile()) throw Error('Missing asset ' + body.image);

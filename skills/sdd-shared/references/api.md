@@ -6,6 +6,9 @@ incomplete or incompatible packages before operating on project data.
 This is an internal contract of aisdlc-core, not a per-skill dependency declaration.
 Install and update the entire bundle; its skill folders use the shared sibling.
 
+Use `mise exec -- sdd skill spec check` for an sdd-spec change. The shared
+checks below operate on documents with `sdd_record` entries.
+
 Use `mise exec -- sdd skill shared check-documents` and `mise exec -- sdd skill shared check-plan` for document and plan diagnostics, `mise exec -- sdd skill shared inspect-checkpoint|initialize-checkpoint|accept-checkpoint|create-checkpoint` for Git checkpoints, `mise exec -- sdd skill shared resolve-agent` for role selection and `mise exec -- sdd skill shared validate-explorer-assignment --request FILE` for saved assignments and capability observations. Run each command with absolute paths. See [runtime setup](runtime-setup.md) and the [assignment contract](explorer.md).
 
 The normative data formats are [document formats](document-format.md) and
@@ -92,10 +95,6 @@ A v1 current package requires migration_required and explicit acceptance of clea
 HEAD before a separately authorized migration. Preserve reports without a proven
 reviewed OID as legacy evidence outside the active v2 report set.
 
-Apply execution basis uses plan_commit and document_paths instead of the normative
-basis.manifest. Its persisted format requires explicit migration; independent
-candidate, check registry and transfer integrity checks retain their own hashes.
-
 ## Refactoring document model
 
 `api.json.work_kinds` advertises `change` and `refactoring`;
@@ -123,13 +122,6 @@ Check accepts `--work-kind change|refactoring`, defaulting to change. Review and
 
 `reviews.review_status(project_root, work_root, stage, work_kind="change")`
 checks that the selected root and document identities agree. State, decisions and review v2 require explicit work_kind and change_id for both kinds. Questions and summary retain their v1 schemas.
-
-Apply validate/initialize accept `work_kind`, defaulting to `change` for existing
-calls. Explicit null requests discovery across both roots; ambiguity returns the
-available identities. Refactoring bases separate executable `tasks`, local
-`acceptance` and whole-work `verification`. Initialize stores the latter records
-as ID-keyed mappings without declaring them confirmed. Initial dashboards show
-pending tasks and local criteria; read verifies the selected execution root.
 
 ## Git checkpoint operations
 
