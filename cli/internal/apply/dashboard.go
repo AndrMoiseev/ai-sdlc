@@ -65,21 +65,10 @@ func plannedWaves(state mapping) ([]executionWave, error) {
 			return nil, fmt.Errorf("wave_dependencies: cyclic or missing task dependency")
 		}
 		seen[id] = true
-		plan := object(object(tasks[id])["plan"])
-		deps := stringArray(plan["depends_on"])
+		deps := stringArray(object(object(tasks[id])["plan"])["depends_on"])
 		target := -1
 		for index, wave := range grouped {
-			if !sameMembers(wave.dependsOn, deps) {
-				continue
-			}
-			conflict := false
-			for _, other := range wave.tasks {
-				if incompatible(plan, object(object(tasks[other])["plan"])) {
-					conflict = true
-					break
-				}
-			}
-			if !conflict {
+			if sameMembers(wave.dependsOn, deps) {
 				target = index
 				break
 			}
@@ -102,7 +91,7 @@ func plannedWaves(state mapping) ([]executionWave, error) {
 
 var waitingLabels = map[string]string{
 	"run": "Execution paused; see blockers", "dependencies": "Waiting for acceptance",
-	"conflict": "Cannot run alongside", "files": "Shared files occupied by", "resources": "Shared resources occupied by",
+	"files": "Shared files occupied by", "resources": "Shared resources occupied by",
 }
 
 func waitingReasons(state mapping, id string) ([]any, []string) {
@@ -124,7 +113,7 @@ func waitingReasons(state mapping, id string) ([]any, []string) {
 		add("run", []string{})
 	}
 	plan := object(task["plan"])
-	dependencies, conflicts, sharedFiles, sharedResources := []string{}, []string{}, []string{}, []string{}
+	dependencies, sharedFiles, sharedResources := []string{}, []string{}, []string{}
 	for _, dependency := range stringArray(plan["depends_on"]) {
 		if object(tasks[dependency])["status"] != "accepted" {
 			dependencies = append(dependencies, dependency)
@@ -135,13 +124,8 @@ func waitingReasons(state mapping, id string) ([]any, []string) {
 		if key == id || other["status"] == "accepted" {
 			continue
 		}
-		if activeTask(other) {
-			if incompatible(plan, object(other["plan"])) {
-				conflicts = append(conflicts, key)
-			}
-			if ownedIntersection(stringArray(task["paths"]), stringArray(other["paths"]), true) {
-				sharedFiles = append(sharedFiles, key)
-			}
+		if activeTask(other) && ownedIntersection(stringArray(task["paths"]), stringArray(other["paths"]), true) {
+			sharedFiles = append(sharedFiles, key)
 		}
 		if ownedIntersection(stringArray(object(task["worktree"])["resources"]), stringArray(object(other["worktree"])["resources"]), false) {
 			sharedResources = append(sharedResources, key)
@@ -150,7 +134,7 @@ func waitingReasons(state mapping, id string) ([]any, []string) {
 	for _, group := range []struct {
 		kind string
 		ids  []string
-	}{{"dependencies", dependencies}, {"conflict", conflicts}, {"files", sharedFiles}, {"resources", sharedResources}} {
+	}{{"dependencies", dependencies}, {"files", sharedFiles}, {"resources", sharedResources}} {
 		if len(group.ids) > 0 {
 			add(group.kind, group.ids)
 		}
@@ -212,8 +196,7 @@ func dashboardProjection(state mapping, directory string) (mapping, error) {
 			"review":  fmt.Sprintf("%v/%v", task["review_rounds_started"], task["review_limit"]),
 			"repair":  fmt.Sprintf("%v/%v", task["test_repair_cycles_started"], task["test_repair_limit"]),
 			"commits": commits, "evidence": evidence, "blockers": task["blockers"], "depends_on": stringArray(plan["depends_on"]),
-			"cannot_parallel_with": stringArray(plan["cannot_parallel_with"]), "waiting": waiting, "waiting_text": text,
-			"verification": taskVerification(state, task),
+			"waiting": waiting, "waiting_text": text, "verification": taskVerification(state, task),
 		})
 	}
 	for _, wave := range waves {
@@ -340,7 +323,7 @@ var projectionOrder = map[string]string{
 	"server":               "url run_id",
 	"explorer_assignments": "role_id scope kind stage status successor_of",
 	"scope":                "project work task",
-	"tasks":                "id status criteria attempt review repair commits evidence blockers depends_on cannot_parallel_with waiting waiting_text verification",
+	"tasks":                "id status criteria attempt review repair commits evidence blockers depends_on waiting waiting_text verification",
 	"waves":                "id number depends_on tasks accepted blocked status label",
 	"evidence":             "stage outcome log",
 	"waiting":              "kind tasks",
@@ -355,9 +338,6 @@ var projectionOrder = map[string]string{
 
 func projectionKeys(value mapping, field string) []string {
 	keys := strings.Fields(projectionOrder[field])
-	if field == "tasks" && value["available_by_graph"] != nil {
-		keys = []string{"available_by_graph", "cannot_parallel_with", "parallel_safety"}
-	}
 	if field == "baseline" || field == "self" || field == "independent" || field == "integration" {
 		keys = []string{"execution", "conclusion"}
 	}

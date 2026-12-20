@@ -249,7 +249,8 @@ jobs:
               printf 'platforms.%s = { asset_pattern = "%s", checksum = "sha256:%s" }\n' "$platform" "$archive" "$digest"
             done < SHA256SUMS
           } > sdd.mise.toml
-          sha256sum --binary sdd.mise.toml >> SHA256SUMS
+          cp ../cli/internal/release/install.sh install.sh
+          sha256sum --binary sdd.mise.toml install.sh >> SHA256SUMS
       - name: Publish release assets
         shell: bash
         working-directory: dist
@@ -258,7 +259,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          cp ../cli/internal/release/install.sh install.sh
           assets=(sdd-{linux,darwin}-{amd64,arm64}.tar.gz sdd.mise.toml SHA256SUMS install.sh)
           if state=$(gh release view "$TAG" --json isDraft,isPrerelease --jq '[.isDraft, .isPrerelease] | @tsv'); then
             read -r draft prerelease <<< "$state"

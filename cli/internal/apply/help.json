@@ -58,7 +58,7 @@
     },
     "list-available-tasks": {
       "operation": "list-available-tasks",
-      "summary": "Return task IDs eligible under dependencies and conflicts; other admission gates still apply.",
+      "summary": "List pending tasks with accepted dependencies in an active, unblocked run. File ownership and resource checks apply at launch.",
       "required": [
         "directory"
       ],

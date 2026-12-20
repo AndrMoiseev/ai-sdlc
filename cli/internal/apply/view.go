@@ -40,11 +40,6 @@ func activeTask(task mapping) bool {
 	return task["status"] != "pending" && task["status"] != "accepted"
 }
 
-func incompatible(left, right mapping) bool {
-	return includes(stringArray(left["cannot_parallel_with"]), str(right["id"])) ||
-		includes(stringArray(right["cannot_parallel_with"]), str(left["id"]))
-}
-
 func available(state mapping) []string {
 	result := []string{}
 	if state["status"] != "active" || truth(state["blockers"]) {
@@ -60,13 +55,6 @@ func available(state mapping) []string {
 		admissible := true
 		for _, dependency := range stringArray(plan["depends_on"]) {
 			if object(tasks[dependency])["status"] != "accepted" {
-				admissible = false
-				break
-			}
-		}
-		for otherID, value := range tasks {
-			other := object(value)
-			if otherID != id && activeTask(other) && incompatible(plan, object(other["plan"])) {
 				admissible = false
 				break
 			}

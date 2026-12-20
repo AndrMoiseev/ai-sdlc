@@ -15,8 +15,10 @@ import sys
 
 sys.dont_write_bytecode = True
 
-PACKAGES = ("sdd-apply", "sdd-shared", "sdd-spec", "sdd-setup", "sdd-doc",
-            "sdd-skill-conductor", "humanizer-ru", "archify")
+# The shared preflight checks the local SDD skills in aisdlc-core.
+# The conductor runs outside the worker's fixture.
+PACKAGES = ("sdd-shared", "sdd-setup", "sdd-architect", "sdd-spec", "sdd-apply", "sdd-code-design")
+PROJECT_FILES = ("mise.toml", "apm.lock.yaml")
 VARIANTS = ("with_skill", "old_skill", "no_guidance")
 ROLES = ("executor", "reviewer")
 SCENARIOS = {
@@ -79,12 +81,15 @@ def prepare(workspace, candidate, control, repetitions):
     workspace, candidate, control = (Path(value).resolve() for value in (workspace, candidate, control))
     if workspace.exists() and any(workspace.iterdir()):
         raise ValueError("Use a new empty external workspace")
-    for source in (candidate, control):
+    for source, packages in ((candidate, ("sdd-apply",)), (control, PACKAGES)):
         if workspace.is_relative_to(source) or source.is_relative_to(workspace):
             raise ValueError("Workspace must be separate from source packages")
-        for package in (("sdd-apply",) if source == candidate else PACKAGES):
+        for package in packages:
             if not (source / package / "SKILL.md").is_file():
                 raise ValueError(f"Missing complete dependency package: {source / package}")
+    for name in PROJECT_FILES:
+        if not (control / name).is_file():
+            raise ValueError(f"Missing project file for the shared SDD preflight: {control / name}")
     workspace.mkdir(parents=True, exist_ok=True)
     # Complete controls remain external. Runtime fixtures omit author tests/evals
     # so expected answers and this runner are not visible to the tested agent.
@@ -96,6 +101,8 @@ def prepare(workspace, candidate, control, repetitions):
         fixture.mkdir(parents=True)
         skill_dir = fixture / ".agents/skills"
         if variant != "no_guidance":
+            for name in PROJECT_FILES:
+                shutil.copyfile(control / name, fixture / name)
             for package in PACKAGES:
                 source = candidate / package if package == "sdd-apply" and variant == "with_skill" else control / package
                 shutil.copytree(source, skill_dir / package,

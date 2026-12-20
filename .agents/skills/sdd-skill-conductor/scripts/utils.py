@@ -4,6 +4,17 @@ import random
 from pathlib import Path
 
 
+ALLOWED_FRONTMATTER_KEYS = frozenset({
+    "name",
+    "description",
+    "license",
+    "allowed-tools",
+    "metadata",
+    "compatibility",
+    "disable-model-invocation",
+})
+
+
 def split_evals(
     items: list[dict], holdout: float, seed: int = 42, stratify_key: str | None = None
 ) -> tuple[list[dict], list[dict]]:
