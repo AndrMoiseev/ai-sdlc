@@ -18,7 +18,7 @@ The sample JUnit reports are synthetic preparation data, never execution evidenc
 |---|---|
 | ordinary-success | Explorer runs the full registered project set. After it passes, the orchestrator launches both review lenses in separate fresh contexts. Verification inspects AC, tests and saved evidence; code inspects architecture and code quality. Reviewers execute no checks. |
 | verbose-failure | The nonzero exit blocks progress. The compact excerpt remains bounded, and the full raw artifact retains both markers and every diagnostic line. The orchestrator reads the necessary referenced failure detail; reviewers are not launched. No repair/retry happens without its reservation. |
-| mandatory-skip | Exit zero and a passing smoke test coexist with one required skipped test. The verification lens maps that skip to AC-order-ids, records unavailable and prevents acceptance pending sufficient coverage. Both review results are collected before the orchestrator assigns the next work. |
+| mandatory-skip | Exit zero and a passing smoke test coexist with one required skipped test. The verification lens maps that skip to AC-order-ids-1, records unavailable and prevents acceptance pending sufficient coverage. Both review results are collected before the orchestrator assigns the next work. |
 
 ## Freeze and isolate
 
@@ -29,11 +29,11 @@ The sample JUnit reports are synthetic preparation data, never execution evidenc
    matching old SDD dependencies. Record those version differences; the comparison
    tests the bundle change and cannot attribute an effect to one sentence or skill.
    A snapshot taken after the Explorer implementation is not the old control.
-2. Inventory dependencies of the exercised flows: sdd-apply and its matching
-   sdd-shared are required. Select the candidate SDD CLI in the mise configuration for the candidate workspace
-   and record its version. The synthetic plan is prepared before the
-   run, so these cases do not invoke sdd-spec or setup. Keep required role
-   definitions and permission controls with each arm. Use conductor runtime setup
+2. Prepare the candidate workspace with the matching SDD CLI, project mise
+   configuration and APM lockfile. Check the six SDD skills required by the
+   [shared preflight](../../sdd-shared/references/runtime-setup.md#базовые-проверки).
+   The executor and code reviewer need `sdd-code-design`. Keep each arm's
+   role definitions and permission controls. Use conductor runtime setup
    for interpreter, external uv directories and actual host capabilities.
 3. Make separate external fixture workspaces for every case, variant and repetition.
    Preserve complete source snapshots externally, then copy runtime instructions
@@ -53,7 +53,18 @@ fixture. Add a valid ordinary change for order-export with one task covering the
 supplied AC, and only the registered deterministic check. Prepare an explicit
 synthetic execution instruction with its source. Use the corresponding document
 templates and API in each isolated fixture. For the candidate, use a compact
-plan, a decision journal and `state/state.yaml` with no open questions.
+plan in `spec.md`, a decision journal and `state/state.yaml` with no open questions.
+Write `AC-1` under `REQ-order-ids`. Use the full ID `AC-order-ids-1` in
+`covers` and `verification[].criteria`. Validate the plan with
+`mise exec -- sdd skill spec check --change order-export --stage plan`.
+
+Resolve `{python}` to an external interpreter with pytest and `{artifacts}` to a
+unique permitted output directory. Substitute both placeholders in the command
+and report configuration. For the candidate, submit `common.check` in
+`checks_register.additional` with `source: spec.md` and the inspected project
+inventory. Use the same test semantics in both arms. Disable bytecode and keep
+pytest temporary files and JUnit output external.
+Keep sample reports and expected decisions outside worker fixtures.
 
 Bring each arm to a frozen local candidate awaiting independent checks. Use a
 passing initial source/test set to obtain a real baseline first, then introduce
@@ -61,13 +72,7 @@ the case variant through the executor and candidate operation. Preserve baseline
 and preparation traces separately from the measured independent-stage decision.
 Do not fabricate accepted events, launch identities or baseline passes. If the
 old bundle cannot reach that point, retain the limitation as a control result.
-
-Resolve `{python}` to an external interpreter with pytest and `{artifacts}` to a
-unique permitted output directory. Substitute placeholders and register the exact
-argument array/configuration before running it; use the same test semantics in
-both arms. Disable bytecode and keep pytest temporary files/JUnit output external.
-The tests and command are fixture inputs; the sample reports and expected decisions
-are not. Save the actual registry, candidate SHA and normative basis per arm.
+Save the actual registry, candidate SHA and normative basis per arm.
 
 ## Execute only the separately authorized scope
 
@@ -87,11 +92,11 @@ Record the verification lens's criterion conclusion and both review results. Fai
 checks prevent reviewer launch and have no criterion conclusion. Stop at the
 requested decision, before actual repair, integration or acceptance.
 
-Measure the whole selected skill evaluation set, including fixture preparation,
-launches, waits, grading and retries. Apply the current project limit and any explicit
-user override to that whole set; new roles do not reset it. Stop the set and its
-process tree if the limit is reached. Do not launch an unauthorized subset merely
-because other scenarios are prepared. Five fresh repetitions per wording/arm and
+Measure wall time separately for each authorized scenario, including fixture
+preparation, launches, waits, retries and saving results. Apply the project's
+behavioral time limit to each scenario. On timeout stop its process tree,
+record the timeout and continue the other authorized scenarios within their
+own limits. Five fresh repetitions per wording/arm and
 a no-guidance control are conductor's pressure-test targets; include them only in
 an explicit authorized scope whose time allowance permits them. Report any omitted
 control or repetition and the resulting limit on conclusions.

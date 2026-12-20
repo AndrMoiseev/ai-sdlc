@@ -30,6 +30,11 @@ from pathlib import Path
 
 import yaml
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from scripts.utils import ALLOWED_FRONTMATTER_KEYS
+
 
 # Deterministic question bank (id -> dimension, critical, text, violation_example).
 # eval_skill.py is the SOLE emitter of these records (see SHARED CONTRACT).
@@ -309,8 +314,7 @@ def eval_skill(skill_path, json_mode=False):
 
     # Unexpected keys
     # NOTE: this check has no deterministic contract id — human-only, not in JSON.
-    allowed = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
-    unexpected = set(fm.keys()) - allowed
+    unexpected = fm.keys() - ALLOWED_FRONTMATTER_KEYS
     if unexpected:
         warn(f"Unexpected frontmatter keys: {unexpected}")
 

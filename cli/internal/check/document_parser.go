@@ -39,7 +39,7 @@ var recordSchemas = map[string]recordSchema{
 	"requirement": {"spec", "REQ", []string{"operation"}, []string{"source"}},
 	"acceptance":  {"spec", "AC", []string{"requirement", "conditions", "expected"}, nil},
 	"decision":    {"design", "DEC", []string{"requirements"}, nil},
-	"task":        {"tasks", "TASK", []string{"number", "covers", "depends_on", "status", "verification"}, []string{"cannot_parallel_with"}},
+	"task":        {"tasks", "TASK", []string{"number", "covers", "depends_on", "status", "verification"}, nil},
 }
 
 func validDocumentSlug(value any) bool {
@@ -447,7 +447,7 @@ func readDocumentRecords(body []byte, documentType, workKind string) ([]map[stri
 var refactoringSchemas = map[string]recordSchema{
 	"criterion":    {"design", "AC", []string{"purpose", "scope", "conditions", "expected"}, []string{"parent", "source"}},
 	"decision":     {"design", "DEC", []string{"criteria"}, []string{"supersedes"}},
-	"task":         {"tasks", "TASK", []string{"number", "scope", "contributes_to", "preserves", "depends_on", "status", "verification"}, []string{"cannot_parallel_with", "preservation_reason", "test_changes"}},
+	"task":         {"tasks", "TASK", []string{"number", "scope", "contributes_to", "preserves", "depends_on", "status", "verification"}, []string{"preservation_reason", "test_changes"}},
 	"acceptance":   {"tasks", "AC", []string{"task", "conditions", "expected", "lifetime"}, []string{"until_task", "replaced_by"}},
 	"verification": {"tasks", "CHECK", []string{"criteria", "test_description", "location", "run"}, []string{"execution_kind", "setup_task"}},
 }

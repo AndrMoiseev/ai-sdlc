@@ -1,59 +1,87 @@
 # Shared API v2
 
-`api.json` declares the package API version, independently of document
-`schema_version`. Consumers require integer API version 2 and reject missing,
-incomplete or incompatible packages before operating on project data.
-This is an internal contract of aisdlc-core, not a per-skill dependency declaration.
-Install and update the entire bundle; its skill folders use the shared sibling.
+Use the SDD CLI from the project root. Follow [runtime setup](runtime-setup.md)
+and check that [api.json](../api.json) declares integer `api_version` 2 before
+using shared formats or roles. Pass absolute paths for request files and keep
+temporary inputs outside the project and skill collections.
 
-Use `mise exec -- sdd skill spec check` for an sdd-spec change. The shared
-checks below operate on documents with `sdd_record` entries.
+## Document and plan checks
 
-Use `mise exec -- sdd skill shared check-documents` and `mise exec -- sdd skill shared check-plan` for document and plan diagnostics, `mise exec -- sdd skill shared inspect-checkpoint|initialize-checkpoint|accept-checkpoint|create-checkpoint` for Git checkpoints, `mise exec -- sdd skill shared resolve-agent` for role selection and `mise exec -- sdd skill shared validate-explorer-assignment --request FILE` for saved assignments and capability observations. Run each command with absolute paths. See [runtime setup](runtime-setup.md) and the [assignment contract](explorer.md).
+For a plan authored by sdd-spec with a root `spec.md`, run
+`mise exec -- sdd skill spec check --change ID --stage plan`.
+Use the following commands for [documents with `sdd_record` entries](document-format.md).
 
-The normative data formats are [document formats](document-format.md) and
-[settings](subagents.md). `schemas/settings.schema.json` describes settings v1;
-the settings reader also rejects duplicate keys and whitespace-only names. Document checks enforce cross-record and filesystem constraints.
-Execution events and state remain owned by sdd-apply.
+```text
+mise exec -- sdd skill shared check-documents --change ID [--work-kind change|refactoring]
+mise exec -- sdd skill shared check-plan --change ID [--work-kind change|refactoring]
+```
 
-## Python library API
+`check-documents` validates document structure and cross-references.
+`check-plan` also checks tasks, dependencies and coverage. Choose the work
+kind before reading the documents.
 
-Python consumers and package tests can use `sdd_shared.module(name)` to import a single domain module. The package exposes the following contracts.
+- `change` (default) selects `sdd/changes/ID/` with specs under `specs/`.
+- `refactoring` selects `sdd/refactoring/ID/`. Use the
+  [refactoring format](document-format-refactoring.md) with explicit
+  `work_kind: refactoring`, proposal and design, plus tasks for a plan.
+  This model has no specs.
 
-| Module | Public operations |
-|---|---|
-| `subagents` | Role catalogue, settings, selection, launch identity and strict JSON reads |
-| `explorer` | Assignment shape and observed host capabilities |
-| `check_runner`, `check_summary` | Exact command execution, timeouts, captured output, structured reports, JUnit counts and aggregate summaries |
-| `documents`, `paths` | Parsing, record IDs, contained paths, work roots and verification locations |
-| `validation`, `reviews`, `checkpoints` | Document validation, review and approval diagnostics, and accepted Git checkpoints |
+`api.json` lists supported `work_kinds` and `document_schemas`. Select
+`schema_version` by work kind and document type. State, review and decisions
+use version 2 with explicit `work_kind` and `change_id`. The other listed
+document types use version 1. Review and approval apply only to the selected
+work identity, even when two work directories share the same commit.
+If the CLI reports `migration_required`, stop and report the affected
+documents. Migration requires separate authorization.
+
+Read `errors` and `warnings` in the version 2 report, then inspect
+`checkpoint_status`, `discussion_status`, `review_status` and `approval_status`
+separately. Exit 0 means structural success, 1 indicates validation errors,
+and 2 indicates an invocation error or unsupported or inaccessible input.
+Structural success grants no permission to execute the plan.
+
+## Roles and Explorer assignments
+
+```text
+mise exec -- sdd skill shared resolve-agent --role ROLE [--parent-model ID] [--parent-effort LEVEL]
+mise exec -- sdd skill shared validate-explorer-assignment --request FILE
+```
+
+Use the resolved `result.launch.profile` with `sdd agent open-session` as
+described in [role profiles and settings](subagents.md). For a saved
+[Explorer assignment](explorer.md), supply the assignment and recorded host
+capabilities. Check `ready`, `required` and `unavailable` before dispatch.
+A missing capability blocks the dependent work.
 
 ## Check evidence and summaries
 
-`check_runner.run_command` uses `shell=False`, captures exit code, UTC start
-time and monotonic duration, and reports timeout or launch failure as unavailable.
-It returns decoded stdout/stderr for inspection and base64 copies preserving
-every captured byte. Callers persist the raw outputs before returning a compact
-summary. The shared runner does not write an execution journal or accept work.
+sdd-apply owns check registration, execution and evidence storage. Use
+`mise exec -- sdd skill apply event --request FILE` for the `checks_register`
+and `check_run` events. Inspect the payload for each event with
+`mise exec -- sdd skill apply help --event TYPE`.
 
-Register optional reports in a check's configuration:
+In shared verification records, a command defaults to `deterministic`.
+For a procedure, set `execution_kind` to `deterministic`, `behavioral` or
+`manual` alongside the single-key `run` object. sdd-apply accepts only
+deterministic checks. Explorer executes the assigned checks. Reviewers
+assess the saved evidence without running checks.
+
+The CLI runs the registered argument array directly, captures exit code, start
+time and duration, and reports timeout or launch failure as `unavailable`.
+It preserves stdout and stderr bytes in the execution's artifact store.
+Declare structured reports in the check's `configuration` object.
 
 ```json
 {"structured_reports": [{"format": "pytest-junit", "path": "reports/results.xml", "required": true}]}
 ```
 
-Each entry requires format, path and a boolean required flag. Read only exact
-registered paths through the consumer's artifact adapter. Absolute external
-result paths are supported; relative paths resolve against the command's cwd.
-Access errors remain evidence limitations. Preserve the declared path and its
-resolved identity without searching for alternative reports.
-`report_specs` also recognizes `--junitxml` and `--junit-xml`, with a separate
-value or `=value`, already present in the exact command. These reports are
-required; discovery never adds arguments or changes the command. Other formats
-are retained as primary artifacts with unknown test counts.
-Capture each report's bytes or read failure immediately after its producing
-command, before the next check runs. Later persistence uses that captured
-snapshot, so reusing an output path cannot replace an earlier check's evidence.
+Each entry requires a format, a path and a boolean `required` flag. The CLI
+reads only the registered paths. Relative paths resolve against the command's
+working directory. Absolute external paths are supported. The CLI also treats
+`--junitxml` and `--junit-xml` arguments in the command as required reports,
+whether the path follows a space or `=`. It captures each report or read
+failure before the next check can overwrite the file. Other report formats
+remain primary artifacts with unknown test counts.
 
 Schema version 1 summaries bind work, run, assignment, check, role/launch trace,
 stage, before/after basis, registry revision, configuration and actual execution
@@ -63,74 +91,34 @@ evidence_complete. Missing or malformed required reports make evidence incomplet
 while preserving the actual exit code and command outcome. A failed command
 with intact output remains failed even if an agent diagnosis claims success.
 
-Counts use null and unknown_fields for unobservable values. Generic commands
+Counts use `null` and `unknown_fields` for unobservable values. Generic commands
 have no known counts. Pytest JUnit supplies passed, failed (including errors),
 skipped and explicitly marked xfailed counts. Xfailed cases are separate from skips.
-Collected and xpassed remain null: JUnit cannot establish collection before
-selection, and non-strict XPASS can appear as an ordinary passing testcase.
+Collected and xpassed remain null because JUnit cannot establish collection
+before selection and non-strict XPASS can appear as an ordinary passing testcase.
 Skips describe observed execution, without deciding coverage of required AC.
 
 Each diagnostic excerpt contains at most 4096 characters, the stream reference,
 character offset, one-based starting line and truncation flag. It is a tail of
 stderr when present, otherwise stdout. Complete streams and structured reports
-remain in primary objects. Agent diagnosis is separate from machine fields;
-apply's generated aggregate initializes it to null.
+remain in primary objects. The generated aggregate initializes `diagnosis` to
+`null` so agent interpretations stay separate from machine observations.
 
-Apply stores these objects using its existing artifact/object adapters. Its
-check_run response contains the aggregate and summary references, without raw
-stdout/stderr. Large lists use existing object references. Use read_object to
-read a summary and its raw references without executing the command again.
-Raw envelopes carry identity and encoding (text or base64); report envelopes
-also retain format and registered path. Evidence gates verify object digests,
-identity, current basis and completeness before using a summary. Missing,
-altered or foreign raw objects cannot establish acceptance.
-
-## Compatibility
-
-Install API v2 consumers together. State/review/decisions use schema_version 2;
-proposal/spec/design/tasks/questions/summary and lens index retain version 1.
-Schema selection uses both work_kind and document_type. Check/checkpoint JSON
-uses schema_version 2. Legacy normative manifests are migration evidence only.
-A v1 current package requires migration_required and explicit acceptance of clean
-HEAD before a separately authorized migration. Preserve reports without a proven
-reviewed OID as legacy evidence outside the active v2 report set.
-
-## Refactoring document model
-
-`api.json.work_kinds` advertises `change` and `refactoring`;
-`document_schemas` lists supported versions for each kind/type pair. Version selection is per kind and document type as listed above; ordinary covers retains its meaning.
-
-`documents.read_document(path, work_kind="change")` selects the schema using the
-explicit context, declared kind, document type and version. Refactoring requires
-an explicit context and `work_kind: refactoring` in frontmatter. Known SDD directory
-roots must match the selection. For unchanged v1 document types, missing kind retains the ordinary change contract. V2 state/review/decisions require explicit identity.
-
-`validation.validate_documents(project_root, work_root, stage, work_kind="change")`
-validates either model. Refactoring reads proposal/design and, for plan, tasks;
-it requires `sdd/refactoring/<change_id>` and no specs. The return shape preserves
-errors/warnings and plan tasks/progress. These are structural facts, not evidence
-of whole-work completion or runtime retirement of transitional checks.
-
-Select the work kind explicitly using the CLI. The full model is in the
-[refactoring format](document-format-refactoring.md) and its linked JSON schema.
-`paths.change_root(project_root, change_id, work_kind="change")` resolves either
-allowed root with containment checks, including existing linked parents.
-`paths.list_work(project_root, change_id=None)` returns explicit kind, ID, root
-and `has_plan` for both roots without selecting a first match.
-
-Check accepts `--work-kind change|refactoring`, defaulting to change. Review and approval checks bind kind and ID; equal commits do not transfer authority between identities.
-
-`reviews.review_status(project_root, work_root, stage, work_kind="change")`
-checks that the selected root and document identities agree. State, decisions and review v2 require explicit work_kind and change_id for both kinds. Questions and summary retain their v1 schemas.
+Use `mise exec -- sdd skill apply read-object --request FILE` with the
+execution `directory` and the saved object `reference` to inspect a summary
+or raw output without running the check again. Raw envelopes carry identity
+and encoding. Report envelopes also retain format and registered path.
+Evidence gates verify object digests, identity, current basis and completeness.
+Missing, altered or foreign raw objects cannot establish acceptance.
 
 ## Git checkpoint operations
 
 Run `mise exec -- sdd skill shared <operation> --work-kind change|refactoring --change <id>` with operation `inspect-checkpoint`, `initialize-checkpoint`, `accept-checkpoint` or `create-checkpoint`.
 
 The ref is `refs/sdd/checkpoints/<work_kind>/<change-id>/<worktree-key>`.
-The key is SHA-256 of the canonical absolute worktree Git directory (realpath,
-platform normcase, UTF-8); it identifies location, not document contents.
-Use Git APIs, including compare-and-swap update-ref, rather than editing .git.
+The key is the SHA-256 digest of the worktree's absolute Git directory path
+after resolving symlinks. The CLI updates the ref through Git with a
+compare-and-swap check.
 Clone/push do not automatically transfer this ref. A missing ref for existing work
 requires explicit acceptance; a symbolic ref or a non-commit target is an error.
 
@@ -155,11 +143,11 @@ Review the complete repository diff and staged index before using that observati
 `accept-checkpoint` requires --expected-head OID, --expected-accepted OID|null and
 --decision JSON_FILE with id, response, source, date, accepted_commit.
 It accepts only clean, unchanged HEAD and writes no working files.
-`create-checkpoint` takes the same expected flags plus --reviewed-changes JSON_FILE
-(the nested observation only), --instruction JSON_FILE with text/source and available
-USER IDs, and --message TEXT. Keep temporary JSON inputs outside project and skills.
-The main agent attests actual user authority and reviewed content; scripts cannot
-prove a user's authorship. Subagents do not create commits or update refs.
+`create-checkpoint` requires `--expected-head OID` and `--expected-accepted OID`
+to match the same commit. Pass the nested observation in `--reviewed-changes JSON_FILE`,
+the request's `text` and `source` in `--instruction JSON_FILE`, and a nonempty
+`--message TEXT`. The main agent verifies the user's authority and the reviewed
+content. Subagents do not create commits or update refs.
 
 Results include operation, status, work_kind, change_id, checkpoint_ref, head,
 accepted_commit, dirty, changes, diagnostics; writes also include previous_accepted,
@@ -175,21 +163,6 @@ CAS preserve data and report the actual partial result. A created but unaccepted
 commit is recovered by inspect and a user's explicit acceptance of clean HEAD.
 No blind retry, reset or automatic acceptance repairs a race.
 
-check reports checkpoint_status separately from review_status, approval_status
-and discussion_status. Changed historical review evidence is diagnostic; ordinary
-continuation checks the accepted point and next transition, not all past documents.
-State acceptance never substitutes for a planning or implementation instruction.
-
-`module("check_kinds").execution_kind(check)` validates the explicit execution
-kind on a verification record. It returns deterministic for an unmarked command;
-a procedure requires `execution_kind: deterministic|behavioral|manual` outside
-its single-key `run`. Unknown types raise `ValueError`. Both document parsers and
-apply registration consume this contract; API and document versions are unchanged.
-
-The calling workflow assigns deterministic execution to explorer and keeps
-criterion assessment separate. The shared format names all three kinds, but
-sdd-apply accepts only deterministic checks and rejects manual/behavioral checks,
-including typed commands. Its verification review lens assesses saved evidence;
-reviewers never execute checks. Shared summaries
-preserve primary evidence and unknown counts; they neither grant execution
-permission nor establish acceptance. See [assignment and results](explorer.md).
+Changed historical review evidence is diagnostic. Ordinary continuation
+checks the accepted point and the next transition. State acceptance never
+substitutes for a planning or implementation instruction.

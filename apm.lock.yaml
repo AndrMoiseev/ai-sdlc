@@ -36,12 +36,12 @@ dependencies:
   - .agents/skills/sdd-cli-release/references/github.md
   deployed_file_hashes:
     .agents/skills/sdd-cli-release/README.md: sha256:313ef9c0d7b3412f265c3bcee1226aa2bccc8069eefbdfe4503a1f0740bd05b9
-    .agents/skills/sdd-cli-release/SKILL.md: sha256:674aa483c05f869cb71aa36843d9ad234e26e70a8d0d117f2a032bcc353cca5d
-    .agents/skills/sdd-cli-release/evals/evals.json: sha256:84e333d5bd97de2a9fec9ad5285a2b4c7b3a15c036c3c1b833f9982dffc05fbf
+    .agents/skills/sdd-cli-release/SKILL.md: sha256:d93e02c263982663951ba70793e8c152d7474b270df6d5dfffd95d9d36394f0a
+    .agents/skills/sdd-cli-release/evals/evals.json: sha256:9e00a6c9df90dbee714dac3c89faaed2346087c683da02b9db52f9ec662d4947
     .agents/skills/sdd-cli-release/references/github.md: sha256:60dbdfe6537d75e291ce28b6cd882691decb0b82f99de7001b2661a143c00335
   source: local
   local_path: ./skills/sdd-cli-release
-  content_hash: sha256:018dad08eee3b182f92fba6a20c0d1077aab627a3e988c3123a029efb41d146e
+  content_hash: sha256:b571b36281cd10d22076973685844a3356dec0d93d618cd9a8a696dbeef842f4
 - repo_url: _local/common-dependencies
   name: common-dependencies
   version: 0.1.0
@@ -632,7 +632,7 @@ dependencies:
     .agents/skills/sdd-skill-conductor/references/sop-practices.md: sha256:47dd247623393ca0739d6da401de44eef6cbd7f1093745937f3014c01a6a98ec
     .agents/skills/sdd-skill-conductor/scripts/aggregate_benchmark.py: sha256:fabc11c8772341fa3dc109f8306c7757679d06e427902b272708e2bb2036a39e
     .agents/skills/sdd-skill-conductor/scripts/aggregate_benchmark.py.lock: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
-    .agents/skills/sdd-skill-conductor/scripts/eval_skill.py: sha256:df1bb17d0d8295935e4cf32e2acc3c4a3fd54bb72a64fecdde05ad59331aacfe
+    .agents/skills/sdd-skill-conductor/scripts/eval_skill.py: sha256:4c93a5cd41c0eecec7fc6cecfa526007ac0d53476acc17ac0d25071d22ae0de0
     .agents/skills/sdd-skill-conductor/scripts/eval_skill.py.lock: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
     .agents/skills/sdd-skill-conductor/scripts/generate_report.py: sha256:629241d1c3cc934922020e51eaa179f04a6066f573922a3a4ff021067506205c
     .agents/skills/sdd-skill-conductor/scripts/generate_report.py.lock: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
@@ -643,7 +643,7 @@ dependencies:
     .agents/skills/sdd-skill-conductor/scripts/init_skill.py.lock: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
     .agents/skills/sdd-skill-conductor/scripts/package_skill.py: sha256:347c0bf9f51da6336b30902c428c0bcbe80a529fad7c8bb9d8f9bfb053364e03
     .agents/skills/sdd-skill-conductor/scripts/package_skill.py.lock: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
-    .agents/skills/sdd-skill-conductor/scripts/quick_validate.py: sha256:dbe722ac9844db86bc0e19442b40d3f4be3e7ded7bc8c24f5717addbb0dacb7e
+    .agents/skills/sdd-skill-conductor/scripts/quick_validate.py: sha256:78daf365c4f5d15c930df0ad44b6423c16a83571b8cf57f850b1dc5a42469751
     .agents/skills/sdd-skill-conductor/scripts/quick_validate.py.lock: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
     .agents/skills/sdd-skill-conductor/scripts/run_eval.py: sha256:30b35c16d626cd4df2ba957cfb52d4d20f303f24b5802537ed2858c1b4b95f90
     .agents/skills/sdd-skill-conductor/scripts/run_eval.py.lock: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
@@ -655,14 +655,14 @@ dependencies:
     .agents/skills/sdd-skill-conductor/scripts/split_evals.py.lock: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
     .agents/skills/sdd-skill-conductor/scripts/test_harness.py: sha256:2bf4b01a8954c1ead42428640c3945d61b045f66a1dedfa8208abded4ab4b144
     .agents/skills/sdd-skill-conductor/scripts/test_harness.py.lock: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
-    .agents/skills/sdd-skill-conductor/scripts/test_smoke.py: sha256:e50f7656b6729d0632f10adb4f709193123698c754561420287a10aaa1c62d4f
+    .agents/skills/sdd-skill-conductor/scripts/test_smoke.py: sha256:1673508deb07f806f98858d8b0e6f2ad4dbacf0a04e557ed740053a58c3d947a
     .agents/skills/sdd-skill-conductor/scripts/test_smoke.py.lock: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
-    .agents/skills/sdd-skill-conductor/scripts/utils.py: sha256:bff96b7900aa7813d3f55920316e8376ea2c2a37ad1def4577d0d1a78ad3b881
+    .agents/skills/sdd-skill-conductor/scripts/utils.py: sha256:235e41b139f34d6e5ff5244c9c42e0a9ae7b4a4b089d95b7b5d6ed7df9901aaa
   source: local
   local_path: ../../skills/sdd-skill-conductor
   declaring_parent: ./packages/aisdlc-skills
   anchored_local_path: skills/sdd-skill-conductor
-  content_hash: sha256:b74c5f65edb25f603e67a80c52fed3d6a5d5f6b88782bd23c126b99869c3dac1
+  content_hash: sha256:d96dd8b844ed0125d4235e7d9d678f935bd6cdf83b8bb35181b8a61da92b7ef1
 - repo_url: _local/sdd-spec
   name: sdd-spec
   version: unknown
@@ -24694,7 +24694,7 @@ deployments:
   owners:
   - ./skills/sdd-cli-release
   active_owner: ./skills/sdd-cli-release
-  content_hash: sha256:674aa483c05f869cb71aa36843d9ad234e26e70a8d0d117f2a032bcc353cca5d
+  content_hash: sha256:d93e02c263982663951ba70793e8c152d7474b270df6d5dfffd95d9d36394f0a
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-cli-release/evals/evals.json
@@ -24703,7 +24703,7 @@ deployments:
   owners:
   - ./skills/sdd-cli-release
   active_owner: ./skills/sdd-cli-release
-  content_hash: sha256:84e333d5bd97de2a9fec9ad5285a2b4c7b3a15c036c3c1b833f9982dffc05fbf
+  content_hash: sha256:9e00a6c9df90dbee714dac3c89faaed2346087c683da02b9db52f9ec662d4947
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-cli-release/references/github.md
@@ -26197,7 +26197,7 @@ deployments:
   owners:
   - local:skills/sdd-skill-conductor
   active_owner: local:skills/sdd-skill-conductor
-  content_hash: sha256:df1bb17d0d8295935e4cf32e2acc3c4a3fd54bb72a64fecdde05ad59331aacfe
+  content_hash: sha256:4c93a5cd41c0eecec7fc6cecfa526007ac0d53476acc17ac0d25071d22ae0de0
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-skill-conductor/scripts/eval_skill.py.lock
@@ -26296,7 +26296,7 @@ deployments:
   owners:
   - local:skills/sdd-skill-conductor
   active_owner: local:skills/sdd-skill-conductor
-  content_hash: sha256:dbe722ac9844db86bc0e19442b40d3f4be3e7ded7bc8c24f5717addbb0dacb7e
+  content_hash: sha256:78daf365c4f5d15c930df0ad44b6423c16a83571b8cf57f850b1dc5a42469751
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-skill-conductor/scripts/quick_validate.py.lock
@@ -26404,7 +26404,7 @@ deployments:
   owners:
   - local:skills/sdd-skill-conductor
   active_owner: local:skills/sdd-skill-conductor
-  content_hash: sha256:e50f7656b6729d0632f10adb4f709193123698c754561420287a10aaa1c62d4f
+  content_hash: sha256:1673508deb07f806f98858d8b0e6f2ad4dbacf0a04e557ed740053a58c3d947a
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-skill-conductor/scripts/test_smoke.py.lock
@@ -26422,7 +26422,7 @@ deployments:
   owners:
   - local:skills/sdd-skill-conductor
   active_owner: local:skills/sdd-skill-conductor
-  content_hash: sha256:bff96b7900aa7813d3f55920316e8376ea2c2a37ad1def4577d0d1a78ad3b881
+  content_hash: sha256:235e41b139f34d6e5ff5244c9c42e0a9ae7b4a4b089d95b7b5d6ed7df9901aaa
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec

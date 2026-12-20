@@ -419,7 +419,7 @@ sdd skill apply read --request /work/requests/read.json
 | [`read`](formats/apply/operations/read.md) | По умолчанию выводит компактное состояние, включая ревизию, блокировки и статусы задач. С `view=full` возвращает манифест со ссылками на объекты. |
 | [`read-object`](formats/apply/operations/read_object.md) | Читает один объект по ссылке из манифеста с проверкой его целостности. |
 | [`audit`](formats/apply/operations/audit.md) | Проверяет объекты, всю цепочку событий и индекс их идентификаторов. |
-| [`list-available-tasks`](formats/apply/operations/available.md) | Перечисляет задачи, доступные по зависимостям и конфликтам. При старте действуют также условия проверок, ролей и изоляции. |
+| [`list-available-tasks`](formats/apply/operations/available.md) | При активном исполнении без блокировок перечисляет ожидающие задачи, все зависимости которых приняты. При запуске CLI отдельно проверяет файлы, ресурсы, роли, изоляцию и регистрацию проверок. |
 | [`resolve-agent`](formats/apply/operations/resolve_agent.md) | Определяет параметры запуска роли в исходном проекте. Сохраните результат для события `role_register`. |
 | [`read-explorer-basis`](formats/apply/operations/explorer_basis.md) | Выдаёт актуальное основание поручения для исследования или проверок. Передайте его без изменений в `assignment.basis`. |
 | [`event`](formats/apply/operations/event.md) | Применяет типизированное событие к указанной ревизии исполнения и обновляет панель. События могут выполнять проверки, создавать рабочие деревья и коммиты. |

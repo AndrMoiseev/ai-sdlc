@@ -155,13 +155,24 @@ def check_setup(root):
         assert kotlin[f"ktlint_standard_{rule}"] == "enabled", rule
 
 
+def local_skills(deps):
+    return {Path(dep["path"]).name for dep in deps
+            if isinstance(dep, dict) and dep.get("path", "").startswith("../../skills/")}
+
+
 def check_apply(root):
     assert json.loads(read(root / "schemas/event.schema.json"))["type"] == "object"
+    runner = runpy.run_path(str(root / "evals/run_refactoring_tests.py"))
+    core = yaml.safe_load(read(SKILLS.parent / "packages/aisdlc-core/apm.yml"))
+    assert set(runner["PACKAGES"]) == local_skills(core["dependencies"]["apm"])
+
     fixture = json.loads(read(root / "evals/explorer-fixtures.json"))
     assert fixture["behavioral_result"] == fixture["control"]["behavioral_result"] == "not_run"
     assert (root / "evals" / fixture["procedure"]).is_file()
     common = fixture["common"]
     check = common["check"]
+    assert check["source"] == "spec.md"
+    assert re.fullmatch(r"AC-[a-z][a-z0-9]*(?:-[a-z0-9]+)*-[1-9][0-9]*", common["criterion"]["id"])
     assert check["criteria"] == [common["criterion"]["id"]]
     cases = {case["id"]: case for case in json.loads(read(root / "evals/evals.json"))["evals"]}
     assert {c["name"] for c in fixture["cases"]} == {"ordinary-success", "verbose-failure", "mandatory-skip"}
@@ -175,12 +186,14 @@ def check_apply(root):
 
 
 def check_shared(root):
-    # Authoring uses uv directly. The other SDD workflows verify their shared CLI.
+    # Skill authoring and CLI releases can start without an installed SDD CLI.
     runtime = root / "references/runtime-setup.md"
     for entry in SKILLS.glob("sdd-*/SKILL.md"):
-        if entry.parent.name == "sdd-skill-conductor":
+        name = entry.parent.name
+        if name == "sdd-skill-conductor":
             assert "](references/runtime-setup.md#check-uv)" in read(entry), entry
             assert "check-uv" in anchors(entry.parent / "references/runtime-setup.md")
+        if name in {"sdd-skill-conductor", "sdd-cli-release"}:
             assert "../sdd-shared/references/runtime-setup.md" not in read(entry), entry
             continue
         relative = "references" if entry.parent == root else "../sdd-shared/references"
@@ -197,8 +210,7 @@ def check_shared(root):
         deps = yaml.safe_load(read(packages / bundle / "apm.yml"))["dependencies"]["apm"]
         assert {"path": "../../skills/sdd-shared"} in deps and {"path": "../../skills/sdd-setup"} in deps, bundle
         if bundle == "aisdlc-core":
-            skills = {Path(dep["path"]).name for dep in deps
-                      if isinstance(dep, dict) and dep.get("path", "").startswith("../../skills/")}
+            skills = local_skills(deps)
             assert skills <= snippets, skills - snippets
     schema = json.loads(read(root / "schemas/settings.schema.json"))["properties"]
     example = json.loads(read(root / "templates/settings.example.json"))

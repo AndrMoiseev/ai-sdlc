@@ -401,12 +401,11 @@ func (v *documentValidation) taskScope(project string, r changeRecord) {
 func (v *documentValidation) refPlan(project, path string, results, preservation ids) (object, map[string]int) {
 	tasks, local, whole := v.kinds("task"), v.kinds("acceptance"), v.kinds("verification")
 	criteria := union(results, preservation)
-	graph := taskGraph{dependencies: map[string][]string{}, conflicts: map[string]ids{}, done: ids{}}
+	graph := taskGraph{dependencies: map[string][]string{}, done: ids{}}
 	owners, verified := map[string]ids{}, map[string]ids{}
 	for id := range tasks {
 		owners[id] = ids{}
 		verified[id] = ids{}
-		graph.conflicts[id] = ids{}
 	}
 	persistent := ids{}
 	for _, id := range v.order {
@@ -465,18 +464,8 @@ func (v *documentValidation) refPlan(project, path string, results, preservation
 		}
 		deps := v.localRefs(r, "depends_on", f["depends_on"], tasks, false)
 		graph.dependencies[id] = deps
-		conflicts := []string{}
-		if has(f, "cannot_parallel_with") {
-			conflicts = v.localRefs(r, "cannot_parallel_with", f["cannot_parallel_with"], tasks, false)
-		}
-		for _, k := range append(slices.Clone(deps), conflicts...) {
-			if k == id {
-				v.problem(r, "self_reference", "Task may not reference itself")
-			}
-		}
-		for _, k := range conflicts {
-			graph.conflicts[id][k] = true
-			graph.conflicts[k][id] = true
+		if slices.Contains(deps, id) {
+			v.problem(r, "self_reference", "Task may not reference itself")
 		}
 		if !listed(f["status"], "pending", "in_progress", "done", "blocked") {
 			v.problem(r, "task_status", "Unknown task status")
@@ -599,16 +588,7 @@ func (v *documentValidation) refPlan(project, path string, results, preservation
 	if len(uncovered(persistent, union(allLocalVerified, wholeVerified))) > 0 {
 		v.issue("persistent_coverage", "Persistent local results require applicable task or whole-work checks", path, nil)
 	}
-	available := []string{}
-	conflicts := map[string][]string{}
-	for k := range tasks {
-		if v.records[k].fields["status"] == "pending" && graph.allDependenciesDone(k) {
-			available = append(available, k)
-		}
-		conflicts[k] = sortedIDs(graph.conflicts[k])
-	}
-	slices.Sort(available)
-	return object{"available_by_graph": available, "cannot_parallel_with": conflicts, "parallel_safety": "Requires reviewer assessment of shared files and other conflicts"}, map[string]int{"done": len(graph.done), "total": len(tasks)}
+	return graph.summary(v.records)
 }
 func (v *documentValidation) testChanges(r changeRecord, criteria, preservation ids) {
 	changes, ok := r.fields["test_changes"].([]any)

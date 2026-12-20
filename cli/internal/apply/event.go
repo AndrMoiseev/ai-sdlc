@@ -362,7 +362,7 @@ func repairTask(state, task, payload mapping) (any, error) {
 
 func startTask(state, task mapping, taskID string, payload mapping, directory string) (any, error) {
 	if !includes(available(state), taskID) {
-		return nil, reject("task_unavailable", "Dependencies or conflicts prevent admission")
+		return nil, reject("task_unavailable", "Starting a pending task requires an active, unblocked run and accepted dependencies")
 	}
 	if info, err := os.Stat(filepath.Join(directory, "dashboard.html")); err != nil || !info.Mode().IsRegular() {
 		return nil, reject("dashboard_missing", "Generate the initial dashboard before starting")

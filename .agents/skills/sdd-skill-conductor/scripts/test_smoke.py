@@ -46,14 +46,18 @@ def run(label: str, fn) -> None:
         print(f"  ✗ {label}: {type(e).__name__}: {e}")
 
 
-def make_good_skill(tmp: Path) -> Path:
+def make_good_skill(tmp: Path, *, disable_model_invocation: bool | None = None) -> Path:
     """Create a minimally valid skill folder for tests."""
     skill = tmp / "test-good-skill"
     skill.mkdir()
+    policy = ""
+    if disable_model_invocation is not None:
+        policy = f"disable-model-invocation: {str(disable_model_invocation).lower()}\n"
     (skill / "SKILL.md").write_text(
         "---\n"
         "name: test-good-skill\n"
         "description: A test skill for smoke testing. Use when running smoke tests.\n"
+        f"{policy}"
         "---\n\n"
         "# Test Good Skill\n\n"
         "This is a test skill. It exists only for smoke tests.\n\n"
@@ -106,12 +110,13 @@ def test_parse_no_frontmatter_raises():
 
 def test_eval_skill_good_passes():
     with tempfile.TemporaryDirectory() as tmp:
-        skill = make_good_skill(Path(tmp))
+        skill = make_good_skill(Path(tmp), disable_model_invocation=True)
         result = subprocess.run(
             [*PYTHON, str(SCRIPTS_DIR / "eval_skill.py"), str(skill)],
             capture_output=True, text=True, encoding="utf-8", timeout=30,
         )
         assert result.returncode == 0, f"exit {result.returncode}: {result.stderr}"
+        assert "Unexpected frontmatter keys" not in result.stdout, result.stdout
         assert "10/10" in result.stdout or "PASS" in result.stdout.upper(), \
             f"expected pass marker, got: {result.stdout[:300]}"
 
@@ -215,7 +220,7 @@ def test_eval_skill_json_emits_all_det_ids():
 
 def test_quick_validate_good_passes():
     with tempfile.TemporaryDirectory() as tmp:
-        skill = make_good_skill(Path(tmp))
+        skill = make_good_skill(Path(tmp), disable_model_invocation=False)
         result = subprocess.run(
             [*PYTHON, str(SCRIPTS_DIR / "quick_validate.py"), str(skill)],
             capture_output=True, text=True, encoding="utf-8", timeout=15,
@@ -278,7 +283,7 @@ def test_init_skill_creates_structure():
 
 def test_package_skill_creates_zip():
     with tempfile.TemporaryDirectory() as tmp:
-        skill = make_good_skill(Path(tmp))
+        skill = make_good_skill(Path(tmp), disable_model_invocation=True)
         out_dir = Path(tmp) / "dist"
         out_dir.mkdir()
         result = subprocess.run(
@@ -289,9 +294,9 @@ def test_package_skill_creates_zip():
         assert result.returncode == 0, f"exit {result.returncode}: {result.stderr[:500]}"
         produced = list(out_dir.glob("*.skill"))
         assert len(produced) == 1, f"expected 1 .skill file, got {len(produced)}: {produced}"
-        # .skill should be a valid zip
         import zipfile
-        assert zipfile.is_zipfile(produced[0]), f"{produced[0]} is not a zip"
+        with zipfile.ZipFile(produced[0]) as archive:
+            assert archive.read(f"{skill.name}/SKILL.md") == (skill / "SKILL.md").read_bytes()
 
 
 # --- aggregate_benchmark.py (smoke: --help works) ---

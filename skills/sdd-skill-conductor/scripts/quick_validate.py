@@ -16,6 +16,11 @@ from pathlib import Path
 
 import yaml
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from scripts.utils import ALLOWED_FRONTMATTER_KEYS
+
 MAX_SKILL_NAME_LENGTH = 64
 
 
@@ -44,11 +49,9 @@ def validate_skill(skill_path):
     except yaml.YAMLError as e:
         return False, f"Invalid YAML in frontmatter: {e}"
 
-    allowed_properties = {"name", "description", "license", "allowed-tools", "metadata", "compatibility"}
-
-    unexpected_keys = set(frontmatter.keys()) - allowed_properties
+    unexpected_keys = frontmatter.keys() - ALLOWED_FRONTMATTER_KEYS
     if unexpected_keys:
-        allowed = ", ".join(sorted(allowed_properties))
+        allowed = ", ".join(sorted(ALLOWED_FRONTMATTER_KEYS))
         unexpected = ", ".join(sorted(unexpected_keys))
         return (
             False,

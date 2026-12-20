@@ -10,7 +10,6 @@ import (
 
 type taskGraph struct {
 	dependencies map[string][]string
-	conflicts    map[string]map[string]bool
 	done         map[string]bool
 }
 
@@ -18,7 +17,6 @@ func (validation *documentValidation) validatePlan(project, planPath string) (ma
 	owners := make(map[string][]string)
 	graph := taskGraph{
 		dependencies: make(map[string][]string),
-		conflicts:    make(map[string]map[string]bool),
 		done:         make(map[string]bool),
 	}
 	var tasks, criteria []string
@@ -26,7 +24,6 @@ func (validation *documentValidation) validatePlan(project, planPath string) (ma
 		switch validation.records[id].kind {
 		case "task":
 			tasks = append(tasks, id)
-			graph.conflicts[id] = make(map[string]bool)
 		case "acceptance":
 			criteria = append(criteria, id)
 		}
@@ -39,22 +36,10 @@ func (validation *documentValidation) validatePlan(project, planPath string) (ma
 			owners[criterion] = append(owners[criterion], id)
 		}
 		dependencies := validation.references(task, "depends_on", "TASK", false)
-		var conflicts []string
-		if _, present := task.fields["cannot_parallel_with"]; present {
-			conflicts = validation.references(task, "cannot_parallel_with", "TASK", false)
-		}
-		for _, related := range [][]string{dependencies, conflicts} {
-			for _, target := range related {
-				if target == id {
-					validation.problem(task, "self_reference", "Task may not reference itself")
-				}
-			}
+		if slices.Contains(dependencies, id) {
+			validation.problem(task, "self_reference", "Task may not reference itself")
 		}
 		graph.dependencies[id] = dependencies
-		for _, target := range conflicts {
-			graph.conflicts[id][target] = true
-			graph.conflicts[target][id] = true
-		}
 		if number, ok := task.fields["number"].(int); ok && number > 0 && number <= len(tasks) {
 			numbers[number] = true
 		}
@@ -79,20 +64,21 @@ func (validation *documentValidation) validatePlan(project, planPath string) (ma
 	if remaining := graph.tasksBlockedByCycle(); len(remaining) != 0 {
 		validation.issue("task_cycle", "Dependency cycle or tasks downstream of cycle: "+documentList(remaining), planPath, nil)
 	}
+	return graph.summary(validation.records)
+}
+
+func (graph taskGraph) summary(records map[string]changeRecord) (map[string]any, map[string]int) {
 	available := make([]string, 0)
-	cannotParallelWith := make(map[string][]string, len(tasks))
-	for _, id := range tasks {
-		cannotParallelWith[id] = sortedIDs(graph.conflicts[id])
-		if validation.records[id].fields["status"] == "pending" && graph.allDependenciesDone(id) {
+	for id := range graph.dependencies {
+		if records[id].fields["status"] == "pending" && graph.allDependenciesDone(id) {
 			available = append(available, id)
 		}
 	}
 	sort.Strings(available)
 	return map[string]any{
-		"available_by_graph":   available,
-		"cannot_parallel_with": cannotParallelWith,
-		"parallel_safety":      "Requires reviewer assessment of shared files and other conflicts",
-	}, map[string]int{"done": len(graph.done), "total": len(tasks)}
+		"available_by_graph": available,
+		"parallel_safety":    "Requires reviewer assessment of shared files and other conflicts",
+	}, map[string]int{"done": len(graph.done), "total": len(graph.dependencies)}
 }
 
 func (graph taskGraph) allDependenciesDone(id string) bool {

@@ -4,7 +4,9 @@ Use the `render-dashboard` operation to regenerate `summary.md`, `technical-debt
 
 Open the HTML from disk first. It includes a retained snapshot and polls adjacent generated data without page reload; the visible revision and timestamp distinguish live progress from a saved snapshot. Inspect task states, evidence stages, both budget counters, blockers, commits and log links against state. A stale or inaccessible view is not evidence that the state changed.
 
-Read waves as planned parallel groups with identical task dependencies and no pairwise `cannot_parallel_with` restriction. Each wave lists the tasks whose acceptance enables its members; waves can overlap. Membership and numbering derive from the approved plan, remaining stable across status updates. Runtime file/resource conflicts appear as wait reasons without regrouping; executor capacity and launch checks still govern actual overlap. Integration remains sequential. Use `list-available-tasks` and the admission operations to launch work; a wave's position or ready label does not grant admission. Follow dependency links to inspect the required tasks, and keep the execution state as the source of truth.
+Each wave groups tasks with the same set of dependencies. Follow the dependency links to see which tasks must be accepted before the wave can start. Waves can overlap. Membership and numbering come from the approved plan and stay fixed as statuses change.
+
+Use `list-available-tasks` and the admission operations to launch work. Executor capacity, file ownership and resource availability determine which tasks can run together. The dashboard shows file and resource conflicts as reasons for waiting without regrouping tasks. Integration remains sequential.
 
 If the browser cannot load local updates, use the CLI's loopback-only `serve-dashboard` operation. Retain its returned ownership information; stop only this run's server with `stop-dashboard`. Do not open public interfaces or terminate unrelated processes.
 
