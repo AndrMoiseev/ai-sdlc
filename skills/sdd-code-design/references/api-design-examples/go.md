@@ -167,7 +167,7 @@ func (m MaitreD) WillAccept(now time.Time, existing []Reservation, candidate Res
 - `TimeOfDay`, `Reservation`, and `Table` communicate intent; two time-of-day arguments can still be swapped, so types do not eliminate every error.
 - Construction checks policy inputs and copies the slice to establish ownership.
 - `WillAccept` preserves state by implementation and contract; a `bool` return does not prove purity.
-- This example uses exported reservation fields for compactness and checks their validity at the decision boundary. The guarded domain alternative is in [encapsulation](../../encapsulation/examples/go.md). A zero `MaitreD` safely rejects requests.
+- This example uses exported reservation fields for compactness and checks their validity at the decision boundary. The guarded domain alternative is in [encapsulation](../encapsulation-examples/go.md). A zero `MaitreD` safely rejects requests.
 
 ### Well-Named Method Replacing a Comment
 
