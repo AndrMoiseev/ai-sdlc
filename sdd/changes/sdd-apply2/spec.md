@@ -1,5 +1,7 @@
 # sdd-apply2. Автономное выполнение плана
 
+[Технические решения](design.md)
+
 ## Проблема и цель
 
 Пользователь поручает выполнить план и хочет получить проверенные изменения с минимумом ручного сопровождения. Сегодня даже добавление одной строки в выгрузку требует нескольких этапов проверки. Чтобы увидеть прогресс в браузере, приходится хранить отдельные файлы и иногда запускать локальный сервер.
@@ -24,19 +26,19 @@
 
 ### CON-herdr. Дашборд с первой версии
 
-По J-1 дашборд выполнения входит в первую версию как мод Herdr. У проекта уже есть комплект модов SDD CLI с просмотрщиком спецификации. [Состав комплекта](../../../herdr/README.md#L1), [код загрузки комплекта](../../../cli/internal/herdr/bundle.go#L100), [тест установки комплекта](../../../cli/internal/herdr/install_test.go#L98).
+По J-1 дашборд выполнения входит в первую версию как мод Herdr. У проекта уже есть комплект модов SDD CLI с просмотрщиком спецификации. [Состав комплекта](../../../herdr/README.md#L1), [код загрузки комплекта](https://github.com/AndrMoiseev/ai-sdlc/blob/153c928cbcc0255ac69130cd2b14c458508336ba/cli/internal/herdr/bundle.go#L100), [тест установки комплекта](https://github.com/AndrMoiseev/ai-sdlc/blob/153c928cbcc0255ac69130cd2b14c458508336ba/cli/internal/herdr/install_test.go#L98).
 
 ```yaml trace
 events: [J-1]
-sources: ["herdr/README.md#просмотр-спецификации", "cli/internal/herdr/bundle.go:100", "cli/internal/herdr/install_test.go:98"]
+sources: ["herdr/README.md#просмотр-спецификации", "153c928c:cli/internal/herdr/bundle.go:100", "153c928c:cli/internal/herdr/install_test.go:98"]
 ```
 
 ### CON-settings. Настройки принадлежат sdd-setup
 
-Изменение настроек проекта и пользователя относится к `sdd-setup`. В этом проекте раздел `subagents.profiles` пуст, поэтому на уровне проекта профили выполнения не заданы. [Граница ответственности](../../../memory/CONTEXT-MAP.md#настройки-документация-и-память), [настройки проекта](../../../.sdd/settings.json#L3), [встроенные профили](../../../cli/internal/agent/defaults.json#L1).
+Изменение настроек проекта и пользователя относится к `sdd-setup`. В этом проекте раздел `subagents.profiles` пуст, поэтому на уровне проекта профили выполнения не заданы. [Граница ответственности](../../../memory/CONTEXT-MAP.md#настройки-документация-и-память), [настройки проекта](../../../.sdd/settings.json#L3), [встроенные профили](https://github.com/AndrMoiseev/ai-sdlc/blob/153c928cbcc0255ac69130cd2b14c458508336ba/cli/internal/agent/defaults.json#L1).
 
 ```yaml trace
-sources: ["memory/CONTEXT-MAP.md#настройки-документация-и-память", ".sdd/settings.json:3", "cli/internal/agent/defaults.json:1"]
+sources: ["memory/CONTEXT-MAP.md#настройки-документация-и-память", ".sdd/settings.json:3", "153c928c:cli/internal/agent/defaults.json:1"]
 ```
 
 ## REQ-start. Запуск по поручению пользователя
@@ -59,6 +61,7 @@ sources:
   - "153c928c:skills/sdd-apply/flows/start.md:5-20"
   - "153c928c:cli/internal/apply/inputs.go:45-126"
   - "153c928c:cli/internal/apply/spec_test.go:14-140"
+decisions: [DEC-handoff, DEC-replacement]
 scenarios:
   Передача из sdd-spec: [AC-start-1]
   Прямое поручение: [AC-start-2]
@@ -94,6 +97,7 @@ sources:
   - "153c928c:cli/internal/apply/view.go:43-66"
   - "153c928c:cli/internal/apply/spec_test.go:255-260"
   - "153c928c:skills/sdd-apply/flows/finalize.md:3-6"
+decisions: [DEC-execution, DEC-parallel, DEC-review, DEC-roles, DEC-resume]
 scenarios:
   Выполнение зависимых задач до конца: [AC-execution-1]
   Границы локальных коммитов: [AC-execution-2]
@@ -122,6 +126,7 @@ sources:
   - "cli/internal/spec/check.go:327-376"
   - "153c928c:cli/internal/apply/spec_test.go:164-171,238-254"
   - "153c928c:skills/sdd-apply/flows/repair.md:7-21"
+decisions: [DEC-review, DEC-roles]
 scenarios:
   Одна проверка нескольких критериев: [AC-checks-1]
   Исправимая ошибка: [AC-checks-2]
@@ -148,6 +153,7 @@ sources:
   - "153c928c:skills/sdd-apply/references/review-policy.md:30-58"
   - "153c928c:cli/internal/apply/review.go:163-199"
   - "skills/sdd-spec/references/review.md:112-143"
+decisions: [DEC-review, DEC-roles]
 scenarios:
   Замечаний нет: [AC-judge-1]
   Есть замечания: [AC-judge-2]
@@ -170,10 +176,11 @@ scenarios:
 events: [J-1]
 depends_on: [REQ-execution]
 sources:
-  - "memory/CONTEXT-MAP.md#sdd-apply--выполнить-порученный-план"
+  - "153c928c:memory/CONTEXT-MAP.md#sdd-apply--выполнить-порученный-план"
   - "153c928c:skills/sdd-apply/SKILL.md:16-28"
   - "153c928c:skills/sdd-apply/references/runtime-setup.md:29-44"
   - "153c928c:cli/internal/apply/storage.go:285-378"
+decisions: [DEC-progress, DEC-execution]
 scenarios:
   Статус до запуска: [AC-progress-1]
   Состояние обычной задачи: [AC-progress-2]
@@ -199,6 +206,7 @@ sources:
   - "153c928c:cli/internal/apply/dashboard.go:233-266"
   - "153c928c:skills/sdd-apply/references/progress.md:3-15"
   - "skills/sdd-shared/references/subagents.md"
+decisions: [DEC-dashboard, DEC-replacement]
 scenarios:
   Обновление открытой вкладки: [AC-dashboard-1]
   Дашборд недоступен: [AC-dashboard-2]
@@ -224,6 +232,7 @@ sources:
   - "153c928c:skills/sdd-spec/references/handoff.md:27-39"
   - "153c928c:skills/sdd-apply/flows/resume.md:5-20"
   - "153c928c:cli/internal/apply/spec_test.go:233-237"
+decisions: [DEC-resume, DEC-progress]
 scenarios:
   Пауза по просьбе пользователя: [AC-resume-1]
   Продолжение после перерыва: [AC-resume-2]
@@ -254,6 +263,7 @@ sources:
   - "skills/sdd-spec/references/conditions.md:9-31"
   - "153c928c:skills/sdd-spec/references/handoff.md:14-39,51-55"
   - "153c928c:skills/sdd-apply/flows/resume.md:12-20"
+decisions: [DEC-resume, DEC-handoff]
 scenarios:
   Ответ есть в проекте: [AC-gap-1]
   Новый существенный пробел: [AC-gap-2]
