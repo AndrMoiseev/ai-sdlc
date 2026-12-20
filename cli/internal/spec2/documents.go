@@ -32,6 +32,7 @@ type Report struct {
 	Requirements   map[string]*Requirement `json:"requirements"`
 	NextAcceptance map[string]string       `json:"next_acceptance"`
 	Decisions      map[string]*Relations   `json:"decisions"`
+	Changes        ChangeOverview          `json:"changes,omitempty"`
 	Tasks          []Task                  `json:"tasks"`
 	OpenQuestions  map[string]string       `json:"open_questions"`
 	ByEvent        map[string][]string     `json:"by_event"`
@@ -66,6 +67,7 @@ type Requirement struct {
 }
 
 type basis struct {
+	Changes      changes             `yaml:"changes,omitempty" json:"changes,omitempty"`
 	Events       []string            `yaml:"events,omitempty" json:"events,omitempty"`
 	Sources      []string            `yaml:"sources,omitempty" json:"sources,omitempty"`
 	Impact       string              `yaml:"impact,omitempty" json:"impact,omitempty"`
@@ -195,6 +197,14 @@ func (c *sectionCursor) readTrace(block *ast.FencedCodeBlock, source []byte) (*b
 	var links basis
 	if err := decodeYAML(block.Lines().Value(source), &links); err != nil {
 		return nil, fmt.Errorf("%s: yaml trace: %w", c.id, err)
+	}
+	if links.Changes != nil {
+		if kind != "DEC" {
+			return nil, fmt.Errorf("%s: changes belong to decisions", c.id)
+		}
+		if err := links.Changes.validate(); err != nil {
+			return nil, fmt.Errorf("%s: %w", c.id, err)
+		}
 	}
 	if kind != "REQ" && (links.Decisions != nil || links.Scenarios != nil) {
 		return nil, fmt.Errorf("%s: decisions and scenarios belong to requirements", c.id)
@@ -400,6 +410,9 @@ func (d *documentSet) parse(file string, source []byte) error {
 				return err
 			}
 			if links != nil {
+				if err := d.Changes.add(id, links.Changes); err != nil {
+					return err
+				}
 				d.trace[id] = *links
 				continue
 			}

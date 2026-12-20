@@ -23,6 +23,7 @@
 
 - [Один документ](../skills/sdd-spec2/templates/compact/spec.md) или [спецификация](../skills/sdd-spec2/templates/split/spec.md), [дизайн](../skills/sdd-spec2/templates/split/design.md) и [план](../skills/sdd-spec2/templates/split/tasks.md)
 - [Ограничения и допущения](../skills/sdd-spec2/references/conditions.md) и [пример исследования в `context.md`](../skills/sdd-spec2/templates/split/context.md)
+- [Состав технического решения](../skills/sdd-spec2/references/design.md), [индекс `changes`](../skills/sdd-spec2/references/trace.md#индекс-изменений) и [пример с контрактами и расчётом хранения](../skills/sdd-spec2/templates/background/design.md)
 - [Журнал решений, состояние и ссылки на критерии](../skills/sdd-spec2/references/trace.md)
 - [Команды записи и сверки](commands.md#skill-spec2)
 

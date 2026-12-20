@@ -36,6 +36,31 @@ function eventCard(view, event, active, t, links) {
     .tooltip('Выбрать событие ' + id);
 }
 
+function changesCard(view, {area, title, operations}, key, t, links) {
+  const expanded = view.nav.expandedChanges.has(area);
+  const card = col(10).flex_none().rounded(8).border_1().border_color(t.border).pb(expanded ? 12 : 0);
+  const header = col(7).rounded(8).p(12).bg(t.raised).hover(el => el.bg(t.hover))
+    .child(row(8).child(text(expanded ? '▾' : '▸', 15, t.accent)).child(text(title, 17, t.foreground, 600)));
+  const counts = row(14).flex_wrap();
+  for (const {label, items} of operations) {
+    counts.child(row(5).child(text(label, 13, t.muted))
+      .child(text(String(items.length), 14, items.length ? t.foreground : t.muted, 600)));
+  }
+  card.child(click(header.child(counts), key + '-area-' + area, () => view.nav.toggleChanges(area))
+    .role('button').accessibility_label((expanded ? 'Свернуть ' : 'Развернуть ') + title));
+  if (expanded) {
+    for (const {label, items} of operations) {
+      if (!items.length) continue;
+      const group = col(8).px(12).child(text(label, 13, t.muted, 600));
+      for (const {name, decisions} of items) {
+        group.child(col(6).child(text(name, 16, t.foreground)).child(links(decisions)));
+      }
+      card.child(group);
+    }
+  }
+  return card;
+}
+
 // The scroll area's first children are exactly the Markdown parts. This
 // keeps the requested criterion visible even in a long requirement.
 export function article(view, target, popup, t) {
@@ -111,6 +136,11 @@ export function article(view, target, popup, t) {
       else view.notice = {message: 'Нет ссылки в комплекте · ' + url, full: url, label: 'Копировать адрес'};
       cx.notify();
     });
+  if (page.changeGroups) {
+    if (page.missing.length) sectionLinks('В этих решениях ещё не указаны изменения', page.missing);
+    for (const group of page.changeGroups) body.child(changesCard(view, group, key, t, links));
+    return area.child(body);
+  }
   if (page.roots) {
     for (const root of page.roots) {
       const entry = col(8).flex_none().pb(16).border_b(1).border_color(t.border);
@@ -152,6 +182,16 @@ export function article(view, target, popup, t) {
     }
     body.child(contents);
   };
+  if (page.changeLines) {
+    const changes = block(t, 'Что меняется');
+    for (const line of page.changeLines) {
+      changes.child(col(3).child(text(line.title + ' · ' + line.label, 13, t.muted, 550))
+        .child(text(line.names.join('\n'), 15, t.foreground)));
+    }
+    if (spec.targets.has('design#changes')) changes.child(row().child(button(t, key + '-changes',
+      'Обзор изменений', () => view.open('design#changes'))));
+    body.child(changes);
+  }
   if (page.ancestors) {
     relatedSections(requirement ? 'Дочерние требования' : 'Детали решения', page.details, !popup);
     relatedSections('Зависит от', basis?.depends_on);

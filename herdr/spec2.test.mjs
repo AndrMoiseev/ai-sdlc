@@ -281,6 +281,66 @@ test('design starts with key decisions and keeps cross-branch references out of 
   }
 });
 
+test('change overview counts objects once, links all choices and keeps the original tree on reload', () => {
+  for (const file of ['spec.md', 'design.md']) {
+    const data = {sections: [
+      {file: 'spec.md', level: 1, title: 'Заказы'},
+      {file, level: 2, id: 'DEC-orders', title: 'Выборка', basis: {changes: {modules: {modified: ['orders']}}}},
+      {file, level: 3, id: 'DEC-file', title: 'Запись', basis: {changes: {
+        modules: {added: ['reports'], modified: ['orders']}, tables: {added: ['reports']},
+        api: {removed: ['GET /download']}, 'x-Интерфейс': {modified: ['Кнопка']}
+      }}},
+      {file, level: 2, id: 'DEC-draft', title: 'Черновик'}
+    ], changes: {
+      api: {'GET /download': {operation: 'removed', decisions: ['DEC-file']}},
+      'x-Интерфейс': {'Кнопка': {operation: 'modified', decisions: ['DEC-file']}},
+      modules: {reports: {operation: 'added', decisions: ['DEC-file']},
+        orders: {operation: 'modified', decisions: ['DEC-orders', 'DEC-file']}},
+      tables: {reports: {operation: 'added', decisions: ['DEC-file']}}
+    }};
+    const spec = new Spec(data), nav = new Navigation(spec);
+    nav.select(nav.preferred('Дизайн'));
+    assert.deepEqual(nav.outline('').map(row => row.id),
+      ['design#overview', 'design#changes', 'DEC-orders', 'DEC-draft']);
+    assert.deepEqual(spec.target('design#overview').page.roots.map(p => p.id), ['DEC-orders', 'DEC-draft']);
+    const page = spec.target('design#changes').page;
+    assert.deepEqual(page.missing, ['DEC-draft']);
+    assert.deepEqual(page.changeGroups.map(g => [g.title, ...g.operations.map(op => op.items.length)]),
+      [['Модули', 1, 1, 0], ['API', 0, 0, 1], ['Таблицы', 1, 0, 0], ['Интерфейс', 0, 1, 0]]);
+    assert.deepEqual(page.changeGroups[0].operations[1].items,
+      [{name: 'orders', decisions: ['DEC-orders', 'DEC-file']}]);
+    assert.deepEqual(spec.find('Дизайн', 'orders').map(p => p.id), ['DEC-orders', 'DEC-file']);
+    assert.equal(spec.match('Дизайн', 'GET /download').page.id, 'DEC-file');
+    assert.equal(spec.match('Дизайн', 'таблицы').page.id, 'DEC-file');
+    assert.equal(spec.match('Дизайн', 'интерфейс').page.id, 'DEC-file');
+    assert.equal(spec.match('Дизайн', 'кнопка').page.id, 'DEC-file');
+    assert.ok(nav.select(page.id));
+    nav.toggleChanges('modules');
+    assert.equal(topic(requestContext('spec.md', nav)), 'Обзор изменений');
+    assert.ok(nav.open('DEC-file'));
+    assert.equal(topic(requestContext('spec.md', nav)), 'Обзор изменений  →  DEC-file');
+    const restored = new Navigation(new Spec(data), nav);
+    assert.equal(restored.popup.page.id, 'DEC-file');
+    restored.back();
+    assert.equal(restored.current, 'design#changes');
+    assert.ok(restored.expandedChanges.has('modules'));
+    assert.ok(restored.collapsed.has('DEC-orders'));
+    restored.select('DEC-orders');
+    restored.open('design#changes');
+    restored.open('DEC-file');
+    assert.equal(topic(requestContext('spec.md', restored)), 'DEC-orders  →  Обзор изменений  →  DEC-file');
+    data.sections.splice(2);
+    data.changes = {modules: {orders: {operation: 'modified', decisions: ['DEC-orders']}}};
+    const single = new Spec(data);
+    assert.equal(new Navigation(single).preferred('Дизайн'), 'DEC-orders');
+    assert.deepEqual(single.target('design#changes').page.missing, []);
+    delete data.changes;
+    const draft = new Navigation(new Spec(data), nav);
+    assert.equal(draft.current, 'DEC-orders');
+    assert.equal(draft.popup, undefined);
+  }
+});
+
 test('a single decision opens directly and branches arriving in a draft start folded', () => {
   const data = example(), nav = new Navigation(new Spec(data));
   assert.equal(nav.preferred('Дизайн'), 'DEC-date');

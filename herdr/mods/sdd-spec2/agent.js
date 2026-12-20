@@ -1,3 +1,5 @@
+const sectionName = (page, id = page.id) => page?.roots || page?.changeGroups ? page.title : id;
+
 // Pin the full path through the spec when the question form opens. The files may
 // change underneath the conversation, including a rename or removal.
 export function requestContext(file, nav, selection) {
@@ -8,12 +10,13 @@ export function requestContext(file, nav, selection) {
   const context = {file};
   if (!page) return context;
   context.source = page.file ?? (page.event ? 'state/journal.jsonl' : 'state/state.yaml');
-  context.section = page.roots ? page.title : page.id;
+  context.section = sectionName(page);
   context.title = page.title;
   if (nav.popup) {
     const origin = nav.spec.targets.get(nav.current)?.page;
-    context.from = origin?.roots ? origin.title : nav.current;
-    if (nav.stack.length > 1) context.via = nav.stack.slice(0, -1);
+    context.from = sectionName(origin, nav.current);
+    if (nav.stack.length > 1) context.via = nav.stack.slice(0, -1).map(id =>
+      sectionName(nav.spec.targets.get(id)?.page, id));
   }
   if (page.event?.question_id) context.question = page.event.question_id;
   const selected = selection?.page === page.id && selection.text;

@@ -8,6 +8,45 @@ export const menu = ['Постановка', 'Требования', 'Дизай
 const groupByPrefix = {REQ: 'Требования', DEC: 'Дизайн', TASK: 'План'};
 const conditionNames = {CON: 'Ограничение', ASM: 'Допущение'};
 const groupByFile = {'design.md': 'Дизайн', 'tasks.md': 'План'};
+const areaNames = {
+  modules: 'Модули', dependencies: 'Зависимости', terms: 'Термины', behavior: 'Поведение',
+  api: 'API', queues: 'Очереди', events: 'События', files: 'Форматы файлов', contracts: 'Другие контракты',
+  tables: 'Таблицы', indexes: 'Индексы БД', data: 'Другие данные', resources: 'Ресурсы',
+  reliability: 'Надёжность', security: 'Безопасность', operations: 'Эксплуатация', transition: 'Переход'
+};
+const operationNames = {added: 'Добавлено', modified: 'Изменено', removed: 'Удалено'};
+
+function areasFor(changes) {
+  const standard = Object.entries(areaNames).filter(([area]) => changes[area]);
+  const custom = Object.keys(changes).filter(area => area.startsWith('x-')).sort();
+  return standard.concat(custom.map(area => [area, area.slice(2)]));
+}
+
+// Both the compact list on a decision and the aggregate use the same
+// labels and order. CLI has already grouped the decisions for each object.
+function changeGroups(changes = {}) {
+  const groups = [];
+  for (const [area, title] of areasFor(changes)) {
+    const objects = Object.entries(changes[area]);
+    const operations = Object.entries(operationNames).map(([operation, label]) => ({
+      label, items: objects.filter(([, item]) => item.operation === operation)
+        .map(([name, {decisions}]) => ({name, decisions}))
+    }));
+    groups.push({area, title, operations});
+  }
+  return groups;
+}
+
+function decisionChanges(changes) {
+  const lines = [];
+  for (const [area, title] of areasFor(changes)) {
+    for (const [operation, label] of Object.entries(operationNames)) {
+      const names = changes[area][operation];
+      if (names?.length) lines.push({title, label, names});
+    }
+  }
+  return lines;
+}
 const slug = title => title.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
 
 function addLink(index, key, id) {
@@ -38,7 +77,7 @@ function registerCriteria(page, register) {
 // Links only resolve within this in-memory spec. In particular, AC numbers
 // are indexed by their full names, never inferred from a position in a list.
 export class Spec {
-  constructor({sections, state, event_count = 0, question_events = {}, history = [], warnings = []}) {
+  constructor({sections, changes, state, event_count = 0, question_events = {}, history = [], warnings = []}) {
     this.targets = new Map();
     this.anchors = new Map();
     this.coverage = new Map();
@@ -69,6 +108,7 @@ export class Spec {
       const page = {...section, id: id || key, label: id || file, group, title: title || group, children: [],
         condition: conditionNames[prefix], parts: section.parts ?? []};
       register(page.id, page);
+      if (basis?.changes) page.changeLines = decisionChanges(basis.changes);
       pages.push(page);
       while (parents.length && (parents.at(-1).file !== file || parents.at(-1).level >= page.level)) parents.pop();
       // Descriptive headings can sit between two named sections. They stay
@@ -142,6 +182,17 @@ export class Spec {
       register(id, overview);
       entries.unshift(overview);
     }
+    const groups = changeGroups(changes);
+    if (groups.length) {
+      const entries = this.groups.get('Дизайн');
+      const decisions = entries.filter(page => page.ancestors);
+      const file = decisions[0].file, title = 'Обзор изменений';
+      const overview = {id: 'design#changes', file, label: file, title, indexTitle: title, group: 'Дизайн',
+        search: title.toLowerCase(), parts: [], changeGroups: groups,
+        missing: decisions.filter(p => !p.changeLines).map(p => p.id)};
+      register(overview.id, overview);
+      entries.splice(entries[0].roots ? 1 : 0, 0, overview);
+    }
     // State and linked events are popup destinations only, never index entries.
     register('state', {id: 'state', label: 'Состояние', title: 'Ход работы', state});
     for (const event of history) {
@@ -189,8 +240,9 @@ export class Spec {
   }
 }
 
-function searchText({id, title, indexTitle, label, condition, parts, task, basis}, targets) {
+function searchText({id, title, indexTitle, label, condition, parts, task, basis, changeLines}, targets) {
   return [id, title, indexTitle, label, condition, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : p.markdown),
+    ...(changeLines ?? []).flatMap(line => [line.title, line.label, ...line.names]),
     task?.covers, task?.depends_on, ...(task?.verification ?? []).flatMap(v => [v.criteria, v.test_description]),
     basis?.sources, basis?.decisions, basis?.depends_on, basis?.constraints, basis?.assumptions,
     basis?.impact, basis?.verification, ...Object.entries(basis?.scenarios ?? {})]
@@ -201,6 +253,7 @@ export class Navigation {
   constructor(spec, previous) {
     this.spec = spec;
     this.positions = new Map(previous?.positions);
+    this.expandedChanges = new Set(previous?.expandedChanges);
     this.collapsed = new Set();
     for (const id of previous?.collapsed ?? []) {
       if (spec.targets.get(id)?.children?.length) this.collapsed.add(id);
@@ -248,6 +301,10 @@ export class Navigation {
   toggle(id) {
     if (!this.spec.targets.get(id)?.children?.length) return;
     if (!this.collapsed.delete(id)) this.collapsed.add(id);
+  }
+
+  toggleChanges(area) {
+    if (!this.expandedChanges.delete(area)) this.expandedChanges.add(area);
   }
 
   outline(text) {

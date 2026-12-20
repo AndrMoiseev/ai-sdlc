@@ -22,7 +22,8 @@ const exportIntro = "## REQ-export. Add export\n\nExport all rows or explain the
 const requirement = exportIntro + eventLinks
 const active = "- `AC-1` Returns all rows.\n- `AC-3` Reports invalid dates.\n\n"
 const retired = "Удалённые критерии — `AC-2`, `AC-4`.\n\n"
-const design = "## DEC-file. Write a file\n\nReuse the existing writer.\n\n```yaml trace\nsources: [writer.go]\n```\n\n"
+const fileChanges = "changes: {modules: {modified: [writer]}}\n"
+const design = "## DEC-file. Write a file\n\nReuse the existing writer.\n\n```yaml trace\nsources: [writer.go]\n" + fileChanges + "```\n\n"
 const plan = "## TASK-file. Export orders\n\nUpdate the writer.\n\n```yaml\n" + `covers: [AC-export-1, AC-export-3]
 depends_on: []
 verification:
@@ -154,15 +155,16 @@ func TestRequirementsKeepTheirOwnSummaryAndCriteria(t *testing.T) {
 }
 
 func TestDecisionTreeAndDependencies(t *testing.T) {
-	const choices = "## Design\n\n### DEC-jobs. Background jobs\n\nRun in the background.\n\n" + eventLinks +
+	const jobLinks = "```yaml trace\nevents: [J-1]\nchanges: {modules: {added: [jobs]}}\n```\n\n"
+	const choices = "## Design\n\n### DEC-jobs. Background jobs\n\nRun in the background.\n\n" + jobLinks +
 		"#### Cost\n\nAn extra worker.\n\n##### DEC-retry. Retries\n\n" +
 		"Retry if the worker\nloses its lease.\n\nAt most three times.\n\n" +
-		"```yaml trace\nsources: [worker.go]\n```\n\n" +
-		"### DEC-file. Store the file\n\nKeep a single result.\n\n" + eventLinks +
+		"```yaml trace\nsources: [worker.go]\nchanges: {reliability: {added: [retries]}}\n```\n\n" +
+		"### DEC-file. Store the file\n\nKeep a single result.\n\n" + jobLinks +
 		"#### DEC-publish. Publish once\n\nAttempts from `DEC-retry` may overlap.\n\n" +
-		"```yaml trace\nsources: [writer.go]\ndepends_on: [DEC-retry]\n```\n\n" +
-		"##### DEC-key. Unique key\n\nKeep the first key.\n\n" + eventLinks + "#### Alternatives\n\nUse content IDs.\n\n" +
-		"##### DEC-clean. Cleanup\n\nDelete the extra files. See `DEC-retry`.\n\n" + eventLinks
+		"```yaml trace\nsources: [writer.go]\ndepends_on: [DEC-retry]\n" + fileChanges + "```\n\n" +
+		"##### DEC-key. Unique key\n\nKeep the first key.\n\n" + jobLinks + "#### Alternatives\n\nUse content IDs.\n\n" +
+		"##### DEC-clean. Cleanup\n\nDelete the extra files. See `DEC-retry`.\n\n" + jobLinks
 	for _, file := range []string{"design.md", "spec.md"} {
 		content := example()
 		content["spec.md"] = []byte(strings.Replace(requirement, "[J-1]", "[J-1]\ndecisions: [DEC-file]", 1) + active)
