@@ -240,7 +240,7 @@ export default class Specification extends View {
         caption.child(text(page.file === 'context.md' ? 'Контекст' : page.label, 12, color, 550).truncate());
       const root = page.ancestors?.length === 0;
       caption.child(text(page.indexTitle, root ? 15 : 14, t.foreground,
-        selected || root || page.roots || (expanded !== undefined && !page.ancestors) ? 600 : 400));
+        selected || root || page.roots || page.changeGroups || (expanded !== undefined && !page.ancestors) ? 600 : 400));
     }
     item.child(click(caption.flex_1().pr(8), 'nav-' + id, () => this.select(id))
       .tooltip(acceptance ? id + ' · ' + description : page.title));

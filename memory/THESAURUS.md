@@ -85,6 +85,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Задача техдолга** `TechDebtTask` kind:entity
 - **Заключение по критериям** `VerificationResult` kind:value
 - **Изменение** `Change` kind:aggregate
+- **Изменение объекта** `ObjectChange` kind:value
 - **Исполнитель** `Executor` kind:role
 - **Исследование** `Research` kind:process
 - **Исследователь** `Explorer` kind:role
@@ -102,6 +103,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Настройки проекта** `ProjectSettings` kind:value
 - **Находка** `Finding` kind:entity
 - **Нормативная запись** `SddRecord` kind:concept
+- **Обзор изменений** `ChangeOverview` kind:value
 - **Обновление памяти проекта** `ProjectMemoryUpdate` kind:process
 - **Ограничение** `Constraint` kind:entity
 - **Ожидание сценария** `Expectation` kind:value
@@ -589,6 +591,12 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: SDD-работа вида `change`, которая объединяет постановку, требования, дизайн, план и материалы обсуждения в `sdd/changes/<change-id>/`. В `sdd-spec2` охватывает и рефакторинг. В `sdd-spec` у рефакторинга собственный рабочий корень и контракт.
 - **Source**: [формат комплекта](../skills/sdd-shared/references/document-format.md), [выбор рабочего корня](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/paths.py).
 
+### Изменение объекта
+
+- **Definition**: Итоговая операция над одним объектом относительно работающей системы и список решений, в которых она заявлена. В `sdd-spec2` объект различают по области и точному имени.
+- **Related**: Архитектурное решение, Обзор изменений.
+- **Source**: [Индекс изменений](../skills/sdd-spec2/references/trace.md#индекс-изменений).
+
 ### Исполнитель
 
 - **Definition**: Роль `sdd-apply.executor`, которая реализует порученную задачу в выделенной области и исправляет её результат по возвращённым замечаниям.
@@ -686,6 +694,12 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: Машиночитаемый элемент SDD-документа, обозначенный `sdd_record` и `id` в YAML-блоке рядом с заголовком и описанный сопровождающим текстом.
 - **NOT**: Любой YAML-пример в Markdown: парсер распознаёт запись по маркеру, допустимому типу и положению.
 - **Source**: [разбор записей](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [общий формат](../skills/sdd-shared/references/document-format.md).
+
+### Обзор изменений
+
+- **Definition**: Сводка изменений объектов во всех технических решениях `sdd-spec2`. CLI собирает её из `changes` в Markdown. Herdr показывает по областям добавленные, изменённые и удалённые объекты со ссылками на решения.
+- **Related**: Изменение объекта, Архитектурное решение.
+- **Source**: [Индекс изменений](../skills/sdd-spec2/references/trace.md#индекс-изменений).
 
 ### Обновление памяти проекта
 

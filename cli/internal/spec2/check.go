@@ -99,7 +99,7 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 	report := &Report{
 		Stage: stage, Documents: []string{"spec.md"}, Requirements: map[string]*Requirement{}, NextAcceptance: map[string]string{},
 		Constraints: map[string]*Condition{}, Assumptions: map[string]*Condition{}, BySource: map[string][]string{},
-		Decisions: map[string]*Relations{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
+		Decisions: map[string]*Relations{}, Changes: ChangeOverview{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
 		LastEvent: journal.last, Review: s.Review, Checks: s.Checks,
 	}
 	for _, name := range documents[1:] {
@@ -196,6 +196,9 @@ func (d *documentSet) checkTrace(journal *decisionJournal) error {
 			links := d.trace[id]
 			if len(links.Events)+len(links.Sources)+len(links.Constraints) == 0 {
 				return fmt.Errorf("%s: missing basis in yaml trace (events, sources or constraints)", id)
+			}
+			if d.Decisions[id] != nil && len(links.Changes) == 0 {
+				return fmt.Errorf("%s: missing changes in yaml trace", id)
 			}
 		}
 		if req != nil && d.atLeast("acceptance") && len(req.Criteria) == 0 {

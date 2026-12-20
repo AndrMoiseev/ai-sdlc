@@ -84,7 +84,8 @@ func TestReadLinksWithoutProcessFiles(t *testing.T) {
 	req, task, dec, context := view.Sections[0], view.Sections[1], view.Sections[2], view.Sections[3]
 	want := &basis{Events: []string{"J-1"}, Decisions: []string{"DEC-file"}, Scenarios: map[string][]string{"All": {"AC-export-1"}}}
 	if !reflect.DeepEqual(req.Basis, want) || !reflect.DeepEqual(req.Basis.Decisions, report.Requirements[req.ID].Decisions) ||
-		!reflect.DeepEqual(dec.Basis, &basis{Sources: []string{"writer.go"}}) || !reflect.DeepEqual(task.Task, &report.Tasks[0]) {
+		!reflect.DeepEqual(dec.Basis, &basis{Sources: []string{"writer.go"}, Changes: changes{"modules": {"modified": {"writer"}}}}) ||
+		!reflect.DeepEqual(task.Task, &report.Tasks[0]) {
 		t.Fatalf("missing section links: %+v", view.Sections)
 	}
 	if len(req.Parts) != 4 || !strings.Contains(req.Parts[0].Markdown, "J-42") || !strings.Contains(req.Parts[0].Markdown, "J-43") ||

@@ -17,6 +17,7 @@ import (
 // Spec is a reading view, including drafts. Only Check decides completeness.
 type Spec struct {
 	Sections       []section         `json:"sections"`
+	Changes        ChangeOverview    `json:"changes,omitempty"`
 	State          *state            `json:"state,omitempty"`
 	EventCount     int               `json:"event_count,omitempty"`
 	QuestionEvents map[string]string `json:"question_events,omitempty"`
@@ -75,6 +76,19 @@ func readSpec(content map[string][]byte, event string) (*Spec, error) {
 		}
 		if err := spec.document(name, source); err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
+		}
+	}
+	// Assemble the index from the final readable sections, including when
+	// only the Markdown is available. Never publish contradictory totals.
+	spec.Changes = ChangeOverview{}
+	for _, section := range spec.Sections {
+		if section.Basis == nil {
+			continue
+		}
+		if err := spec.Changes.add(section.ID, section.Basis.Changes); err != nil {
+			spec.Warnings = append(spec.Warnings, err.Error())
+			spec.Changes = nil
+			break
 		}
 	}
 	// A snapshot can lag behind the journal while the author is working.

@@ -70,7 +70,7 @@ func exerciseSpec2Execution(t *testing.T, layout string) {
 	info := "# Export\n\n## REQ-export. Export rows\n\nKeep the header and include every row.\n\n" +
 		"```yaml trace\nevents: [J-1]\ndecisions: [DEC-rows]\n```\n\n" +
 		"- `AC-1` Keep Name as the header.\n- `AC-2` Include the last row.\n- `AC-3` Name the file.\n\n"
-	design := "## DEC-rows. Process rows\n\nWrite the rows in order.\n\n```yaml trace\nevents: [J-1]\n```\n\n"
+	design := "## DEC-rows. Process rows\n\nWrite the rows in order.\n\n```yaml trace\nevents: [J-1]\nchanges: {modules: {modified: [writer]}}\n```\n\n"
 	plan := "## TASK-rows. Write all rows\n\nKeep the header.\n\n```yaml\n" +
 		"covers: [AC-export-1, AC-export-2]\ndepends_on: []\nverification:\n" +
 		"  - {criteria: [AC-export-1], test_description: Check the Name header}\n" +
