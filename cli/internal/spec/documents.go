@@ -40,6 +40,8 @@ type Report struct {
 	LastEvent      string                  `json:"last_event"`
 	Review         string                  `json:"review,omitempty"`
 	Checks         string                  `json:"checks,omitempty"`
+	LinkWarnings   []string                `json:"link_warnings,omitempty"`
+	targets        map[string]string       // Markdown element or criterion ID -> owning file
 }
 
 // The brief contains flat lists. Only requirements and decisions can
@@ -182,8 +184,12 @@ func acceptanceID(requirement, number string) string {
 
 // Only a marked fence defines links. Plain YAML outside a task is often
 // a configuration example and stays in the article.
+func traceBlock(block *ast.FencedCodeBlock, source []byte) bool {
+	return block.Info != nil && slices.Equal(strings.Fields(string(block.Info.Value(source))), []string{"yaml", "trace"})
+}
+
 func (c *sectionCursor) readTrace(block *ast.FencedCodeBlock, source []byte) (*basis, error) {
-	if block.Info == nil || !slices.Equal(strings.Fields(string(block.Info.Value(source))), []string{"yaml", "trace"}) {
+	if !traceBlock(block, source) {
 		return nil, nil
 	}
 	kind := elementKind(c.id)

@@ -3,6 +3,23 @@ import {TextView} from 'gpui-base';
 import {button, click, col, row, text, tint} from './shared/ui.js';
 import {actors, eventTypes, stages} from './spec.js';
 
+export function sourceArticle(view, source, t) {
+  const {url, path, first, last, text: content} = source;
+  const header = row(8).flex_none().px(18).py(12).border_b(1).border_color(t.border)
+    .child(text(path ?? url, 15, t.foreground, 600).flex_1().truncate().tooltip(url));
+  if (last) header.child(text(first === last ? 'Строка ' + first : 'Строки ' + first + '–' + last, 13, t.muted));
+  header.child(button(t, 'close-source', 'Назад', () => view.back()));
+  const body = col().id('source-content-' + url).flex_1().min_h(0).overflow_y_scrollbar().p(16);
+  if (!content) body.child(text(path ? 'Пустой файл' : 'Открываю файл…', 15, t.muted));
+  else {
+    // Always display the literal source, including Markdown and embedded HTML.
+    const fence = '```' + (content.match(/`+/g) ?? []).reduce((a, b) => a.length >= b.length ? a : b, '');
+    body.child(TextView.markdown('source-' + url, fence + '\n' + content + '\n' + fence)
+      .raw_html(false).selectable(true).scrollable(false).text_size(15).text_color(t.foreground).w_full());
+  }
+  return col().flex_1().min_h(0).child(header).child(body);
+}
+
 const block = (t, label) => col(8).flex_none().pt(15).border_t(1).border_color(t.border)
   .child(text(label, 13, t.muted, 600));
 
@@ -131,9 +148,8 @@ export function article(view, target, popup, t) {
         view.selection = {page: owner.id, text: s.text, acceptance: owner.parts[index]?.acceptance};
     })
     .on_link_click((url, cx) => {
-      const ref = spec.resolve(owner.file, url);
-      if (ref) view.open(ref);
-      else view.notice = {message: 'Нет ссылки в комплекте · ' + url, full: url, label: 'Копировать адрес'};
+      view.notice = null;
+      spec.followLink(owner.file, url, view, cx);
       cx.notify();
     });
   if (page.changeGroups) {
@@ -229,7 +245,20 @@ export function article(view, target, popup, t) {
     sectionLinks('Архитектурные решения', basis.decisions);
     sectionLinks('Основания в журнале', basis.events);
     relatedSections('Результаты исследования', page.research);
-    paragraph('Источники', page.citations?.join('\n'));
+    if (page.citations?.length) {
+      const sources = block(t, 'Источники');
+      page.citations.forEach((source, i) => {
+        if (!/^(?:https?:\/\/|\.\.?\/)\S+$/i.test(source)) {
+          sources.child(text(source, 15, t.foreground));
+          return;
+        }
+        sources.child(click(text(source, 15, t.accent), key + '-source-' + i, cx => {
+          view.notice = null;
+          spec.followLink(page.file, source, view, cx);
+        }));
+      });
+      body.child(sources);
+    }
   }
   if (id === 'state') {
     for (const warning of spec.warnings) body.child(text(warning, 13, t.blocked).flex_none());

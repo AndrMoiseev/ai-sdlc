@@ -74,8 +74,7 @@ function registerCriteria(page, register) {
   }
 }
 
-// Links only resolve within this in-memory spec. In particular, AC numbers
-// are indexed by their full names, never inferred from a position in a list.
+// AC numbers are indexed by their full names, never by position in a list.
 export class Spec {
   constructor({sections, changes, state, event_count = 0, question_events = {}, history = [], warnings = []}) {
     this.targets = new Map();
@@ -148,8 +147,8 @@ export class Spec {
         page.constraints = pages.filter(p => p.id.startsWith('CON-')).map(p => p.id);
         page.assumptions = pages.filter(p => p.id.startsWith('ASM-')).map(p => p.id);
       }
-      // Research may follow the article in another file. Only resolve
-      // in-bundle citations, leaving project paths and external URLs as text.
+      // Research may follow the article in another file. Build reverse
+      // links for in-bundle sources without fetching other citations.
       for (const source of page.basis?.sources ?? []) {
         const target = /^(?:\.\/)?context\.md(?:#|$)/.test(source) && this.resolve(page.file, source);
         if (target) {
@@ -237,6 +236,21 @@ export class Spec {
     if (link.startsWith('#') && this.targets.has(link.slice(1))) return link.slice(1);
     const key = link.startsWith('#') ? file + link : link;
     return this.anchors.get(key.toLowerCase());
+  }
+
+  // Only a click can leave the in-memory document. In particular, reloading,
+  // following a citation and typing in search never read a project file.
+  followLink(file, url, view, cx) {
+    const id = this.resolve(file, url);
+    if (id) return view.open(id);
+    if (/^https?:\/\/[^\s\\/@?#]+(?:[/?#][^\s\\]*)?$/i.test(url)) {
+      cx.open_url(url);
+      return;
+    }
+    if (url && !/^(?:[a-z][a-z\d+.-]*:|\/|\\)/i.test(url)) {
+      return view.previewLink(url.startsWith('#') ? file + url : url, cx);
+    }
+    view.notice = {message: 'Недопустимый адрес · ' + url, full: url, label: 'Копировать адрес'};
   }
 }
 

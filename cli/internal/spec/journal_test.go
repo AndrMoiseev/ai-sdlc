@@ -134,4 +134,13 @@ func TestPersistAndResume(t *testing.T) {
 	if _, err := execute(project, "save-state", "redirect", "", request); err == nil || !strings.Contains(err.Error(), "directory") {
 		t.Fatalf("redirect: %v", err)
 	}
+	// Only the OS can resolve a real symlink across the project boundary.
+	must(os.Symlink(filepath.Dir(project), filepath.Join(root, "outside")))
+	must(os.WriteFile(filepath.Join(root, "review.md"), []byte("[Outside](outside)"), 0600))
+	if err := run("check", ""); err == nil || !strings.Contains(err.Error(), "review.md:1: \"outside\": link leaves the project") {
+		t.Fatalf("check followed a symlink: %v", err)
+	}
+	if _, err := Preview(filepath.Join(root, "spec.md"), "outside"); err == nil || !strings.Contains(err.Error(), "leaves the project") {
+		t.Fatalf("preview followed a symlink: %v", err)
+	}
 }

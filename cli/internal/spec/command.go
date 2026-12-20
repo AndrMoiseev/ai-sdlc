@@ -57,7 +57,7 @@ func execute(project, command, change, stage, request string) (any, error) {
 		return nil, err
 	}
 	if command == "check" {
-		return Check(root, stage)
+		return check(root, stage, checkWebLinks)
 	}
 	data, err := os.ReadFile(request)
 	if err != nil {
@@ -103,7 +103,11 @@ func Run(command string, args []string, stdout, stderr io.Writer) int {
 	result, err := execute(".", command, *change, stage, request)
 	code := 0
 	if err != nil {
-		code, result = 1, map[string]string{"error": err.Error()}
+		failure := map[string]any{"error": err.Error()}
+		if report, ok := result.(*Report); ok && report != nil && len(report.LinkWarnings) > 0 {
+			failure["link_warnings"] = report.LinkWarnings
+		}
+		code, result = 1, failure
 	}
 	encoder := json.NewEncoder(stdout)
 	encoder.SetIndent("", "  ")

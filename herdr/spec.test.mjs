@@ -421,6 +421,29 @@ test('linked events share one popup, preserve their source and refresh the selec
   assert.equal(removed.current, 'TASK-export');
 });
 
+test('a click opens a section, previews project text or sends the full web URL to the browser', () => {
+  const spec = new Spec(example()), calls = [];
+  const cx = {open_url: url => calls.push(['browser', url])};
+  const view = {
+    open: id => calls.push(['section', id]),
+    previewLink: url => calls.push(['file', url])
+  };
+  const github = 'https://github.com/team/project/blob/main/check_test.go#L58-L89';
+  const file = '../../../cli/internal/spec/check.go#L28-L30';
+  for (const link of ['spec.md#AC-mail-1', '#J-1', file, '#L4', github]) {
+    spec.followLink('design.md', link, view, cx);
+  }
+  assert.deepEqual(calls, [
+    ['section', 'AC-mail-1'], ['section', 'J-1'], ['file', file], ['file', 'design.md#L4'], ['browser', github]
+  ]);
+  for (const url of ['file:///tmp/x', 'javascript:alert(1)', '//example.org/a', 'https://user:pw@example.org/']) {
+    spec.followLink('design.md', url, view, cx);
+    assert.equal(view.notice.full, url);
+    assert.equal(view.notice.label, 'Копировать адрес');
+  }
+  assert.equal(calls.length, 5);
+});
+
 test('local Markdown links are scoped and the journal and state stay out of search', () => {
   const spec = new Spec(example());
   assert.equal(spec.resolve('spec.md', '#заказы'), spec.first);
