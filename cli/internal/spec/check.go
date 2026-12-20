@@ -52,11 +52,28 @@ func readFile(root, name string) ([]byte, error) {
 // Check accepts an absolute change directory. An explicit stage selects the
 // completeness rules, never the validity of references already present.
 func Check(root, stage string) (*Report, error) {
+	// Admission to execution is an offline check. Only an explicit spec check
+	// should contact the sites linked in the documents.
+	return check(root, stage, nil)
+}
+
+func check(root, stage string, probe webProbe) (*Report, error) {
 	content, err := readBundle(root, true)
 	if err != nil {
 		return nil, err
 	}
-	return checkBundle(content, stage)
+	report, err := checkBundle(content, stage)
+	if err != nil {
+		return nil, err
+	}
+	project, change, err := projectFiles(root)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkLinks(project, change, report, probe); err != nil {
+		return report, err
+	}
+	return report, nil
 }
 
 func readBundle(root string, requireState bool) (map[string][]byte, error) {
@@ -130,6 +147,10 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 	}
 	if err := d.checkPlan(); err != nil {
 		return nil, err
+	}
+	report.targets = d.elements
+	for ac, requirement := range d.acceptance {
+		report.targets[ac] = d.elements[requirement]
 	}
 	return report, nil
 }
@@ -247,9 +268,19 @@ func (d *documentSet) checkConditions() error {
 	return nil
 }
 
-// Keep context.md heading links in sync with the viewer's file-local
-// anchors. Other sources are citations, never instructions to open files.
+// Match the viewer's file-local heading anchors, including repeated titles.
 var anchorPunctuation = regexp.MustCompile(`[^\p{L}\p{N}_\s\p{Z}-]`)
+
+func registerHeading(targets map[string]bool, title string) string {
+	name := anchorPunctuation.ReplaceAllString(strings.ToLower(title), "")
+	base := strings.Join(strings.Fields(name), "-")
+	key := base
+	for i := 1; targets[key]; i++ {
+		key = fmt.Sprintf("%s-%d", base, i)
+	}
+	targets[key] = true
+	return key
+}
 
 func contextAnchors(data []byte) (map[string]bool, error) {
 	var context Spec
@@ -258,13 +289,7 @@ func contextAnchors(data []byte) (map[string]bool, error) {
 	}
 	targets := map[string]bool{}
 	for _, section := range context.Sections {
-		name := anchorPunctuation.ReplaceAllString(strings.ToLower(section.Title), "")
-		base := strings.Join(strings.Fields(name), "-")
-		key := base
-		for i := 1; targets[key]; i++ {
-			key = fmt.Sprintf("%s-%d", base, i)
-		}
-		targets[key] = true
+		registerHeading(targets, section.Title)
 	}
 	return targets, nil
 }

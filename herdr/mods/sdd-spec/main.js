@@ -6,10 +6,10 @@ import {menu, MOD_NAME, Navigation, Spec, stages} from './spec.js';
 import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
 import {specQuestion} from './agent.js';
 import {follow} from './watch.js';
-import {article} from './article.js';
+import {article, sourceArticle} from './article.js';
 import {button, click, col, row, text, tint} from './shared/ui.js';
 
-async function read(file, event) {
+async function read(file, event, link) {
   const receipt = await readTextFile(join(appHome(), 'mods', MOD_NAME, '.sdd-herdr.json'));
   const reader = JSON.parse(receipt)?.reader;
   if (!reader?.startsWith('/')) throw Error('Установите мод командой sdd herdr install.');
@@ -17,6 +17,7 @@ async function read(file, event) {
   try {
     const args = ['skill', 'spec', 'read', '--file', file];
     if (event) args.push('--event', event);
+    if (link) args.push('--link', link);
     result = await exec(reader, args);
   } catch (err) {
     throw Error('Не удалось запустить SDD CLI. Если он перемещён, повторите sdd herdr install. ' + err);
@@ -106,6 +107,25 @@ export default class Specification extends View {
 
   async close() { this.reader?.stop(); }
 
+  previewLink(url, cx) {
+    const source = {url};
+    this.source = source;
+    this.focus.focus();
+    cx.spawn(async cx => {
+      try {
+        const data = JSON.parse(await read(this.file, null, url));
+        if (this.source !== source) return;
+        Object.assign(source, data);
+      } catch (err) {
+        if (this.source !== source) return;
+        this.source = null;
+        this.notice = {message: 'Не удалось открыть ссылку · ' + (err.message ?? err),
+          full: url, label: 'Копировать адрес'};
+      }
+      cx.notify();
+    });
+  }
+
   ask() {
     if (!this.file || this.form || this.sending || this.nav?.popup?.page.pending || !currentAgent(this.origin)) return;
     this.input.blur();
@@ -160,6 +180,7 @@ export default class Specification extends View {
 
   back() {
     if (this.form) { this.form.close(); return true; }
+    if (this.source) { this.source = null; this.focus.focus(); return true; }
     this.selection = null;
     if (this.nav?.back()) {
       this.notice = null;
@@ -172,6 +193,7 @@ export default class Specification extends View {
 
   key(event) {
     if (this.form) return event.key === 'escape' && this.back();
+    if (this.source) return event.key === 'escape' && this.back();
     if (!this.spec?.first && !this.nav?.popup) return false;
     const {key, modifiers} = event;
     if (key === 'escape') {
@@ -336,14 +358,15 @@ export default class Specification extends View {
   }
 
   overlays(root, t, width, height) {
-    if (this.nav?.popup) {
+    if (this.source || this.nav?.popup) {
       const margin = width < 540 ? 6 : 24;
       const side = Math.max(margin, (width - 790) / 2);
       const vertical = Math.max(margin, (height - 740) / 2);
       root.child(click(div().absolute().inset_0().bg('#070c1999'), 'shade', () => this.back()));
       root.child(col().id('popup').absolute().left(side).right(side).top(vertical).bottom(vertical)
         .rounded(13).border_1().border_color(t.border).bg(t.popover).shadow_lg().overflow_hidden()
-        .on_click((_, cx) => cx.stop_propagation()).child(article(this, this.nav.popup, true, t)));
+        .on_click((_, cx) => cx.stop_propagation())
+        .child(this.source ? sourceArticle(this, this.source, t) : article(this, this.nav.popup, true, t)));
     }
     return questionOverlays(this, root, t, width, height);
   }
