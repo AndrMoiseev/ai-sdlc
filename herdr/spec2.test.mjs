@@ -59,6 +59,52 @@ test('a task opens the right requirement and highlights only the active full ID'
   assert.deepEqual(spec.usedBy.get('DEC-date'), ['REQ-date-range']);
 });
 
+test('conditions connect the brief, both trees and the relevant research without progress files', () => {
+  const links = {constraints: ['CON-date'], assumptions: ['ASM-order']};
+  const data = {sections: [
+    {file: 'spec.md', level: 1, title: 'Отчёт'},
+    {file: 'spec.md', level: 2, title: 'Ограничения'},
+    {file: 'spec.md', level: 3, id: 'CON-date', title: 'Дата импорта',
+      basis: {sources: ['import.conf', './context.md#формат-даты', 'https://example.org/context.md']}},
+    {file: 'spec.md', level: 2, title: 'Допущения'},
+    {file: 'spec.md', level: 3, id: 'ASM-order', title: 'Порядок',
+      basis: {impact: 'Понадобится сортировка.', verification: 'Поменять строки местами.'}},
+    {file: 'spec.md', level: 2, id: 'REQ-report', title: 'Записи', basis: {...links}},
+    {file: 'design.md', level: 2, id: 'DEC-csv', title: 'CSV', basis: {...links}},
+    {file: 'context.md', level: 1, title: 'Импорт'},
+    {file: 'context.md', level: 2, title: 'Формат даты'}
+  ]};
+  const spec = new Spec(data), nav = new Navigation(spec);
+  const brief = spec.target(spec.first).page;
+  assert.deepEqual(brief.constraints, ['CON-date']);
+  assert.deepEqual(brief.assumptions, ['ASM-order']);
+  for (const ref of ['CON-date', 'ASM-order']) {
+    assert.equal(spec.target(ref).page.group, 'Постановка');
+    assert.deepEqual(spec.usedBy.get(ref), ['REQ-report', 'DEC-csv']);
+    assert.ok(!spec.dependents.has(ref));
+    assert.deepEqual(spec.find('Дизайн', ref).map(p => p.id), ['DEC-csv']);
+  }
+  for (const query of ['сортировка', 'местами']) assert.equal(spec.match('Постановка', query).page.id, 'ASM-order');
+  nav.select('DEC-csv');
+  nav.open('CON-date');
+  assert.deepEqual(nav.popup.page.citations, ['import.conf', 'https://example.org/context.md']);
+  const research = 'context.md#формат-даты';
+  assert.deepEqual(nav.popup.page.research, [research]);
+  assert.deepEqual(spec.usedBy.get(research), ['CON-date']);
+  nav.open(research);
+  assert.equal(topic(requestContext('spec.md', nav)), 'DEC-csv  →  CON-date  →  ' + research);
+  assert.ok(nav.back());
+  assert.equal(nav.popup.page.id, 'CON-date');
+  nav.back();
+  nav.open('ASM-order');
+  data.sections = data.sections.filter(s => s.id !== 'ASM-order');
+  for (const section of data.sections) if (section.basis) delete section.basis.assumptions;
+  const reloaded = new Navigation(new Spec(data), nav);
+  assert.equal(reloaded.popup, undefined);
+  assert.equal(reloaded.current, 'DEC-csv');
+  assert.ok(!reloaded.spec.usedBy.has('ASM-order'));
+});
+
 test('the brief, requirements, design and plan have independent lists and selections', () => {
   const data = example();
   assert.deepEqual(menu, ['Постановка', 'Требования', 'Дизайн', 'План']);

@@ -59,6 +59,7 @@ export function article(view, target, popup, t) {
   const head = col(5).flex_none().px(view.inset).py(popup ? 14 : 20).border_b(1).border_color(t.border);
   const bar = row(8).flex_wrap().child(text(label, 13, t.accent, 600).truncate());
   if (file && page.id === label && !popup) bar.child(text('·   ' + file, 12, t.muted));
+  if (page.condition) bar.child(text('·   ' + page.condition, 13, t.muted, 550));
   if (page.ancestors?.length === 0)
     bar.child(text(requirement ? '·   Основное требование' : '·   Ключевое решение', 13, t.muted, 550));
   if (page.state?.stage) bar.child(text('·   Этап «' + stages[page.state.stage] + '»', 13, t.muted, 550));
@@ -156,6 +157,8 @@ export function article(view, target, popup, t) {
     relatedSections('Зависит от', basis?.depends_on);
     relatedSections(requirement ? 'Зависимые требования' : 'От этого решения зависят', spec.dependents.get(id));
   }
+  relatedSections('Ограничения', page.constraints ?? basis?.constraints, !popup && !!page.constraints);
+  relatedSections('Допущения', page.assumptions ?? basis?.assumptions, !popup && !!page.assumptions);
   if (popup || !page.parts.length) {
     relatedSections('В этом разделе', page.children?.filter(ref => !page.details?.includes(ref)));
   }
@@ -172,6 +175,8 @@ export function article(view, target, popup, t) {
     }
   }
   if (basis) {
+    paragraph('Что изменится при ошибке', basis.impact);
+    paragraph('Как проверить', basis.verification);
     const scenarios = Object.entries(basis.scenarios ?? {});
     if (scenarios.length) {
       const list = block(t, 'Сценарии');
@@ -183,7 +188,8 @@ export function article(view, target, popup, t) {
     }
     sectionLinks('Архитектурные решения', basis.decisions);
     sectionLinks('Основания в журнале', basis.events);
-    paragraph('Источники', basis.sources?.join('\n'));
+    relatedSections('Результаты исследования', page.research);
+    paragraph('Источники', page.citations?.join('\n'));
   }
   if (id === 'state') {
     for (const warning of spec.warnings) body.child(text(warning, 13, t.blocked).flex_none());
@@ -204,6 +210,7 @@ export function article(view, target, popup, t) {
       if (s.last_event) sectionLinks('Последняя учтённая запись', [s.last_event]);
     }
   }
-  sectionLinks(task ? 'От этой задачи зависят' : 'Связанные требования', spec.usedBy.get(id));
+  if (page.condition || file === 'context.md') relatedSections('Где используется', spec.usedBy.get(id));
+  else sectionLinks(task ? 'От этой задачи зависят' : 'Связанные требования', spec.usedBy.get(id));
   return area.child(body);
 }
