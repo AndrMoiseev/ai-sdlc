@@ -59,9 +59,8 @@ project rule. Keep mandatory checks and their failure handling unchanged.
 
 ## Tests at changed module boundaries
 
-In the verification lens, read the packet's `test_evolution`: approved `test_changes`
-groups, applicable checks, and the exact pending registry transition. Match each
-actual test addition, adaptation, move or removal to its group and criteria;
+In the verification lens, read the requirements, design and registered checks.
+Match each actual test addition, adaptation, move or removal to its criteria and
 identify the accepted DEC for a cancelled structural restriction. Inspect the
 test diff and original baseline rather than treating the author's mapping as proof.
 
@@ -73,7 +72,7 @@ a persistent property's test retains the criterion ID and its lifetime.
 
 For a new boundary, assess contract inputs, outputs, errors and interactions
 against the approved design and failure risks. The executor chooses concrete
-files and cases within the assigned scope and approved groups. Test count,
+files and cases within the assigned scope. Test count,
 coverage percentage and a green run do not establish this sufficiency. Record
 the old guarantee, its disposition, actual replacement tests where needed,
 registry IDs and remaining evidence gaps in `test_integrity`.
@@ -82,9 +81,8 @@ Use `more_checks` for a specific unresolved evidence gap in this lens. Use a
 proven blocker when a preserved guarantee or testing rule is violated. Architectural
 violations belong to the code lens.
 Do not block a justified structural retirement merely because a test was deleted.
-Changing the preservation obligation or architecture requires `spec_conflict`,
-not a weaker oracle. Apply registry changes through `checks_revise`; state edits
-and review prose cannot confirm a revision.
+If the preservation obligation or architecture changes, submit `spec_conflict`
+and return the evidence to the orchestrator.
 
 ## Recording the review
 

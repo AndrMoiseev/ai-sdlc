@@ -8,7 +8,6 @@
       "read-explorer-basis",
       "help",
       "initialize",
-      "initialize-from-spec2",
       "read",
       "read-object",
       "recover-lock",
@@ -26,7 +25,6 @@
       "check_setup",
       "checks_extend",
       "checks_register",
-      "checks_revise",
       "commit",
       "finalize",
       "integrate",
@@ -36,7 +34,6 @@
       "resume",
       "review_result",
       "review_start",
-      "revised_plan",
       "role_register",
       "role_result",
       "spec_conflict",
@@ -113,28 +110,7 @@
     },
     "initialize": {
       "operation": "initialize",
-      "summary": "Validate, create execution state and render its initial dashboard.",
-      "required": [
-        "instruction"
-      ],
-      "optional": [
-        "change",
-        "work_kind",
-        "isolation"
-      ],
-      "defaults": {
-        "isolation": false,
-        "work_kind": "change"
-      },
-      "rules": [
-        "Execution requires verified worktree isolation; unavailable isolation blocks execution.",
-        "Existing executions use resume; initialization never overwrites state.",
-        "instruction contains actual user text and source."
-      ]
-    },
-    "initialize-from-spec2": {
-      "operation": "initialize-from-spec2",
-      "summary": "Check an sdd-spec2 plan and start a new execution with the original documents.",
+      "summary": "Check an sdd-spec plan and start a new execution with the original documents.",
       "required": ["instruction", "isolation"],
       "optional": ["change", "work_kind"],
       "defaults": {"work_kind": "change"},
@@ -218,7 +194,7 @@
     },
     "validate": {
       "operation": "validate",
-      "summary": "Validate approved documents and execution instruction; return the basis.",
+      "summary": "Check the plan, open questions and execution instruction and return the basis.",
       "required": [
         "instruction"
       ],
@@ -233,15 +209,8 @@
       "defaults": {
         "work_kind": "change"
       },
-      "choices": {
-        "work_kind": [
-          "change",
-          "refactoring",
-          null
-        ]
-      },
       "rules": [
-        "work_kind=null discovers both roots; ambiguous identity returns explicit candidates."
+        "Use work_kind change. Omit change to discover a single plan under sdd/changes."
       ]
     }
   },
@@ -412,8 +381,7 @@
         "Supply exactly one basis: verification_result event ID or reviewer more_checks review_round.",
         "Wait for the whole review round to finish. The latest failed/unavailable verification conclusion binds additions to criteria with a concrete check_request; a gap does not fabricate a test failure.",
         "Preserve existing checks and budgets; increment registry revision, execute missing checks and obtain a new verification_result. Reuse unchanged executions and a passing code verdict for evidence-only additions. Preparing a changed candidate requires the full set and both fresh lenses. Preparation uses repair with the recorded gap as defect_evidence; it does not charge the independent-check failure counter.",
-        "Each addition has one exact command or existing contained procedure with scoped criteria; procedures require explicit execution_kind.",
-        "Refactoring IDs cannot reuse another task's registered, historical or planned generated check ID."
+        "Each addition has one exact command or existing contained procedure with scoped criteria; procedures require explicit execution_kind."
       ],
       "task_id": "TASK-ID",
       "envelope": {
@@ -429,18 +397,17 @@
       "event": "checks_register",
       "summary": "Register task checks before start.",
       "required": [
-        "inventory"
-      ],
-      "optional": [
+        "inventory",
         "additional"
       ],
+      "optional": [],
       "inventory": {
         "instructions": [],
         "ci": []
       },
       "rules": [
-        "Bind additional commands/procedures to the task acceptance criteria; keep required project checks.",
-        "For sdd-spec2, provide additional checks with a project-relative location covering every task criterion. Use setup_required and check_setup for a future check."
+        "Keep mandatory project checks and cover every task criterion with additional commands or procedures.",
+        "Provide a project-relative location for checks linked to criteria. Use setup_required and check_setup for a future check."
       ],
       "additional": {
         "id": "unique check ID",
@@ -456,7 +423,7 @@
         },
         "cwd": ".",
         "configuration": {},
-        "location": "optional project-relative path"
+        "location": "project-relative path for criterion checks"
       },
       "task_id": "TASK-ID",
       "envelope": {
@@ -464,49 +431,6 @@
         "run_id": "saved run ID",
         "expected_revision": "current integer revision",
         "type": "checks_register",
-        "task_id": "TASK-ID or null for run event",
-        "payload": {}
-      }
-    },
-    "checks_revise": {
-      "event": "checks_revise",
-      "summary": "Stage an approved refactoring registry revision; confirm only with task acceptance.",
-      "required": [
-        "registry_revision",
-        "before",
-        "after",
-        "basis",
-        "preserves",
-        "reason",
-        "mapping"
-      ],
-      "optional": [],
-      "basis": {
-        "test_changes": [
-          "local test-change ID"
-        ],
-        "transitional_criteria": [
-          "AC-ID ending at this task"
-        ]
-      },
-      "mapping": {
-        "changed-check-ID": "approved group or lifetime basis and actual affected tests"
-      },
-      "rules": [
-        "before is the exact applicable registry; after contains complete exact check records, including unchanged project checks.",
-        "Use the current task registry_revision; each changed payload needs a new revision and fresh checks/review.",
-        "Capture baseline first; use only running or reserved repair work with its assigned active executor.",
-        "preserves lists exactly the affected preserved criterion IDs. Their identity survives test moves.",
-        "Pending checks apply to this candidate; accepted checks stay confirmed for other tasks until atomic acceptance.",
-        "Failure/unavailability keeps the revision unconfirmed and retains repair/review budgets.",
-        "Changing approved obligations, groups or lifetimes requires spec_conflict/revised_plan."
-      ],
-      "task_id": "TASK-ID",
-      "envelope": {
-        "event_id": "unique filesystem-safe ID",
-        "run_id": "saved run ID",
-        "expected_revision": "current integer revision",
-        "type": "checks_revise",
         "task_id": "TASK-ID or null for run event",
         "payload": {}
       }
@@ -689,8 +613,7 @@
         "For a lost task explorer with pending procedures, resolution.abandon_procedures must list every unfinished check ID. Resume archives each predecessor attempt as abandoned with its trace; the successor starts a fresh procedure with the existing batch deadline and repair counters.",
         "Task phase restores only after every task blocker is resolved; review and repair reservations survive.",
         "Reconcile a compatible clean external HEAD autonomously using exact head and inspection evidence. Ask the user only for a substantive conflict with the authorized scope.",
-        "Refactoring returns check_registries with confirmed_revision/confirmed_checks and pending_transition separately; resume never confirms a revision.",
-        "Budget, normative and spec-conflict blockers require their dedicated operations."
+        "Resolve budget limits through their dedicated operations. Preserve the admitted plan and return a specification conflict to sdd-spec."
       ],
       "task_id": "null",
       "envelope": {
@@ -765,47 +688,6 @@
         "run_id": "saved run ID",
         "expected_revision": "current integer revision",
         "type": "review_start",
-        "task_id": "TASK-ID or null for run event",
-        "payload": {}
-      }
-    },
-    "revised_plan": {
-      "event": "revised_plan",
-      "summary": "Validate a newly approved basis while preserving accepted tasks and lifetime budgets.",
-      "required": [
-        "instruction"
-      ],
-      "optional": [
-        "completed_followups",
-        "accepted_scope"
-      ],
-      "completed_followups": [
-        {
-          "completed_task": "accepted TASK-ID",
-          "followup_task": "new dependent TASK-ID"
-        }
-      ],
-      "accepted_scope": [
-        {
-          "task_id": "unfinished TASK-ID",
-          "text": "actual user decision to accept the current scope",
-          "source": "message/trace"
-        }
-      ],
-      "rules": [
-        "Stop/reconcile active roles first; completed tasks remain unchanged and new tasks append.",
-        "Retain checks, inventory, confirmed/pending registry history and conclusion history. Approved plan check changes append a registry revision; an incompatible pending transition rejects revision before effects. Old conclusions do not become current under the revised contract.",
-        "accepted_scope requires the unchanged frozen result in a live unintegrated worktree and a reformulated task. Retain the run and candidate, archive the original contract/results, preserve budgets, and enter verifying. Reuse unchanged executions but obtain fresh criterion assessment and both review lenses before normal acceptance. Other unfinished tasks return to pending.",
-        "instruction contains actual execution text and source authorizing the revised plan and any mapped follow-up.",
-        "Each completed_followups mapping replaces only that accepted task's obsolete budget stop with a new approved dependent task; counters and unrelated blockers remain.",
-        "Unfinished tasks and active review/repair reservations cannot use completed_followups. Retain historical check records for inspection."
-      ],
-      "task_id": "null",
-      "envelope": {
-        "event_id": "unique filesystem-safe ID",
-        "run_id": "saved run ID",
-        "expected_revision": "current integer revision",
-        "type": "revised_plan",
         "task_id": "TASK-ID or null for run event",
         "payload": {}
       }

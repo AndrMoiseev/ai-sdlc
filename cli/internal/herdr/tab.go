@@ -54,7 +54,7 @@ func fileTab(mod, name, file, address string, info []byte) map[string]any {
 // OpenSpec accepts a future spec.md. The tab reads drafts independently
 // so a missing file or an unfinished edit cannot prevent it from opening.
 func OpenSpec(file string, stdout, stderr io.Writer) error {
-	return openTab("sdd-spec2", filepath.Base(filepath.Dir(file)), file, stdout, stderr)
+	return openTab("sdd-spec", filepath.Base(filepath.Dir(file)), file, stdout, stderr)
 }
 
 func OpenModules(file string, stdout, stderr io.Writer) error {

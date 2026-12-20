@@ -5,7 +5,6 @@ on:
     paths:
       - 'cli/**'
       - 'herdr/**'
-      - 'sdd/changes/sdd-spec2/presentation/**'
       - 'LICENSE'
       - '.gitattributes'
       - '.github/workflows/sdd-cli.yml'
@@ -18,7 +17,6 @@ on:
     paths:
       - 'cli/**'
       - 'herdr/**'
-      - 'sdd/changes/sdd-spec2/presentation/**'
       - 'LICENSE'
       - '.gitattributes'
       - '.github/workflows/sdd-cli.yml'
@@ -45,7 +43,7 @@ jobs:
         run: |
           mise install node@26.14.0
           mise exec node@26.14.0 -- node --test --test-isolation=none --test-concurrency=1 herdr/*.test.mjs
-          mise exec node@26.14.0 -- node herdr/open.mjs --check sdd/changes/sdd-spec2/presentation/presentation.json
+          mise exec node@26.14.0 -- node herdr/open.mjs --check herdr/examples/sdd-spec/presentation.json
       - name: Select the last published stable SDD release
         id: stable
         env:
@@ -67,7 +65,7 @@ jobs:
           sparse-checkout: |
             cli/go.mod
             herdr/mods
-            sdd/changes/sdd-spec2/presentation
+            herdr/examples/sdd-spec
           sparse-checkout-cone-mode: false
       - name: Read the stable release with the current viewer
         run: mise exec node@26.14.0 -- node herdr/compatibility.mjs .sdd-stable "${{ steps.stable.outputs.tag }}"
@@ -177,7 +175,7 @@ jobs:
             # Exercise the embedded JS imports without any installed mod.
             mise install node@26.14.0
             mise -C "$project" exec "$tool" node@26.14.0 -- sdd presentation check \
-              "$GITHUB_WORKSPACE/sdd/changes/sdd-spec2/presentation/presentation.json"
+              "$GITHUB_WORKSPACE/herdr/examples/sdd-spec/presentation.json"
           fi
           mise -C "$project" exec "$tool" -- sdd herdr install
           mise -C "$project" exec "$tool" -- sdd herdr status |
@@ -185,7 +183,7 @@ jobs:
               and all(.mods[]; .state == "current" and .installed_version == $version)'
           expected="$RUNNER_TEMP/expected-mods"
           cp -R herdr/mods "$expected"
-          for viewer in sdd-spec2 sdd-modules; do
+          for viewer in sdd-spec sdd-modules; do
             cp -R herdr/shared "$expected/$viewer/shared"
           done
           diff -r -x .sdd-herdr.json "$expected" "$HERDR_APP_HOME/mods"

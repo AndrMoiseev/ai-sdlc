@@ -21,7 +21,7 @@ import yaml
 
 
 SKILLS = Path(__file__).resolve().parents[3] / "skills"
-PACKAGES = ("sdd-setup", "sdd-spec", "sdd-spec2", "sdd-apply", "sdd-architect", "sdd-shared")
+PACKAGES = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect", "sdd-shared")
 MARKDOWN = MarkdownIt()
 
 
@@ -57,7 +57,7 @@ def check_package(root):
     meta = frontmatter(entry)
     assert meta["name"] == root.name and 0 < len(meta["description"]) <= 1024, entry
     assert list(root.rglob("SKILL.md")) == [entry], entry
-    if root.name in {"sdd-setup", "sdd-spec", "sdd-spec2", "sdd-apply", "sdd-architect"}:
+    if root.name in {"sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect"}:
         assert meta["disable-model-invocation"] is True, entry
         policy = yaml.safe_load(read(root / "agents/openai.yaml"))["policy"]
         assert policy["allow_implicit_invocation"] is False, root
@@ -78,9 +78,6 @@ def check_package(root):
                 if link.scheme or link.netloc:
                     continue
                 target = (path.parent / unquote(link.path)).resolve() if link.path else path
-                # The drafting flow installs discussion-decisions.md as decisions.md beside questions.md.
-                if path == root / "templates/questions.md" and link.path == "decisions.md":
-                    target = path.with_name("discussion-decisions.md")
                 # The status publisher links local JSON and the separate project report.
                 if path in (root / "assets/status-indicators.md", root / "assets/status.template.md") and href == "status.json":
                     continue
@@ -100,50 +97,17 @@ def check_package(root):
 
 
 def check_spec(root):
-    templates = root / "templates"
-    schemas = json.loads(read(SKILLS / "sdd-shared/api.json"))["document_schemas"]
-    expected = {"proposal", "spec", "design", "tasks", "review-report", "review-summary",
-                "decisions", "questions", "state", "lens-index", "discussion-decisions",
-                "explanation", "preview-handoff", "research",
-                "refactoring-proposal", "refactoring-design", "refactoring-tasks"}
-    assert expected <= {path.stem for path in templates.glob("*.md")}
-    records = {}
-    for path in templates.glob("*.md"):
-        if path.stem == "lens-index":
-            assert frontmatter(path) == {"schema_version": 1, "lenses": []}
-        elif read(path).startswith("---\n"):
-            meta = frontmatter(path)
-            versions = schemas[meta.get("work_kind", "change")][meta["document_type"]]
-            assert meta["schema_version"] in versions, path
-        records[path.stem] = [yaml.safe_load(t.content) for t in markdown(path)
-                              if t.type == "fence" and t.info == "yaml"]
-    requirement, acceptance = records["spec"]
-    assert acceptance["requirement"] == requirement["id"]
-    task, = records["tasks"]
-    assert task["covers"] == task["verification"][0]["criteria"] == [acceptance["id"]]
-    state = yaml.safe_load(read(templates / "state.yaml"))
-    assert state["schema_version"] in schemas["change"]["state"]
-    assert state["phase"] and state["approval_refs"] == []
-    tasks = [record for record in records["refactoring-tasks"] if record.get("sdd_record") == "task"]
-    criteria = {r["id"] for r in records["refactoring-design"] if r["sdd_record"] == "criterion"}
-    for task in tasks:
-        assert set(task["contributes_to"] + task["preserves"]) <= criteria, task["id"]
-    task_ids = {task["id"] for task in tasks}
-    assert tasks and all(set(task["depends_on"]) <= task_ids for task in tasks)
-    assert tasks and all(task["verification"] for task in tasks)
-    fixture = json.loads(read(root / "evals/fixtures/explorer.json"))
-    assert [case["exit_code"] for case in fixture["check_cases"]] == [0, 1, 2, None]
-    assert all(cid in read(root / "evals/manual.md") for cid in fixture["criteria"])
-
-
-def check_spec2(root):
     manifest = yaml.safe_load(read(SKILLS.parent / "packages/aisdlc-core/apm.yml"))
-    assert {"path": "../../skills/sdd-spec2"} in manifest["dependencies"]["apm"]
+    assert manifest["dependencies"]["apm"].count({"path": "../../skills/sdd-spec"}) == 1
+    assert json.loads(read(root / "evals/evals.json"))["skill_name"] == root.name
+    interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
+    assert f"${root.name}" in interface["default_prompt"].split()
     profiles = json.loads(read(SKILLS.parent / "cli/internal/agent/defaults.json"))
     roles = {role for profile in profiles.values() for role in profile["roles"]
-             if role.startswith("sdd-spec2.")}
+             if role.startswith("sdd-spec.")}
     instructions = read(root / "references/roles.md")
-    assert roles and set(re.findall(r"\bsdd-spec2\.[a-z]+\b", instructions)) == roles
+    assert roles == {f"{root.name}.{role}" for role in ("architect", "explorer", "reviewer", "judge")}
+    assert set(re.findall(r"\bsdd-spec\.[a-z]+\b", instructions)) == roles
 
 
 def check_setup(root):
@@ -259,11 +223,11 @@ def check_architect(root):
 def check_resources(name):
     root = SKILLS / name
     check_package(root)
-    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-spec2": check_spec2, "sdd-apply": check_apply,
+    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply": check_apply,
               "sdd-shared": check_shared, "sdd-architect": check_architect}
     if name in checks:
         checks[name](root)
-    suites = {"sdd-spec": "test_package_contract.py", "sdd-apply": "test_package.py",
+    suites = {"sdd-apply": "test_package.py",
               "sdd-shared": "test_contract.py"}
     if name in suites:
         for label, test in runpy.run_path(str(root / "tests" / suites[name])).items():

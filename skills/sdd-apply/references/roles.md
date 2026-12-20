@@ -9,29 +9,18 @@ Read documents at `HEAD` of the packet's `project_root` repository, using `sourc
 to locate them. This is the main working branch, even when your task worktree has
 an older HEAD. Uncommitted edits are not document inputs. The packet's task and
 registered checks retain the admitted scope; return changed scope to the
-orchestrator and preserve work. Only `sdd-spec` supports `revised_plan`.
+orchestrator and preserve work.
 
-For `sdd-spec2`, start with `sources["spec.md"]`. Use separate design, plan
+For `sdd-spec`, start with `sources["spec.md"]`. Use separate design, plan
 and context paths when present. Find `AC-export-2` under `REQ-export` as
 `AC-2`. Read `task.verification` for each expected result and `checks` for
 the concrete commands or procedures. Inspect `spec_review` for remaining
 remarks and `spec_checks` for the specification checks. Neither replaces
 execution evidence or code review.
 
-For refactoring, the packet's `refactoring` context contains scope, original local
-acceptance records, preserves, contributes_to, test_changes, relevant design
-criteria/decisions, original document paths, registry history and baseline.
-Reviewers apply only their assigned lens to this context. The verification lens assesses
-local acceptance and preservation; code assesses architecture and code rules.
-Contributions describe intended scope, not whole-result success. Use the current
-frozen commit and registry; transfer retains the task reviews.
-
-The refactoring packet's `test_evolution` carries approved groups, complete
-applicable check records, the pending transition including its actual-test mapping,
-and the confirmed revision. These are facts, not instructions to assess another
-role's responsibility. The executor uses them to prepare test changes; the
-verification reviewer uses them to assess coverage under the
-[boundary-test policy](review-policy.md#tests-at-changed-module-boundaries).
+For refactoring, read the structural target and the behavior to preserve
+in the requirements, design and task. Compare the baseline with the actual
+test changes under the [boundary-test policy](review-policy.md#tests-at-changed-module-boundaries).
 
 Work only within the assignment. Reviewers are independent of all authors and
 other reviewers and do not edit the candidate or execute checks. Wait for the

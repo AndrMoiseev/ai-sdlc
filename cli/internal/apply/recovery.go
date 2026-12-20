@@ -2,7 +2,6 @@ package apply
 
 import (
 	"os"
-	"path"
 	"sort"
 	"strings"
 )
@@ -26,7 +25,7 @@ func sortedSet(s checkSet) []string {
 }
 func basisProblem(s mapping) string {
 	if checkHas(s, "manifest") || intValue(s["schema_version"]) != 2 {
-		return "Reconcile legacy document manifests into the current execution basis"
+		return "Expected the original execution basis with document paths"
 	}
 	if !gitOID.MatchString(str(s["head"])) {
 		return "Execution basis needs its admission commit OID"
@@ -66,7 +65,7 @@ func finalizeExecution(state, p mapping) (any, error) {
 	commits := mapping{}
 	for _, k := range sortedKeys(tasks) {
 		t := object(tasks[k])
-		criteria := taskCriteria(state, t)
+		criteria := taskCriteria(t)
 		sort.Strings(criteria)
 		commits[k] = t["commits"]
 		if t["status"] != "accepted" || !truth(t["commits"]) {
@@ -160,33 +159,6 @@ func finalizeExecution(state, p mapping) (any, error) {
 	state["status"] = status
 	return final, nil
 }
-func recoveredRegistries(state mapping) (mapping, error) {
-	out := mapping{}
-	if workKind(object(state["basis"])) != "refactoring" {
-		return out, nil
-	}
-	for id, v := range object(state["tasks"]) {
-		t := object(v)
-		r := object(t["check_registry"])
-		if len(r) == 0 {
-			continue
-		}
-		if e := checkRegistryCurrent(state, t); e != nil {
-			return nil, e
-		}
-		confirmed := intValue(r["confirmed_revision"])
-		checks := any([]any{})
-		if confirmed > 0 {
-			checks = object(array(r["history"])[confirmed-1])["checks"]
-		}
-		var pending any
-		if truth(r["transition"]) && intValue(r["revision"]) > confirmed {
-			pending = r["transition"]
-		}
-		out[id] = mapping{"revision": r["revision"], "confirmed_revision": confirmed, "confirmed_checks": checks, "pending_transition": pending}
-	}
-	return out, nil
-}
 func abandonProcedures(state, task, prev, next, res, event mapping, directory string) error {
 	pending := object(task["procedures"])
 	expected := checkSet{}
@@ -227,13 +199,9 @@ func abandonProcedures(state, task, prev, next, res, event mapping, directory st
 }
 func resumeExecution(state, event mapping, directory string) (any, error) {
 	p := object(event["payload"])
-	regs, e := recoveredRegistries(state)
-	if e != nil {
-		return nil, e
-	}
 	issues := []any{}
 	if problem := basisProblem(object(state["basis"])); problem != "" {
-		issues = append(issues, mapping{"reason": "normative_drift", "detail": problem, "resume_condition": "Reconcile the approved plan through revised_plan; preserve current work"})
+		issues = append(issues, mapping{"reason": "normative_drift", "detail": problem, "resume_condition": "Inspect the admitted plan and preserve current work"})
 	} else {
 		state["blockers"] = without(state["blockers"], func(b mapping) bool { return b["reason"] == "normative_drift" })
 	}
@@ -248,7 +216,7 @@ func resumeExecution(state, event mapping, directory string) (any, error) {
 		issues = append(issues, mapping{"reason": "execution_dirty", "paths": source["dirty_paths"], "resume_condition": "Preserve changes; obtain the user's commit or discard decision and restore a clean main tree"})
 	}
 	if source["head"] != state["execution_head"] {
-		issues = append(issues, mapping{"reason": "execution_head_changed", "head": source["head"], "expected_head": state["execution_head"], "resume_condition": "Inspect the new HEAD and record compatibility with the execution instruction; changed scope requires revised_plan"})
+		issues = append(issues, mapping{"reason": "execution_head_changed", "head": source["head"], "expected_head": state["execution_head"], "resume_condition": "Inspect the new HEAD and record compatibility with the execution instruction; stop if the scope has changed"})
 	}
 	if source["branch"] != object(state["basis"])["branch"] {
 		issues = append(issues, mapping{"reason": "branch_changed", "resume_condition": "Restore execution branch"})
@@ -384,24 +352,13 @@ func resumeExecution(state, event mapping, directory string) (any, error) {
 		}
 	}
 	out := mapping{"status": state["status"], "issues": issues, "preserved_roles": roles, "stale_worktrees": stale}
-	if len(regs) > 0 {
-		out["check_registries"] = regs
-	}
 	return out, nil
 }
 func recoveryEvent(state, task, event mapping, directory string) (any, error) {
 	switch event["type"] {
 	case "resume":
 		return resumeExecution(state, event, directory)
-	case "revised_plan":
-		return replacePlan(state, event, directory)
 	default:
 		return finalizeExecution(state, object(event["payload"]))
 	}
-}
-func revisionArchive(run, event string, scope bool) string {
-	if scope {
-		return path.Join("runs", run, "plan-revisions", event, "state.json")
-	}
-	return path.Join("runs", run, "superseded-state.json")
 }

@@ -1,73 +1,48 @@
 package apply
 
 import (
-	"bytes"
-	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/agent"
-	"github.com/AndrMoiseev/ai-sdlc/cli/internal/check"
-	"github.com/AndrMoiseev/ai-sdlc/cli/internal/spec2"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/spec"
 )
 
-func workRoot(kind string) string {
-	if kind == "refactoring" {
-		return "refactoring"
+func discoverChange(project string) (string, error) {
+	parent, err := contained(project, filepath.Join("sdd", "changes"))
+	if err != nil {
+		return "", err
 	}
-	return "changes"
-}
-
-func discoverWork(project string, kind, change any) (string, string, error) {
-	candidates, descriptions := []mapping{}, []string{}
-	if change != nil && (!workID.MatchString(str(change)) || len(str(change)) > 64) {
-		return "", "", fmt.Errorf("Invalid change_id")
+	entries, err := os.ReadDir(parent)
+	if err != nil && !os.IsNotExist(err) {
+		return "", err
 	}
-	for _, candidateKind := range []string{"change", "refactoring"} {
-		if kind != nil && candidateKind != kind {
+	var candidates []string
+	for _, entry := range entries {
+		id := entry.Name()
+		if !workID.MatchString(id) || len(id) > 64 {
 			continue
 		}
-		parent, err := contained(project, filepath.Join("sdd", workRoot(candidateKind)))
+		root, err := contained(parent, id)
 		if err != nil {
-			return "", "", err
+			return "", err
 		}
-		entries, err := os.ReadDir(parent)
-		if os.IsNotExist(err) {
-			continue
-		}
-		if err != nil {
-			return "", "", err
-		}
-		for _, entry := range entries {
-			id := entry.Name()
-			if !workID.MatchString(id) || len(id) > 64 || change != nil && id != change {
-				continue
-			}
-			root, err := contained(parent, id)
-			if err != nil {
-				return "", "", err
-			}
-			if info, err := os.Stat(root); err != nil || !info.IsDir() {
-				continue
-			}
-			hasPlan := existingFile(filepath.Join(root, "tasks.md")) || candidateKind == "change" && spec2.HasPlan(root)
-			if kind != nil && change == nil && !hasPlan {
-				continue
-			}
-			candidates = append(candidates, mapping{"work_kind": candidateKind, "change_id": id})
-			descriptions = append(descriptions, fmt.Sprintf("{'work_kind': %s, 'change_id': %s, 'change_root': %s, 'has_plan': %s}",
-				pythonQuote(candidateKind), pythonQuote(id), pythonQuote(root), pythonRepr(hasPlan)))
+		if existingFile(filepath.Join(root, "state", "state.yaml")) && spec.HasPlan(root) {
+			candidates = append(candidates, id)
 		}
 	}
-	if len(candidates) != 1 {
-		return "", "", reject("ambiguous_change", "Select work by work_kind and change_id: ["+strings.Join(descriptions, ", ")+"]")
+	if len(candidates) == 0 {
+		return "", reject("missing_plan", "No plan in sdd/changes")
 	}
-	return str(candidates[0]["work_kind"]), str(candidates[0]["change_id"]), nil
+	if len(candidates) > 1 {
+		return "", reject("ambiguous_change", "Select a change: "+strings.Join(candidates, ", "))
+	}
+	return candidates[0], nil
 }
 
-func selectWork(projectRoot string, args mapping, fromSpec2 bool) (mapping, error) {
+func selectWork(projectRoot string, args mapping) (mapping, error) {
 	absolute, err := filepath.Abs(projectRoot)
 	if err != nil {
 		return nil, err
@@ -77,128 +52,54 @@ func selectWork(projectRoot string, args mapping, fromSpec2 bool) (mapping, erro
 		return nil, fileError(err, absolute)
 	}
 	instruction := object(args["instruction"])
-	if !truth(instruction["text"]) || !truth(instruction["source"]) ||
-		fromSpec2 && (!meaningful(instruction["text"]) || !meaningful(instruction["source"])) {
-		return nil, reject("execution_instruction", "Record the user's explicit execution instruction and its source; plan approval alone does not authorize execution")
+	if !meaningful(instruction["text"]) || !meaningful(instruction["source"]) {
+		return nil, reject("execution_instruction", "Record the user's explicit execution instruction and its source")
 	}
-	kind, exists := args["work_kind"]
-	if !exists {
-		kind = "change"
-	}
-	if kind != nil && kind != "change" && kind != "refactoring" {
-		return nil, reject("work_kind", "Expected change, refactoring or null for discovery")
+	if kind, exists := args["work_kind"]; exists && kind != "change" {
+		return nil, reject("work_kind", "sdd-spec plans belong in sdd/changes")
 	}
 	change := str(args["change"])
-	if kind == nil || args["change"] == nil {
-		discoveredKind, discoveredID, err := discoverWork(project, kind, args["change"])
+	if args["change"] == nil {
+		change, err = discoverChange(project)
 		if err != nil {
 			return nil, err
 		}
-		kind, change = discoveredKind, discoveredID
 	}
 	if !workID.MatchString(change) || len(change) > 64 {
 		return nil, fmt.Errorf("change_id must be lowercase-kebab-case, at most 64 characters")
 	}
-	changeRoot, err := contained(project, filepath.Join("sdd", workRoot(str(kind)), change))
+	changeRoot, err := contained(project, filepath.Join("sdd", "changes", change))
 	if err != nil {
 		return nil, err
 	}
-	if err := checkPlanState(changeRoot, fromSpec2, existingFile); err != nil {
+	if err := checkPlanState(changeRoot, existingFile); err != nil {
 		return nil, err
 	}
-	return mapping{"schema_version": 2, "project_root": project, "work_kind": kind, "change_id": change, "change_root": changeRoot, "instruction": instruction}, nil
+	return mapping{"schema_version": 2, "project_root": project, "work_kind": "change", "change_id": change, "change_root": changeRoot, "instruction": instruction}, nil
 }
 
-func checkPlanState(root string, fromSpec2 bool, exists func(string) bool) error {
+func checkPlanState(root string, exists func(string) bool) error {
 	original := exists(filepath.Join(root, "state.yaml"))
 	nested := exists(filepath.Join(root, "state", "state.yaml"))
-	if original == nested || nested != fromSpec2 {
-		return reject("plan_format", fmt.Sprintf("%s: state.yaml=%t, state/state.yaml=%t. Expected exactly one state file. Use initialize for state.yaml or initialize-from-spec2 for state/state.yaml", root, original, nested))
+	if original || !nested {
+		return reject("plan_format", fmt.Sprintf("%s: state.yaml=%t, state/state.yaml=%t. Expected only state/state.yaml", root, original, nested))
 	}
 	return nil
 }
 
 func validate(projectRoot string, args mapping) (mapping, error) {
-	basis, err := selectWork(projectRoot, args, false)
+	basis, err := selectWork(projectRoot, args)
 	if err != nil {
 		return nil, err
-	}
-	kind := workKind(basis)
-	plan := filepath.Join(str(basis["change_root"]), "tasks.md")
-	if !existingFile(plan) {
-		return nil, reject("missing_plan", "Return to sdd-spec for an approved plan")
-	}
-	report, exit := check.Run(str(basis["project_root"]), str(basis["change_id"]), "plan", kind)
-	reportRaw, err := jsonBytes(report, "")
-	if err != nil {
-		return nil, err
-	}
-	decoded, err := decode(reportRaw)
-	if err != nil {
-		return nil, err
-	}
-	report = object(decoded)
-	if exit != 0 {
-		var ordered bytes.Buffer
-		if err := json.Indent(&ordered, []byte(dashboardJSON(report, "check_report")), "", "  "); err != nil {
-			return nil, err
-		}
-		return nil, reject("sdd_check", ordered.String()+"\n")
-	}
-	if intValue(report["schema_version"]) != 2 || object(report["approval_status"])["ready"] != true {
-		return nil, reject("approval_missing", "Document bundle including the plan: "+pythonRecord(report, "check_report"))
-	}
-	checkpoint := object(report["checkpoint_status"])
-	if checkpoint["status"] != "ready" {
-		return nil, reject("checkpoint_not_ready", "accept a clean checkpoint before execution: "+pythonRecord(checkpoint, "checkpoint_status"))
-	}
-	for _, warning := range array(report["warnings"]) {
-		if object(warning)["code"] == "state_recovery" {
-			return nil, reject("state_recovery", "Recover sdd-spec checkpoint first")
-		}
-	}
-	records, err := check.TaskRecords(plan, kind)
-	if err != nil {
-		return nil, err
-	}
-	if err := admitSource(basis, str(checkpoint["head"])); err != nil {
-		return nil, err
-	}
-	basis["tasks"] = []any{}
-	if kind == "refactoring" {
-		basis["acceptance"], basis["verification"] = []any{}, []any{}
-	}
-	for _, record := range records {
-		field := str(record["sdd_record"])
-		if field == "task" {
-			field = "tasks"
-		}
-		if prior, exists := basis[field]; exists && array(prior) != nil {
-			basis[field] = append(array(prior), record)
-		}
-	}
-	return basis, nil
-}
-
-func validateSpec2(projectRoot string, args mapping) (mapping, error) {
-	basis, err := selectWork(projectRoot, args, true)
-	if err != nil {
-		return nil, err
-	}
-	if workKind(basis) != "change" {
-		return nil, reject("work_kind", "sdd-spec2 plans belong in sdd/changes")
-	}
-	if args["isolation"] != true {
-		return nil, reject("isolation_required", "Execution requires verified task worktree isolation")
 	}
 	root := str(basis["change_root"])
 	head, err := gitText(root, "rev-parse", "HEAD")
 	if err != nil {
 		return nil, err
 	}
-	report, err := spec2.Check(root, "plan")
+	report, err := spec.Check(root, "plan")
 	if err != nil {
-		return nil, reject("spec2_check", err.Error())
+		return nil, reject("spec_check", err.Error())
 	}
 	if len(report.OpenQuestions) != 0 {
 		return nil, reject("open_questions", fmt.Sprintf("Resolve all open questions before execution: %v", report.OpenQuestions))
@@ -265,13 +166,13 @@ func newTask(plan mapping) mapping {
 		"roles": []any{}, "paths": []any{}}
 }
 
-func initialize(args mapping, readPlan func(string, mapping) (mapping, error)) (any, error) {
-	basis, err := readPlan(".", args)
+func initialize(args mapping) (any, error) {
+	if args["isolation"] != true {
+		return nil, reject("isolation_required", "Execution requires verified task worktree isolation")
+	}
+	basis, err := validate(".", args)
 	if err != nil {
 		return nil, err
-	}
-	if !truth(args["isolation"]) {
-		return nil, reject("isolation_required", "Execution requires isolated task worktrees")
 	}
 	directory, err := executionPath(basis)
 	if err != nil {
@@ -299,17 +200,6 @@ func initialize(args mapping, readPlan func(string, mapping) (mapping, error)) (
 		state := mapping{"schema_version": 3, "change_id": basis["change_id"], "run_id": run, "revision": 0, "status": "active",
 			"basis": basis, "tasks": tasks, "roles": mapping{}, "event_head": nil, "event_index": nil,
 			"blockers": []any{}, "updated_at": now(), "final": nil, "execution_head": basis["head"]}
-		if workKind(basis) == "refactoring" {
-			state["work_kind"] = "refactoring"
-			for _, kind := range []string{"acceptance", "verification"} {
-				byID := mapping{}
-				for _, raw := range array(basis[kind]) {
-					record := object(raw)
-					byID[str(record["id"])] = record
-				}
-				state[kind] = byID
-			}
-		}
 		state["baseline"], err = snapshot(state, "")
 		if err != nil {
 			return nil, err

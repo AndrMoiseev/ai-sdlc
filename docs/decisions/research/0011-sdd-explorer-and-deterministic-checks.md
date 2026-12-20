@@ -34,7 +34,7 @@ generated:
 | Наблюдение | Основание |
 |---|---|
 | Общий контракт содержит восемь настраиваемых ролей; explorer среди них отсутствует | [Контракт выбора субагентов][subagents], [реестр ролей][role-catalog] |
-| В `sdd-spec` исследование исходников, тестов, конфигурации и документов предусмотрено флоу explore | [Исследование][spec-explore] |
+| В `sdd-spec` исследование исходников, тестов, конфигурации и документов предусмотрено флоу explore | Исследование |
 | Verifier должен инициировать `check_run`, исследовать сырые логи и проверенный коммит, установить полноту проверок и связь с критериями приёмки | [Инструкция verifier][verifier] |
 | Допуск к `check_run` зависит от роли и стадии: самостоятельные проверки связаны с executor, независимые — с проверяющими ролями; финальная стадия требует final_verifier | [Обработчик проверок][verification-code] |
 | Run-level финальные проверки отдельно привязаны к final_verifier | [Финальные проверки][final-checks-code] |
@@ -188,7 +188,6 @@ Explorer выглядит подходящим направлением для �
 [token-research]: 0007-sdd-spec-apply-token-efficiency.md
 [subagents]: ../../../skills/sdd-shared/references/subagents.md
 [role-catalog]: ../../../skills/sdd-shared/scripts/sdd_shared/subagents.py
-[spec-explore]: ../../../skills/sdd-spec/flows/explore.md
 [verifier]: ../../../skills/sdd-apply/agents/verifier.md
 [verification-code]: ../../../skills/sdd-apply/scripts/lib/verification.py
 [final-checks-code]: ../../../skills/sdd-apply/scripts/lib/final_checks.py

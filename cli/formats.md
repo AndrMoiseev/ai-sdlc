@@ -19,45 +19,48 @@
 
 ## Документы изменения и рефакторинга
 
-### Комплект sdd-spec2
+### Комплект sdd-spec
 
-- [Один документ](../skills/sdd-spec2/templates/compact/spec.md) или [спецификация](../skills/sdd-spec2/templates/split/spec.md), [дизайн](../skills/sdd-spec2/templates/split/design.md) и [план](../skills/sdd-spec2/templates/split/tasks.md)
-- [Ограничения и допущения](../skills/sdd-spec2/references/conditions.md) и [пример исследования в `context.md`](../skills/sdd-spec2/templates/split/context.md)
-- [Состав технического решения](../skills/sdd-spec2/references/design.md), [индекс `changes`](../skills/sdd-spec2/references/trace.md#индекс-изменений) и [пример с контрактами и расчётом хранения](../skills/sdd-spec2/templates/background/design.md)
-- [Журнал решений, состояние и ссылки на критерии](../skills/sdd-spec2/references/trace.md)
-- [Команды записи и сверки](commands.md#skill-spec2)
+- [Один документ](../skills/sdd-spec/templates/compact/spec.md) или [спецификация](../skills/sdd-spec/templates/split/spec.md), [дизайн](../skills/sdd-spec/templates/split/design.md) и [план](../skills/sdd-spec/templates/split/tasks.md)
+- [Ограничения и допущения](../skills/sdd-spec/references/conditions.md) и [пример исследования в `context.md`](../skills/sdd-spec/templates/split/context.md)
+- [Состав технического решения](../skills/sdd-spec/references/design.md), [индекс `changes`](../skills/sdd-spec/references/trace.md#индекс-изменений) и [пример с контрактами и расчётом хранения](../skills/sdd-spec/templates/background/design.md)
+- [Журнал решений, состояние и ссылки на критерии](../skills/sdd-spec/references/trace.md)
+- [Команды записи и сверки](commands.md#skill-spec)
 
-### Изменение
+### Записи для команд skill shared
+
+Следующие форматы с `sdd_record` относятся к [проверкам shared](commands.md#skill-shared).
+Для планов `sdd-spec` используйте [формат комплекта](#комплект-sdd-spec).
+
+#### Изменение
 
 - [Предложение изменения — `proposal.md`](formats/documents/proposal.md)
 - [Спецификация возможности — `specs/<capability>/spec.md`](formats/documents/spec.md)
 - [Дизайн изменения — `design.md`](formats/documents/design.md)
 - [План реализации изменения — `tasks.md`](formats/documents/tasks.md)
 
-### Рефакторинг
+#### Рефакторинг
 
 - [Предложение рефакторинга — `proposal.md`](formats/documents/refactoring-proposal.md)
 - [Дизайн рефакторинга — `design.md`](formats/documents/refactoring-design.md)
 - [План реализации рефакторинга — `tasks.md`](formats/documents/refactoring-tasks.md)
 - [JSON Schema документа рефакторинга](formats/documents/refactoring-schema.md)
 
-### Обсуждение и восстановление
+#### Обсуждение и восстановление
 
 - [Состояние работы — `state.yaml`](formats/documents/state-yaml.md)
 - [Точка продолжения — `state.md`](formats/documents/state-md.md)
 - [Журнал обсуждения — `decisions.md`](formats/documents/discussion-decisions.md)
 - [Открытые и закрытые вопросы — `questions.md`](formats/documents/questions.md)
-- [Исследование проекта — `research.md`](formats/documents/research.md)
-- [Пояснение решения — `explanation.md`](formats/documents/explanation.md)
 
-### Ревью и согласование
+#### Ревью и согласование
 
 - [Индекс проектных линз — `sdd/arch-lenses/index.md`](formats/documents/lens-index.md)
 - [Отчёт отдельного ревью — `review/<run-id>/<lens-id>.md`](formats/documents/review-report.md)
 - [Сводка ревью — `review/summary.md`](formats/documents/review-summary.md)
 - [Решения пользователя — `review/decisions.md`](formats/documents/review-decisions.md)
 
-### Проверка комплекта
+#### Проверка комплекта
 
 - [Отчёт структурной проверки check](formats/documents/check-report.md)
 
@@ -72,17 +75,7 @@
 
 - [Поручение explorer — `assignment`](formats/explorer/assignment.md)
 - [Доступные возможности — `capabilities`](formats/explorer/capabilities.md)
-- [Запрос skill spec create-explorer-directory](formats/explorer/requests/create-directory.md)
 - [Запрос skill shared validate-explorer-assignment](formats/explorer/requests/validate.md)
-- [Запрос skill spec save-explorer-request](formats/explorer/requests/save-request.md)
-- [Запрос skill spec save-explorer-artifact](formats/explorer/requests/save-artifact.md)
-- [Запрос skill spec save-explorer-result](formats/explorer/requests/save-result.md)
-- [Запрос skill spec recover-explorer-result](formats/explorer/requests/recover.md)
-- [Сохранённое поручение — `<id>.request.json`](formats/explorer/saved-request.md)
-- [Свидетельство запуска explorer](formats/explorer/launch.md)
-- [Результат explorer — `<id>.result.json`](formats/explorer/result.md)
-- [Ссылка на артефакт explorer](formats/explorer/artifact-reference.md)
-- [Результат восстановления explorer](formats/explorer/recovery.md)
 
 ## Архитектурный аудит
 
@@ -116,11 +109,11 @@
 
 ## Запросы операций apply
 
-[`audit`](formats/apply/operations/audit.md) · [`list-available-tasks`](formats/apply/operations/available.md) · [`render-dashboard`](formats/apply/operations/dashboard.md) · [`event`](formats/apply/operations/event.md) · [`read-explorer-basis`](formats/apply/operations/explorer_basis.md) · [`help`](formats/apply/operations/help.md) · [`initialize`](formats/apply/operations/initialize.md) · [`initialize-from-spec2`](formats/apply/operations/initialize-from-spec2.md) · [`read`](formats/apply/operations/read.md) · [`read-object`](formats/apply/operations/read_object.md) · [`recover-lock`](formats/apply/operations/recover_lock.md) · [`resolve-agent`](formats/apply/operations/resolve_agent.md) · [`serve-dashboard`](formats/apply/operations/serve.md) · [`stop-dashboard`](formats/apply/operations/stop_server.md) · [`validate`](formats/apply/operations/validate.md)
+[`audit`](formats/apply/operations/audit.md) · [`list-available-tasks`](formats/apply/operations/available.md) · [`render-dashboard`](formats/apply/operations/dashboard.md) · [`event`](formats/apply/operations/event.md) · [`read-explorer-basis`](formats/apply/operations/explorer_basis.md) · [`help`](formats/apply/operations/help.md) · [`initialize`](formats/apply/operations/initialize.md) · [`read`](formats/apply/operations/read.md) · [`read-object`](formats/apply/operations/read_object.md) · [`recover-lock`](formats/apply/operations/recover_lock.md) · [`resolve-agent`](formats/apply/operations/resolve_agent.md) · [`serve-dashboard`](formats/apply/operations/serve.md) · [`stop-dashboard`](formats/apply/operations/stop_server.md) · [`validate`](formats/apply/operations/validate.md)
 
 ## События исполнения
 
 - Задача и рабочее дерево — [`worktree_create`](formats/apply/events/worktree_create.md), [`start`](formats/apply/events/start.md), [`candidate`](formats/apply/events/candidate.md), [`repair`](formats/apply/events/repair.md), [`transfer`](formats/apply/events/transfer.md), [`integrate`](formats/apply/events/integrate.md), [`worktree_refresh`](formats/apply/events/worktree_refresh.md), [`worktree_refresh_resolve`](formats/apply/events/worktree_refresh_resolve.md), [`commit`](formats/apply/events/commit.md), [`accept`](formats/apply/events/accept.md), [`worktree_remove`](formats/apply/events/worktree_remove.md).
 - Роли и ревью — [`role_register`](formats/apply/events/role_register.md), [`role_result`](formats/apply/events/role_result.md), [`review_start`](formats/apply/events/review_start.md), [`verification_result`](formats/apply/events/verification_result.md), [`review_result`](formats/apply/events/review_result.md).
-- Проверки — [`checks_register`](formats/apply/events/checks_register.md), [`check_setup`](formats/apply/events/check_setup.md), [`check_run`](formats/apply/events/check_run.md), [`procedure_begin`](formats/apply/events/procedure_begin.md), [`procedure_result`](formats/apply/events/procedure_result.md), [`checks_extend`](formats/apply/events/checks_extend.md), [`checks_revise`](formats/apply/events/checks_revise.md).
-- Управление исполнением — [`block`](formats/apply/events/block.md), [`resume`](formats/apply/events/resume.md), [`spec_conflict`](formats/apply/events/spec_conflict.md), [`revised_plan`](formats/apply/events/revised_plan.md), [`budget_extend`](formats/apply/events/budget_extend.md), [`finalize`](formats/apply/events/finalize.md).
+- Проверки — [`checks_register`](formats/apply/events/checks_register.md), [`check_setup`](formats/apply/events/check_setup.md), [`check_run`](formats/apply/events/check_run.md), [`procedure_begin`](formats/apply/events/procedure_begin.md), [`procedure_result`](formats/apply/events/procedure_result.md), [`checks_extend`](formats/apply/events/checks_extend.md).
+- Управление исполнением — [`block`](formats/apply/events/block.md), [`resume`](formats/apply/events/resume.md), [`spec_conflict`](formats/apply/events/spec_conflict.md), [`budget_extend`](formats/apply/events/budget_extend.md), [`finalize`](formats/apply/events/finalize.md).

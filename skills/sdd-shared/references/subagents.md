@@ -1,6 +1,6 @@
 # Role profiles and Herdr sessions
 
-In `sdd-architect`, `sdd-spec`, `sdd-spec2` and `sdd-apply`, open a fresh session for each independent worker. Run the commands below through `mise exec -- sdd` from the original project in the orchestrator's Herdr terminal. For `sdd-spec2.explorer`, the architect runs them in its own Herdr terminal in that project. SDD opens the configured profile. A failed launch blocks the dependent assignment.
+In `sdd-architect`, `sdd-spec` and `sdd-apply`, open a fresh session for each independent worker. Run the commands below through `mise exec -- sdd` from the original project in the orchestrator's Herdr terminal. For `sdd-spec.explorer`, the architect runs them in its own Herdr terminal in that project. SDD opens the configured profile. A failed launch blocks the dependent assignment.
 
 ## Fixed role profiles
 
@@ -21,15 +21,14 @@ writes a file. Use `sdd-setup` to review any invalid level.
 
 | Role | Profile |
 | --- | --- |
-| `sdd-spec.architect`, `sdd-spec2.architect` | `sdd-architect` |
-| `sdd-spec.explorer`, `sdd-spec2.explorer`, `sdd-apply.explorer` | `sdd-explorer` |
-| `sdd-spec.reviewer`, `sdd-spec2.reviewer` | `sdd-spec-reviewer` |
-| `sdd-spec2.judge` | `sdd-judge` |
-| `sdd-spec.editor` | `sdd-editor` |
+| `sdd-spec.architect` | `sdd-architect` |
+| `sdd-spec.explorer`, `sdd-apply.explorer` | `sdd-explorer` |
+| `sdd-spec.reviewer` | `sdd-spec-reviewer` |
+| `sdd-spec.judge` | `sdd-judge` |
 | `sdd-apply.executor` | `sdd-executor` |
 | `sdd-apply.reviewer` | `sdd-reviewer` |
 
-The two `sdd-spec2` review lenses use separate sessions of the same reviewer role.
+The two `sdd-spec` review lenses use separate sessions of the same reviewer role.
 The judge has a separate profile and session.
 
 ## Resolve the profile
@@ -60,7 +59,7 @@ Save `result.terminal_address`, `worker_id`, actual arguments, requested profile
 
 Serialize deliveries to an address. Record the assignment ID and pending delivery before sending it. A send can confirm delivery with `reason: sent` and `ended: false`. Check the assigned output to establish completion. If startup is blocked, inspect the screen. After an interrupted send or a timeout, inspect the terminal and the expected artifacts and wait for the same turn. Resend only after reconciling delivery. A partial open returns the worker name and any known address. Inspect the named terminal with `hc get` before retrying. A wait reports terminal activity. Inspect and read return terminal text, which can include a prompt or truncated output. For a complete report, specify a fresh result path in the assignment and verify its contents and identity before acceptance.
 
-For direct research in `sdd-spec2`, the architect reads the answer with
+For direct research in `sdd-spec`, the architect reads the answer with
 `read-session-result`. Request missing passages in the same session when the
 terminal history is incomplete. Keep the significant findings and source
 references in the change documents. No exchange files are required for this role.

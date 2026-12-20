@@ -14,12 +14,6 @@ func checkSource(state, task mapping) (mapping, error) {
 	if !includes([]string{"verifying", "reviewing", "integrating", "committing", "accepted"}, str(task["status"])) {
 		return nil, reject("check_phase", "Prepare the task commit before verification")
 	}
-	if e := checkRegistryCurrent(state, task); e != nil {
-		return nil, e
-	}
-	if workKind(object(state["basis"])) == "refactoring" && !truth(task["baseline_checks"]) {
-		return nil, reject("baseline_missing", "Capture existing checks before freezing a refactoring result")
-	}
 	s, e := snapshot(state, taskRoot(state, task))
 	if e == nil {
 		e = cleanSource(s)
@@ -93,17 +87,11 @@ func checkLogPath(state, task, event mapping) string {
 	return path.Join("runs", str(state["run_id"]), "tasks", str(object(task["plan"])["id"]), strconv.Itoa(intValue(task["attempt"])), str(event["event_id"])+".json")
 }
 func beginProcedure(state, task, event, p mapping, directory string) (any, error) {
-	if e := checkRegistryCurrent(state, task); e != nil {
-		return nil, e
-	}
 	stage := str(p["stage"])
 	if !includes([]string{"baseline", "self", "independent", "integration"}, stage) {
 		return nil, reject("procedure_stage", "Unknown stage")
 	}
-	checks, e := registryChecks(state, task, directory)
-	if e != nil {
-		return nil, e
-	}
+	checks := array(task["checks"])
 	id := str(p["check_id"])
 	c := checkByID(checks, id)
 	run := object(c["run"])
@@ -113,7 +101,7 @@ func beginProcedure(state, task, event, p mapping, directory string) (any, error
 	if e := requireDeterministic(c); e != nil {
 		return nil, e
 	}
-	role, e := authorizeExplorer(state, task, str(p["role_id"]), stage, directory, true, true)
+	role, e := authorizeExplorer(state, task, str(p["role_id"]), stage, true, true)
 	if e != nil {
 		return nil, e
 	}
@@ -197,7 +185,7 @@ func finishProcedure(state, task, event, p mapping, directory string) (any, erro
 	if e := requireDeterministic(object(attempt["registered_check"])); e != nil {
 		return nil, e
 	}
-	if _, e := authorizeExplorer(state, task, str(p["role_id"]), stage, directory, true, false); e != nil {
+	if _, e := authorizeExplorer(state, task, str(p["role_id"]), stage, true, false); e != nil {
 		return nil, e
 	}
 	outcome := str(p["outcome"])
@@ -259,9 +247,7 @@ func verificationEvent(state, task, event mapping, directory string) (any, error
 	}
 	switch event["type"] {
 	case "checks_register":
-		return registerChecks(state, task, event, p)
-	case "checks_revise":
-		return reviseChecks(state, task, event, p, directory)
+		return registerChecks(task, event, p)
 	case "checks_extend":
 		return extendChecks(state, task, event, p, directory)
 	case "check_setup":

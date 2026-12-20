@@ -2,13 +2,9 @@
 name = "ai-sdlc-runtime"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["sdd-checks"]
-
-[tool.uv.sources]
-sdd-checks = { path = "skills/sdd-spec" }
 
 [dependency-groups]
-dev = ["pytest==8.4.2"]
+dev = ["pytest==8.4.2", "PyYAML==6.0.3", "markdown-it-py==4.0.0"]
 
 [tool.pytest.ini_options]
 testpaths = ["scripts/tests/sdd"]

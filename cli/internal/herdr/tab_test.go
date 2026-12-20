@@ -4,7 +4,7 @@ import "testing"
 
 func TestFileTabUsesOnlyOpeningAgent(t *testing.T) {
 	for _, tab := range []struct{ mod, name, path string }{
-		{"sdd-spec2", "orders", "/work/sdd/changes/orders/spec.md"},
+		{"sdd-spec", "orders", "/work/sdd/changes/orders/spec.md"},
 		{"sdd-modules", "Модули · orders", "/work/orders/modules.yaml"},
 	} {
 		t.Run(tab.mod, func(t *testing.T) {

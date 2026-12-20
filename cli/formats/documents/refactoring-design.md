@@ -4,6 +4,6 @@
 
 Записи `criterion` с ID `AC` задают результат (`purpose: result`) и сохраняемые свойства (`purpose: preservation`). Укажите `scope`, `conditions` и `expected`. Запись `decision` с ID `DEC` связывает решение с критериями через `criteria`.
 
-[Шаблон документа](../../../skills/sdd-spec/templates/refactoring-design.md) · [Правила формата](../../../skills/sdd-shared/references/document-format-refactoring.md) · [Проекция документа в JSON](refactoring-schema.md).
+[Правила формата](../../../skills/sdd-shared/references/document-format-refactoring.md) · [Проекция документа в JSON](refactoring-schema.md).
 
 [Все форматы SDD CLI](../../formats.md).

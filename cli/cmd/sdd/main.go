@@ -21,8 +21,7 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/release"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/session"
 	"github.com/AndrMoiseev/ai-sdlc/cli/internal/setup"
-	"github.com/AndrMoiseev/ai-sdlc/cli/internal/simplicity"
-	"github.com/AndrMoiseev/ai-sdlc/cli/internal/spec2"
+	"github.com/AndrMoiseev/ai-sdlc/cli/internal/spec"
 )
 
 var version = "dev"
@@ -102,37 +101,28 @@ var root = group("sdd", commands{
 			"check-audit-state":    architect.Run,
 			"write-audit-state":    architect.Run,
 		}),
-		"spec2": group("sdd skill spec2", commands{
-			"append-event": spec2.Run,
-			"save-state":   spec2.Run,
-			"check":        spec2.Run,
-			"read":         runSpec2Viewer,
-			"open":         runSpec2Viewer,
-		}),
 		"spec": group("sdd skill spec", commands{
-			"render-simplicity-instructions": simplicity.Run,
-			"create-explorer-directory":      explorer.Run,
-			"save-explorer-request":          explorer.Run,
-			"save-explorer-artifact":         explorer.Run,
-			"save-explorer-result":           explorer.Run,
-			"recover-explorer-result":        explorer.Run,
+			"append-event": spec.Run,
+			"save-state":   spec.Run,
+			"check":        spec.Run,
+			"read":         runSpecViewer,
+			"open":         runSpecViewer,
 		}),
 		"apply": group("sdd skill apply", commands{
-			"validate":              apply.Run,
-			"initialize":            apply.Run,
-			"initialize-from-spec2": apply.Run,
-			"read":                  apply.Run,
-			"audit":                 apply.Run,
-			"read-object":           apply.Run,
-			"list-available-tasks":  apply.Run,
-			"resolve-agent":         apply.Run,
-			"read-explorer-basis":   apply.Run,
-			"event":                 apply.Run,
-			"recover-lock":          apply.Run,
-			"render-dashboard":      apply.Run,
-			"serve-dashboard":       apply.Run,
-			"stop-dashboard":        apply.Run,
-			"help":                  apply.Run,
+			"validate":             apply.Run,
+			"initialize":           apply.Run,
+			"read":                 apply.Run,
+			"audit":                apply.Run,
+			"read-object":          apply.Run,
+			"list-available-tasks": apply.Run,
+			"resolve-agent":        apply.Run,
+			"read-explorer-basis":  apply.Run,
+			"event":                apply.Run,
+			"recover-lock":         apply.Run,
+			"render-dashboard":     apply.Run,
+			"serve-dashboard":      apply.Run,
+			"stop-dashboard":       apply.Run,
+			"help":                 apply.Run,
 		}),
 		"shared": group("sdd skill shared", commands{
 			"check-documents":              runCheck,

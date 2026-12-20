@@ -124,7 +124,6 @@ baseline проверок. Совпадение имён само по себе 
 - **Рабочее дерево** `Worktree` kind:entity
 - **Разрешение на выполнение** `ExecutionInstruction` kind:value
 - **Ревью** `Review` kind:process
-- **Редактор** `Editor` kind:role
 - **Реестр проверок** `CheckRegistry` kind:entity
 - **Рефакторинг** `Refactoring` kind:process
 - **Рецензент** `Reviewer` kind:role
@@ -452,9 +451,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Архитектурное решение
 
-- **Definition**: Выбор в дизайне с устойчивым именем `DEC-…`. В `sdd-spec` это запись `sdd_record: decision`, связанная с требованиями изменения либо критериями целого при рефакторинге. В `sdd-spec2` это раздел Markdown. Вложенное решение детализирует родительское. Решения без родительского решения входят в обзор «Ключевые решения». Дополнительные зависимости задаёт `depends_on` в блоке `yaml trace` самого раздела.
+- **Definition**: Выбор в дизайне с устойчивым именем `DEC-…`. В `sdd-spec` каждое решение занимает раздел Markdown. Вложенное решение детализирует родительское. Решения без родительского решения входят в обзор «Ключевые решения». Дополнительные зависимости задаёт `depends_on` в блоке `yaml trace` самого раздела.
 - **NOT**: Решение пользователя о поручении, согласовании или судьбе находки.
-- **Source**: [решения в sdd-spec2](../skills/sdd-spec2/references/plan.md#от-ключевых-решений-к-деталям), [записи изменения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [записи рефакторинга](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/refactoring.py).
+- **Source**: [решения в sdd-spec](../skills/sdd-spec/references/plan.md#от-ключевых-решений-к-деталям).
 
 ### Архитектурный модуль
 
@@ -515,9 +514,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Вопрос
 
-- **Definition**: Запись `Q-…` в обсуждении SDD-работы, которая фиксирует неопределённость и состояние её разрешения. В `sdd-spec2` открытые вопросы хранятся в `state/state.yaml`.
+- **Definition**: Запись `Q-…` в обсуждении SDD-работы, которая фиксирует неопределённость и состояние её разрешения. В `sdd-spec` открытые вопросы хранятся в `state/state.yaml`.
 - **NOT**: Необработанная рекомендация ревью: она сама по себе не становится открытым вопросом.
-- **Source**: [формат обсуждения](../skills/sdd-shared/references/document-format-discussion.md), [условия готовности](../skills/sdd-shared/references/document-format-review.md).
+- **Source**: [точка продолжения](../skills/sdd-spec/references/trace.md#точка-продолжения), [передача плана](../skills/sdd-spec/references/handoff.md).
 
 ### Выполнение
 
@@ -533,9 +532,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Дизайн
 
-- **Definition**: Описание устройства решения и его обоснования в `design.md` или в разделе `spec.md` у `sdd-spec2`. В отдельном процессе рефакторинга `sdd-spec` содержит также критерии целого.
+- **Definition**: Описание устройства решения и его обоснования в разделе `spec.md` или отдельном файле `design.md`.
 - **NOT**: План: дизайн объясняет выбранное устройство, план распределяет реализацию по задачам.
-- **Source**: [типы документов](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [формат рефакторинга](../skills/sdd-shared/references/document-format-refactoring.md).
+- **Source**: [проектирование решения](../skills/sdd-spec/references/plan.md).
 
 ### Диаграмма сущностей
 
@@ -557,14 +556,14 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Допущение
 
-- **Definition**: Условие, от которого зависит требование или выбор решения и которое пока не удалось подтвердить. В `sdd-spec2` раздел `ASM-…` описывает последствия ошибки и способ проверки.
+- **Definition**: Условие, от которого зависит требование или выбор решения и которое пока не удалось подтвердить. В `sdd-spec` раздел `ASM-…` описывает последствия ошибки и способ проверки.
 - **Related**: Исследование, Ограничение, Архитектурное решение.
-- **Source**: [Ограничения и допущения](../skills/sdd-spec2/references/conditions.md).
+- **Source**: [Ограничения и допущения](../skills/sdd-spec/references/conditions.md).
 
 ### Журнал решений
 
-- **Definition**: История решений человека и выбранных оркестратором событий в `state/journal.jsonl` изменения `sdd-spec2`. Новые события дополняют историю, сохраняя исходные ответы.
-- **Source**: [Сохранение работы](../skills/sdd-spec2/references/trace.md).
+- **Definition**: История решений человека и выбранных оркестратором событий в `state/journal.jsonl` изменения `sdd-spec`. Новые события дополняют историю, сохраняя исходные ответы.
+- **Source**: [Сохранение работы](../skills/sdd-spec/references/trace.md).
 
 ### Журнал процесса
 
@@ -576,8 +575,8 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Идентифицируемая единица плана с ID `TASK-…`, зависимостями, проверяемым результатом и собственными проверками.
 - **NOT**: Волна исполнения или произвольное сообщение субагенту.
-- **Example**: В плане статусы `pending/in_progress/done/blocked`; при исполнении действует более подробный автомат, завершающийся `accepted`.
-- **Source**: [формат задач](../skills/sdd-shared/references/document-format-tasks.md), [TASK_STATES](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/state.py).
+- **Example**: В `TASK-discount` поле `covers` связывает задачу с двумя критериями приёмки, а `verification` описывает проверку.
+- **Source**: [задачи и проверки](../skills/sdd-spec/references/plan.md), [пример скидки](../skills/sdd-spec/templates/compact/spec.md).
 
 ### Заключение по критериям
 
@@ -588,14 +587,14 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Изменение
 
-- **Definition**: SDD-работа вида `change`, которая объединяет постановку, требования, дизайн, план и материалы обсуждения в `sdd/changes/<change-id>/`. В `sdd-spec2` охватывает и рефакторинг. В `sdd-spec` у рефакторинга собственный рабочий корень и контракт.
-- **Source**: [формат комплекта](../skills/sdd-shared/references/document-format.md), [выбор рабочего корня](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/paths.py).
+- **Definition**: SDD-работа вида `change`, которая объединяет постановку, требования, дизайн, план и материалы обсуждения в `sdd/changes/<change-id>/`. Охватывает функциональные правки и рефакторинг.
+- **Source**: [подготовка изменения](../skills/sdd-spec/SKILL.md).
 
 ### Изменение объекта
 
-- **Definition**: Итоговая операция над одним объектом относительно работающей системы и список решений, в которых она заявлена. В `sdd-spec2` объект различают по области и точному имени.
+- **Definition**: Итоговая операция над одним объектом относительно работающей системы и список решений, в которых она заявлена. В `sdd-spec` объект различают по области и точному имени.
 - **Related**: Архитектурное решение, Обзор изменений.
-- **Source**: [Индекс изменений](../skills/sdd-spec2/references/trace.md#индекс-изменений).
+- **Source**: [Индекс изменений](../skills/sdd-spec/references/trace.md#индекс-изменений).
 
 ### Исполнитель
 
@@ -606,8 +605,8 @@ baseline проверок. Совпадение имён само по себе 
 ### Исследование
 
 - **Definition**: Работа по ограниченному вопросу с фиксацией изученных источников, выводов, пробелов и допущений до зависимого решения.
-- **Example**: В `sdd-spec` поручение имеет `kind: research`, значимые результаты сохраняются в `research.md`. В `sdd-spec2` вывод с источником попадает в затронутый раздел, а материалы сложной проверки можно сохранить в `context.md`.
-- **Source**: [контракт поручений](../skills/sdd-shared/references/explorer.md), [контракт исследования](../skills/sdd-spec/references/research.md), [исследование в sdd-spec2](../skills/sdd-spec2/references/conditions.md#как-использовать-исследование).
+- **Example**: В `sdd-spec` вывод с источником попадает в затронутый раздел, а материалы сложной проверки можно сохранить в `context.md`.
+- **Source**: [поручение исследователю](../skills/sdd-spec/references/roles.md), [результаты исследования](../skills/sdd-spec/references/conditions.md#как-использовать-исследование).
 
 ### Исследователь
 
@@ -642,10 +641,10 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Критерий приёмки
 
-- **Definition**: Проверяемое условие и ожидаемый результат для требования или задачи рефакторинга. В `sdd-spec` это запись `sdd_record: acceptance`, в `sdd-spec2` локальный номер `AC-1` под `REQ-export` даёт полную ссылку `AC-export-1`.
-- **NOT**: Приёмка задачи как действие; Критерий целого имеет отдельный тип записи `criterion`.
-- **Example**: У локального критерия рефакторинга `lifetime` задаёт постоянную или переходную применимость.
-- **Source**: [поля acceptance](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [локальные критерии рефакторинга](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/refactoring.py).
+- **Definition**: Проверяемое условие и ожидаемый результат для конкретного требования.
+- **NOT**: Приёмка задачи исполнителя.
+- **Example**: Локальный номер `AC-1` под `REQ-export` даёт полную ссылку `AC-export-1`.
+- **Source**: [требования и критерии](../skills/sdd-spec/references/documents.md).
 
 ### Критерий целого
 
@@ -697,9 +696,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Обзор изменений
 
-- **Definition**: Сводка изменений объектов во всех технических решениях `sdd-spec2`. CLI собирает её из `changes` в Markdown. Herdr показывает по областям добавленные, изменённые и удалённые объекты со ссылками на решения.
+- **Definition**: Сводка изменений объектов во всех технических решениях `sdd-spec`. CLI собирает её из `changes` в Markdown. Herdr показывает по областям добавленные, изменённые и удалённые объекты со ссылками на решения.
 - **Related**: Изменение объекта, Архитектурное решение.
-- **Source**: [Индекс изменений](../skills/sdd-spec2/references/trace.md#индекс-изменений).
+- **Source**: [Индекс изменений](../skills/sdd-spec/references/trace.md#индекс-изменений).
 
 ### Обновление памяти проекта
 
@@ -711,9 +710,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Ограничение
 
-- **Definition**: Условие, которое сужает выбор допустимых вариантов и которое нельзя изменить в рамках поручения. В `sdd-spec2` раздел `CON-…` указывает область действия и основания ограничения.
+- **Definition**: Условие, которое сужает выбор допустимых вариантов и которое нельзя изменить в рамках поручения. В `sdd-spec` раздел `CON-…` указывает область действия и основания ограничения.
 - **Related**: Допущение, Требование, Архитектурное решение.
-- **Source**: [Ограничения и допущения](../skills/sdd-spec2/references/conditions.md).
+- **Source**: [Ограничения и допущения](../skills/sdd-spec/references/conditions.md).
 
 ### Ожидание сценария
 
@@ -750,9 +749,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### План
 
-- **Definition**: Распределение результата по задачам с зависимостями и способами проверки критериев. Хранится в `tasks.md` или внутри `spec.md` у `sdd-spec2`.
-- **NOT**: Разрешение на выполнение: утверждённый план и поручение реализовать его имеют разные основания.
-- **Source**: [задачи и проверки](../skills/sdd-shared/references/document-format-tasks.md), [вход в исполнение](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/inputs.py).
+- **Definition**: Распределение результата по задачам с зависимостями и способами проверки критериев. Хранится в `tasks.md` или внутри `spec.md` у `sdd-spec`.
+- **NOT**: Разрешение на выполнение. Для начала реализации нужно поручение пользователя.
+- **Source**: [задачи и проверки](../skills/sdd-spec/references/plan.md), [вход в исполнение](../skills/sdd-spec/references/handoff.md).
 
 ### Поручение исследователю
 
@@ -816,12 +815,6 @@ baseline проверок. Совпадение имён само по себе 
 - **NOT**: Структурная проверка документа или запуск тестов: ревью оценивает смысл, достаточность и качество результата.
 - **Source**: [формат ревью документов](../skills/sdd-shared/references/document-format-review.md), [контракты review_start и review_result](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/api_help.py).
 
-### Редактор
-
-- **Definition**: Роль `sdd-spec.editor`, выполняющая порученную редактуру документов в рамках процесса подготовки SDD-комплекта.
-- **NOT**: Архитектор, принимающий содержательные проектные решения.
-- **Source**: [реестр ролей](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/subagents.py), [редакторский проход](../skills/sdd-spec/references/editorial-pass.md).
-
 ### Реестр проверок
 
 - **Definition**: Сохраняемый набор проверок исполнения с идентификаторами, подтверждённой ревизией и контролируемыми изменениями состава.
@@ -830,9 +823,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Рефакторинг
 
-- **Definition**: Вид SDD-работы `refactoring` с отдельным контрактом дизайна, критериями результата и сохранения обязательств, локальными критериями задач и проверками целого.
-- **Example**: Активный формат использует `sdd/refactoring/<change-id>/`; принадлежность определяется `work_kind`, а не наличием слова «рефакторинг» в тексте.
-- **Source**: [контракт рефакторинга](../skills/sdd-shared/references/document-format-refactoring.md), [поля и типы записей](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/refactoring.py).
+- **Definition**: Изменение внутреннего устройства системы с сохранением оговорённого поведения. В `sdd-spec` проходит те же этапы подготовки и исполнения, что и функциональная правка.
+- **Example**: При замене способа расчёта скидки критерии приёмки описывают результаты, которые должны сохраниться на границе порога.
+- **Source**: [подготовка изменения](../skills/sdd-spec/SKILL.md), [требования](../skills/sdd-spec/references/documents.md).
 
 ### Рецензент
 
@@ -842,10 +835,10 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Решение пользователя
 
-- **Definition**: Конкретное поручение, согласование или выбор человека с его фактическим ответом и контекстом. В `sdd-spec` это запись `sdd_record: user` с ID `USER-…`, в `sdd-spec2` событие журнала решений с ID `J-…`.
+- **Definition**: Конкретное поручение, согласование или выбор человека с его фактическим ответом и контекстом. В `sdd-spec` это событие журнала решений с ID `J-…`.
 - **NOT**: Предположение агента о согласии или архитектурное решение `DEC-…`.
-- **Example**: `kind: document_approval`, `planning_command`, `finding_disposition`, `review_consent`, `review_waiver` или `state_acceptance` имеют разные области действия.
-- **Source**: [USER-записи](../skills/sdd-shared/references/document-format-review.md), [структурная проверка согласований](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/reviews.py).
+- **Example**: При изменении условий скидки новое событие `revision` ссылается на предыдущее через `supersedes`.
+- **Source**: [событие журнала решений](../skills/sdd-spec/references/trace.md#событие-журнала-решений).
 
 ### Свидетельство
 
@@ -892,7 +885,7 @@ baseline проверок. Совпадение имён само по себе 
 ### Событие журнала решений
 
 - **Definition**: Одна запись `J-…` в журнале решений с указанием автора выбора. При замене или отмене ссылается на исходное решение.
-- **Source**: [Сохранение работы](../skills/sdd-spec2/references/trace.md).
+- **Source**: [Сохранение работы](../skills/sdd-spec/references/trace.md).
 
 ### Событие процесса
 
@@ -902,10 +895,10 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Спецификация
 
-- **Definition**: Описание требований изменения и критериев приёмки. В `sdd-spec` документ `document_type: spec` задаёт дельту одной области поведения, в `sdd-spec2` корневой `spec.md` охватывает задачу целиком.
-- **NOT**: Текущая спецификация: дельта хранит операции изменения и ссылки на исходные требования.
-- **Example**: `specs/<capability>/spec.md`; здесь `capability` обозначает возможность продукта, описанную в статье «Возможность».
-- **Source**: [разбор spec](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [междокументная проверка](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/validation.py).
+- **Definition**: Описание задачи, требований изменения и критериев приёмки в корневом `spec.md`. В компактном варианте туда же входят дизайн и план.
+- **NOT**: Текущая спецификация, которая описывает уже действующие правила.
+- **Example**: `sdd/changes/discount/spec.md` описывает изменение порога скидки.
+- **Source**: [документы изменения](../skills/sdd-spec/references/documents.md), [компактный пример](../skills/sdd-spec/templates/compact/spec.md).
 
 ### Сравнение версий
 
@@ -913,8 +906,8 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Судья
 
-- **Definition**: Роль `sdd-spec2.judge`, которая независимо проверяет находки рецензентов, оценивает необходимость каждой предложенной меры и передаёт оркестратору сводное заключение. Решения за пользователя судья не принимает.
-- **Source**: [ревью в sdd-spec2](../skills/sdd-spec2/references/review.md).
+- **Definition**: Роль `sdd-spec.judge`, которая независимо проверяет находки рецензентов, оценивает необходимость каждой предложенной меры и передаёт оркестратору сводное заключение. Решения за пользователя судья не принимает.
+- **Source**: [ревью в sdd-spec](../skills/sdd-spec/references/review.md).
 
 ### Схема модулей
 
@@ -949,10 +942,10 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Требование
 
-- **Definition**: Обязательство `REQ-…` по поведению, структуре или качеству результата. В `sdd-spec` его задаёт запись `sdd_record: requirement`, в `sdd-spec2` раздел спецификации. Вложенное требование уточняет родительское. Дополнительные зависимости между требованиями задаёт `depends_on` в блоке `yaml trace` самого раздела. У каждого готового требования, включая родительское, есть хотя бы один собственный критерий приёмки.
+- **Definition**: Обязательство `REQ-…` по поведению, структуре или качеству результата. Вложенное требование уточняет родительское. Дополнительные зависимости между требованиями задаёт `depends_on` в блоке `yaml trace` самого раздела. У каждого готового требования, включая родительское, есть хотя бы один собственный критерий приёмки.
 - **NOT**: Задача реализации или архитектурное решение о способе выполнения требования.
-- **Example**: В дельте `operation: add|modify|remove` задаёт изменение поведения; `modify` и `remove` ссылаются на исходное требование через `source`. В текущей спецификации применённая операция уже отражена в тексте.
-- **Source**: [требования в sdd-spec2](../skills/sdd-spec2/references/documents.md#от-общего-результата-к-деталям), [нормативный формат](../skills/sdd-shared/references/document-format-normative.md), [поля requirement](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [формат текущих спецификаций](../skills/sdd-shared/references/current-specifications.md).
+- **Example**: Требование к импорту отчёта объединяет требования к выбору периода и формату даты.
+- **Source**: [требования в sdd-spec](../skills/sdd-spec/references/documents.md#от-общего-результата-к-деталям), [пример выгрузки](../skills/sdd-spec/templates/split/spec.md).
 
 ### Требование к проекту
 
@@ -964,9 +957,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Утверждение комплекта
 
-- **Definition**: Решение пользователя `kind: document_approval`, утверждающее текущий комплект SDD-документов вместе с планом после разрешения открытых вопросов.
+- **Definition**: Решение пользователя `kind: document_approval` в формате записей `sdd-shared`. Для передачи плана `sdd-spec` такая запись не требуется.
 - **NOT**: Разрешение на выполнение: оно должно иметь собственное поручение, даже если оба решения сообщены вместе.
-- **Source**: [document_approval и готовность](../skills/sdd-shared/references/document-format-review.md), [проверка входа в sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/inputs.py).
+- **Source**: [document_approval и готовность](../skills/sdd-shared/references/document-format-review.md), [условия передачи плана](../skills/sdd-spec/references/handoff.md).
 
 ### Флейвор модуля
 

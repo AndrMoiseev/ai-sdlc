@@ -1,0 +1,26 @@
+{
+  "title": "sdd-spec",
+  "subtitle": "Подготовка и передача плана",
+  "slides": [
+    "start",
+    "boundary",
+    "discount-code",
+    "workflow",
+    "revision",
+    "discount-rules",
+    "discount-diff",
+    "states",
+    "roles",
+    "files",
+    "layouts",
+    "trace",
+    "coverage",
+    "review",
+    "components",
+    "plan",
+    "handoff",
+    "sequence",
+    "finish"
+  ],
+  "sources": "sources.json"
+}

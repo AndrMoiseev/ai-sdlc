@@ -21,7 +21,7 @@
 
 Локальное основание: репозиторий на коммите
 `e9d54255d069e9f9afe4e66972f3f69b27eac081`, установленный пакет
-[sdd-spec](../../../.agents/skills/sdd-spec/SKILL.md).
+sdd-spec.
 [Предыдущее исследование](../../../docs/decisions/research/0005-neopilot-vs-sdd-spec-through-planning.md)
 охватывает путь до плана. Здесь рассматриваются выполнение, ревью,
 исправления, восстановление после перерыва и итоговая приёмка.
@@ -123,7 +123,7 @@ TASK-ID. `state.md` существующего процесса не получ�
 Понадобится объяснить, почему статусы в исходном плане остаются `pending`,
 и где читать фактический прогресс. Альтернатива: отдельное изменение формата
 `sdd-spec`, отделяющее содержимое задач от прогресса при согласовании.
-[Формат документов][format], [снимки версий][snapshots].
+Формат документов, снимки версий.
 
 ### Изменение требований во время работы
 
@@ -134,7 +134,7 @@ TASK-ID. `state.md` существующего процесса не получ�
 критериев или согласованного подхода проходит через `sdd-spec` и новое
 согласование. Локальные решения реализации в пределах документов остаются
 на усмотрение исполнителя. Незатронутую работу можно продолжать, если её
-независимость подтверждена. [NeoPilot repair][repair], [SDD resume][resume].
+независимость подтверждена. [NeoPilot repair][repair], SDD resume.
 
 ### Приёмка и исходные слова пользователя
 
@@ -145,7 +145,7 @@ TASK-ID. `state.md` существующего процесса не получ�
 пользователя возможна дополнительно, если такой источник сохранён; её
 противоречие с согласованной спецификацией требует разбора, а не расширяет
 объём автоматически. Обязательное сохранение brief потребует отдельного
-изменения `sdd-spec`. [NeoPilot G4][final], [формат SDD][format].
+изменения `sdd-spec`. [NeoPilot G4][final], формат SDD.
 
 ### Версия кода и параллельная работа
 
@@ -369,6 +369,3 @@ HTML-дашборд показывают его состояние. При пе�
 [instruments]: https://github.com/Atlantic83/neopilot/blob/63c509177f425b3a5e5edc382d4fff36a4567bae/skills/neopilot/phases/7-instruments.md
 [tests]: https://github.com/Atlantic83/neopilot/blob/63c509177f425b3a5e5edc382d4fff36a4567bae/skills/neopilot/tests/test_sync.py
 [license]: https://github.com/Atlantic83/neopilot/blob/63c509177f425b3a5e5edc382d4fff36a4567bae/LICENSE
-[format]: ../../../.agents/skills/sdd-spec/references/document-format.md
-[snapshots]: ../../../.agents/skills/sdd-spec/scripts/lib/snapshots.py
-[resume]: ../../../.agents/skills/sdd-spec/flows/resume.md

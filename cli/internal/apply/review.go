@@ -51,13 +51,10 @@ func codeReviewBasis(task, checksBasis mapping) mapping {
 	return mapping{"source": source, "plan": task["plan"], "paths": task["paths"]}
 }
 
-func taskReviewBasis(state, task, source mapping, directory string) (mapping, error) {
+func taskReviewBasis(state, task, source mapping) mapping {
 	stage := stageFor(task)
-	basis, err := explorerBasisAtSource(state, task, source, "checks", directory)
-	if err != nil {
-		return nil, err
-	}
-	return mapping{"checks": basis, "attempts_hash": digest(attempts(task, stage))}, nil
+	basis := explorerBasisAtSource(state, task, source, "checks")
+	return mapping{"checks": basis, "attempts_hash": digest(attempts(task, stage))}
 }
 
 func startReview(state, task, event mapping, directory string) (any, error) {
@@ -77,10 +74,7 @@ func startReview(state, task, event mapping, directory string) (any, error) {
 		return nil, err
 	}
 	lens := str(role["lens_id"])
-	basis, err := taskReviewBasis(state, task, source, directory)
-	if err != nil {
-		return nil, err
-	}
+	basis := taskReviewBasis(state, task, source)
 	if truth(task["active_review"]) {
 		if digest(task["review_basis"]) != digest(basis) {
 			return nil, reject("review_stale", "Review lenses require the same check run and source")
@@ -134,10 +128,7 @@ func reviewResult(state, task, event mapping, directory string) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	basis, err := taskReviewBasis(state, task, source, directory)
-	if err != nil {
-		return nil, err
-	}
+	basis := taskReviewBasis(state, task, source)
 	if digest(task["review_basis"]) != digest(basis) {
 		return nil, reject("review_stale", "Source, registry or check run changed during review")
 	}

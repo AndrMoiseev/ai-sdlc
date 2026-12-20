@@ -86,7 +86,7 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Helper()
 		plan := planFor(object{shared: decision})
 		row := asObject(asObject(planSummary(plan)["selected_agents"])[shared])
-		if !slices.Equal(stringsIn(row["roles"]), []string{role, "sdd-spec.explorer", "sdd-spec2.explorer"}) ||
+		if !slices.Equal(stringsIn(row["roles"]), []string{role, "sdd-spec.explorer"}) ||
 			row["scope"] != decision["scope"] || len(plan["operations"].([]object)) != writes {
 			t.Fatal(row, plan["operations"])
 		}
@@ -99,8 +99,8 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Helper()
 		snapshot := inspect()
 		roles := asObject(snapshot["roles"])
-		if len(roles) != 11 || roles[role] != shared || roles["sdd-spec.explorer"] != shared ||
-			roles["sdd-spec2.explorer"] != shared || len(asObject(snapshot["agents"])) != 7 {
+		if len(roles) != 7 || roles[role] != shared ||
+			roles["sdd-spec.explorer"] != shared || len(asObject(snapshot["agents"])) != 6 {
 			t.Fatal(roles)
 		}
 		row := asObject(asObject(snapshot["agents"])[shared])
@@ -141,7 +141,7 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Fatal(p, err)
 	}
 	var recorded object
-	for _, explorer := range []string{"sdd-spec.explorer", "sdd-spec2.explorer", role} {
+	for _, explorer := range []string{"sdd-spec.explorer", role} {
 		selection, err := agent.Resolve(project, explorer, object{"parent_model": "parent", "parent_effort": "high"})
 		if err != nil || len(asObject(selection["resolution"])) != 0 {
 			t.Fatal(selection, err)
@@ -226,7 +226,7 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		}
 	}
 	cell := asObject(asObject(asObject(after["agents"])[judge])["user"])
-	selection, err := agent.Resolve(project, "sdd-spec2.judge", nil)
+	selection, err := agent.Resolve(project, "sdd-spec.judge", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
