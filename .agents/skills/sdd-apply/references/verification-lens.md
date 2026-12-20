@@ -18,7 +18,7 @@ Inspect assertions, negative cases, skip/xfail/only, fixtures and narrowed comma
 An empty suite or exit zero from an unrelated command does not prove a criterion.
 Read required raw objects through `read-object`; do not rerun checks.
 
-For refactoring, compare the baseline and `test_evolution` with actual test changes.
+For refactoring, compare the baseline and planned checks with actual test changes.
 Own preserved behavioral guarantees and their replacement assertions, including
 mixed tests that also contained cancelled structural restrictions. Use the accepted
 architecture decision as an input to test retirement; assessing the implementation's

@@ -1,4 +1,8 @@
-# Форматы документов sdd
+# Форматы документов для команд sdd skill shared
+
+Здесь описаны записи `sdd_record` для команд `check-documents` и `check-plan`.
+Для комплекта `sdd-spec` используй `mise exec -- sdd skill spec check`
+по инструкции самого скилла.
 
 Выбери вид работы до разбора: обычное изменение `change` использует описанные
 ниже нормативные документы v1; `refactoring` использует отдельный
@@ -6,25 +10,11 @@
 не объединяет их схемы. Общие правила Markdown, YAML, ID и ограничений разбора
 действуют для обоих видов.
 
-Перед записью прочитайте шаблон соответствующего документа. Пакет использует UTF-8 Markdown: читаемый текст описывает смысл, YAML рядом с элементом хранит идентичность и связи. Отдельного реестра трассировки нет. Текущий OpenSpec-проект не требуется переносить в этот формат.
+Пакет использует UTF-8 Markdown: читаемый текст описывает смысл, YAML рядом с элементом хранит идентичность и связи. Отдельного реестра трассировки нет. Текущий OpenSpec-проект не требуется переносить в этот формат.
 
 ## Расположение и разбор
 
-Рабочий корень — `sdd/changes/<change-id>/`: proposal.md, design.md, specs/<capability>/spec.md, tasks.md, state.yaml, state.md, decisions.md, questions.md и review/. Capability может иметь несколько kebab-case сегментов через `/`. Proposal и design общие для изменения; tasks появляется только по разрешенному переходу. Журнал и вопросы создаются при наличии соответствующего содержания по [правилам обсуждения](../../sdd-spec/references/discussion.md).
-
-Исследование конкретного изменения хранится в `research.md` по
-[контракту исследования](../../sdd-spec/references/research.md). Это обычный Markdown
-без frontmatter, document_type и новых машинных записей; добавляй существующий
-файл в state.yaml.document_links. Правило действует и для refactoring.
-В discovery каталог может содержать исследование и пару state до подготовки
-нормативного комплекта. При архивировании research.md остаётся внутри изменения.
-
-Необязательные производные материалы: explanation.md, дополнительные документы
-в explanation/ и все сохраняемые артефакты диаграмм в archify/. Их размещение,
-индекс и актуальность определяет [контракт пояснения](../../sdd-spec/references/explanation.md).
-Это обычные Markdown и артефакты без нового document_type или kind USER.
-Выбор пояснения, область, исходный коммит и выполненную часть сохраняй
-в читаемой части state.
+Рабочий корень — `sdd/changes/<change-id>/`: proposal.md, design.md, specs/<capability>/spec.md, tasks.md, state.yaml, state.md, decisions.md, questions.md и review/. Capability может иметь несколько kebab-case сегментов через `/`. Proposal и design общие для изменения. См. [формат обсуждения](document-format-discussion.md).
 
 Frontmatter нормативного документа содержит ровно `schema_version: 1`, `document_type` (proposal/spec/design/tasks), `change_id`, `language`; spec дополнительно содержит `capability`, совпадающую с каталогом. Основной текст следует языку проекта, иначе запросу; служебные поля не переводятся. State/review/decisions используют schema_version: 2 и явные work_kind/change_id; summary и questions остаются v1. Версия выбирается по work_kind и document_type. Дополнительные метаданные описаны в разделах формата. State хранит их в отдельном state.yaml; state.md содержит прозу по формату обсуждения. Индекс линз имеет собственный frontmatter.
 

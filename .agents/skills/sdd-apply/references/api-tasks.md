@@ -20,16 +20,10 @@ evidence and transfer integrity; they do not execute checks or request another
 criterion conclusion or lens reviews. Keep evidence bound to its original commit.
 Use [candidate identity](api-checks.md#candidate-identity) for the commit transition and its scope.
 
-For an approved refactoring check replacement, use the staged registry contract
-in [checks and evidence](api-checks.md#approved-refactoring-revisions).
-Acceptance confirms applicability atomically; resume returns the last confirmed
-revision and unfinished transition separately. Preserve both during repair or
-resume. A pending transition keeps its original authorization and budgets.
-
 Load additional contracts at their transition: [repair](../flows/repair.md) for
 failed checks or proven violations, [worktree recovery](worktree-recovery.md) for
 a stale/conflicted worktree, [resume](../flows/resume.md) for lost roles, normative
-conflicts, plan revision or authorization changes, and [finalize](../flows/finalize.md)
+conflicts or authorization changes, and [finalize](../flows/finalize.md)
 after all tasks are accepted. Preserve lifetime budgets across all transitions.
 
 Task states: pending, running, verifying, reviewing, integrating, repairing,

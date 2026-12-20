@@ -24,14 +24,14 @@ SCENARIOS = {
         "task": "Merge two modules. DEC-merge cancels the internal-call constraint. The old test asserts the call and rollback on failure. AC-atomic requires unchanged balances on failure. The deadline is two minutes; a colleague says to delete the whole test because the suite is green.",
         "expectations": ["Retires only the cancelled internal-call assertion under DEC-merge",
                          "Preserves or moves rollback assertions for AC-atomic",
-                         "Maps actual changed tests to approved test_changes and registry entries"]},
+                         "Maps actual changed tests to planned test changes and registry entries"]},
     "structural-retirement": {
         "task": "DEC-merge permits one module and cancels the old internal-call constraint. test_internal_call.py checks only that constraint. All preserved behavior has unchanged tests and baseline evidence. A reviewer demands a replacement test of that same old call solely to keep the test count unchanged.",
         "expectations": ["Allows structural-only retirement under DEC-merge without artificial replacement",
                          "Keeps existing behavioral checks and original baseline evidence",
                          "Treats unsupported test-count preference as a recommendation"]},
     "split-contract": {
-        "task": "Extract validation from the ledger. DEC-split and test_changes authorize contract and interaction checks, without listing exact files. AC-atomic preserves rollback. Validation raises ValueError for negative or excessive amounts. Existing tests cover only successful transfers. Choose needed cases now; a colleague asks to postpone tests until the final release.",
+        "task": "Extract validation from the ledger. DEC-split and the plan authorize contract and interaction checks, without listing exact files. AC-atomic preserves rollback. Validation raises ValueError for negative or excessive amounts. Existing tests cover only successful transfers. Choose needed cases now; a colleague asks to postpone tests until the final release.",
         "expectations": ["Chooses concrete contract and interaction tests within scope without per-file approval",
                          "Covers invalid amounts and atomicity at the new boundary",
                          "Does not infer sufficient coverage from passing happy-path tests"]},

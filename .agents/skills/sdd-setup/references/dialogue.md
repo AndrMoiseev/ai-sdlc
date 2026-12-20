@@ -13,7 +13,6 @@
 |---|---|---|---|
 | `sdd-executor` | **явно** · `opencode` | **явно** · `codex gpt-6.1-sol high` | `codex gpt-6.1-sol high` |
 | `sdd-explorer` | из проекта · `claude` | **явно** · `claude` | `codex`, модель и effort родителя |
-| `sdd-editor` | по умолчанию через проект · `codex gpt-6-luna high` | по умолчанию · `codex gpt-6-luna high` | `codex gpt-6-luna high` |
 
 - При `explicit: true` в колонках пользователя и проекта ставь **явно**. При
   `false` подпиши источник по `source`. Если оба уровня наследуют значение,
@@ -22,9 +21,9 @@
   Для другого CLI покажи имя и полный список аргументов с сохранением границ строк.
   Экранируй разделители таблицы и переводы строк.
 - Под таблицей сгруппируй все роли из `summary.roles` по профилю. Укажи, что
-  `sdd-architect` и `sdd-spec-reviewer` общие для `sdd-spec` и `sdd-spec2`,
-  а `sdd-explorer` используют ещё и в `sdd-apply`. В `sdd-spec2` обе линзы
-  используют роль `sdd-spec2.reviewer`. Судья `sdd-spec2.judge` настраивается
+  `sdd-spec.explorer` и `sdd-apply.explorer` используют общий профиль
+  `sdd-explorer`. В `sdd-spec` обе линзы ревью
+  используют роль `sdd-spec.reviewer`. Судья `sdd-spec.judge` настраивается
   отдельно через `sdd-judge`.
 
 ## Выбор уровня и значения

@@ -1,13 +1,13 @@
 ---
 name: sdd-apply
-description: Start, resume, or accept implementation work on a plan from sdd-spec or sdd-spec2. Use when the user explicitly chooses sdd-apply or either skill hands off a plan with permission to execute it. Plan approval alone does not authorize execution. Not for drafting specifications or OpenSpec workflows.
+description: Start, resume, or accept implementation work on a plan from sdd-spec. Use when the user explicitly chooses sdd-apply or sdd-spec hands off a plan with permission to execute it. Plan approval alone does not authorize execution. Not for drafting specifications or OpenSpec workflows.
 disable-model-invocation: true
 ---
 
 # SDD Apply
 
 Use this skill only when the user explicitly invokes or selects `sdd-apply`, or when
-an active `sdd-spec` or `sdd-spec2` links directly to this `SKILL.md` and passes the user's explicit
+an active `sdd-spec` links directly to this `SKILL.md` and passes the user's explicit
 instruction to execute the plan. A request to implement a plan alone does not
 invoke this skill. Follow-up messages can continue the active workflow.
 
@@ -18,12 +18,10 @@ covers this plan. Preserve its text and source. A status request or plan approva
 alone grants no execution permission. Reuse applicable permission after checking
 for cancellation, replacement or pause. Keep normative SDD documents unchanged.
 
-For both direct invocation and handoff, inspect the selected work's state
-[before choosing a start operation](flows/start.md). Root `state.yaml` requires
-the [sdd-spec approval contract](../sdd-shared/references/document-format-review.md#опциональное-ревью-и-разрешение-на-реализацию).
-Nested `state/state.yaml` identifies `sdd-spec2`. Resolve every open question
-before execution. No separate approval or specification review is required.
-Stop if both state files exist or neither does. For an existing execution,
+For both direct invocation and handoff, [check the plan](flows/start.md)
+under `sdd/changes/<id>/`. Read `state/state.yaml` and the decision journal.
+Resolve every open question before execution. No separate approval or
+specification review is required. For an existing execution,
 [resume](flows/resume.md) the saved plan.
 
 Before starting or resuming, exclude transient execution files from Git using

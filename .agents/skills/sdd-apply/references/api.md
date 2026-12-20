@@ -11,7 +11,7 @@ current step:
 | Start, review, repair, commit or accept a task | [Task events](api-tasks.md) |
 | Select or launch a worker | [Subagent selection](subagents.md), [role coordination](role-coordination.md) |
 | Prepare an explorer assignment for a task or the entire run | `read-explorer-basis` in [role coordination](role-coordination.md) |
-| Resume, revise the plan or hand off ownership | [Resume](../flows/resume.md) |
+| Resume, report a plan conflict or hand off ownership | [Resume](../flows/resume.md) |
 | Complete the run | [Finalize](../flows/finalize.md) |
 
 For exact installed arguments use `mise exec -- sdd skill apply help --operation <name>` or

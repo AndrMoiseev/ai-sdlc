@@ -2,13 +2,10 @@
 
 `mise exec -- sdd skill apply audit` validates the stored manifest, referenced objects and event history. Transition handlers enforce event-specific invariants.
 
-The runtime accepts schema version 3 with the current required records. Preserve
-older execution artifacts unchanged; this contract supplies no migration or
-compatibility reader. The input basis uses schema 2 with admission `head`.
-Document paths are derived when needed; specification files and document contents
-come from the current `HEAD` of `basis.project_root`.
-Preserve legacy manifests and execution evidence for explicit
-reconciliation; accepting a checkpoint alone cannot approve extra tasks.
+The runtime requires schema version 3. The input basis uses schema 2 with
+admission `head` and `document_paths` from the checked plan. Read those
+documents at the current `HEAD` of `basis.project_root`. The execution
+retains its admitted tasks and criteria.
 
 ## Current state and immutable objects
 
@@ -52,14 +49,10 @@ events. Retain external-effect intents so an interrupted Git operation can be
 reconciled using its original event envelope. Do not delete objects during active
 execution: archived runs and effects can retain references.
 
-When replacing a plan, archive the manifest and link previous task results through
-objects; do not hydrate and nest past attempts. Exclude the execution directory
+Exclude the execution directory
 from dirty-path lists, status and document snapshots, including
 already tracked execution artifacts.
 
-For explicit acceptance of an unfinished task's current scope, `revised_plan`
-keeps its run and candidate and appends `scope_history` with the user decision,
-original task object and archived manifest. Revised criteria need fresh assessment.
 Execution reuse retains the original log and registry identity. `reused_reviews`
 maps a new round's code lens to its original passing round; it does not add a
 second review record or duplicate findings.
@@ -68,8 +61,8 @@ second review record or duplicate findings.
 
 Use the local candidate commit SHA and clean Git state to identify source code.
 Command logs capture that identity before and after tests; changes during a run make it stale.
-The runtime takes file-content snapshots only inside the current SDD change or
-refactoring directory, excluding its execution directory. It does not create
+The runtime takes file-content snapshots only inside the current SDD change
+directory, excluding its execution directory. It does not create
 per-file source hashes or full working-copy inventories elsewhere. Cleanup uses
 Git ownership and status checks and preserves unknown or ignored data.
 
@@ -89,10 +82,9 @@ role registration event's execution revision, so assignment chronology survives
 sorted object keys, equal timestamps and wall-clock changes. Task
 `verification_results` are separate immutable history collections. Schema 3 stores
 them through the same object adapter as evidence; no conversion is performed.
-Resume preserves these histories. Accepted tasks retain their original proof;
-revised unfinished work needs new assessment. Current-scope revisions may reuse
-unchanged executions without rewriting historical outcomes or synthesizing
-conclusions from successful logs.
+Resume preserves these histories and the admitted plan. Accepted tasks keep
+their original proof. If the candidate changes, assess it again. Retain each
+recorded outcome and the independent conclusion for the version it covers.
 
 Use `read` with `view: "compact"` for control decisions and `view: "full"` to see
 the manifest's references. Use `read-object` for one descriptor at a time. It

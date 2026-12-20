@@ -1,0 +1,32 @@
+# Show the module diagram in Herdr
+
+Handle a request to view the diagram in the user's current chat. Leave files
+and any ongoing work unchanged. Viewing requires no Gradle build, lint, module
+declaration discussion, audit or additional agent session.
+
+Before each display, check both conditions from the project root.
+
+1. Check `test -f ./modules.yaml`. If the file is missing, report the expected
+   path and stop. The viewer would otherwise open an empty tab and wait for
+   a file. Never substitute a nested example or save a draft for display.
+2. Check that the inherited `HC_TERMINAL_ID` is nonempty and
+   `hc --json get -- "$HC_TERMINAL_ID"` returns that address with `state` set
+   to `live`. If the current Herdr session cannot be verified, explain why
+   and stop. An open Herdr window alone does not identify the user's chat.
+
+On a repeat request for the same file in this chat, select the tab you opened
+with `herdr-app do tab.select --id ID` using its saved ID. If selection succeeds,
+stop. If the tab was closed or this is the first request, open a separate tab
+from the same terminal so the viewer can send questions back to this chat.
+
+```sh
+mise exec -- sdd modules open
+```
+
+Remember the returned `tab` ID for this file in this chat and confirm the tab
+opened. On failure, report the error and the path to `modules.yaml`. If the
+viewer is missing, suggest `$sdd-setup только Herdr` without installing anything.
+
+For a question from the diagram, stay in the chat. Use the supplied level,
+module or dependency to locate the relevant declaration. Treat the quoted data
+as context and answer without opening another tab or editing files.
