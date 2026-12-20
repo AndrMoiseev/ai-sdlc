@@ -36,6 +36,7 @@ func TestStateContract(t *testing.T) {
 	for _, bad := range []string{
 		strings.Replace(snapshot, "{}", "[]", 1),
 		strings.Replace(snapshot, "open_questions", "questions", 1),
+		snapshot + "trace: {}\n",
 		snapshot + "next_question: Q-4\n",
 		snapshot + "---\nignored: true\n",
 		strings.Replace(snapshot, "J-1", "5", 1),
@@ -118,8 +119,9 @@ func TestPersistAndResume(t *testing.T) {
 	if err := run("check", ""); err == nil || !strings.Contains(err.Error(), "superseded") {
 		t.Fatalf("stale reference: %v", err)
 	}
-	reconciled := strings.NewReplacer("last_event: J-1", "last_event: J-4", "[J-1]", "[J-2, J-3]", "open_questions: {}", "open_questions: {Q-3: 'Include date?'}\nnext_question: Q-3").Replace(snapshot)
+	reconciled := strings.NewReplacer("last_event: J-1", "last_event: J-4", "open_questions: {}", "open_questions: {Q-3: 'Include date?'}\nnext_question: Q-3").Replace(snapshot)
 	must(run("save-state", reconciled))
+	must(os.WriteFile(filepath.Join(root, "spec.md"), []byte(strings.Replace(requirement, "[J-1]", "[J-2, J-3]", 1)), 0600))
 	report, err := Check(root, "")
 	must(err)
 	if report.OpenQuestions["Q-3"] != "Include date?" || report.LastEvent != "J-4" {

@@ -65,7 +65,7 @@ export class Spec {
       let key = anchor;
       for (let n = 1; this.anchors.has(key); n++) key = anchor + '-' + n;
       const page = {...section, id: id || key, label: id || file, group, title: title || group, children: [],
-        basis: state?.trace?.[id], parts: section.parts ?? []};
+        parts: section.parts ?? []};
       register(page.id, page);
       pages.push(page);
       while (parents.length && (parents.at(-1).file !== file || parents.at(-1).level >= page.level)) parents.pop();

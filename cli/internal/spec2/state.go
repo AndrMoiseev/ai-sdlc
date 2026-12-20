@@ -25,18 +25,9 @@ type state struct {
 	OpenQuestions map[string]string `yaml:"open_questions" json:"open_questions"`
 	NextQuestion  string            `yaml:"next_question,omitempty" json:"next_question,omitempty"`
 	LastEvent     string            `yaml:"last_event" json:"last_event"`
-	Trace         map[string]basis  `yaml:"trace,omitempty" json:"trace,omitempty"`
 	Sessions      map[string]string `yaml:"sessions,omitempty" json:"-"`
 	Checks        string            `yaml:"checks,omitempty" json:"checks,omitempty"`
 	Review        string            `yaml:"review,omitempty" json:"review,omitempty"`
-}
-
-type basis struct {
-	Events    []string            `yaml:"events,omitempty" json:"events,omitempty"`
-	Sources   []string            `yaml:"sources,omitempty" json:"sources,omitempty"`
-	Decisions []string            `yaml:"decisions,omitempty" json:"decisions,omitempty"`
-	DependsOn []string            `yaml:"depends_on,omitempty" json:"depends_on,omitempty"`
-	Scenarios map[string][]string `yaml:"scenarios,omitempty" json:"scenarios,omitempty"`
 }
 
 func decodeYAML(data []byte, target any) error {
@@ -74,27 +65,6 @@ func readState(data []byte) (*state, error) {
 	}
 	if s.NextQuestion != "" && s.OpenQuestions[s.NextQuestion] == "" {
 		return nil, fmt.Errorf("next_question %s is not open", s.NextQuestion)
-	}
-	for id, links := range s.Trace {
-		if !elementID.MatchString(id) || strings.HasPrefix(id, "TASK-") {
-			return nil, fmt.Errorf("trace: expected REQ- or DEC- name, got %q", id)
-		}
-		for _, event := range links.Events {
-			if !eventID.MatchString(event) {
-				return nil, fmt.Errorf("%s: invalid event %q", id, event)
-			}
-		}
-		for _, source := range links.Sources {
-			if blank(source) {
-				return nil, fmt.Errorf("%s: empty source", id)
-			}
-		}
-		for i, ref := range links.DependsOn {
-			if !elementID.MatchString(ref) || elementKind(ref) != elementKind(id) ||
-				ref == id || slices.Contains(links.DependsOn[:i], ref) {
-				return nil, fmt.Errorf("%s: invalid or duplicate %s dependency %q", id, elementKind(id), ref)
-			}
-		}
 	}
 	return &s, nil
 }

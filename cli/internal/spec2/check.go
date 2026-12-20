@@ -105,8 +105,8 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 		}
 	}
 	d := documentSet{
-		Report:   report,
-		elements: map[string]string{}, acceptance: map[string]string{}, planReferences: map[string]string{},
+		Report: report, elements: map[string]string{}, trace: map[string]basis{},
+		acceptance: map[string]string{}, planReferences: map[string]string{},
 	}
 	for _, name := range report.Documents {
 		if name == "context.md" {
@@ -116,8 +116,11 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
 	}
-	if err := d.checkTrace(s, journal); err != nil {
+	if err := d.checkTrace(journal); err != nil {
 		return nil, err
+	}
+	if journal.last != s.LastEvent {
+		return nil, fmt.Errorf("state last_event %s differs from journal %q: reconcile new events", s.LastEvent, journal.last)
 	}
 	if err := d.checkPlan(); err != nil {
 		return nil, err
@@ -129,11 +132,8 @@ func (d *documentSet) atLeast(stage string) bool {
 	return slices.Index(stages, d.Stage) >= slices.Index(stages, stage)
 }
 
-func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
-	for id, links := range s.Trace {
-		if d.elements[id] == "" {
-			return fmt.Errorf("trace: no section %s", id)
-		}
+func (d *documentSet) checkTrace(journal *decisionJournal) error {
+	for id, links := range d.trace {
 		for _, event := range links.Events {
 			if !journal.decisions[event] {
 				return fmt.Errorf("%s: missing decision %s", id, event)
@@ -144,7 +144,7 @@ func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
 			d.ByEvent[event] = append(d.ByEvent[event], id)
 		}
 		for _, decision := range links.Decisions {
-			if d.Requirements[id] == nil || d.Decisions[decision] == nil {
+			if d.Decisions[decision] == nil {
 				return fmt.Errorf("%s: invalid decision link %s", id, decision)
 			}
 		}
@@ -152,7 +152,7 @@ func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
 			req.Decisions = links.Decisions
 		}
 		for scenario, criteria := range links.Scenarios {
-			if blank(scenario) || !strings.HasPrefix(id, "REQ-") {
+			if blank(scenario) {
 				return fmt.Errorf("%s: expected named scenarios for a requirement", id)
 			}
 			for _, criterion := range criteria {
@@ -168,9 +168,6 @@ func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
 	for _, ids := range d.ByEvent {
 		slices.Sort(ids)
 	}
-	if journal.last != s.LastEvent {
-		return fmt.Errorf("state last_event %s differs from journal %q: reconcile new events", s.LastEvent, journal.last)
-	}
 	if d.atLeast("requirements") && len(d.Requirements) == 0 {
 		return fmt.Errorf("spec.md: no REQ- headings")
 	}
@@ -180,19 +177,19 @@ func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
 	for id := range d.elements {
 		req := d.Requirements[id]
 		if (req != nil && d.atLeast("requirements")) || (d.Decisions[id] != nil && d.atLeast("design")) {
-			links := s.Trace[id]
+			links := d.trace[id]
 			if len(links.Events)+len(links.Sources) == 0 {
-				return fmt.Errorf("%s: missing basis in trace (events or sources)", id)
+				return fmt.Errorf("%s: missing basis in yaml trace (events or sources)", id)
 			}
 		}
 		if req != nil && d.atLeast("acceptance") && len(req.Criteria) == 0 {
 			return fmt.Errorf("%s: no active acceptance criteria", id)
 		}
 	}
-	return d.checkRelations(s)
+	return d.checkRelations()
 }
 
-func (d *documentSet) checkRelations(s *state) error {
+func (d *documentSet) checkRelations() error {
 	// For each tree, check refinement and explicit dependencies together.
 	// Reviewing a parent's promise after a change is not a reverse edge.
 	graph := make(map[string][]string)
@@ -204,7 +201,7 @@ func (d *documentSet) checkRelations(s *state) error {
 		if links.Parent != "" {
 			graph[id] = append(graph[id], links.Parent)
 		}
-		links.DependsOn = s.Trace[id].DependsOn
+		links.DependsOn = d.trace[id].DependsOn
 		for _, ref := range links.DependsOn {
 			target := d.relations(ref)
 			if target == nil {

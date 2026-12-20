@@ -52,6 +52,14 @@ type Requirement struct {
 	Decisions []string `json:"decisions,omitempty"`
 }
 
+type basis struct {
+	Events    []string            `yaml:"events,omitempty" json:"events,omitempty"`
+	Sources   []string            `yaml:"sources,omitempty" json:"sources,omitempty"`
+	Decisions []string            `yaml:"decisions,omitempty" json:"decisions,omitempty"`
+	DependsOn []string            `yaml:"depends_on,omitempty" json:"depends_on,omitempty"`
+	Scenarios map[string][]string `yaml:"scenarios,omitempty" json:"scenarios,omitempty"`
+}
+
 type Task struct {
 	ID           string         `json:"id" yaml:"-"`
 	Title        string         `json:"title" yaml:"-"`
@@ -68,6 +76,7 @@ type Verification struct {
 type documentSet struct {
 	*Report
 	elements       map[string]string // ID -> source file
+	trace          map[string]basis  // explicit links from the owning Markdown section
 	acceptance     map[string]string // active full name -> requirement
 	planReferences map[string]string // inline AC reference -> task or plan file
 }
@@ -87,7 +96,8 @@ func heading(title string) (id, name string, err error) {
 // task. The reader and the checker must agree on where local numbers apply.
 type sectionCursor struct {
 	sectionHeading
-	path []sectionHeading
+	path     []sectionHeading
+	hasTrace bool
 }
 
 type sectionHeading struct {
@@ -136,6 +146,7 @@ func (c *sectionCursor) advance(h *ast.Heading, source []byte) (bool, string, er
 		c.path = c.path[:len(c.path)-1]
 	}
 	c.sectionHeading = sectionHeading{id, h.Level}
+	c.hasTrace = false
 	if id != "" {
 		c.path = append(c.path, c.sectionHeading)
 	}
@@ -144,6 +155,45 @@ func (c *sectionCursor) advance(h *ast.Heading, source []byte) (bool, string, er
 
 func acceptanceID(requirement, number string) string {
 	return "AC-" + strings.TrimPrefix(requirement, "REQ-") + "-" + number
+}
+
+// Only a marked fence defines links. Plain YAML in a requirement or
+// decision is often a configuration example and stays in the article.
+func (c *sectionCursor) readTrace(block *ast.FencedCodeBlock, source []byte) (*basis, error) {
+	if block.Info == nil || !slices.Equal(strings.Fields(string(block.Info.Value(source))), []string{"yaml", "trace"}) {
+		return nil, nil
+	}
+	kind := elementKind(c.id)
+	if kind != "REQ" && kind != "DEC" {
+		return nil, fmt.Errorf("place yaml trace under a REQ- or DEC- heading")
+	}
+	if c.hasTrace {
+		return nil, fmt.Errorf("%s: duplicate yaml trace block", c.id)
+	}
+	c.hasTrace = true
+	var links basis
+	if err := decodeYAML(block.Lines().Value(source), &links); err != nil {
+		return nil, fmt.Errorf("%s: yaml trace: %w", c.id, err)
+	}
+	if kind == "DEC" && (links.Decisions != nil || links.Scenarios != nil) {
+		return nil, fmt.Errorf("%s: decisions and scenarios belong to requirements", c.id)
+	}
+	for _, event := range links.Events {
+		if !eventID.MatchString(event) {
+			return nil, fmt.Errorf("%s: invalid event %q", c.id, event)
+		}
+	}
+	for _, src := range links.Sources {
+		if blank(src) {
+			return nil, fmt.Errorf("%s: empty source", c.id)
+		}
+	}
+	for i, ref := range links.DependsOn {
+		if !elementID.MatchString(ref) || elementKind(ref) != kind || ref == c.id || slices.Contains(links.DependsOn[:i], ref) {
+			return nil, fmt.Errorf("%s: invalid or duplicate %s dependency %q", c.id, kind, ref)
+		}
+	}
+	return &links, nil
 }
 
 func taskBlock(id string, block *ast.FencedCodeBlock, source []byte) bool {
@@ -306,6 +356,14 @@ func (d *documentSet) parse(file string, source []byte) error {
 				}
 			}
 		case *ast.FencedCodeBlock:
+			links, err := section.readTrace(n, source)
+			if err != nil {
+				return err
+			}
+			if links != nil {
+				d.trace[id] = *links
+				continue
+			}
 			if !taskBlock(id, n, source) {
 				continue
 			}

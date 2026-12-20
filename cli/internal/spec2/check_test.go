@@ -15,14 +15,14 @@ progress: Scenarios ready
 next_step: Check examples
 open_questions: {}
 last_event: J-1
-trace:
-  REQ-export: {events: [J-1]}
 `
 
-const requirement = "## REQ-export. Add export\n\nExport all rows or explain the error.\n\n"
+const eventLinks = "```yaml trace\nevents: [J-1]\n```\n\n"
+const exportIntro = "## REQ-export. Add export\n\nExport all rows or explain the error.\n\n"
+const requirement = exportIntro + eventLinks
 const active = "- `AC-1` Returns all rows.\n- `AC-3` Reports invalid dates.\n\n"
 const retired = "Удалённые критерии — `AC-2`, `AC-4`.\n\n"
-const design = "## DEC-file. Write a file\n\nReuse the existing writer.\n\n"
+const design = "## DEC-file. Write a file\n\nReuse the existing writer.\n\n```yaml trace\nsources: [writer.go]\n```\n\n"
 const plan = "## TASK-file. Export orders\n\nUpdate the writer.\n\n```yaml\n" + `covers: [AC-export-1, AC-export-3]
 depends_on: []
 verification:
@@ -33,7 +33,7 @@ verification:
 func example() map[string][]byte {
 	return map[string][]byte{
 		"spec.md":   []byte(requirement + active + retired + design + plan),
-		statePath:   []byte(snapshot + "  DEC-file: {sources: [writer.go]}\n"),
+		statePath:   []byte(snapshot),
 		journalPath: []byte(firstEvent),
 	}
 }
@@ -87,11 +87,10 @@ func TestLayoutsAndStableIDs(t *testing.T) {
 		}
 	}
 	content := example()
-	content[statePath] = []byte(snapshot + "  REQ-other: {events: [J-1]}\n")
-	other := "## REQ-other. Another section\n\nKeep the totals.\n\n- `AC-1` Another result.\n\n"
+	other := "## REQ-other. Another section\n\nKeep the totals.\n\n" + eventLinks + "- `AC-1` Another result.\n\n"
 	renamed := strings.Replace(requirement, "Add export", "Export every order", 1) + active + retired
 	for _, spec := range []string{other + renamed, renamed + other} {
-		content["spec.md"] = []byte("```markdown\n" + other + "```\n\n" + spec)
+		content["spec.md"] = []byte("````markdown\n" + other + "````\n\n" + spec)
 		result := mustCheck(t, content, "acceptance")
 		if result.NextAcceptance["REQ-export"] != "AC-5" || result.NextAcceptance["REQ-other"] != "AC-2" ||
 			!slices.Equal(result.ByEvent["J-1"], []string{"REQ-export", "REQ-other"}) {
@@ -101,17 +100,15 @@ func TestLayoutsAndStableIDs(t *testing.T) {
 }
 
 func TestRequirementTreeAndCoverage(t *testing.T) {
-	const report = "## REQ-report. Report\n\nImport a file without\nmanual editing.\n\n"
+	const report = "## REQ-report. Report\n\nImport a file without\nmanual editing.\n\n" +
+		"```yaml trace\nevents: [J-1]\ndecisions: [DEC-file]\nscenarios: {Import: [AC-report-1]}\n```\n\n"
 	const whole = "- `AC-1` The import succeeds.\n\n"
-	const details = "#### REQ-export. Orders\n\nInclude all permitted orders.\n\n" + active + retired +
-		"### Dates\n\n#### REQ-format. Dates in CSV\n\nUse the import format.\n\n- `AC-1` ISO dates.\n\n"
-	const email = "## REQ-mail. Stop sending mail\n\nUsers download the file from `REQ-report`.\n\n- `AC-1` No copy.\n\n"
+	const details = "#### REQ-export. Orders\n\nInclude all permitted orders.\n\n" + eventLinks + active + retired +
+		"### Dates\n\n#### REQ-format. Dates in CSV\n\nUse the import format.\n\n" +
+		"```yaml trace\nsources: [import.go]\n```\n\n- `AC-1` ISO dates.\n\n"
+	const email = "## REQ-mail. Stop sending mail\n\nUsers download the file from `REQ-report`.\n\n" +
+		"```yaml trace\nevents: [J-1]\ndepends_on: [REQ-report]\n```\n\n- `AC-1` No copy.\n\n"
 	content := example()
-	content[statePath] = []byte(snapshot + `  REQ-report: {events: [J-1], decisions: [DEC-file], scenarios: {Import: [AC-report-1]}}
-  REQ-format: {sources: [import.go]}
-  REQ-mail: {events: [J-1], depends_on: [REQ-report]}
-  DEC-file: {sources: [writer.go]}
-`)
 	fullPlan := strings.ReplaceAll(plan, "AC-export-3", "AC-export-3, AC-report-1, AC-format-1, AC-mail-1")
 	body := report + whole + details + email
 	content["spec.md"] = []byte(body + design + fullPlan)
@@ -130,19 +127,18 @@ func TestRequirementTreeAndCoverage(t *testing.T) {
 	view, err := readSpec(content, "")
 	if err != nil || view.Sections[0].Summary != "Import a file without\nmanual editing." ||
 		view.Sections[4].Summary != "Users download the file from [REQ-report](#REQ-report)." ||
-		!slices.Equal(view.State.Trace["REQ-mail"].DependsOn, []string{"REQ-report"}) {
+		!slices.Equal(view.Sections[4].Basis.DependsOn, []string{"REQ-report"}) {
 		t.Fatalf("requirement summary or dependency: %+v, %v", view, err)
 	}
 	content["spec.md"] = []byte(body + design + strings.ReplaceAll(fullPlan, ", AC-report-1", ""))
 	expectError(t, content, "plan", "no task covers AC-report-1")
-	content[statePath] = []byte(strings.Replace(string(content[statePath]), "AC-report-1", "AC-export-1", 1))
+	content["spec.md"] = []byte(strings.Replace(body+design, "AC-report-1", "AC-export-1", 1))
 	expectError(t, content, "acceptance", "invalid criterion AC-export-1")
 }
 
 func TestRequirementsKeepTheirOwnSummaryAndCriteria(t *testing.T) {
 	content := example()
-	content[statePath] = []byte(snapshot + "  REQ-key: {events: [J-1]}\n")
-	const child = "### REQ-key. Key\n\nA unique key.\n\n"
+	const child = "### REQ-key. Key\n\nA unique key.\n\n" + eventLinks
 	content["spec.md"] = []byte("## REQ-export. Orders\n\n" + child + active)
 	mustCheck(t, content, "brief")
 	expectError(t, content, "requirements", "REQ-export: start")
@@ -158,24 +154,18 @@ func TestRequirementsKeepTheirOwnSummaryAndCriteria(t *testing.T) {
 }
 
 func TestDecisionTreeAndDependencies(t *testing.T) {
-	const choices = "## Design\n\n### DEC-jobs. Background jobs\n\nRun in the background.\n\n" +
+	const choices = "## Design\n\n### DEC-jobs. Background jobs\n\nRun in the background.\n\n" + eventLinks +
 		"#### Cost\n\nAn extra worker.\n\n##### DEC-retry. Retries\n\n" +
 		"Retry if the worker\nloses its lease.\n\nAt most three times.\n\n" +
-		"### DEC-file. Store the file\n\nKeep a single result.\n\n" +
+		"```yaml trace\nsources: [worker.go]\n```\n\n" +
+		"### DEC-file. Store the file\n\nKeep a single result.\n\n" + eventLinks +
 		"#### DEC-publish. Publish once\n\nAttempts from `DEC-retry` may overlap.\n\n" +
-		"##### DEC-key. Unique key\n\nKeep the first key.\n\n#### Alternatives\n\nUse content IDs.\n\n" +
-		"##### DEC-clean. Cleanup\n\nDelete the extra files. See `DEC-retry`.\n\n"
-	const trace = `  DEC-jobs: {events: [J-1]}
-  DEC-retry: {sources: [worker.go]}
-  DEC-file: {events: [J-1]}
-  DEC-publish: {sources: [writer.go], depends_on: [DEC-retry]}
-  DEC-key: {events: [J-1]}
-  DEC-clean: {events: [J-1]}
-`
+		"```yaml trace\nsources: [writer.go]\ndepends_on: [DEC-retry]\n```\n\n" +
+		"##### DEC-key. Unique key\n\nKeep the first key.\n\n" + eventLinks + "#### Alternatives\n\nUse content IDs.\n\n" +
+		"##### DEC-clean. Cleanup\n\nDelete the extra files. See `DEC-retry`.\n\n" + eventLinks
 	for _, file := range []string{"design.md", "spec.md"} {
 		content := example()
-		content[statePath] = []byte(strings.Replace(snapshot, "[J-1]", "[J-1], decisions: [DEC-file]", 1) + trace)
-		content["spec.md"] = []byte(requirement + active)
+		content["spec.md"] = []byte(strings.Replace(requirement, "[J-1]", "[J-1]\ndecisions: [DEC-file]", 1) + active)
 		content[file] = append(content[file], choices...)
 		content["spec.md"] = append(content["spec.md"], plan...)
 		report := mustCheck(t, content, "plan")
@@ -194,22 +184,64 @@ func TestDecisionTreeAndDependencies(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		summaries := map[string]string{}
+		sections := map[string]section{}
 		for _, section := range view.Sections {
-			summaries[section.ID] = section.Summary
+			sections[section.ID] = section
 		}
-		if summaries["DEC-retry"] != "Retry if the worker\nloses its lease." ||
-			summaries["DEC-publish"] != "Attempts from [DEC-retry](#DEC-retry) may overlap." ||
-			!slices.Equal(view.State.Trace["DEC-publish"].DependsOn, []string{"DEC-retry"}) {
+		if sections["DEC-retry"].Summary != "Retry if the worker\nloses its lease." ||
+			sections["DEC-publish"].Summary != "Attempts from [DEC-retry](#DEC-retry) may overlap." ||
+			!slices.Equal(sections["DEC-publish"].Basis.DependsOn, []string{"DEC-retry"}) {
 			t.Fatalf("%s: missing summary or dependency: %+v", file, view)
 		}
 	}
 }
 
+func TestInvalidTraceBlocks(t *testing.T) {
+	for _, tc := range []struct{ doc, want string }{
+		{"# Brief\n\n" + eventLinks, "place yaml trace"},
+		{plan + eventLinks, "place yaml trace"},
+		{requirement + "### More\n\n" + eventLinks, "duplicate yaml trace"},
+		{design + eventLinks, "duplicate yaml trace"},
+		{strings.Replace(requirement, "events:", "event:", 1), "field event"},
+		{strings.Replace(requirement, "[J-1]", "[Q-1]", 1), "invalid event"},
+		{strings.Replace(design, "writer.go", "''", 1), "empty source"},
+		{strings.Replace(design, "sources:", "decisions:", 1), "belong to requirements"},
+		{strings.Replace(design, "sources: [writer.go]", "scenarios: {}", 1), "belong to requirements"},
+		{exportIntro + "```yaml trace\n```\n", "yaml trace"},
+		{exportIntro + "```yaml trace\nevents: [\n```\n", "yaml trace"},
+		{exportIntro + "```yaml trace\nevents: [J-1]\n---\nsources: [code]\n```\n", "one YAML document"},
+	} {
+		content := example()
+		content["spec.md"] = []byte(tc.doc)
+		expectError(t, content, "brief", tc.want)
+		view, err := readSpec(content, "")
+		if err != nil || len(view.Warnings) != 1 || !strings.Contains(view.Warnings[0], tc.want) ||
+			len(view.Sections) == 0 || view.Sections[0].Basis != nil {
+			t.Fatalf("draft with %q: %+v, %v", tc.doc, view, err)
+		}
+	}
+	content := example()
+	content["spec.md"] = []byte(exportIntro + "```yaml\nevents: [J-1]\n```\n")
+	expectError(t, content, "requirements", "missing basis")
+	content["spec.md"] = []byte(strings.Replace(requirement, "events: [J-1]", "decisions: [DEC-absent]", 1))
+	expectError(t, content, "brief", "invalid decision link")
+}
+
 func TestInvalidDependenciesInTrace(t *testing.T) {
 	content := example()
-	content["spec.md"] = []byte(requirement + "### REQ-key. Unique order\n\n## REQ-mail. Notifications\n\n" +
-		design + "### DEC-key. Key\n\nUse a unique key.\n\n## DEC-job. Job\n\nSubmit once.\n")
+	setLinks := func(edges map[string]string) {
+		var doc strings.Builder
+		for _, id := range []string{"REQ-export", "REQ-key", "REQ-mail", "DEC-file", "DEC-key", "DEC-job"} {
+			if strings.HasSuffix(id, "-key") {
+				doc.WriteString("#")
+			}
+			doc.WriteString("## " + id + ". Title\n\n")
+			if refs := edges[id]; refs != "" {
+				doc.WriteString("```yaml trace\ndepends_on: [" + refs + "]\n```\n\n")
+			}
+		}
+		content["spec.md"] = []byte(doc.String())
+	}
 	for _, tc := range []struct{ from, to, want string }{
 		{"REQ-export", "DEC-key", "invalid or duplicate"},
 		{"REQ-export", "TASK-file", "invalid or duplicate"},
@@ -225,16 +257,15 @@ func TestInvalidDependenciesInTrace(t *testing.T) {
 		{"DEC-key", "DEC-file", "parent"},
 		{"DEC-file", "DEC-key", "cycle"},
 	} {
-		content[statePath] = []byte(strings.Split(snapshot, "trace:")[0] + "trace:\n  " + tc.from + ": {depends_on: [" + tc.to + "]}\n")
+		setLinks(map[string]string{tc.from: tc.to})
 		expectError(t, content, "brief", tc.want)
 	}
 	for _, ref := range []string{"DEC-file", "DEC-key"} {
-		content[statePath] = []byte(snapshot + "  DEC-file: {depends_on: [DEC-job]}\n  DEC-job: {depends_on: [" + ref + "]}\n")
+		setLinks(map[string]string{"DEC-file": "DEC-job", "DEC-job": ref})
 		expectError(t, content, "brief", "cycle")
 	}
 	for _, ref := range []string{"REQ-export", "REQ-key"} {
-		content[statePath] = []byte(strings.Split(snapshot, "trace:")[0] +
-			"trace:\n  REQ-export: {depends_on: [REQ-mail]}\n  REQ-mail: {depends_on: [" + ref + "]}\n")
+		setLinks(map[string]string{"REQ-export": "REQ-mail", "REQ-mail": ref})
 		expectError(t, content, "brief", "cycle")
 	}
 }
@@ -277,27 +308,24 @@ func TestPlanReferences(t *testing.T) {
 func TestStageCompleteness(t *testing.T) {
 	content := example()
 	content["spec.md"] = []byte("# Export orders\n")
-	content[statePath] = []byte(strings.Split(snapshot, "trace:")[0])
 	mustCheck(t, content, "brief")
 	expectError(t, content, "requirements", "REQ-")
-	content["spec.md"] = []byte(requirement)
+	content["spec.md"] = []byte(exportIntro)
 	expectError(t, content, "requirements", "basis")
-	content[statePath] = []byte(strings.Replace(snapshot, "[J-1]", "[J-1], scenarios: {Success: [], Failure: []}", 1))
+	partial := strings.Replace(requirement, "[J-1]", "[J-1]\nscenarios: {Success: [], Failure: []}", 1)
+	content["spec.md"] = []byte(partial)
 	mustCheck(t, content, "")
-	content["spec.md"] = []byte(requirement + "- `AC-1` Success.\n")
-	content[statePath] = []byte(strings.Replace(string(content[statePath]), "Success: []", "Success: [AC-export-1]", 1))
+	partial = strings.Replace(partial, "Success: []", "Success: [AC-export-1]", 1)
+	content["spec.md"] = []byte(partial + "- `AC-1` Success.\n")
 	mustCheck(t, content, "requirements")
 	expectError(t, content, "acceptance", "Failure")
-	content["spec.md"] = []byte(requirement + active)
-	content[statePath] = []byte(strings.Replace(string(content[statePath]), "Failure: []", "Failure: [AC-export-3]", 1))
+	content["spec.md"] = []byte(strings.Replace(partial, "Failure: []", "Failure: [AC-export-3]", 1) + active)
 	mustCheck(t, content, "acceptance")
 	expectError(t, content, "design", "DEC-")
-	content["spec.md"] = []byte(requirement + active + design)
-	content[statePath] = append(content[statePath], []byte("  DEC-file: {events: [J-1]}\n")...)
+	content["spec.md"] = append(content["spec.md"], design...)
 	mustCheck(t, content, "design")
 	expectError(t, content, "plan", "TASK-")
 	content["spec.md"] = []byte(requirement + retired)
-	content[statePath] = []byte(snapshot)
 	expectError(t, content, "acceptance", "no active")
 	if next := mustCheck(t, content, "requirements").NextAcceptance["REQ-export"]; next != "AC-5" {
 		t.Fatal(next)
@@ -334,7 +362,7 @@ func TestInvalidLinks(t *testing.T) {
 func TestStaleDecisionsAtEveryStage(t *testing.T) {
 	for _, stage := range stages {
 		content := example()
-		content[statePath] = []byte(strings.Replace(string(content[statePath]), "[J-1]", "[J-9]", 1))
+		content["spec.md"] = []byte(strings.Replace(string(content["spec.md"]), "[J-1]", "[J-9]", 1))
 		expectError(t, content, stage, "J-9")
 		for _, kind := range []string{"revision", "cancellation"} {
 			content = example()
@@ -343,6 +371,8 @@ func TestStaleDecisionsAtEveryStage(t *testing.T) {
 			content[journalPath] = []byte(firstEvent + replacement)
 			expectError(t, content, stage, "superseded")
 			content[statePath] = []byte(strings.ReplaceAll(string(content[statePath]), "J-1", "J-2"))
+			expectError(t, content, stage, "superseded")
+			content["spec.md"] = []byte(strings.ReplaceAll(string(content["spec.md"]), "J-1", "J-2"))
 			if kind == "cancellation" {
 				expectError(t, content, stage, "missing decision")
 				continue
@@ -352,6 +382,7 @@ func TestStaleDecisionsAtEveryStage(t *testing.T) {
 			cancel := strings.NewReplacer(`"J-2"`, `"J-3"`, `"J-1"`, `"J-2"`, `"revision"`, `"cancellation"`).Replace(replacement)
 			content[journalPath] = []byte(firstEvent + replacement + cancel)
 			content[statePath] = []byte(strings.Replace(snapshot, "last_event: J-1", "last_event: J-3", 1))
+			content["spec.md"] = example()["spec.md"]
 			expectError(t, content, stage, "superseded")
 		}
 	}
