@@ -62,7 +62,7 @@ func TestLayoutsAndStableIDs(t *testing.T) {
 	withProse["spec.md"] = append(withProse["spec.md"], []byte("\nSee `AC-export-4`.\n")...)
 	expectError(t, withProse, "plan", "AC-export-4")
 	if compact.NextAcceptance["REQ-export"] != "AC-5" ||
-		!slices.Equal(compact.Requirements["REQ-export"], []string{"AC-export-1", "AC-export-3"}) ||
+		!slices.Equal(compact.Requirements["REQ-export"].Criteria, []string{"AC-export-1", "AC-export-3"}) ||
 		!slices.Equal(compact.ByEvent["J-1"], []string{"REQ-export"}) {
 		t.Fatalf("unexpected report: %+v", compact)
 	}
@@ -88,7 +88,7 @@ func TestLayoutsAndStableIDs(t *testing.T) {
 	}
 	content := example()
 	content[statePath] = []byte(snapshot + "  REQ-other: {events: [J-1]}\n")
-	other := "## REQ-other. Another section\n\n- `AC-1` Another result.\n\n"
+	other := "## REQ-other. Another section\n\nKeep the totals.\n\n- `AC-1` Another result.\n\n"
 	renamed := strings.Replace(requirement, "Add export", "Export every order", 1) + active + retired
 	for _, spec := range []string{other + renamed, renamed + other} {
 		content["spec.md"] = []byte("```markdown\n" + other + "```\n\n" + spec)
@@ -98,6 +98,63 @@ func TestLayoutsAndStableIDs(t *testing.T) {
 			t.Fatalf("moved references: %+v", result)
 		}
 	}
+}
+
+func TestRequirementTreeAndCoverage(t *testing.T) {
+	const report = "## REQ-report. Report\n\nImport a file without\nmanual editing.\n\n"
+	const whole = "- `AC-1` The import succeeds.\n\n"
+	const details = "#### REQ-export. Orders\n\nInclude all permitted orders.\n\n" + active + retired +
+		"### Dates\n\n#### REQ-format. Dates in CSV\n\nUse the import format.\n\n- `AC-1` ISO dates.\n\n"
+	const email = "## REQ-mail. Stop sending mail\n\nUsers download the file from `REQ-report`.\n\n- `AC-1` No copy.\n\n"
+	content := example()
+	content[statePath] = []byte(snapshot + `  REQ-report: {events: [J-1], decisions: [DEC-file], scenarios: {Import: [AC-report-1]}}
+  REQ-format: {sources: [import.go]}
+  REQ-mail: {events: [J-1], depends_on: [REQ-report]}
+  DEC-file: {sources: [writer.go]}
+`)
+	fullPlan := strings.ReplaceAll(plan, "AC-export-3", "AC-export-3, AC-report-1, AC-format-1, AC-mail-1")
+	body := report + whole + details + email
+	content["spec.md"] = []byte(body + design + fullPlan)
+	result := mustCheck(t, content, "plan")
+	want := map[string]*Requirement{
+		"REQ-report": {Relations: Relations{Children: []string{"REQ-export", "REQ-format"}, Dependents: []string{"REQ-mail"}},
+			Criteria: []string{"AC-report-1"}, Decisions: []string{"DEC-file"}},
+		"REQ-export": {Relations: Relations{Parent: "REQ-report"}, Criteria: []string{"AC-export-1", "AC-export-3"}},
+		"REQ-format": {Relations: Relations{Parent: "REQ-report"}, Criteria: []string{"AC-format-1"}},
+		"REQ-mail":   {Relations: Relations{DependsOn: []string{"REQ-report"}}, Criteria: []string{"AC-mail-1"}},
+	}
+	if !reflect.DeepEqual(result.Requirements, want) || result.NextAcceptance["REQ-report"] != "AC-2" ||
+		result.NextAcceptance["REQ-export"] != "AC-5" {
+		t.Fatalf("wrong requirements or local numbering: %+v", result)
+	}
+	view, err := readSpec(content, "")
+	if err != nil || view.Sections[0].Summary != "Import a file without\nmanual editing." ||
+		view.Sections[4].Summary != "Users download the file from [REQ-report](#REQ-report)." ||
+		!slices.Equal(view.State.Trace["REQ-mail"].DependsOn, []string{"REQ-report"}) {
+		t.Fatalf("requirement summary or dependency: %+v, %v", view, err)
+	}
+	content["spec.md"] = []byte(body + design + strings.ReplaceAll(fullPlan, ", AC-report-1", ""))
+	expectError(t, content, "plan", "no task covers AC-report-1")
+	content[statePath] = []byte(strings.Replace(string(content[statePath]), "AC-report-1", "AC-export-1", 1))
+	expectError(t, content, "acceptance", "invalid criterion AC-export-1")
+}
+
+func TestRequirementsKeepTheirOwnSummaryAndCriteria(t *testing.T) {
+	content := example()
+	content[statePath] = []byte(snapshot + "  REQ-key: {events: [J-1]}\n")
+	const child = "### REQ-key. Key\n\nA unique key.\n\n"
+	content["spec.md"] = []byte("## REQ-export. Orders\n\n" + child + active)
+	mustCheck(t, content, "brief")
+	expectError(t, content, "requirements", "REQ-export: start")
+	view, err := readSpec(content, "")
+	if err != nil || view.Sections[0].Summary != "" || view.Sections[1].Summary != "A unique key." {
+		t.Fatalf("draft: %+v, %v", view, err)
+	}
+	content["spec.md"] = []byte(requirement + child + active)
+	mustCheck(t, content, "requirements")
+	expectError(t, content, "acceptance", "REQ-export: no active")
+	content["spec.md"] = []byte(requirement + active + child)
+	expectError(t, content, "acceptance", "REQ-key: no active")
 }
 
 func TestDecisionTreeAndDependencies(t *testing.T) {
@@ -122,7 +179,7 @@ func TestDecisionTreeAndDependencies(t *testing.T) {
 		content[file] = append(content[file], choices...)
 		content["spec.md"] = append(content["spec.md"], plan...)
 		report := mustCheck(t, content, "plan")
-		want := map[string]*Decision{
+		want := map[string]*Relations{
 			"DEC-jobs":    {Children: []string{"DEC-retry"}},
 			"DEC-retry":   {Parent: "DEC-jobs", Dependents: []string{"DEC-publish"}},
 			"DEC-file":    {Children: []string{"DEC-publish", "DEC-clean"}},
@@ -149,11 +206,18 @@ func TestDecisionTreeAndDependencies(t *testing.T) {
 	}
 }
 
-func TestInvalidDecisionDependencies(t *testing.T) {
+func TestInvalidDependenciesInTrace(t *testing.T) {
 	content := example()
-	content["spec.md"] = []byte(requirement + design + "### DEC-key. Key\n\nUse a unique key.\n\n## DEC-job. Job\n\nSubmit once.\n")
+	content["spec.md"] = []byte(requirement + "### REQ-key. Unique order\n\n## REQ-mail. Notifications\n\n" +
+		design + "### DEC-key. Key\n\nUse a unique key.\n\n## DEC-job. Job\n\nSubmit once.\n")
 	for _, tc := range []struct{ from, to, want string }{
-		{"REQ-export", "DEC-key", "belongs to a DEC-"},
+		{"REQ-export", "DEC-key", "invalid or duplicate"},
+		{"REQ-export", "TASK-file", "invalid or duplicate"},
+		{"REQ-export", "REQ-export", "invalid or duplicate"},
+		{"REQ-export", "REQ-mail, REQ-mail", "invalid or duplicate"},
+		{"REQ-key", "REQ-absent", "REQ-absent"},
+		{"REQ-key", "REQ-export", "parent"},
+		{"REQ-export", "REQ-key", "cycle"},
 		{"DEC-file", "REQ-export", "invalid or duplicate"},
 		{"DEC-file", "DEC-file", "invalid or duplicate"},
 		{"DEC-file", "DEC-job, DEC-job", "invalid or duplicate"},
@@ -166,6 +230,11 @@ func TestInvalidDecisionDependencies(t *testing.T) {
 	}
 	for _, ref := range []string{"DEC-file", "DEC-key"} {
 		content[statePath] = []byte(snapshot + "  DEC-file: {depends_on: [DEC-job]}\n  DEC-job: {depends_on: [" + ref + "]}\n")
+		expectError(t, content, "brief", "cycle")
+	}
+	for _, ref := range []string{"REQ-export", "REQ-key"} {
+		content[statePath] = []byte(strings.Split(snapshot, "trace:")[0] +
+			"trace:\n  REQ-export: {depends_on: [REQ-mail]}\n  REQ-mail: {depends_on: [" + ref + "]}\n")
 		expectError(t, content, "brief", "cycle")
 	}
 }

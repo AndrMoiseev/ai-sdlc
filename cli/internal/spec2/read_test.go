@@ -51,7 +51,7 @@ func TestReadSectionsAndCoverage(t *testing.T) {
 		if r.ID != "REQ-export" || len(r.Parts) != 4 || len(r.Anchors) != 1 ||
 			r.Parts[1].Markdown != "Returns all rows." || r.Parts[3].Acceptance != "" ||
 			!strings.Contains(r.Parts[3].Markdown, "Удалённые критерии") ||
-			!reflect.DeepEqual([]string{r.Parts[1].Acceptance, r.Parts[2].Acceptance}, report.Requirements[r.ID]) {
+			!reflect.DeepEqual([]string{r.Parts[1].Acceptance, r.Parts[2].Acceptance}, report.Requirements[r.ID].Criteria) {
 			t.Fatalf("wrong active criteria: %+v", r)
 		}
 		task := spec.Sections[3]

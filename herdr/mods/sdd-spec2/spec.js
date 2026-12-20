@@ -69,12 +69,15 @@ export class Spec {
       register(page.id, page);
       pages.push(page);
       while (parents.length && (parents.at(-1).file !== file || parents.at(-1).level >= page.level)) parents.pop();
-      if (id?.startsWith('DEC-')) {
-        // A descriptive heading can group details without becoming a decision.
-        const parent = parents.findLast(p => p.label !== p.file);
-        page.decisionPath = parent?.decisionPath ? [...parent.decisionPath, parent.id] : [];
+      // Descriptive headings can sit between two named sections. They stay
+      // in the outline, but do not add an obligation or a decision.
+      const enclosing = parents.findLast(p => p.label !== p.file);
+      if (!id && enclosing?.ancestors) page.group = enclosing.group;
+      if (id?.startsWith('REQ-') || id?.startsWith('DEC-')) {
+        const parent = enclosing?.group === group ? enclosing : undefined;
+        page.ancestors = parent ? [...parent.ancestors, parent.id] : [];
         page.details = [];
-        parent?.details?.push(id);
+        parent?.details.push(id);
         for (const ref of page.basis?.depends_on ?? []) addLink(this.dependents, ref, id);
       }
       parents.at(-1)?.children.push(page.id);
@@ -109,18 +112,20 @@ export class Spec {
       }
       for (const id of item.children) this.targets.get(id).parent = page.id;
     }
-    // The overview is a reading aid, not an authored section or another
-    // parent. Search should still lead to the original paragraph.
-    const design = this.groups.get('Дизайн');
-    const decisions = design.filter(page => page.decisionPath);
-    if (decisions.length === 1) {
-      this.designStart = decisions[0].id;
-    } else if (decisions.length > 1) {
-      const title = 'Ключевые решения', file = decisions[0].file;
-      const overview = {id: 'design#overview', label: file, file, group: 'Дизайн', title, indexTitle: title,
-        search: title.toLowerCase(), parts: [], keyDecisions: decisions.filter(page => !page.decisionPath.length)};
-      register(overview.id, overview);
-      design.unshift(overview);
+    // Search and links still lead to the authored paragraphs. An overview
+    // has no Markdown anchor and is never a parent in either tree.
+    for (const [group, id, title] of [
+      ['Требования', 'requirements#overview', 'Основные требования'],
+      ['Дизайн', 'design#overview', 'Ключевые решения']
+    ]) {
+      const entries = this.groups.get(group);
+      const nodes = entries.filter(page => page.ancestors);
+      if (nodes.length < 2) continue;
+      const file = nodes[0].file;
+      const overview = {id, label: file, file, group, title, indexTitle: title,
+        search: title.toLowerCase(), parts: [], roots: nodes.filter(page => !page.ancestors.length)};
+      register(id, overview);
+      entries.unshift(overview);
     }
     // State and linked events are popup destinations only, never index entries.
     register('state', {id: 'state', label: 'Состояние', title: 'Ход работы', state});
@@ -184,11 +189,11 @@ export class Navigation {
     for (const id of previous?.collapsed ?? []) {
       if (spec.targets.get(id)?.children?.length) this.collapsed.add(id);
     }
-    // Fold new decision branches once, including those added to a live
-    // draft. Reloading a file must not undo an explicit expansion.
-    for (const page of spec.groups.get('Дизайн')) {
-      if (page.details?.length && !previous?.spec.targets.get(page.id)?.page.details?.length)
-        this.collapsed.add(page.id);
+    // Fold new branches (including local criteria) once. Reloading a
+    // draft must not undo an explicit expansion.
+    for (const [id, item] of spec.targets) {
+      if (item.page.ancestors && item.children?.length && !previous?.spec.targets.get(id)?.children?.length)
+        this.collapsed.add(id);
     }
     for (const [group, id] of this.positions) {
       const old = previous.spec.targets.get(id);
@@ -209,8 +214,8 @@ export class Navigation {
   preferred(group) {
     const id = this.positions.get(group);
     if (group && this.spec.targets.get(id)?.page.group === group) return id;
-    if (group === 'Дизайн' && this.spec.designStart) return this.spec.designStart;
-    return this.spec.groups.get(group)?.[0]?.id;
+    const entries = this.spec.groups.get(group);
+    return entries?.find(page => page.roots || page.ancestors)?.id ?? entries?.[0]?.id;
   }
 
   select(id) {

@@ -24,26 +24,32 @@ var (
 )
 
 type Report struct {
-	Stage          string               `json:"stage"`
-	Documents      []string             `json:"documents"`
-	Requirements   map[string][]string  `json:"requirements"`
-	NextAcceptance map[string]string    `json:"next_acceptance"`
-	Decisions      map[string]*Decision `json:"decisions"`
-	Tasks          []Task               `json:"tasks"`
-	OpenQuestions  map[string]string    `json:"open_questions"`
-	ByEvent        map[string][]string  `json:"by_event"`
-	LastEvent      string               `json:"last_event"`
-	Review         string               `json:"review,omitempty"`
-	Checks         string               `json:"checks,omitempty"`
+	Stage          string                  `json:"stage"`
+	Documents      []string                `json:"documents"`
+	Requirements   map[string]*Requirement `json:"requirements"`
+	NextAcceptance map[string]string       `json:"next_acceptance"`
+	Decisions      map[string]*Relations   `json:"decisions"`
+	Tasks          []Task                  `json:"tasks"`
+	OpenQuestions  map[string]string       `json:"open_questions"`
+	ByEvent        map[string][]string     `json:"by_event"`
+	LastEvent      string                  `json:"last_event"`
+	Review         string                  `json:"review,omitempty"`
+	Checks         string                  `json:"checks,omitempty"`
 }
 
-// Decision keeps refinement and reliance distinct. Both can lead to a review,
-// but only the Markdown outline determines where a decision is read.
-type Decision struct {
+// Only the Markdown outline determines where a requirement or decision is
+// read. Extra dependencies can lead to a review across branches.
+type Relations struct {
 	Parent     string   `json:"parent,omitempty"`
 	Children   []string `json:"children,omitempty"`
 	DependsOn  []string `json:"depends_on,omitempty"`
 	Dependents []string `json:"dependents,omitempty"`
+}
+
+type Requirement struct {
+	Relations
+	Criteria  []string `json:"criteria"`
+	Decisions []string `json:"decisions,omitempty"`
 }
 
 type Task struct {
@@ -89,9 +95,14 @@ type sectionHeading struct {
 	level int
 }
 
-func (c *sectionCursor) parentDecision() string {
+func elementKind(id string) string {
+	kind, _, _ := strings.Cut(id, "-")
+	return kind
+}
+
+func (c *sectionCursor) parent() string {
 	if len(c.path) > 1 {
-		if id := c.path[len(c.path)-2].id; strings.HasPrefix(id, "DEC-") {
+		if id := c.path[len(c.path)-2].id; elementKind(id) == elementKind(c.id) {
 			return id
 		}
 	}
@@ -100,7 +111,7 @@ func (c *sectionCursor) parentDecision() string {
 
 // Only the opening paragraph belongs in the overview. In particular a list,
 // a code example or the first paragraph of a nested heading is not a summary.
-func decisionSummary(h *ast.Heading, source []byte) []byte {
+func sectionSummary(h *ast.Heading, source []byte) []byte {
 	if paragraph, ok := h.NextSibling().(*ast.Paragraph); ok {
 		return paragraph.Lines().Value(source)
 	}
@@ -119,8 +130,8 @@ func (c *sectionCursor) advance(h *ast.Heading, source []byte) (bool, string, er
 		}
 		name = text
 	}
-	// An ordinary heading can end a branch, but cannot be a decision's
-	// parent. Keep only the named sections still enclosing this heading.
+	// Ordinary headings can end a branch but cannot be parents in either
+	// tree. Keep only the named sections still enclosing this heading.
 	for len(c.path) > 0 && c.path[len(c.path)-1].level >= h.Level {
 		c.path = c.path[:len(c.path)-1]
 	}
@@ -159,31 +170,39 @@ func (d *documentSet) planFile() string {
 	return "spec.md"
 }
 
+func (d *documentSet) relations(id string) *Relations {
+	if req := d.Requirements[id]; req != nil {
+		return &req.Relations
+	}
+	return d.Decisions[id]
+}
+
 func (d *documentSet) addSection(file, id, title, parent string) error {
 	if first, exists := d.elements[id]; exists {
 		return fmt.Errorf("duplicate %s (first in %s)", id, first)
 	}
 	d.elements[id] = file
-	kind, _, _ := strings.Cut(id, "-")
 	expected := "spec.md"
-	switch kind {
+	switch elementKind(id) {
 	case "REQ":
-		d.Requirements[id] = []string{}
+		d.Requirements[id] = &Requirement{Criteria: []string{}}
 		d.NextAcceptance[id] = "AC-1"
 	case "DEC":
 		if slices.Contains(d.Documents, "design.md") {
 			expected = "design.md"
 		}
-		d.Decisions[id] = &Decision{Parent: parent}
-		if parent != "" {
-			d.Decisions[parent].Children = append(d.Decisions[parent].Children, id)
-		}
+		d.Decisions[id] = &Relations{}
 	case "TASK":
 		expected = d.planFile()
 		d.Tasks = append(d.Tasks, Task{ID: id, Title: title})
 	}
 	if file != expected {
 		return fmt.Errorf("place %s in %s", id, expected)
+	}
+	if links := d.relations(id); links != nil && parent != "" {
+		links.Parent = parent
+		enclosing := d.relations(parent)
+		enclosing.Children = append(enclosing.Children, id)
 	}
 	return nil
 }
@@ -211,7 +230,8 @@ func (d *documentSet) parse(file string, source []byte) error {
 		d.NextAcceptance[id] = fmt.Sprintf("AC-%d", highest+1)
 		if active {
 			full := acceptanceID(id, match[1])
-			d.Requirements[id] = append(d.Requirements[id], full)
+			req := d.Requirements[id]
+			req.Criteria = append(req.Criteria, full)
 			d.acceptance[full] = id
 		}
 		return nil
@@ -225,11 +245,14 @@ func (d *documentSet) parse(file string, source []byte) error {
 				return err
 			}
 			if start && section.id != "" {
-				if err := d.addSection(file, section.id, title, section.parentDecision()); err != nil {
+				parent := section.parent()
+				if err := d.addSection(file, section.id, title, parent); err != nil {
 					return err
 				}
-				if strings.HasPrefix(section.id, "DEC-") && d.atLeast("design") && len(decisionSummary(n, source)) == 0 {
-					return fmt.Errorf("%s: start the decision with a summary paragraph", section.id)
+				rootRequirement := d.Requirements[section.id] != nil && parent == "" && d.atLeast("requirements")
+				decision := d.Decisions[section.id] != nil && d.atLeast("design")
+				if (rootRequirement || decision) && len(sectionSummary(n, source)) == 0 {
+					return fmt.Errorf("%s: start the section with a summary paragraph", section.id)
 				}
 				highest, used = 0, map[int]bool{}
 			}

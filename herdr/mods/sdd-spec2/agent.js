@@ -2,17 +2,17 @@
 // change underneath the conversation, including a rename or removal.
 export function requestContext(file, nav, selection) {
   const target = nav?.popup ?? nav?.spec.targets.get(nav.current);
-  // An excerpt in the automatic overview comes from a real DEC section.
-  const overview = target?.page.keyDecisions;
+  // Attribute selected excerpts to their original requirement or decision.
+  const overview = target?.page.roots;
   const page = overview?.find(item => item.id === selection?.page) ?? target?.page;
   const context = {file};
   if (!page) return context;
   context.source = page.file ?? (page.event ? 'state/journal.jsonl' : 'state/state.yaml');
-  context.section = page.keyDecisions ? page.title : page.id;
+  context.section = page.roots ? page.title : page.id;
   context.title = page.title;
   if (nav.popup) {
     const origin = nav.spec.targets.get(nav.current)?.page;
-    context.from = origin?.keyDecisions ? origin.title : nav.current;
+    context.from = origin?.roots ? origin.title : nav.current;
     if (nav.stack.length > 1) context.via = nav.stack.slice(0, -1);
   }
   if (page.event?.question_id) context.question = page.event.question_id;

@@ -921,10 +921,10 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Требование
 
-- **Definition**: Обязательство `REQ-…` по поведению, структуре или качеству результата. В `sdd-spec` его задаёт запись `sdd_record: requirement`, в `sdd-spec2` раздел спецификации. У готового требования есть хотя бы один критерий приёмки.
+- **Definition**: Обязательство `REQ-…` по поведению, структуре или качеству результата. В `sdd-spec` его задаёт запись `sdd_record: requirement`, в `sdd-spec2` раздел спецификации. Вложенное требование уточняет родительское. Дополнительные зависимости между требованиями задаёт `depends_on` в `trace`. У каждого готового требования, включая родительское, есть хотя бы один собственный критерий приёмки.
 - **NOT**: Задача реализации или архитектурное решение о способе выполнения требования.
 - **Example**: В дельте `operation: add|modify|remove` задаёт изменение поведения; `modify` и `remove` ссылаются на исходное требование через `source`. В текущей спецификации применённая операция уже отражена в тексте.
-- **Source**: [нормативный формат](../skills/sdd-shared/references/document-format-normative.md), [поля requirement](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [формат текущих спецификаций](../skills/sdd-shared/references/current-specifications.md).
+- **Source**: [требования в sdd-spec2](../skills/sdd-spec2/references/documents.md#от-общего-результата-к-деталям), [нормативный формат](../skills/sdd-shared/references/document-format-normative.md), [поля requirement](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [формат текущих спецификаций](../skills/sdd-shared/references/current-specifications.md).
 
 ### Требование к проекту
 

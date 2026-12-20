@@ -41,6 +41,7 @@ function eventCard(view, event, active, t, links) {
 export function article(view, target, popup, t) {
   const {spec} = view, {page, acceptance} = target;
   const {id, title, label, file, event, task, basis} = page;
+  const requirement = page.group === 'Требования';
   const key = (popup ? 'popup-' : 'page-') + id;
   let serial = 0;
   const links = refs => {
@@ -58,7 +59,8 @@ export function article(view, target, popup, t) {
   const head = col(5).flex_none().px(view.inset).py(popup ? 14 : 20).border_b(1).border_color(t.border);
   const bar = row(8).flex_wrap().child(text(label, 13, t.accent, 600).truncate());
   if (file && page.id === label && !popup) bar.child(text('·   ' + file, 12, t.muted));
-  if (page.decisionPath?.length === 0) bar.child(text('·   Ключевое решение', 13, t.muted, 550));
+  if (page.ancestors?.length === 0)
+    bar.child(text(requirement ? '·   Основное требование' : '·   Ключевое решение', 13, t.muted, 550));
   if (page.state?.stage) bar.child(text('·   Этап «' + stages[page.state.stage] + '»', 13, t.muted, 550));
   if (event && spec.history.length > 1) bar.child(text('Событие ' + (spec.history.indexOf(event) + 1)
     + ' из ' + spec.history.length, 13, t.muted));
@@ -69,9 +71,9 @@ export function article(view, target, popup, t) {
     bar.child(button(t, 'close', 'Закрыть', () => view.closePopup()));
   }
   head.child(bar);
-  if (page.decisionPath?.length) {
+  if (page.ancestors?.length) {
     const path = row(5).flex_wrap();
-    for (const ref of page.decisionPath) {
+    for (const ref of page.ancestors) {
       const parent = spec.targets.get(ref).page;
       path.child(click(text(parent.title, 14, t.accent, 550), key + '-parent-' + ref,
         () => popup ? view.open(ref) : view.select(ref)).tooltip(ref)).child(text('›', 15, t.muted));
@@ -108,13 +110,13 @@ export function article(view, target, popup, t) {
       else view.notice = {message: 'Нет ссылки в комплекте · ' + url, full: url, label: 'Копировать адрес'};
       cx.notify();
     });
-  if (page.keyDecisions) {
-    for (const decision of page.keyDecisions) {
+  if (page.roots) {
+    for (const root of page.roots) {
       const entry = col(8).flex_none().pb(16).border_b(1).border_color(t.border);
       const heading = row(8).py(4).rounded(6).hover(el => el.bg(t.hover))
-        .child(text(decision.title, 18, t.accent, 650).flex_1()).child(text('›', 18, t.muted));
-      entry.child(click(heading, key + '-key-' + decision.id, () => view.select(decision.id)).tooltip(decision.id));
-      if (decision.summary) entry.child(markdown(decision.summary, decision.id, decision));
+        .child(text(root.title, 18, t.accent, 650).flex_1()).child(text('›', 18, t.muted));
+      entry.child(click(heading, key + '-root-' + root.id, () => view.select(root.id)).tooltip(root.id));
+      if (root.summary) entry.child(markdown(root.summary, root.id, root));
       body.child(entry);
     }
     return area.child(body);
@@ -149,10 +151,10 @@ export function article(view, target, popup, t) {
     }
     body.child(contents);
   };
-  if (page.decisionPath) {
-    relatedSections('Детали решения', page.details, !popup);
+  if (page.ancestors) {
+    relatedSections(requirement ? 'Дочерние требования' : 'Детали решения', page.details, !popup);
     relatedSections('Зависит от', basis?.depends_on);
-    relatedSections('От этого решения зависят', spec.dependents.get(id));
+    relatedSections(requirement ? 'Зависимые требования' : 'От этого решения зависят', spec.dependents.get(id));
   }
   if (popup || !page.parts.length) {
     relatedSections('В этом разделе', page.children?.filter(ref => !page.details?.includes(ref)));
