@@ -32,7 +32,7 @@ mise use 'github:AndrMoiseev/ai-sdlc[version_prefix=sdd-v,prerelease=true]@0.5.0
 
 Локальный [Go-модуль Herdr](../herdr/assets.go) встраивает [исходники модов](../herdr/mods/) и загрузчик презентаций в бинарник через `go:embed`. За состав комплекта, версии и установку отвечает [CLI](internal/herdr/). Перед сборкой CI проверяет [обратную совместимость с последним стабильным релизом](../herdr/README.md#обратная-совместимость).
 
-GitHub Actions собирает CLI при изменениях в `cli/`, `herdr/` (включая [пример презентации](../herdr/examples/sdd-spec/)), `.gitattributes`, лицензии или самом workflow. Сборки запускаются для pull request и при push в `main`. Сборку выбранной ветки можно также запустить вручную через **Actions → SDD CLI → Run workflow**. [Workflow](../.github/workflows/sdd-cli.yml)
+[GitHub Actions](../.github/workflows/sdd-cli.yml) собирает CLI для всех pull request и при каждом push в `main`, независимо от того, какие файлы изменились. Сборку выбранной ветки можно также запустить вручную через **Actions → SDD CLI → Run workflow**.
 
 | Платформа | Архив релиза |
 |---|---|
