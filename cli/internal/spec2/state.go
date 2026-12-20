@@ -89,13 +89,10 @@ func readState(data []byte) (*state, error) {
 				return nil, fmt.Errorf("%s: empty source", id)
 			}
 		}
-		if links.DependsOn != nil && !strings.HasPrefix(id, "DEC-") {
-			return nil, fmt.Errorf("%s: depends_on in trace belongs to a DEC- section", id)
-		}
 		for i, ref := range links.DependsOn {
-			if !elementID.MatchString(ref) || !strings.HasPrefix(ref, "DEC-") ||
+			if !elementID.MatchString(ref) || elementKind(ref) != elementKind(id) ||
 				ref == id || slices.Contains(links.DependsOn[:i], ref) {
-				return nil, fmt.Errorf("%s: invalid or duplicate decision dependency %q", id, ref)
+				return nil, fmt.Errorf("%s: invalid or duplicate %s dependency %q", id, elementKind(id), ref)
 			}
 		}
 	}

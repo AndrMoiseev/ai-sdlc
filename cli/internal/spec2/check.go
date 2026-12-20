@@ -95,8 +95,8 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 		return nil, fmt.Errorf("stage must be one of %v", stages)
 	}
 	report := &Report{
-		Stage: stage, Documents: []string{"spec.md"}, Requirements: map[string][]string{}, NextAcceptance: map[string]string{},
-		Decisions: map[string]*Decision{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
+		Stage: stage, Documents: []string{"spec.md"}, Requirements: map[string]*Requirement{}, NextAcceptance: map[string]string{},
+		Decisions: map[string]*Relations{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
 		LastEvent: journal.last, Review: s.Review, Checks: s.Checks,
 	}
 	for _, name := range documents[1:] {
@@ -144,9 +144,12 @@ func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
 			d.ByEvent[event] = append(d.ByEvent[event], id)
 		}
 		for _, decision := range links.Decisions {
-			if !strings.HasPrefix(id, "REQ-") || d.Decisions[decision] == nil {
+			if d.Requirements[id] == nil || d.Decisions[decision] == nil {
 				return fmt.Errorf("%s: invalid decision link %s", id, decision)
 			}
+		}
+		if req := d.Requirements[id]; req != nil {
+			req.Decisions = links.Decisions
 		}
 		for scenario, criteria := range links.Scenarios {
 			if blank(scenario) || !strings.HasPrefix(id, "REQ-") {
@@ -175,40 +178,49 @@ func (d *documentSet) checkTrace(s *state, journal *decisionJournal) error {
 		return fmt.Errorf("missing design (DEC- heading)")
 	}
 	for id := range d.elements {
-		_, requirement := d.Requirements[id]
-		if (requirement && d.atLeast("requirements")) || (strings.HasPrefix(id, "DEC-") && d.atLeast("design")) {
+		req := d.Requirements[id]
+		if (req != nil && d.atLeast("requirements")) || (d.Decisions[id] != nil && d.atLeast("design")) {
 			links := s.Trace[id]
 			if len(links.Events)+len(links.Sources) == 0 {
 				return fmt.Errorf("%s: missing basis in trace (events or sources)", id)
 			}
 		}
-		if requirement && d.atLeast("acceptance") && len(d.Requirements[id]) == 0 {
+		if req != nil && d.atLeast("acceptance") && len(req.Criteria) == 0 {
 			return fmt.Errorf("%s: no active acceptance criteria", id)
 		}
 	}
-	return d.checkDecisions(s)
+	return d.checkRelations(s)
 }
 
-func (d *documentSet) checkDecisions(s *state) error {
-	// A detail cannot serve as the basis for its own ancestor, even via
-	// another branch. Check the two kinds of edges together.
+func (d *documentSet) checkRelations(s *state) error {
+	// For each tree, check refinement and explicit dependencies together.
+	// Reviewing a parent's promise after a change is not a reverse edge.
 	graph := make(map[string][]string)
-	for id, decision := range d.Decisions {
-		if decision.Parent != "" {
-			graph[id] = append(graph[id], decision.Parent)
+	for id := range d.elements {
+		links := d.relations(id)
+		if links == nil {
+			continue
 		}
-		decision.DependsOn = s.Trace[id].DependsOn
-		for _, ref := range decision.DependsOn {
-			target := d.Decisions[ref]
-			if target == nil || ref == decision.Parent {
-				return fmt.Errorf("%s: missing decision or repeated parent in depends_on: %s", id, ref)
+		if links.Parent != "" {
+			graph[id] = append(graph[id], links.Parent)
+		}
+		links.DependsOn = s.Trace[id].DependsOn
+		for _, ref := range links.DependsOn {
+			target := d.relations(ref)
+			if target == nil {
+				return fmt.Errorf("%s: missing depends_on target %s", id, ref)
+			}
+			if ref == links.Parent {
+				return fmt.Errorf("%s: repeated parent in depends_on: %s", id, ref)
 			}
 			target.Dependents = append(target.Dependents, id)
 			graph[id] = append(graph[id], ref)
 		}
 	}
-	for _, decision := range d.Decisions {
-		slices.Sort(decision.Dependents)
+	for id := range d.elements {
+		if links := d.relations(id); links != nil {
+			slices.Sort(links.Dependents)
+		}
 	}
 	return checkDependencies(graph)
 }

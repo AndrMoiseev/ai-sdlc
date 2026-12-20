@@ -76,8 +76,8 @@ test('the brief, requirements, design and plan have independent lists and select
     assert.ok(nav.select('spec.md#что-меняется'));
     assert.ok(nav.select(nav.preferred('Требования')));
     assert.equal(nav.group, 'Требования');
-    assert.equal(nav.current, 'REQ-date-range');
-    assert.deepEqual(spec.find(nav.group, '').map(p => p.id), ['REQ-date-range', 'REQ-mail']);
+    assert.equal(nav.current, 'requirements#overview');
+    assert.deepEqual(spec.find(nav.group, '').map(p => p.id), ['requirements#overview', 'REQ-date-range', 'REQ-mail']);
     assert.ok(nav.select('REQ-mail'));
     assert.ok(nav.select(nav.preferred('Дизайн')));
     assert.equal(nav.group, 'Дизайн');
@@ -113,7 +113,8 @@ test('the outline follows headings within a tab and file, including skipped leve
   const nav = new Navigation(spec);
   const path = (query = '') => nav.outline(query).map(row => [row.id, row.depth]);
   assert.deepEqual(path(), [[spec.first, 0], ['spec.md#сейчас', 1], ['context.md#код', 0]]);
-  nav.select('REQ-date');
+  nav.select(nav.preferred('Требования'));
+  assert.equal(nav.current, 'REQ-date');
   assert.deepEqual(path(), [['REQ-date', 0]]);
   nav.select('TASK-csv');
   assert.deepEqual(path(), [['spec.md#план', 0], ['TASK-export', 1], ['TASK-csv', 2], ['TASK-mail', 1]]);
@@ -128,6 +129,53 @@ test('the outline follows headings within a tab and file, including skipped leve
   assert.equal(nav.current, 'TASK-csv');
   nav.select('TASK-csv');
   assert.equal(nav.outline('').find(row => row.selected).id, 'TASK-csv');
+});
+
+test('requirements overview and navigation distinguish children, own criteria and cross-branch dependencies', () => {
+  const data = example();
+  data.sections.splice(2, 0, {file: 'spec.md', level: 3, id: 'REQ-report', title: 'Импорт',
+    summary: 'Один файл без правок.', parts: [{markdown: 'Один файл без правок.'},
+      {acceptance: 'AC-report-1', markdown: 'Импорт завершился без ошибок.'}]});
+  data.sections[3].level = 5;
+  data.sections.splice(4, 0, {file: 'spec.md', level: 4, title: 'Содержимое'},
+    {file: 'spec.md', level: 5, id: 'REQ-format', title: 'Формат даты'});
+  data.sections[6].summary = 'Письма больше нет.';
+  data.state.trace['REQ-mail'] = {depends_on: ['REQ-report'], decisions: ['DEC-date']};
+  const spec = new Spec(data), nav = new Navigation(spec);
+  nav.select(nav.preferred('Требования'));
+  const overview = spec.target(nav.current).page;
+  assert.equal(overview.title, 'Основные требования');
+  assert.deepEqual(overview.roots.map(p => [p.id, p.summary]), [
+    ['REQ-report', 'Один файл без правок.'], ['REQ-mail', 'Письма больше нет.']
+  ]);
+  const quote = requestContext('/spec.md', nav, {page: 'REQ-report', text: 'Один файл'});
+  assert.equal(quote.section, 'REQ-report');
+  assert.equal(quote.quote, 'Один файл');
+  assert.equal(quote.source, 'spec.md');
+  assert.equal(topic(requestContext('/spec.md', nav)), overview.title);
+  const ids = (query = '') => nav.outline(query).map(row => row.id);
+  assert.deepEqual(ids(), [overview.id, 'REQ-report', 'REQ-mail']);
+  assert.deepEqual(ids('AC-date-range-3'), ['REQ-report', 'REQ-date-range', 'AC-date-range-3']);
+  assert.deepEqual(ids('формат даты'), ['REQ-report', 'spec.md#содержимое', 'REQ-format']);
+  assert.deepEqual(spec.target('REQ-format').page.ancestors, ['REQ-report']);
+  assert.deepEqual(spec.target('REQ-report').page.details, ['REQ-date-range', 'REQ-format']);
+  assert.deepEqual(spec.dependents.get('REQ-report'), ['REQ-mail']);
+  assert.deepEqual(spec.usedBy.get('DEC-date'), ['REQ-date-range', 'REQ-mail']);
+  assert.equal(spec.usedBy.get('REQ-report'), undefined);
+  nav.select('REQ-report');
+  nav.open('REQ-mail');
+  assert.equal(topic(requestContext('/spec.md', nav)), 'REQ-report  →  REQ-mail');
+  assert.ok(nav.back());
+  assert.equal(nav.current, 'REQ-report');
+  assert.ok(nav.collapsed.has('REQ-report'));
+  nav.select(spec.match(nav.group, 'AC-date-range-1').acceptance);
+  assert.equal(nav.outline('').find(row => row.selected).id, 'AC-date-range-1');
+  assert.equal(spec.target('AC-report-1').parent, 'REQ-report');
+  assert.equal(spec.target('AC-date-range-1').parent, 'REQ-date-range');
+  assert.ok(nav.collapsed.has('REQ-mail'));
+  const refreshed = new Navigation(new Spec(data), nav);
+  assert.equal(refreshed.current, 'AC-date-range-1');
+  assert.deepEqual(refreshed.outline(''), nav.outline(''));
 });
 
 test('design starts with key decisions and keeps cross-branch references out of the tree', () => {
@@ -154,7 +202,7 @@ test('design starts with key decisions and keeps cross-branch references out of 
     nav.select(nav.preferred('Дизайн'));
     const overview = spec.targets.get(nav.current).page;
     assert.equal(overview.title, 'Ключевые решения');
-    assert.deepEqual(overview.keyDecisions.map(p => [p.id, p.summary]), [
+    assert.deepEqual(overview.roots.map(p => [p.id, p.summary]), [
       ['DEC-jobs', 'Работа в фоне.'], ['DEC-store', 'Один файл.'], ['DEC-format', undefined]
     ]);
     const context = requestContext('/spec.md', nav, {page: 'DEC-store', text: 'Один файл.'});
@@ -169,8 +217,8 @@ test('design starts with key decisions and keeps cross-branch references out of 
     assert.deepEqual(spec.usedBy.get('DEC-retry'), ['REQ-export']);
     assert.deepEqual(spec.dependents.get('DEC-retry'), ['DEC-publish']);
     assert.deepEqual(spec.dependents.get('DEC-format'), ['DEC-publish']);
-    assert.deepEqual(spec.targets.get('DEC-key').page.decisionPath, ['DEC-store', 'DEC-publish']);
-    assert.deepEqual(spec.targets.get('DEC-clean').page.decisionPath, ['DEC-store']);
+    assert.deepEqual(spec.targets.get('DEC-key').page.ancestors, ['DEC-store', 'DEC-publish']);
+    assert.deepEqual(spec.targets.get('DEC-clean').page.ancestors, ['DEC-store']);
     assert.deepEqual(spec.targets.get('DEC-store').page.details, ['DEC-publish', 'DEC-clean']);
     nav.select('DEC-publish');
     assert.ok(nav.collapsed.has('DEC-publish'));
@@ -203,19 +251,22 @@ test('criteria use their real local numbers and full targets even in a folded or
   const spec = new Spec(data), nav = new Navigation(spec);
   nav.select('REQ-date-range');
   const ids = (query = '') => nav.outline(query).map(row => row.id);
-  assert.deepEqual(ids(), ['REQ-date-range', 'AC-date-range-3', 'AC-date-range-1', 'REQ-mail', 'AC-mail-1']);
+  assert.deepEqual(ids(), ['requirements#overview', 'REQ-date-range', 'REQ-mail']);
+  nav.toggle('REQ-date-range');
+  nav.toggle('REQ-mail');
+  assert.deepEqual(ids(), ['requirements#overview', 'REQ-date-range', 'AC-date-range-3', 'AC-date-range-1', 'REQ-mail', 'AC-mail-1']);
   assert.equal(spec.target('AC-date-range-3').label, 'AC-3');
   assert.equal(spec.target('AC-date-range-3').preview, 'Обратный порядок дат');
   assert.equal(spec.target('AC-date-range-1').preview, 'Скачать отчёт.');
   assert.deepEqual(ids('AC-1'), ['REQ-date-range', 'AC-date-range-1', 'REQ-mail', 'AC-mail-1']);
   nav.toggle('REQ-date-range');
-  assert.equal(nav.outline('')[0].expanded, false);
+  assert.equal(nav.outline('')[1].expanded, false);
   for (const query of ['AC-date-range-3', 'ac-3', 'неверных', 'порядок дат'])
     assert.deepEqual(ids(query), ['REQ-date-range', 'AC-date-range-3']);
-  assert.deepEqual(ids(), ['REQ-date-range', 'REQ-mail', 'AC-mail-1']);
+  assert.deepEqual(ids(), ['requirements#overview', 'REQ-date-range', 'REQ-mail', 'AC-mail-1']);
   nav.select(spec.match(nav.group, 'ac-3').acceptance);
-  assert.equal(nav.outline('')[0].expanded, true);
-  assert.equal(nav.outline('')[1].selected, true);
+  assert.equal(nav.outline('')[1].expanded, true);
+  assert.equal(nav.outline('')[2].selected, true);
   assert.equal(nav.popup, undefined);
   assert.equal(topic(requestContext('/spec.md', nav)), 'REQ-date-range  →  AC-date-range-3');
 });
@@ -223,16 +274,15 @@ test('criteria use their real local numbers and full targets even in a folded or
 test('refresh retains folded branches and falls back to the owning requirement if a criterion disappears', () => {
   const data = example(), nav = new Navigation(new Spec(data));
   nav.select('AC-mail-1');
-  nav.toggle('REQ-date-range');
   const updated = new Navigation(new Spec(data), nav);
   assert.equal(updated.current, 'AC-mail-1');
-  assert.equal(updated.outline('')[0].expanded, false);
+  assert.equal(updated.outline('')[1].expanded, false);
   data.sections.find(section => section.id === 'REQ-mail').parts = [];
   const removed = new Navigation(new Spec(data), updated);
   assert.equal(removed.current, 'REQ-mail');
   assert.equal(removed.preferred('Требования'), 'REQ-mail');
-  assert.deepEqual(removed.outline('').map(row => row.id), ['REQ-date-range', 'REQ-mail']);
-  assert.equal(removed.outline('')[1].expanded, undefined);
+  assert.deepEqual(removed.outline('').map(row => row.id), ['requirements#overview', 'REQ-date-range', 'REQ-mail']);
+  assert.equal(removed.outline('')[2].expanded, undefined);
 });
 
 test('linked events share one popup, preserve their source and refresh the selected event', () => {
