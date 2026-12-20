@@ -18,7 +18,8 @@ const slug = `[a-z][a-z0-9]*(-[a-z0-9]+)*`
 
 var (
 	changeID          = regexp.MustCompile(`^` + slug + `$`)
-	elementID         = regexp.MustCompile(`^(REQ|DEC|TASK)-` + slug + `$`)
+	elementPrefix     = regexp.MustCompile(`^(CON|ASM|REQ|DEC|TASK)-`)
+	elementID         = regexp.MustCompile(elementPrefix.String() + slug + `$`)
 	localAcceptance   = regexp.MustCompile("^`AC-([1-9][0-9]*)`[ \\t]+\\S")
 	removedAcceptance = regexp.MustCompile("^`AC-([1-9][0-9]*)`$")
 )
@@ -26,24 +27,36 @@ var (
 type Report struct {
 	Stage          string                  `json:"stage"`
 	Documents      []string                `json:"documents"`
+	Constraints    map[string]*Condition   `json:"constraints"`
+	Assumptions    map[string]*Condition   `json:"assumptions"`
 	Requirements   map[string]*Requirement `json:"requirements"`
 	NextAcceptance map[string]string       `json:"next_acceptance"`
 	Decisions      map[string]*Relations   `json:"decisions"`
 	Tasks          []Task                  `json:"tasks"`
 	OpenQuestions  map[string]string       `json:"open_questions"`
 	ByEvent        map[string][]string     `json:"by_event"`
+	BySource       map[string][]string     `json:"by_source,omitempty"`
 	LastEvent      string                  `json:"last_event"`
 	Review         string                  `json:"review,omitempty"`
 	Checks         string                  `json:"checks,omitempty"`
 }
 
+// The brief contains flat lists. Only requirements and decisions can
+// refer to these entries. Reverse links are computed for review.
+type Condition struct {
+	basis
+	UsedBy []string `json:"used_by,omitempty"`
+}
+
 // Only the Markdown outline determines where a requirement or decision is
 // read. Extra dependencies can lead to a review across branches.
 type Relations struct {
-	Parent     string   `json:"parent,omitempty"`
-	Children   []string `json:"children,omitempty"`
-	DependsOn  []string `json:"depends_on,omitempty"`
-	Dependents []string `json:"dependents,omitempty"`
+	Parent      string   `json:"parent,omitempty"`
+	Children    []string `json:"children,omitempty"`
+	DependsOn   []string `json:"depends_on,omitempty"`
+	Dependents  []string `json:"dependents,omitempty"`
+	Constraints []string `json:"constraints,omitempty"`
+	Assumptions []string `json:"assumptions,omitempty"`
 }
 
 type Requirement struct {
@@ -53,11 +66,15 @@ type Requirement struct {
 }
 
 type basis struct {
-	Events    []string            `yaml:"events,omitempty" json:"events,omitempty"`
-	Sources   []string            `yaml:"sources,omitempty" json:"sources,omitempty"`
-	Decisions []string            `yaml:"decisions,omitempty" json:"decisions,omitempty"`
-	DependsOn []string            `yaml:"depends_on,omitempty" json:"depends_on,omitempty"`
-	Scenarios map[string][]string `yaml:"scenarios,omitempty" json:"scenarios,omitempty"`
+	Events       []string            `yaml:"events,omitempty" json:"events,omitempty"`
+	Sources      []string            `yaml:"sources,omitempty" json:"sources,omitempty"`
+	Impact       string              `yaml:"impact,omitempty" json:"impact,omitempty"`
+	Verification string              `yaml:"verification,omitempty" json:"verification,omitempty"`
+	Constraints  []string            `yaml:"constraints,omitempty" json:"constraints,omitempty"`
+	Assumptions  []string            `yaml:"assumptions,omitempty" json:"assumptions,omitempty"`
+	Decisions    []string            `yaml:"decisions,omitempty" json:"decisions,omitempty"`
+	DependsOn    []string            `yaml:"depends_on,omitempty" json:"depends_on,omitempty"`
+	Scenarios    map[string][]string `yaml:"scenarios,omitempty" json:"scenarios,omitempty"`
 }
 
 type Task struct {
@@ -82,7 +99,7 @@ type documentSet struct {
 }
 
 func heading(title string) (id, name string, err error) {
-	if !strings.HasPrefix(title, "REQ-") && !strings.HasPrefix(title, "DEC-") && !strings.HasPrefix(title, "TASK-") {
+	if !elementPrefix.MatchString(title) {
 		return "", "", nil
 	}
 	id, name, ok := strings.Cut(title, ". ")
@@ -92,8 +109,8 @@ func heading(title string) (id, name string, err error) {
 	return id, strings.TrimSpace(name), nil
 }
 
-// A deeper descriptive heading stays inside its requirement, decision or
-// task. The reader and the checker must agree on where local numbers apply.
+// A deeper descriptive heading stays inside its named section. The reader
+// and the checker must agree on where local numbers apply.
 type sectionCursor struct {
 	sectionHeading
 	path     []sectionHeading
@@ -108,6 +125,10 @@ type sectionHeading struct {
 func elementKind(id string) string {
 	kind, _, _ := strings.Cut(id, "-")
 	return kind
+}
+
+func isCondition(id string) bool {
+	return strings.HasPrefix(id, "CON-") || strings.HasPrefix(id, "ASM-")
 }
 
 func (c *sectionCursor) parent() string {
@@ -157,15 +178,15 @@ func acceptanceID(requirement, number string) string {
 	return "AC-" + strings.TrimPrefix(requirement, "REQ-") + "-" + number
 }
 
-// Only a marked fence defines links. Plain YAML in a requirement or
-// decision is often a configuration example and stays in the article.
+// Only a marked fence defines links. Plain YAML outside a task is often
+// a configuration example and stays in the article.
 func (c *sectionCursor) readTrace(block *ast.FencedCodeBlock, source []byte) (*basis, error) {
 	if block.Info == nil || !slices.Equal(strings.Fields(string(block.Info.Value(source))), []string{"yaml", "trace"}) {
 		return nil, nil
 	}
 	kind := elementKind(c.id)
-	if kind != "REQ" && kind != "DEC" {
-		return nil, fmt.Errorf("place yaml trace under a REQ- or DEC- heading")
+	if kind != "REQ" && kind != "DEC" && !isCondition(c.id) {
+		return nil, fmt.Errorf("place yaml trace under a CON-, ASM-, REQ- or DEC- heading")
 	}
 	if c.hasTrace {
 		return nil, fmt.Errorf("%s: duplicate yaml trace block", c.id)
@@ -175,8 +196,14 @@ func (c *sectionCursor) readTrace(block *ast.FencedCodeBlock, source []byte) (*b
 	if err := decodeYAML(block.Lines().Value(source), &links); err != nil {
 		return nil, fmt.Errorf("%s: yaml trace: %w", c.id, err)
 	}
-	if kind == "DEC" && (links.Decisions != nil || links.Scenarios != nil) {
+	if kind != "REQ" && (links.Decisions != nil || links.Scenarios != nil) {
 		return nil, fmt.Errorf("%s: decisions and scenarios belong to requirements", c.id)
+	}
+	if kind != "ASM" && (links.Impact != "" || links.Verification != "") {
+		return nil, fmt.Errorf("%s: impact and verification belong to assumptions", c.id)
+	}
+	if isCondition(c.id) && (links.DependsOn != nil || links.Constraints != nil || links.Assumptions != nil) {
+		return nil, fmt.Errorf("%s: only requirements and decisions can specify dependencies in yaml trace", c.id)
 	}
 	for _, event := range links.Events {
 		if !eventID.MatchString(event) {
@@ -188,9 +215,14 @@ func (c *sectionCursor) readTrace(block *ast.FencedCodeBlock, source []byte) (*b
 			return nil, fmt.Errorf("%s: empty source", c.id)
 		}
 	}
-	for i, ref := range links.DependsOn {
-		if !elementID.MatchString(ref) || elementKind(ref) != kind || ref == c.id || slices.Contains(links.DependsOn[:i], ref) {
-			return nil, fmt.Errorf("%s: invalid or duplicate %s dependency %q", c.id, kind, ref)
+	for _, group := range []struct {
+		kind string
+		refs []string
+	}{{kind, links.DependsOn}, {"CON", links.Constraints}, {"ASM", links.Assumptions}} {
+		for i, ref := range group.refs {
+			if !elementID.MatchString(ref) || elementKind(ref) != group.kind || ref == c.id || slices.Contains(group.refs[:i], ref) {
+				return nil, fmt.Errorf("%s: invalid or duplicate %s dependency %q", c.id, group.kind, ref)
+			}
 		}
 	}
 	return &links, nil
@@ -234,6 +266,10 @@ func (d *documentSet) addSection(file, id, title, parent string) error {
 	d.elements[id] = file
 	expected := "spec.md"
 	switch elementKind(id) {
+	case "CON":
+		d.Constraints[id] = &Condition{}
+	case "ASM":
+		d.Assumptions[id] = &Condition{}
 	case "REQ":
 		d.Requirements[id] = &Requirement{Criteria: []string{}}
 		d.NextAcceptance[id] = "AC-1"
@@ -296,12 +332,15 @@ func (d *documentSet) parse(file string, source []byte) error {
 			}
 			if start && section.id != "" {
 				parent := section.parent()
+				if n := len(section.path); n > 1 && (isCondition(section.id) || isCondition(section.path[n-2].id)) {
+					return fmt.Errorf("%s: keep constraints and assumptions separate from other named sections", section.id)
+				}
 				if err := d.addSection(file, section.id, title, parent); err != nil {
 					return err
 				}
 				rootRequirement := d.Requirements[section.id] != nil && parent == "" && d.atLeast("requirements")
 				decision := d.Decisions[section.id] != nil && d.atLeast("design")
-				if (rootRequirement || decision) && len(sectionSummary(n, source)) == 0 {
+				if (rootRequirement || decision || isCondition(section.id)) && len(sectionSummary(n, source)) == 0 {
 					return fmt.Errorf("%s: start the section with a summary paragraph", section.id)
 				}
 				highest, used = 0, map[int]bool{}

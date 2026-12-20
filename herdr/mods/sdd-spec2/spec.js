@@ -6,6 +6,7 @@ export const eventTypes = {decision: 'Решение', revision: 'Пересмо
 
 export const menu = ['Постановка', 'Требования', 'Дизайн', 'План'];
 const groupByPrefix = {REQ: 'Требования', DEC: 'Дизайн', TASK: 'План'};
+const conditionNames = {CON: 'Ограничение', ASM: 'Допущение'};
 const groupByFile = {'design.md': 'Дизайн', 'tasks.md': 'План'};
 const slug = title => title.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');
 
@@ -59,13 +60,14 @@ export class Spec {
     };
     const parents = [], pages = [];
     for (const section of sections) {
-      const {file, id, title, task} = section;
-      const group = groupByPrefix[id?.split('-')[0]] ?? groupByFile[file] ?? 'Постановка';
+      const {file, id, title, task, basis} = section;
+      const prefix = id?.split('-')[0];
+      const group = groupByPrefix[prefix] ?? groupByFile[file] ?? 'Постановка';
       const anchor = file + '#' + slug(id ? id + '. ' + title : title);
       let key = anchor;
       for (let n = 1; this.anchors.has(key); n++) key = anchor + '-' + n;
       const page = {...section, id: id || key, label: id || file, group, title: title || group, children: [],
-        parts: section.parts ?? []};
+        condition: conditionNames[prefix], parts: section.parts ?? []};
       register(page.id, page);
       pages.push(page);
       while (parents.length && (parents.at(-1).file !== file || parents.at(-1).level >= page.level)) parents.pop();
@@ -87,8 +89,8 @@ export class Spec {
       for (const heading of section.anchors ?? []) this.anchors.set(file + '#' + slug(heading), page.id);
       registerCriteria(page, register);
       for (const ref of task?.covers ?? []) addLink(this.coverage, ref, page.id);
-      for (const ref of [...(task?.depends_on ?? []), ...(page.basis?.events ?? []), ...(page.basis?.decisions ?? [])])
-        addLink(this.usedBy, ref, page.id);
+      for (const refs of [task?.depends_on, basis?.events, basis?.decisions, basis?.constraints, basis?.assumptions])
+        for (const ref of refs ?? []) addLink(this.usedBy, ref, page.id);
     }
     // Keep the brief separate from the REQ entries nested under its headings.
     // Compact specs can also wrap decisions or tasks in their own heading.
@@ -102,6 +104,19 @@ export class Spec {
       this.groups.get(page.group).push(page);
       const overview = page.id === this.anchors.get('spec.md') && page.label === 'spec.md' && page.level === 1;
       page.indexTitle = overview ? 'Обзор' : page.title;
+      if (overview) {
+        page.constraints = pages.filter(p => p.id.startsWith('CON-')).map(p => p.id);
+        page.assumptions = pages.filter(p => p.id.startsWith('ASM-')).map(p => p.id);
+      }
+      // Research may follow the article in another file. Only resolve
+      // in-bundle citations, leaving project paths and external URLs as text.
+      for (const source of page.basis?.sources ?? []) {
+        const target = /^(?:\.\/)?context\.md(?:#|$)/.test(source) && this.resolve(page.file, source);
+        if (target) {
+          (page.research ??= []).push(target);
+          addLink(this.usedBy, target, page.id);
+        } else (page.citations ??= []).push(source);
+      }
       page.search = searchText(page, this.targets);
       // The article can link across tabs. The outline connects only entries
       // in the same tab, with each criterion under its own requirement.
@@ -174,10 +189,11 @@ export class Spec {
   }
 }
 
-function searchText({id, title, indexTitle, label, parts, task, basis}, targets) {
-  return [id, title, indexTitle, label, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : p.markdown),
+function searchText({id, title, indexTitle, label, condition, parts, task, basis}, targets) {
+  return [id, title, indexTitle, label, condition, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : p.markdown),
     task?.covers, task?.depends_on, ...(task?.verification ?? []).flatMap(v => [v.criteria, v.test_description]),
-    basis?.sources, basis?.decisions, basis?.depends_on, ...Object.entries(basis?.scenarios ?? {})]
+    basis?.sources, basis?.decisions, basis?.depends_on, basis?.constraints, basis?.assumptions,
+    basis?.impact, basis?.verification, ...Object.entries(basis?.scenarios ?? {})]
     .join(' ').toLowerCase();
 }
 

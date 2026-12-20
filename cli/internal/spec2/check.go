@@ -4,8 +4,10 @@ package spec2
 
 import (
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -96,6 +98,7 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 	}
 	report := &Report{
 		Stage: stage, Documents: []string{"spec.md"}, Requirements: map[string]*Requirement{}, NextAcceptance: map[string]string{},
+		Constraints: map[string]*Condition{}, Assumptions: map[string]*Condition{}, BySource: map[string][]string{},
 		Decisions: map[string]*Relations{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
 		LastEvent: journal.last, Review: s.Review, Checks: s.Checks,
 	}
@@ -119,6 +122,9 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 	if err := d.checkTrace(journal); err != nil {
 		return nil, err
 	}
+	if err := d.checkContextSources(content["context.md"]); err != nil {
+		return nil, err
+	}
 	if journal.last != s.LastEvent {
 		return nil, fmt.Errorf("state last_event %s differs from journal %q: reconcile new events", s.LastEvent, journal.last)
 	}
@@ -134,6 +140,9 @@ func (d *documentSet) atLeast(stage string) bool {
 
 func (d *documentSet) checkTrace(journal *decisionJournal) error {
 	for id, links := range d.trace {
+		for _, src := range links.Sources {
+			d.BySource[src] = append(d.BySource[src], id)
+		}
 		for _, event := range links.Events {
 			if !journal.decisions[event] {
 				return fmt.Errorf("%s: missing decision %s", id, event)
@@ -168,6 +177,13 @@ func (d *documentSet) checkTrace(journal *decisionJournal) error {
 	for _, ids := range d.ByEvent {
 		slices.Sort(ids)
 	}
+	for src, ids := range d.BySource {
+		slices.Sort(ids)
+		d.BySource[src] = slices.Compact(ids)
+	}
+	if err := d.checkConditions(); err != nil {
+		return err
+	}
 	if d.atLeast("requirements") && len(d.Requirements) == 0 {
 		return fmt.Errorf("spec.md: no REQ- headings")
 	}
@@ -178,8 +194,8 @@ func (d *documentSet) checkTrace(journal *decisionJournal) error {
 		req := d.Requirements[id]
 		if (req != nil && d.atLeast("requirements")) || (d.Decisions[id] != nil && d.atLeast("design")) {
 			links := d.trace[id]
-			if len(links.Events)+len(links.Sources) == 0 {
-				return fmt.Errorf("%s: missing basis in yaml trace (events or sources)", id)
+			if len(links.Events)+len(links.Sources)+len(links.Constraints) == 0 {
+				return fmt.Errorf("%s: missing basis in yaml trace (events, sources or constraints)", id)
 			}
 		}
 		if req != nil && d.atLeast("acceptance") && len(req.Criteria) == 0 {
@@ -187,6 +203,89 @@ func (d *documentSet) checkTrace(journal *decisionJournal) error {
 		}
 	}
 	return d.checkRelations()
+}
+
+func (d *documentSet) checkConditions() error {
+	for id, links := range d.trace {
+		relations := d.relations(id)
+		if relations == nil {
+			continue
+		}
+		relations.Constraints, relations.Assumptions = links.Constraints, links.Assumptions
+		for _, ref := range links.Constraints {
+			c := d.Constraints[ref]
+			if c == nil {
+				return fmt.Errorf("%s: missing constraint %s", id, ref)
+			}
+			c.UsedBy = append(c.UsedBy, id)
+		}
+		for _, ref := range links.Assumptions {
+			a := d.Assumptions[ref]
+			if a == nil {
+				return fmt.Errorf("%s: missing assumption %s", id, ref)
+			}
+			a.UsedBy = append(a.UsedBy, id)
+		}
+	}
+	for id, constraint := range d.Constraints {
+		constraint.basis = d.trace[id]
+		if len(constraint.Events)+len(constraint.Sources) == 0 {
+			return fmt.Errorf("%s: missing basis in yaml trace (events or sources)", id)
+		}
+		slices.Sort(constraint.UsedBy)
+	}
+	for id, assumption := range d.Assumptions {
+		assumption.basis = d.trace[id]
+		if blank(assumption.Impact) || blank(assumption.Verification) {
+			return fmt.Errorf("%s: expected impact and verification in yaml trace", id)
+		}
+		slices.Sort(assumption.UsedBy)
+	}
+	return nil
+}
+
+// Keep context.md heading links in sync with the viewer's file-local
+// anchors. Other sources are citations, never instructions to open files.
+var anchorPunctuation = regexp.MustCompile(`[^\p{L}\p{N}_\s\p{Z}-]`)
+
+func contextAnchors(data []byte) (map[string]bool, error) {
+	var context Spec
+	if err := context.document("context.md", data); err != nil {
+		return nil, fmt.Errorf("context.md: %w", err)
+	}
+	targets := map[string]bool{}
+	for _, section := range context.Sections {
+		name := anchorPunctuation.ReplaceAllString(strings.ToLower(section.Title), "")
+		base := strings.Join(strings.Fields(name), "-")
+		key := base
+		for i := 1; targets[key]; i++ {
+			key = fmt.Sprintf("%s-%d", base, i)
+		}
+		targets[key] = true
+	}
+	return targets, nil
+}
+
+func (d *documentSet) checkContextSources(data []byte) error {
+	var targets map[string]bool
+	for src, ids := range d.BySource {
+		path, fragment, linked := strings.Cut(strings.TrimPrefix(src, "./"), "#")
+		if path != "context.md" {
+			continue
+		}
+		if targets == nil {
+			var err error
+			targets, err = contextAnchors(data)
+			if err != nil {
+				return err
+			}
+		}
+		anchor, err := url.PathUnescape(fragment)
+		if len(targets) == 0 || linked && (err != nil || anchor == "" || !targets[strings.ToLower(anchor)]) {
+			return fmt.Errorf("%s: missing research source %q", strings.Join(ids, ", "), src)
+		}
+	}
+	return nil
 }
 
 func (d *documentSet) checkRelations() error {

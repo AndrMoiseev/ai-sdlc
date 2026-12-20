@@ -215,7 +215,7 @@ func (s *Spec) document(file string, source []byte) error {
 			start := lineStart(lines.At(0).Start)
 			finish(start)
 			current = section{File: file, ID: cursor.id, Title: title, Level: n.Level}
-			if strings.HasPrefix(current.ID, "REQ-") || strings.HasPrefix(current.ID, "DEC-") {
+			if strings.HasPrefix(current.ID, "REQ-") || strings.HasPrefix(current.ID, "DEC-") || isCondition(current.ID) {
 				current.Summary = linkReferences(bytes.TrimSpace(sectionSummary(n, source)))
 			}
 			offset = afterLine(lines.At(lines.Len() - 1).Start)

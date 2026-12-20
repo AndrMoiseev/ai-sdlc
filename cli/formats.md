@@ -22,6 +22,7 @@
 ### Комплект sdd-spec2
 
 - [Один документ](../skills/sdd-spec2/templates/compact/spec.md) или [спецификация](../skills/sdd-spec2/templates/split/spec.md), [дизайн](../skills/sdd-spec2/templates/split/design.md) и [план](../skills/sdd-spec2/templates/split/tasks.md)
+- [Ограничения и допущения](../skills/sdd-spec2/references/conditions.md) и [пример исследования в `context.md`](../skills/sdd-spec2/templates/split/context.md)
 - [Журнал решений, состояние и ссылки на критерии](../skills/sdd-spec2/references/trace.md)
 - [Команды записи и сверки](commands.md#skill-spec2)
 
