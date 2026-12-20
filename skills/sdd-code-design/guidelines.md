@@ -20,7 +20,7 @@ Use the task or symptom below to select bundled material alongside the applicabl
 
 ## Examples by Stack
 
-When a task or workflow points to an `examples/` directory, select files using the following steps:
+When a task or workflow points to `references/<topic>-examples/`, use the tables below to select examples for the affected module.
 
 1. Identify the module being changed and its language/runtime from its source and build configuration. For Kotlin, inspect the relevant `build.gradle.kts`, `build.gradle`, or `pom.xml`; for C#, inspect the relevant `.csproj` and shared build configuration. For Go (Golang), inspect the module's `go.mod` (`go` and optional `toolchain` directives), any enclosing `go.work`, and imports in `.go` and `_test.go` files. Resolve framework and test-library choices from declared dependencies and existing imports. In a repository with several stacks, use the affected module's configuration.
 2. Find the current task in the table below. Load its shared rules and only the example file whose requirements match that module. Follow a link to another example only when that additional topic or layer is needed; each selected file counts toward the reference-file budget above.
@@ -30,25 +30,25 @@ The table is the selection index; reading all example files is unnecessary. Kotl
 
 | Current task | C# example and requirements | Kotlin/JVM example and requirements |
 |---|---|---|
-| API design | [C#](references/api-design/examples/csharp.md) | [Kotlin/JVM](references/api-design/examples/kotlin.md), no framework |
-| Domain invariants, parsing, encapsulation | [C#, ASP.NET Core, xUnit](references/encapsulation/examples/csharp-aspnetcore-xunit.md) | [Kotlin/JVM](references/encapsulation/examples/kotlin.md), no framework |
-| Parameterized invariant tests | [C#, ASP.NET Core, xUnit](references/encapsulation/examples/csharp-aspnetcore-xunit.md) | [Kotlin/JVM + JUnit 5](references/encapsulation/examples/kotlin-junit5.md) |
-| Decomposition | [C# + ASP.NET Core](references/decomposition/examples/csharp-aspnetcore.md) | [Kotlin/JVM](references/decomposition/examples/kotlin.md), no framework |
-| Evolution | [C# + ASP.NET Core](references/evolution/examples/csharp-aspnetcore.md) | [Kotlin/JVM](references/evolution/examples/kotlin.md), no framework |
-| Unit tests, fakes, counter-cases, test spies | [C#, ASP.NET Core, xUnit](references/outside-in-tdd/examples/csharp-aspnetcore-xunit.md) | [Kotlin/JVM + JUnit 5](references/outside-in-tdd/examples/kotlin-junit5.md), examples 3, 4, 6 |
-| HTTP walking skeleton, boundary tests, response postconditions | [C# + ASP.NET Core + xUnit](references/outside-in-tdd/examples/csharp-aspnetcore-xunit.md) | [Kotlin/JVM + Ktor + JUnit 5](references/outside-in-tdd/examples/kotlin-ktor-junit5.md), examples 1, 2, 5 |
+| API design | [C#](references/api-design-examples/csharp.md) | [Kotlin/JVM](references/api-design-examples/kotlin.md), no framework |
+| Domain invariants, parsing, encapsulation | [C#, ASP.NET Core, xUnit](references/encapsulation-examples/csharp-aspnetcore-xunit.md) | [Kotlin/JVM](references/encapsulation-examples/kotlin.md), no framework |
+| Parameterized invariant tests | [C#, ASP.NET Core, xUnit](references/encapsulation-examples/csharp-aspnetcore-xunit.md) | [Kotlin/JVM + JUnit 5](references/encapsulation-examples/kotlin-junit5.md) |
+| Decomposition | [C# + ASP.NET Core](references/decomposition-examples/csharp-aspnetcore.md) | [Kotlin/JVM](references/decomposition-examples/kotlin.md), no framework |
+| Evolution | [C# + ASP.NET Core](references/evolution-examples/csharp-aspnetcore.md) | [Kotlin/JVM](references/evolution-examples/kotlin.md), no framework |
+| Unit tests, fakes, counter-cases, test spies | [C#, ASP.NET Core, xUnit](references/outside-in-tdd-examples/csharp-aspnetcore-xunit.md) | [Kotlin/JVM + JUnit 5](references/outside-in-tdd-examples/kotlin-junit5.md), examples 3, 4, 6 |
+| HTTP walking skeleton, boundary tests, response postconditions | [C# + ASP.NET Core + xUnit](references/outside-in-tdd-examples/csharp-aspnetcore-xunit.md) | [Kotlin/JVM + Ktor + JUnit 5](references/outside-in-tdd-examples/kotlin-ktor-junit5.md), examples 1, 2, 5 |
 
 Go entries target Go 1.22 or later and use only the standard library. Select HTTP examples when the affected boundary uses `net/http` handlers and `httptest`; use unit examples for `testing` tests. A module using Gin, Echo, or another HTTP framework can use the domain examples, but has no framework-specific HTTP example here. Keep its existing dependencies.
 
 | Current task | Go example and requirements |
 |---|---|
-| API design | [Go](references/api-design/examples/go.md), no framework |
-| Domain invariants, parsing, encapsulation | [Go](references/encapsulation/examples/go.md), no framework |
-| Parameterized invariant tests | [Go + testing](references/encapsulation/examples/go-testing.md), standard library |
-| Decomposition | [Go](references/decomposition/examples/go.md), no framework |
-| Evolution | [Go](references/evolution/examples/go.md), standard-library `testing` for flag tests, no framework |
-| Unit tests, fakes, counter-cases, test spies | [Go + testing](references/outside-in-tdd/examples/go-testing.md), examples 3, 4, 6 |
-| HTTP walking skeleton, boundary tests, response postconditions | [Go + net/http + httptest + testing](references/outside-in-tdd/examples/go-net-http-testing.md), examples 1, 2, 5 |
+| API design | [Go](references/api-design-examples/go.md), no framework |
+| Domain invariants, parsing, encapsulation | [Go](references/encapsulation-examples/go.md), no framework |
+| Parameterized invariant tests | [Go + testing](references/encapsulation-examples/go-testing.md), standard library |
+| Decomposition | [Go](references/decomposition-examples/go.md), no framework |
+| Evolution | [Go](references/evolution-examples/go.md), standard-library `testing` for flag tests, no framework |
+| Unit tests, fakes, counter-cases, test spies | [Go + testing](references/outside-in-tdd-examples/go-testing.md), examples 3, 4, 6 |
+| HTTP walking skeleton, boundary tests, response postconditions | [Go + net/http + httptest + testing](references/outside-in-tdd-examples/go-net-http-testing.md), examples 1, 2, 5 |
 
 The C# files retain the upstream text. The Kotlin and Go files are additions in this fork.
 
@@ -85,9 +85,9 @@ documents. Its implementation steps apply only to an implementation assignment.
 | A pull request (general) | `workflows/review-code.md`, `references/teamwork-git/checklist.md` |
 | A large agent-authored migration/change | `references/agent-native/reviewability.md`, `references/agent-native/verification-loops.md` |
 | Function/method complexity | `references/decomposition/rules.md`, `references/decomposition/smells.md`, `references/tooling/commands.md` |
-| API surface (public interface) | `references/api-design/rules.md`, `references/api-design/examples/` |
+| API surface (public interface) | `references/api-design/rules.md`, `references/api-design-examples/` |
 | Naming quality | `references/api-design/rules.md` (X-Out Names section) |
-| Type/class encapsulation | `references/encapsulation/rules.md`, `references/encapsulation/examples/` |
+| Type/class encapsulation | `references/encapsulation/rules.md`, `references/encapsulation-examples/` |
 | Tests | `references/outside-in-tdd/rules.md`, `references/teamwork-git/checklist.md` |
 | Commit messages | `references/teamwork-git/rules.md` (accuracy, rationale, repository policy) |
 | Security posture of an endpoint | `workflows/threat-model.md`, `references/security/checklist.md` |
@@ -98,9 +98,9 @@ documents. Its implementation steps apply only to an implementation assignment.
 | What you're writing | Load these files |
 |---------------------|-------------------|
 | A new or changed feature | `workflows/add-feature-outside-in.md` (implementation), `references/outside-in-tdd/knowledge.md` |
-| A new domain type with invariants | `references/encapsulation/rules.md`, `references/encapsulation/examples/` |
+| A new domain type with invariants | `references/encapsulation/rules.md`, `references/encapsulation-examples/` |
 | A new public API | `references/api-design/knowledge.md`, `references/api-design/rules.md` |
-| A unit test (first for this SUT) | `references/outside-in-tdd/rules.md`, `references/outside-in-tdd/examples/` |
+| A unit test (first for this SUT) | `references/outside-in-tdd/rules.md`, `references/outside-in-tdd-examples/` |
 | Additional test cases | `references/outside-in-tdd/rules.md` (Devil's Advocate section) |
 | Cross-cutting concern (logging, caching, auth) | `references/separation-of-concerns/patterns.md` |
 | A commit message | `references/teamwork-git/rules.md` |
@@ -117,11 +117,11 @@ Select references below for the specific transformation.
 | What you're changing | Load these files |
 |----------------------|-------------------|
 | A long/complex function | `references/decomposition/rules.md`, `references/decomposition/patterns.md` |
-| A class that has feature envy | `references/decomposition/smells.md`, `references/decomposition/examples/` |
+| A class that has feature envy | `references/decomposition/smells.md`, `references/decomposition-examples/` |
 | Splitting monolithic logic | `references/decomposition/patterns.md`, `references/separation-of-concerns/patterns.md` |
 | Separating domain policy from storage or transport representation | [Stratified Design](references/decomposition/stratified-design.md) |
 | Extracting calculations while moving reads, writes or resource boundaries | [Preserve behavior when moving effects](references/decomposition/patterns.md#preserve-behavior-when-moving-effects) |
-| Replacing a legacy subsystem | `references/evolution/patterns.md` (Strangler), `references/evolution/examples/` |
+| Replacing a legacy subsystem | `references/evolution/patterns.md` (Strangler), `references/evolution-examples/` |
 | Tests without touching prod code | `references/outside-in-tdd/rules.md` (separate-refactor section) |
 | Hardening validation | `references/encapsulation/rules.md` (parse-don't-validate) |
 
@@ -178,7 +178,7 @@ Select references below for the specific transformation.
 | Domain decisions expose storage fields or transport encoding | [Stratified Design](references/decomposition/stratified-design.md) |
 | A proposed pure pipeline still reads a database, clock or mutable external state | [Sequential Composition](references/decomposition/patterns.md#pattern-sequential-composition) |
 | Boolean `IsValid()` scattered everywhere | `references/encapsulation/rules.md` (parse-don't-validate) |
-| Invariants checked in many places | `references/encapsulation/rules.md`, `references/encapsulation/examples/` |
+| Invariants checked in many places | `references/encapsulation/rules.md`, `references/encapsulation-examples/` |
 | `null!` or `?` sprinkled to silence compiler | `references/encapsulation/rules.md` |
 | A method both returns and mutates | `references/api-design/rules.md` (CQS section) |
 | Names don't carry meaning | `references/api-design/rules.md` (X-Out Names) |

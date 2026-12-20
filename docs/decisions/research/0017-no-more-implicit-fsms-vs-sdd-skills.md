@@ -265,7 +265,7 @@ Kotlin-документация показывает, что `@Volatile` не д
 [local-types]: ../../../skills/sdd-code-design/references/agent-native/types-as-guardrails.md#complementary-guardrails
 [local-diagnosis]: ../../../skills/sdd-code-design/workflows/diagnose-code.md
 [local-effects]: ../../../skills/sdd-code-design/references/decomposition/patterns.md#preserve-behavior-when-moving-effects
-[local-kotlin-example]: ../../../skills/sdd-code-design/references/decomposition/examples/kotlin.md
+[local-kotlin-example]: ../../../skills/sdd-code-design/references/decomposition-examples/kotlin.md
 [local-observability]: ../../../skills/sdd-code-design/references/separation-of-concerns/rules.md#editorial-amendment-2026--not-from-the-book
 [local-reassessment]: ../../../skills/sdd-architect/references/reassessment.md
 [local-architect-diagnosis]: ../../../skills/sdd-architect/references/diagnosis.md
