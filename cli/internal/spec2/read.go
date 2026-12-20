@@ -32,6 +32,7 @@ type section struct {
 	Summary string   `json:"summary,omitempty"`
 	Anchors []string `json:"anchors,omitempty"`
 	Parts   []part   `json:"parts"`
+	Basis   *basis   `json:"basis,omitempty"`
 	Task    *Task    `json:"task,omitempty"`
 }
 
@@ -244,15 +245,28 @@ func (s *Spec) document(file string, source []byte) error {
 				offset = lines.At(lines.Len() - 1).Stop
 			}
 		case *ast.FencedCodeBlock:
-			if !taskBlock(current.ID, n, source) {
+			if file == "context.md" {
 				continue
 			}
-			if current.Task == nil {
-				current.Task = &Task{ID: current.ID, Title: current.Title}
-			}
 			lines := n.Lines()
-			if err := current.Task.readBlock(lines.Value(source)); err != nil {
-				return err
+			links, err := cursor.readTrace(n, source)
+			switch {
+			case err != nil:
+				// Keep a draft readable while its links are being edited.
+				current.Basis = nil
+				s.Warnings = append(s.Warnings, file+": "+err.Error())
+				continue
+			case links != nil:
+				current.Basis = links
+			case taskBlock(current.ID, n, source):
+				if current.Task == nil {
+					current.Task = &Task{ID: current.ID, Title: current.Title}
+				}
+				if err := current.Task.readBlock(lines.Value(source)); err != nil {
+					return err
+				}
+			default:
+				continue
 			}
 			flush(lineStart(n.Info.Segment.Start))
 			offset = afterLine(lines.At(lines.Len() - 1).Stop) // closing fence

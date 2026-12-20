@@ -10,7 +10,8 @@ function example() {
     sections: [
       {file: 'spec.md', level: 1, title: 'Заказы', parts: [{markdown: 'Текущий процесс'}]},
       {file: 'spec.md', level: 2, title: 'Что меняется'},
-      {file: 'spec.md', level: 3, id: 'REQ-date-range', title: 'Выбор периода', parts: [
+      {file: 'spec.md', level: 3, id: 'REQ-date-range', title: 'Выбор периода',
+        basis: {events: ['J-2'], decisions: ['DEC-date']}, parts: [
         {markdown: 'Выгрузить файл.'},
         {acceptance: 'AC-date-range-3', markdown: 'Отказ при неверных датах.'},
         {acceptance: 'AC-date-range-1', markdown: 'Скачать отчёт.'},
@@ -26,7 +27,6 @@ function example() {
       }},
       {file: 'context.md', level: 1, title: 'Заказы', parts: [{markdown: 'Исходные данные'}]}
     ],
-    state: {trace: {'REQ-date-range': {events: ['J-2'], decisions: ['DEC-date']}}},
     event_count: 4, question_events: {'Q-1': 'J-4'},
     history: [
       {id: 'J-1', actor: 'user', type: 'decision', question_id: 'Q-1', decision: 'Согласовано', answer: 'Да.\n\nБез писем.'},
@@ -140,7 +140,7 @@ test('requirements overview and navigation distinguish children, own criteria an
   data.sections.splice(4, 0, {file: 'spec.md', level: 4, title: 'Содержимое'},
     {file: 'spec.md', level: 5, id: 'REQ-format', title: 'Формат даты'});
   data.sections[6].summary = 'Письма больше нет.';
-  data.state.trace['REQ-mail'] = {depends_on: ['REQ-report'], decisions: ['DEC-date']};
+  data.sections[6].basis = {depends_on: ['REQ-report'], decisions: ['DEC-date']};
   const spec = new Spec(data), nav = new Navigation(spec);
   nav.select(nav.preferred('Требования'));
   const overview = spec.target(nav.current).page;
@@ -173,32 +173,33 @@ test('requirements overview and navigation distinguish children, own criteria an
   assert.equal(spec.target('AC-report-1').parent, 'REQ-report');
   assert.equal(spec.target('AC-date-range-1').parent, 'REQ-date-range');
   assert.ok(nav.collapsed.has('REQ-mail'));
+  data.sections[6].basis = {depends_on: ['REQ-date-range']};
   const refreshed = new Navigation(new Spec(data), nav);
   assert.equal(refreshed.current, 'AC-date-range-1');
   assert.deepEqual(refreshed.outline(''), nav.outline(''));
+  assert.equal(refreshed.spec.dependents.has('REQ-report'), false);
+  assert.deepEqual(refreshed.spec.dependents.get('REQ-date-range'), ['REQ-mail']);
+  assert.deepEqual(refreshed.spec.usedBy.get('DEC-date'), ['REQ-date-range']);
 });
 
 test('design starts with key decisions and keeps cross-branch references out of the tree', () => {
   for (const file of ['spec.md', 'design.md']) {
     const sections = [
       {file: 'spec.md', level: 1, title: 'Заказы'},
-      {file: 'spec.md', level: 2, id: 'REQ-export', title: 'Скачать отчёт'},
+      {file: 'spec.md', level: 2, id: 'REQ-export', title: 'Скачать отчёт', basis: {decisions: ['DEC-retry']}},
       {file, level: 2, title: 'Устройство'},
       {file, level: 3, id: 'DEC-jobs', title: 'Задания', summary: 'Работа в фоне.'},
       {file, level: 5, id: 'DEC-retry', title: 'Повторы', summary: 'Есть повторы.'},
       {file, level: 3, id: 'DEC-store', title: 'Хранение', summary: 'Один файл.',
         parts: [{markdown: 'Один файл.\n\nБез почтовой копии.'}]},
-      {file, level: 4, id: 'DEC-publish', title: 'Публикация'},
+      {file, level: 4, id: 'DEC-publish', title: 'Публикация',
+        basis: {depends_on: ['DEC-retry', 'DEC-format']}},
       {file, level: 5, id: 'DEC-key', title: 'Уникальный ключ'},
       {file, level: 4, title: 'После публикации'},
       {file, level: 5, id: 'DEC-clean', title: 'Очистка'},
       {file, level: 3, id: 'DEC-format', title: 'Даты'}
     ];
-    const state = {trace: {
-      'REQ-export': {decisions: ['DEC-retry']},
-      'DEC-publish': {depends_on: ['DEC-retry', 'DEC-format']}
-    }};
-    const spec = new Spec({sections, state}), nav = new Navigation(spec);
+    const spec = new Spec({sections}), nav = new Navigation(spec);
     nav.select(nav.preferred('Дизайн'));
     const overview = spec.targets.get(nav.current).page;
     assert.equal(overview.title, 'Ключевые решения');
@@ -228,7 +229,7 @@ test('design starts with key decisions and keeps cross-branch references out of 
     assert.equal(nav.current, 'DEC-publish');
     assert.ok(nav.collapsed.has('DEC-jobs'));
     nav.toggle('DEC-publish');
-    const updated = new Navigation(new Spec({sections, state}), nav);
+    const updated = new Navigation(new Spec({sections}), nav);
     assert.equal(updated.current, 'DEC-publish');
     assert.deepEqual([...updated.collapsed], ['DEC-jobs']);
   }
@@ -247,7 +248,7 @@ test('a single decision opens directly and branches arriving in a draft start fo
 
 test('criteria use their real local numbers and full targets even in a folded or filtered outline', () => {
   const data = example();
-  data.state.trace['REQ-date-range'].scenarios = {'Обратный порядок дат': ['AC-date-range-3']};
+  data.sections[2].basis.scenarios = {'Обратный порядок дат': ['AC-date-range-3']};
   const spec = new Spec(data), nav = new Navigation(spec);
   nav.select('REQ-date-range');
   const ids = (query = '') => nav.outline(query).map(row => row.id);

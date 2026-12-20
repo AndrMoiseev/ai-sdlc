@@ -27,8 +27,8 @@ func TestReadSectionsAndCoverage(t *testing.T) {
 		content := example()
 		intro := "# Заказы\n\n[Скачать](#req-export-add-export)\n\n" +
 			"> ## REQ-fake. Example\n> - `AC-export-1` Example\n\n" +
-			"```md\n" + requirement + active + "```\n\n"
-		req := requirement + "### Ответ\n\n" + active + retired
+			"````md\n" + requirement + active + "````\n\n"
+		req := exportIntro + "### Ответ\n\n" + eventLinks + active + retired
 		tasks := strings.Replace(plan, "Update the writer.", "See `AC-export-3`, `DEC-file` and [`J-1`](#example).", 1)
 		tasks = strings.ReplaceAll(tasks, "```", "~~~") + "\nKeep this paragraph.\n"
 		content["spec.md"] = []byte(intro + req)
@@ -61,9 +61,36 @@ func TestReadSectionsAndCoverage(t *testing.T) {
 			t.Fatalf("task body or coverage lost: %+v", task)
 		}
 		if len(spec.History) != 1 || spec.History[0].Answer != "All" ||
-			spec.State.Trace[r.ID].Events[0] != "J-1" || len(spec.Warnings) > 0 {
+			r.Basis.Events[0] != "J-1" || len(spec.Warnings) > 0 {
 			t.Fatalf("lost decision: %+v", spec)
 		}
+	}
+}
+
+func TestReadLinksWithoutProcessFiles(t *testing.T) {
+	const sample = "```yaml\nevents: [J-42]\n```\n\n> ```yaml trace\n> events: [J-43]\n> ```\n\n"
+	const links = "~~~yaml trace\nevents: [J-1]\ndecisions: [DEC-file]\nscenarios: {All: [AC-export-1]}\n~~~\n\n"
+	content := example()
+	content["spec.md"] = []byte(strings.ReplaceAll(exportIntro+sample+links+"After.\n\n"+active+plan, "\n", "\r\n"))
+	content["design.md"] = []byte(design)
+	content["context.md"] = []byte(requirement)
+	report := mustCheck(t, content, "plan")
+	delete(content, statePath)
+	delete(content, journalPath)
+	view, err := readSpec(content, "")
+	if err != nil || len(view.Sections) != 4 || view.State != nil || len(view.Warnings) > 0 {
+		t.Fatalf("reading Markdown alone: %+v, %v", view, err)
+	}
+	req, task, dec, context := view.Sections[0], view.Sections[1], view.Sections[2], view.Sections[3]
+	want := &basis{Events: []string{"J-1"}, Decisions: []string{"DEC-file"}, Scenarios: map[string][]string{"All": {"AC-export-1"}}}
+	if !reflect.DeepEqual(req.Basis, want) || !reflect.DeepEqual(req.Basis.Decisions, report.Requirements[req.ID].Decisions) ||
+		!reflect.DeepEqual(dec.Basis, &basis{Sources: []string{"writer.go"}}) || !reflect.DeepEqual(task.Task, &report.Tasks[0]) {
+		t.Fatalf("missing section links: %+v", view.Sections)
+	}
+	if len(req.Parts) != 4 || !strings.Contains(req.Parts[0].Markdown, "J-42") || !strings.Contains(req.Parts[0].Markdown, "J-43") ||
+		strings.Contains(req.Parts[0].Markdown, "J-1") || req.Parts[1].Markdown != "After." || req.Parts[2].Acceptance != "AC-export-1" ||
+		context.Basis != nil || !strings.Contains(context.Parts[0].Markdown, "yaml trace") {
+		t.Fatalf("example, metadata or criteria in wrong part: %+v", view.Sections)
 	}
 }
 

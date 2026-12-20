@@ -68,8 +68,9 @@ func exerciseSpec2Execution(t *testing.T, layout string) {
 	write(".gitignore", "/sdd/changes/*/execution/\n")
 	write("header.txt", "Name\n")
 	info := "# Export\n\n## REQ-export. Export rows\n\nKeep the header and include every row.\n\n" +
+		"```yaml trace\nevents: [J-1]\ndecisions: [DEC-rows]\n```\n\n" +
 		"- `AC-1` Keep Name as the header.\n- `AC-2` Include the last row.\n- `AC-3` Name the file.\n\n"
-	design := "## DEC-rows. Process rows\n\nWrite the rows in order.\n\n"
+	design := "## DEC-rows. Process rows\n\nWrite the rows in order.\n\n```yaml trace\nevents: [J-1]\n```\n\n"
 	plan := "## TASK-rows. Write all rows\n\nKeep the header.\n\n```yaml\n" +
 		"covers: [AC-export-1, AC-export-2]\ndepends_on: []\nverification:\n" +
 		"  - {criteria: [AC-export-1], test_description: Check the Name header}\n" +
@@ -93,7 +94,7 @@ func exerciseSpec2Execution(t *testing.T, layout string) {
 	stateFile := filepath.Join(change, "state/state.yaml")
 	setQuestions := func(questions string) {
 		write(stateFile, "stage: plan\nassignment: Export\nprogress: Ready\nnext_step: Implement\nlast_event: J-1\n"+
-			"review: No review requested\nchecks: Plan checked\ntrace:\n  REQ-export: {events: [J-1]}\n  DEC-rows: {events: [J-1]}\nopen_questions: "+questions+"\n")
+			"review: No review requested\nchecks: Plan checked\nopen_questions: "+questions+"\n")
 	}
 	args := mapping{"instruction": mapping{"text": "Implement export", "source": "J-1"}, "isolation": true}
 	initialize := func() error {
