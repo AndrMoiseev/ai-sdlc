@@ -9,10 +9,7 @@ For work on skills, apply the [skill development acceptance rule](../SKILL.md#sk
 before registering checks: task stages accept deterministic tests and static
 checks only. Manual and behavioral checks require separate work outside this flow.
 
-For `sdd-spec` read the installed sdd-shared `references/document-format-tasks.md`,
-section «Задача и ее проверка». These checks are registered from the plan.
-
-For `sdd-spec2` read `task.verification` for each expected result. Find the
+For `sdd-spec` read `task.verification` for each expected result. Find the
 applicable project checks, files and commands or procedures. Register them
 through `checks_register.additional`, using the real source (`spec.md` or
 `tasks.md`), project-relative `location` and full IDs from `task.covers`.
@@ -46,11 +43,11 @@ After baseline and test creation, submit `check_setup` for `last` with
 before freezing the candidate. Follow the ordinary checks and review process.
 An absent required execution or missing criterion conclusion blocks acceptance.
 
-For both formats `location` is relative to the project or active worktree,
+The check’s `location` is relative to the project or active worktree,
 independent of command cwd. At `check_run` it must identify an existing file or
 directory for every run variant; otherwise the check is `unavailable`, even if
 the command exits 0 or a procedure reports success. Additional project checks
-outside `sdd-spec2` criterion coverage may omit location. Existence alone does not prove
+outside task criterion coverage may omit location. Existence alone does not prove
 the expected tests ran.
 
 Register exact commands, cwd, configuration, source and AC before implementation,
@@ -70,66 +67,16 @@ setup, run existing checks independently, and preserve assertion strength.
 Missing location under command/procedure blocks; return a wrongly planned future
 check to the authoring skill if changing it would alter an obligation.
 
-Refactoring checks use the stable key `TASK-ID/verification.id`. Their criteria
-are local acceptance records owned by that task or its `preserves` criteria;
-`contributes_to` is separate. Registration, prepared setup and review-requested
-extensions append immutable registry snapshots. Baseline logs retain exact
-initial checks and their revision, including existing preservation commands.
-Command evidence records the current registry revision. Removing or
-rewriting a check directly blocks freezing and acceptance; an authorized registry
-transition requires a supported operation and independent confirmation. Keep
-historical logs.
-
-In refactoring work, registration and review-requested extension cannot reuse
-another task's check ID. This includes additional project checks, retired IDs,
-and generated keys reserved by the approved plan before registration. Use an
-authorized `checks_revise` transition to change an existing obligation. Ordinary
-change work retains task-local check IDs.
-
-### Approved refactoring revisions
-
-Use `checks_revise` after baseline, within the running task or its reserved repair.
-Read its installed event help for the complete record shape. Submit the current
-`registry_revision`, exact applicable `before` and complete `after` records,
-approved `basis`, affected `preserves`, `reason`, and a `mapping` for every changed
-check. The mapping identifies the approved test group or transitional criterion
-and the actual tests affected. Keep unchanged project and CI checks in `after`.
-
-Bind `basis.test_changes` to this task's approved local change IDs. Bind
-`basis.transitional_criteria` to acceptance criteria whose `until_task` is this
-task. The replacing state needs executable checks at task acceptance; final-only
-evidence cannot retire an adapter check. A moved preservation test keeps its
-criterion ID. A structural retirement uses its approved architecture decision.
-Changing the obligation, group or lifetime itself returns through
-`spec_conflict` and `revised_plan`.
-
-The CLI stages a revision and retains the original registry snapshots and logs.
-Its pending applicability lets the removal candidate run the replacing-state
-checks after the old boundary is gone. Freeze a new candidate, run independent
-checks and review, and confirm the task commit. `accept` confirms the new
-applicability in the same state write as task acceptance. Failed or unavailable
-replacement checks keep the task unaccepted; reserve repair before editing or
-retrying and retain the existing lifetime counters.
-
-Later tasks use the confirmed applicable set.
-Retired adapter checks remain historical observations with their original
-outcomes. Inspect `resume.check_registries` for the confirmed revision/checks and
-the separate pending transition after an interruption. Resume preserves that
-split and existing authorization; it cannot finish a revision from task status
-or an orphaned log. Exact event replay returns the saved result. Different
-content requires a new event/revision and fresh checks and review.
-
-For verification/review of a transition, read `refactoring.test_evolution` in
-the role packet: it includes the approved groups, selected checks, exact pending
-transition and confirmed revision. Resolve the saved registry history through
-`read-object` when earlier evidence is needed. Inspect actual test sources against
-the mapping under the [boundary-test policy](review-policy.md#tests-at-changed-module-boundaries).
+Check IDs are local to a task. Registration, setup and review-requested
+extensions append registry snapshots. Keep baseline logs and the registry
+revision associated with each check run. If an obligation changes, preserve
+the evidence and report the conflict through `spec_conflict`.
 
 Every command is an argument array passed unchanged with `shell=False`. Register
 a required interpreter explicitly. Legacy strings are rejected at registration;
 persisted strings produce `unavailable` with `limitation: command_format`.
-Preserve their evidence and revise the incompatible plan. Changing command
-representation needs fresh checks against the updated registry.
+Preserve the evidence and report the incompatible command. Do not change the
+admitted plan during execution.
 
 ## Running checks
 
@@ -232,16 +179,12 @@ cleanliness observations, current-change document hashes, launch
 trace and log hash. Inspect whether expected tests ran; a later successful
 command cannot repair an earlier failure. Unknown dependency scope needs rechecking.
 Repeat the full required set after candidate changes, including conflict resolution.
-Registry-only additions require missing executions; a revised task contract
-requires new assessment, with unchanged executions retained only through the
-explicit current-scope revision. The orchestrator enforces this ordering; task evidence has no saved candidate
-comparison. A required unavailable check blocks; omission cannot make it green.
+Registry-only additions require the missing executions. A required unavailable check blocks; omission cannot make it green.
 
 ## Plan completion
 
 `finalize` uses accepted task records without a new run, registry or conclusion.
-Keep original worktree identities in the report. Refactoring whole-result criteria
-without task evidence are reported as unassessed; completion does not assert them.
+Keep original worktree identities in the report.
 
 ## Execution ownership and one batch deadline
 

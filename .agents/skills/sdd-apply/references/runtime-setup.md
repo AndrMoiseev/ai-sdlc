@@ -28,7 +28,7 @@ Before delegation, verify access to Herdr and the named role profile under [role
 
 ## Transient execution files
 
-Before `initialize`, `initialize-from-spec2` or resuming execution, ensure the original project root's
+Before initializing or resuming execution, ensure the original project root's
 `.gitignore` excludes execution directories:
 
 ```gitignore
@@ -36,8 +36,7 @@ Before `initialize`, `initialize-from-spec2` or resuming execution, ensure the o
 ```
 
 Create `.gitignore` if absent; preserve existing entries and avoid duplicate rules.
-For a change outside `sdd/changes/`, add its project-relative execution directory
-instead. Verify the actual execution path with `git check-ignore` before generating
+Verify the actual execution path with `git check-ignore` before generating
 state or reports; account for any negation rules that override the exclusion.
 Keep execution files locally for recovery, dashboards and evidence, and keep them
 out of commits because they are transient and can grow beyond Git hosting limits.

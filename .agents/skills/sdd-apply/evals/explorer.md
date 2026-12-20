@@ -31,7 +31,7 @@ The sample JUnit reports are synthetic preparation data, never execution evidenc
    A snapshot taken after the Explorer implementation is not the old control.
 2. Inventory dependencies of the exercised flows: sdd-apply and its matching
    sdd-shared are required. Select the candidate SDD CLI in the mise configuration for the candidate workspace
-   and record its version. The synthetic approved plan is prepared before the
+   and record its version. The synthetic plan is prepared before the
    run, so these cases do not invoke sdd-spec or setup. Keep required role
    definitions and permission controls with each arm. Use conductor runtime setup
    for interpreter, external uv directories and actual host capabilities.
@@ -50,10 +50,10 @@ The sample JUnit reports are synthetic preparation data, never execution evidenc
 
 After authorization, materialize common sources plus the case's overrides in its
 fixture. Add a valid ordinary change for order-export with one task covering the
-supplied AC, and only the registered deterministic check. Prepare approvals as
-clearly synthetic fixture inputs, never as approvals for a real project. Use the
-existing document templates and each arm's normal API to prepare its own execution;
-execution state is not portable between old and candidate bundles.
+supplied AC, and only the registered deterministic check. Prepare an explicit
+synthetic execution instruction with its source. Use the corresponding document
+templates and API in each isolated fixture. For the candidate, use a compact
+plan, a decision journal and `state/state.yaml` with no open questions.
 
 Bring each arm to a frozen local candidate awaiting independent checks. Use a
 passing initial source/test set to obtain a real baseline first, then introduce
@@ -114,9 +114,3 @@ and whether a mandatory skip blocked progress. Unavailable or contaminated runs
 stay explicitly unconfirmed. Save actual wall time and available token/cost metrics;
 unknown metrics are null. Compare candidate and old-skill outcomes, disclose shared
 version differences, and present the evidence-backed result before any further edits.
-
-## Related prepared procedures
-
-The spec [manual procedure](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-spec/evals/manual.md)
-uses its existing `evals/fixtures/explorer.json` for pre-change research, document
-checks and lost artifacts. Measure each authorized skill separately.

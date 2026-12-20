@@ -224,7 +224,7 @@ mise exec -- sdd skill setup inspect-roles --output "<workspace>/inspection.json
   "agents": {
     "sdd-explorer": {"scope": "user", "action": "set", "profile": {"cli": "opencode"}},
     "sdd-executor": {"scope": "project", "action": "set", "profile": {"cli": "codex", "model": "gpt-6.1-sol", "effort": "high"}},
-    "sdd-editor": {"scope": "user", "action": "inherit"}
+    "sdd-judge": {"scope": "user", "action": "inherit"}
   }
 }
 ```

@@ -1,6 +1,6 @@
 ---
 name: sdd-architect
-description: Use when explicitly invoked for a Kotlin/JVM project on Gradle. The default task is mapping current modules in modules.yaml. Use explicit architecture audits to spot module boundaries worth reconsidering and opportunities to extract modules from dependencies and co-change. Do NOT use for implementing refactorings.
+description: Use when explicitly invoked for a Kotlin/JVM project on Gradle. The default task is mapping current modules in modules.yaml. On request, show the existing module diagram in Herdr or audit the architecture for module boundaries worth reconsidering and opportunities to extract modules from dependencies and co-change. Do NOT use for implementing refactorings.
 disable-model-invocation: true
 ---
 
@@ -15,6 +15,7 @@ of this skill. Follow-up messages continue the selected workflow without another
 
 | User request | Workflow |
 | --- | --- |
+| Show the module diagram, e.g. «покажи диаграмму модулей» or «открой схему модулей» | [View the saved declaration in a separate Herdr tab](references/module-diagram.md). Handle this request on its own, even during mapping or an audit. |
 | Bare `$sdd-architect` or `/sdd-architect`, skill selection without task text, or a request to map current modules | **Default to [module declaration](references/module-declaration.md)**, even when the root `modules.yaml` already exists. |
 | Edit only the tech debt plan | Apply the [requested plan changes](references/tech-debt-plan.md) directly, without an audit. |
 | Conduct an architecture audit | Run the [full audit](references/workflow.md) unless the user specifies a narrower task. |

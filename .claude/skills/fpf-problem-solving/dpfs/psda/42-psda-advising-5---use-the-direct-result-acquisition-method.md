@@ -1,9 +1,0 @@
-## PSDA.Advising:5 - Use the direct result-acquisition Method
-
-Use [FPF A.15.9 - Use or Request a Bounded Result from Another Practice](../../sections/07-cluster-a-v---constitutional-principles-of-the-kernel/24-a-15-9---use-or-request-a-bounded-result-from-another-practi.md) for a needed external contribution and [FPF A.10](../../sections/07-cluster-a-v---constitutional-principles-of-the-kernel/07-a-10---evidence-graph-referring-claim-bound-evidence-and-pro.md) when the source-to-use account is implicit or a needed reproducible account is missing. Derive the question from the recipient’s use when preparing advice, or from the unresolved dependency when exploring an opportunity independently. Establish what the available evidence supports as an answer. Before requesting more work, compare its attainable contribution, full cost and delay with the available continuation under A.15.9 and C.11.DUA.
-
-To rely on an existing result, check what the qualified source established about the relevant subject, configuration, use and period. A MethodDescription can guide the work. The performer or practice qualified to assess the subject establishes the substantive result. The adviser assesses whether its grounds support the present use.
-
-When an external result is worth obtaining, specify the missing contribution and its conditions. For the reliability case, request a comparison of internal development, a provider and mixed support for the ninety-day horizon, security boundary and continuity requirement. For personal development, identify the needed representative-work or transfer premise. For an AI configuration, specify the evaluation or safety judgement the question requires.
-
-Retain a qualified result while another branch remains open. Identify whether the missing premise affects one claim, one candidate’s eligibility, a pairwise comparison or the whole-set recommendation. Trace dependence before applying a source change to other results.

@@ -1,6 +1,6 @@
 # Claude Code adapter
 
-Users invoke `/sdd-apply` in Claude Code. `disable-model-invocation: true` in `SKILL.md` disables automatic invocation. For an authorized handoff from `sdd-spec` or `sdd-spec2`, read the linked `SKILL.md` directly without using the Skill tool.
+Users invoke `/sdd-apply` in Claude Code. `disable-model-invocation: true` in `SKILL.md` disables automatic invocation. For an authorized handoff from `sdd-spec`, read the linked `SKILL.md` directly without using the Skill tool.
 
 Apply [role coordination](../references/role-coordination.md).
 

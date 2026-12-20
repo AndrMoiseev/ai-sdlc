@@ -1,6 +1,6 @@
 interface:
   display_name: "SDD Architect"
-  short_description: "Разметка модулей в modules.yaml и аудит архитектуры по запросу"
+  short_description: "Разметка модулей, схема в Herdr и аудит архитектуры"
   default_prompt: "$sdd-architect разметь текущие модули проекта в modules.yaml"
 policy:
   allow_implicit_invocation: false

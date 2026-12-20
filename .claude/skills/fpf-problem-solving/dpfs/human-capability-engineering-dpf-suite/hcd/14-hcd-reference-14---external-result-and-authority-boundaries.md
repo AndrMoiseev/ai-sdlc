@@ -1,5 +1,0 @@
-## HCD.Reference:14 - External result and authority boundaries
-
-Target-domain Methods and results govern what counts as correct, safe, critical, or useful in later Work. Clinical, safety, legal, employment, assignment, organization, provider, platform, tool, and specialist owners retain their direct results and authority. Use an applicable result directly, or identify the particular fact, qualified determination or permission still needed.
-
-Identify who performs each part of the work and who supplies any needed assistance. A capable, authorized service can conduct an assessment or deliver a specified contribution when it has the necessary access and configuration. For a claim about human capability, identify the person’s own contribution under the observed support. For a decision, establish who holds the applicable authority. Managers may own allocation and assignment while the human holder participates and while programme, safety, release, clinical, or employment decisions stay separate.

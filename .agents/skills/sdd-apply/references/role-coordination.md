@@ -39,7 +39,7 @@ path of their selected workflow:
 - Code reviewer, either work kind: `workflows/diagnose-code.md`, **implemented code**.
 
 For refactoring, include the accepted structural target, original behavior sources,
-local acceptance, `contributes_to`, `preserves` and approved test changes.
+the task’s acceptance criteria, preserved guarantees and planned test changes.
 Resolve the skill and workflow paths through
 their [executor](../agents/executor.md) or [code lens](code-lens.md) instructions,
 verify the files are readable, and explicitly assign that use in the fresh context.

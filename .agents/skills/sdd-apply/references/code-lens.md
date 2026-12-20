@@ -20,8 +20,8 @@ mechanisms for this lens's existing findings, within the review policy's proof,
 severity and repair rules. Route behavior and test-sufficiency observations to
 verification; suggested checks go to the orchestrator. Execute no diagnosis checks.
 
-For refactoring, read the accepted target, original behavior sources, local
-acceptance, `contributes_to`, `preserves` and test-change decisions. Assess the
+For refactoring, read the accepted target, original behavior sources, the task’s
+acceptance criteria, preserved guarantees and test-change decisions. Assess the
 task's structural contribution and consumer obligations at the current transition
 stage; whole-result criteria may become due in later tasks. Keep preservation and
 test-sufficiency judgments with verification, including gaps in the original

@@ -1,7 +1,0 @@
-## RMP.Reference:6 - Pattern relations do not prescribe a research lifecycle
-
-Use FPF B.5 to see what the available results establish and what further contribution the inquiry needs. For a missing observation, RMP.4 helps identify the surviving material and RMP.5 the claim it can support. If a different use asks for a stronger claim, use RMP.1 to qualify that question and RMP.8 for any claims the evidence limit affects. Retain other adequate results.
-
-`RMP.1 → RMP.2` expresses a dependency when design selection uses a qualified ResearchQuestionBrief and a compatible current frame. If those inputs are already available from a colleague or another source, start at RMP.2. Either method can answer the current request. Revisit RMP.1 when a change of question or frame matters and RMP.2 when a selection premise changes.
-
-A compatible brief and selected design can supply RMP.3 directly. RMP.4 can start recording during an inquiry or work with inherited records. RMP.5 can examine a supplied analysis. RMP.6 can consider a threat to an identified claim before or after new work. RMP.7 can use a synthesis question, design and trace, and RMP.8 an analysis, criticism or synthesis result. Use RMP.9 for a question about Method performance, criticism or changed use. Revisit an earlier contribution when evidence, criticism or a Method finding changes its basis or warranted scope. The six reading Parts group different questions. A completed inquiry can stand without a Method-improvement project.

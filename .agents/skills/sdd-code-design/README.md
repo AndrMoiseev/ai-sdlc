@@ -8,9 +8,9 @@ The shared guidance is based on Mark Seemann's *Code That Fits in Your Head: Heu
 
 Invoke it explicitly with `$sdd-code-design` in Codex or `/sdd-code-design` in Claude Code. A sibling APM skill can also explicitly instruct the agent to read `../sdd-code-design/SKILL.md`, relative to its own directory, and apply it to a named task. Implicit invocation remains disabled; task relevance or a passing mention alone does not activate it.
 
-[sdd-spec](../sdd-spec/README.md) uses outside-in for ordinary software design and
-the refactoring workflow for structural changes with preserved behavior.
-[sdd-apply](../sdd-apply/README.md) uses the corresponding workflow for implementation.
+[sdd-spec](../sdd-spec/README.md) applies these heuristics when designing or
+reviewing a software change.
+[sdd-apply](../sdd-apply/README.md) uses the feature or refactoring workflow for implementation.
 Both use focused diagnosis in their design or code reviews. Their roles govern
 scope, check execution and acceptance decisions.
 
@@ -125,6 +125,7 @@ SKILL.md                 # Invocation policy, philosophy, chapter index
 guidelines.md            # Task/symptom/practice routing
 workflows/               # Step-by-step workflows for common engineering tasks
 references/              # Focused reference packs by theme
+references/*-examples/   # Examples by topic, language and dependencies
 references/tooling/      # Executable measurement commands (complexity, cycles, dead code, …)
 ```
 
@@ -175,8 +176,8 @@ not copy the external implementation or introduce a runtime dependency.
 ## Adding a Language or Stack
 
 1. **Use the C# document as the structural template where applicable.** When every source example has a meaningful, idiomatic counterpart, preserve the heading hierarchy, example numbering and order, bad/good examples, before/after comparisons, and refactoring steps. When a counterpart does not fit the target language or stack, explain the omission or adaptation briefly. Retain the original order and identifiers of supported examples so readers can compare them.
-2. **Separate examples by their actual dependencies.** Place examples in `references/<topic>/examples/<language>[-<technology>].md`. Use lowercase names with hyphens, such as `python.md`, `python-pytest.md`, or `kotlin-ktor-junit5.md`. Keep framework-independent examples in the language file and framework-specific examples in qualified files. State each file's scope and which source examples it covers.
-3. **Preserve existing material.** Keep existing examples and shared rules unchanged when adding a stack. If a topic still has an `examples.md`, move it intact into `examples/` under its stack name and update its references. Label new examples as fork additions and retain upstream attribution.
+2. **Separate examples by their actual dependencies.** Create `references/<topic>-examples/` alongside `references/<topic>/`. Name files `<language>[-<technology>].md` using lowercase letters, digits and hyphens. For example, `encapsulation-examples/kotlin.md` covers Kotlin without a framework, and `encapsulation-examples/kotlin-junit5.md` covers tests that use JUnit 5. State each file's scope and which source examples it covers.
+3. **Preserve existing material.** Keep existing examples and shared rules unchanged when adding a stack. Label new examples as fork additions and retain upstream attribution.
 4. **Express the principle idiomatically within the matching section.** Use the target language's conventions for errors, nullability, invariants, composition, and testing. Retain the original scenario and teaching purpose; explain necessary language-specific differences alongside the corresponding example. Distinguish compile-time guarantees from runtime checks; state simplifying domain assumptions and limits.
 5. **Make examples reproducible.** Include imports, required definitions, dependencies, and compatible versions. Explain which blocks form one program and which are independent alternatives or migration stages. Keep setup notes brief and place supporting code with the relevant example, preserving the original document outline. Clearly label intentionally incorrect examples.
 6. **Verify structure and behavior.** Compare the supported examples and their order with the C# source, accounting for documented omissions, adaptations, and stack-specific splits. Compile or execute the runnable examples and run their tests. Check the demonstrated invariants, failure cases, and migration behavior with deterministic inputs. Report checks that could not run. Keep fixtures, environments, caches, and build output outside the skill package; verify that existing examples retain their contents.
@@ -189,7 +190,7 @@ not copy the external implementation or introduce a runtime dependency.
 - Added semantic-layer diagnosis, paired policy and representation-change scenarios, and safeguards for moving reads and effects. Sources and adaptation boundaries are recorded above.
 - Added focused code diagnosis for selected refactoring candidates; this workflow is a fork addition.
 - Added consumer-obligation comparison and hypothetical removal of suspected indirection to focused diagnosis, adapted from [Matt Pocock's codebase-design](https://github.com/mattpocock/skills/blob/main/skills/engineering/codebase-design/SKILL.md).
-- Moved the five standalone example documents into per-topic `examples/` directories, with filenames identifying the language and relevant framework. The original C# files retain their exact contents.
+- Moved the five standalone example documents into `references/<topic>-examples/` directories, with filenames identifying the language and relevant framework. The original C# files retain their exact contents.
 - Added idiomatic Kotlin/JVM counterparts for API design, encapsulation, decomposition, evolution, and outside-in TDD, retaining the applicable C# example structure. Framework-independent, JUnit 5, and Ktor examples are separated for selective loading.
 - Added Go counterparts for API design, encapsulation, decomposition, evolution, and outside-in TDD, retaining the applicable C# example structure. Go 1.22+ examples separate domain code, standard-library `testing` tests, and `net/http` / `httptest` boundaries. Adaptations explain zero-value limits, explicit errors, composition, and migration without method overloading.
 - Updated example paths and added [stack-specific routing](guidelines.md#examples-by-stack), so an agent loads the example matching the project.
