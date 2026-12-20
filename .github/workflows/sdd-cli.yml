@@ -2,24 +2,12 @@ name: SDD CLI
 
 on:
   pull_request:
-    paths:
-      - 'cli/**'
-      - 'herdr/**'
-      - 'LICENSE'
-      - '.gitattributes'
-      - '.github/workflows/sdd-cli.yml'
   push:
     branches: [main]
     tags:
       - 'sdd-v[0-9]+.[0-9]+.[0-9]+'
       - 'sdd-v[0-9]+.[0-9]+.[0-9]+-rc.[1-9]'
       - 'sdd-v[0-9]+.[0-9]+.[0-9]+-rc.[1-9][0-9]+'
-    paths:
-      - 'cli/**'
-      - 'herdr/**'
-      - 'LICENSE'
-      - '.gitattributes'
-      - '.github/workflows/sdd-cli.yml'
   workflow_dispatch:
 
 permissions:
