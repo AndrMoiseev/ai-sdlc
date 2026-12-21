@@ -4,53 +4,50 @@
 
 ## DEC-handoff. Готовность плана и самостоятельный запуск
 
-Сейчас при закрытых вопросах и поручении реализовать план `sdd-spec` [открывает `sdd-apply`](https://github.com/AndrMoiseev/ai-sdlc/blob/153c928cbcc0255ac69130cd2b14c458508336ba/skills/sdd-spec/references/handoff.md#L27-L39). Даже при [прямом вызове `sdd-apply`](https://github.com/AndrMoiseev/ai-sdlc/blob/153c928cbcc0255ac69130cd2b14c458508336ba/skills/sdd-apply/flows/start.md#L5-L20) поручение записывают в журнал спецификации. По J-12 `sdd-spec` завершит подготовку сообщением о готовности. Пользователь сам выберет способ реализации. Если он вызовет `sdd-apply2`, скилл сам прочитает комплект и до начала работ обсудит с пользователем найденные незакоммиченные правки.
+Сейчас при закрытых вопросах и поручении реализовать план `sdd-spec` [открывает `sdd-apply`](https://github.com/AndrMoiseev/ai-sdlc/blob/153c928cbcc0255ac69130cd2b14c458508336ba/skills/sdd-spec/references/handoff.md#L27-L39). По J-12 `sdd-spec` завершит подготовку сообщением о готовности. Пользователь сам выберет способ реализации. По J-21 `sdd-apply2` при прямом вызове сам прочитает комплект и проверит условия запуска.
 
-**Завершение подготовки.** `sdd-spec` учитывает решения в документах и `state/`, сверяет план и фиксирует готовый комплект в Git. При успешной сверке и пустом `open_questions` итог — «Спецификация готова к реализации». Правила делегирования вопросов и отдельные запросы презентации и ревью описаны в [REQ-start](spec.md#req-start-запуск-по-поручению-пользователя).
+**Завершение подготовки.** `sdd-spec` учитывает решения в документах и `state/`, сверяет план и фиксирует готовый комплект в Git. При успешной сверке и пустом `open_questions` итог — «Спецификация готова к реализации». Правила делегирования вопросов и отдельные запросы презентации и ревью описаны в [REQ-start](spec.md#req-start-запуск-по-поручению-пользователя). Сведения о проверках и ревью остаются в `checks` и `review`. Из этого процесса `sdd-spec` не открывает инструкцию передачи плана и не записывает поручение исполнителю.
 
 **Запуск.** `sdd-apply2` отделяет запрос статуса, который требует только чтения. Поручение выполнить план он берёт из прямого обращения пользователя к скиллу. Сообщение о готовности и записи в журналах спецификации и выполнения такого разрешения не дают.
 
 Оркестратор `sdd-apply2` читает комплект из `sdd/changes/<id>/` и сам выполняет `sdd skill spec check --change <id> --stage plan`. Эта команда уже [читает обе раскладки](https://github.com/AndrMoiseev/ai-sdlc/blob/153c928cbcc0255ac69130cd2b14c458508336ba/cli/internal/spec/check_test.go#L58-L89) и возвращает задачи, проверки, `open_questions` и имеющиеся сведения о ревью. Поэтому сводка для передачи не нужна. При ошибке или открытом вопросе оркестратор сообщает причину и останавливается до создания файлов выполнения.
 
-**Перед запуском и возобновлением.** Сегодня `admitSource` требует чистой исходной копии, а `resumeExecution` помечает правки в ней как `execution_dirty`. `sdd-apply` требует исключить `execution/` через `.gitignore`. CLI дополнительно отфильтровывает этот путь.
+**Перед запуском и возобновлением.** Сейчас `admitSource` требует чистой исходной копии, а `resumeExecution` помечает правки в ней как `execution_dirty`. В `sdd-apply2` решение о найденных правках принимает пользователь.
 
-По J-15 оркестратор читает `git status --short --untracked-files=all` из корня исходной копии. При возобновлении проверяет также каждое сохранившееся дерево этого выполнения. По J-18 данные выполнения находятся в личном каталоге. Исключений для них нет, `.gitignore` не меняется. Запрос статуса обходится без проверки Git.
+По J-15 оркестратор `sdd-apply2` читает `git status --short --untracked-files=all` из корня исходной копии. При возобновлении проверяет также каждое сохранившееся дерево этого выполнения. По J-18 данные выполнения находятся в личном каталоге. Исключений для них нет, `.gitignore` не меняется. Запрос статуса обходится без проверки Git.
 
 Если есть правки, оркестратор показывает по каждому дереву каталог, файлы и характер изменений. Различает правки в индексе, в рабочей копии и новые неигнорируемые файлы. Предлагает пользователю самому разобрать правки, оставить их нетронутыми и работать в изоляции или продолжить с сохранённой работой задачи. До ответа все задачи ждут. Автоматического `stash`, коммита и отката нет. После решения оркестратор повторно сверяет Git. Если появились правки, которых решение не касается, показывает их и ждёт выбора.
 
 Если дерево чистое, обсуждать правки не нужно. При первом запуске после сверки плана и Git с учётом решения о правках оркестратор сохраняет исходное поручение в событии `start` и записывает начальный снимок без него. До успешной записи обоих файлов не назначает исполнителей. При отказе в записи сообщает путь и причину, не переносит хранение в проект. После восстановления доступа заново сверяет условия запуска. Утверждать комплект или заказывать ревью спецификации для запуска не нужно.
 
 ```yaml trace
-events: [J-1, J-10, J-12, J-15, J-17, J-18, J-19]
+events: [J-1, J-10, J-12, J-15, J-17, J-18, J-19, J-21]
 sources:
-  - "153c928c:skills/sdd-spec/references/handoff.md:1-55"
-  - "153c928c:skills/sdd-spec/references/workflow.md:67-83,177-180"
-  - "153c928c:skills/sdd-spec/references/trace.md:12-18,275-296"
-  - "153c928c:skills/sdd-apply/flows/start.md:5-20"
+  - "2cbffbdb:skills/sdd-spec/SKILL.md:61-64"
+  - "2cbffbdb:skills/sdd-spec/references/handoff.md:1-54"
+  - "2cbffbdb:skills/sdd-spec/references/workflow.md:97-112,206-210"
+  - "2cbffbdb:skills/sdd-spec/references/trace.md:12-18,334-343"
   - "sdd/changes/sdd-spec2/state/journal.jsonl#J-47"
   - "cli/internal/spec/check.go:54-134,327-376"
   - "cli/internal/spec/check_test.go:58-89"
-  - "153c928c:cli/internal/apply/inputs.go:54-57,90-126"
-  - "153c928c:cli/internal/apply/spec_test.go:14-140"
   - "cli/internal/apply/inputs.go:129-156"
   - "cli/internal/apply/git.go:69-110,168-174"
-  - "153c928c:skills/sdd-apply/references/runtime-setup.md:29-44"
-  - "153c928c:cli/internal/apply/spec_test.go:69"
-  - ".gitignore:6"
   - "cli/internal/apply/recovery.go:208-217,266-268"
 changes:
   modules: {modified: ["sdd-spec"], added: ["sdd-apply2"]}
   dependencies:
-    removed: ["sdd-spec → sdd-apply", "sdd-apply → sdd-spec", "sdd-apply → sdd skill spec check"]
+    removed: ["sdd-spec → sdd-apply"]
     added: ["sdd-apply2 → sdd skill spec check"]
-  contracts: {removed: ["Передача плана в реализацию"]}
   events: {added: ["start"]}
-  behavior: {modified: ["Завершение подготовки в sdd-spec", "Запуск выполнения по поручению пользователя", "Проверка незакоммиченных изменений"], removed: ["Предложение презентации при готовности плана", "Исключение каталога выполнения из проверки Git"]}
+  behavior:
+    modified: ["Завершение подготовки в sdd-spec"]
+    added: ["Прямой запуск sdd-apply2", "Проверка незакоммиченных изменений в sdd-apply2"]
+    removed: ["Передача поручения из sdd-spec в реализацию", "Предложение презентации при готовности плана"]
 ```
 
 ## DEC-progress. Снимок и журнал в личном каталоге
 
-Сегодня CLI пишет состояние с полем `basis.instruction` в `execution/state.json`, складывает объекты в `execution/objects/`, а материалы запусков в `execution/runs/`. По J-17 и J-18 оркестратор ведёт через CLI два личных файла. `state.yaml` показывает текущее положение дел, `journal.jsonl` объясняет принятые решения и результаты. Поэтому просмотр статуса и продолжение не требуют разбирать историю, а новый отзыв не вытесняет предыдущий.
+По J-17 и J-18 `sdd-apply2` ведёт через CLI два личных файла. `state.yaml` показывает текущее положение дел, `journal.jsonl` объясняет принятые решения и результаты. Поэтому просмотр статуса и продолжение не требуют разбирать историю, а новый отзыв не вытесняет предыдущий.
 
 **Расположение.** Команды с `--change` вызывают из корня исходной рабочей копии. CLI проверяет [ID изменения](../../../cli/internal/spec/command.go#L35-L51) и вычисляет `~/.sdd/apply2/<project-key>/<change-id>/`. Как в [`projectStorage`](../../../cli/internal/architect/paths.go#L23-L50), ключ — SHA-256 от канонического абсолютного пути корня, записанный 64 строчными шестнадцатеричными цифрами. Символьные ссылки разрешаются до вычисления ключа. Два клона с одинаковыми веткой и HEAD получают разные каталоги. Работа в деревьях исполнителей не меняет ключ.
 
@@ -184,10 +181,10 @@ event:
   detail: План проверен, исходная копия чиста
 ```
 
-В [замере compact](spec.md#как-это-работает-сейчас) до первой задачи в проекте было **7 служебных файлов**. Цель для того же примера — **0 в проекте и 2 в личном каталоге**. Размер снимка зависит от числа задач и текущей работы. Прошлые попытки увеличивают только журнал. Копий плана, отдельных объектов, сводок и файлов дашборда нет. Оба файла `state/` спецификации остаются под управлением `sdd-spec` в Git.
+У `sdd-apply` в [замере compact](spec.md#как-это-работает-сейчас) до первой задачи в проекте было **7 служебных файлов**. Цель `sdd-apply2` для того же примера — **0 в проекте и 2 в личном каталоге**. Размер снимка зависит от числа задач и текущей работы. Прошлые попытки увеличивают только журнал. Копий плана, отдельных объектов, сводок и файлов дашборда нет. Оба файла `state/` спецификации остаются под управлением `sdd-spec` в Git.
 
 ```yaml trace
-events: [J-1, J-12, J-14, J-15, J-16, J-17, J-18, J-19]
+events: [J-1, J-12, J-14, J-15, J-16, J-17, J-18, J-19, J-21]
 depends_on: [DEC-handoff]
 sources:
   - "cli/internal/apply/inputs.go:161-166"
@@ -213,16 +210,15 @@ changes:
   api: {added: ["sdd skill apply2 save", "sdd skill apply2 read", "sdd skill apply2 open"]}
   files:
     added: ["~/.sdd/apply2/<project-key>/<change-id>/state.yaml", "~/.sdd/apply2/<project-key>/<change-id>/journal.jsonl"]
-    removed: ["execution/state.json", "execution/objects/", "execution/runs/", "execution/summary.md", "execution/technical-debt.md"]
-  contracts: {added: ["Снимок выполнения", "Журнал выполнения"], removed: ["События и ссылки на объекты sdd-apply"]}
+  contracts: {added: ["Снимок выполнения", "Журнал выполнения"]}
   events: {added: ["start", "assignment", "result", "check", "review", "judgment", "accept", "pause", "resume", "finish"]}
-  behavior: {modified: ["Сохранение поручения пользователя"], added: ["Выбор личного каталога выполнения", "Чтение подробностей задачи по запросу"]}
+  behavior: {added: ["Запись поручения только в start журнала sdd-apply2", "Выбор личного каталога выполнения", "Чтение подробностей задачи по запросу"]}
   reliability: {added: ["Сверка last_event с концом журнала выполнения"]}
 ```
 
 ## DEC-execution. От доступной задачи до локального коммита
 
-Сейчас `startTask` требует заранее перечислить файлы, `makeTransfer` сверяет с ними результат. По J-14 границы задают задача и критерии. Исполнитель сам выбирает файлы, оркестратор сверяет фактическую правку с поручением. В обычном случае проверки, независимое ревью и один локальный коммит проходят в исходном дереве. Изоляция нужна при одновременной записи и при риске задеть чужую работу.
+Сейчас `startTask` требует заранее перечислить файлы, `makeTransfer` сверяет с ними результат. В `sdd-apply2` по J-14 границы задают задача и критерии. Исполнитель сам выбирает файлы, оркестратор сверяет фактическую правку с поручением. В обычном случае проверки, независимое ревью и один локальный коммит проходят в исходном дереве. Изоляция нужна при одновременной записи и при риске задеть чужую работу.
 
 1. После сверки по DEC-handoff и сохранения старта в личном каталоге оркестратор берёт из плана задачи, у которых все `depends_on` уже приняты по DEC-progress. Учитывает свободные ресурсы и решение пользователя о незакоммиченных изменениях. Сохраняет исходный `base` и при необходимости `worktree`.
 2. Исполнитель получает задачу, критерии, решения, ограничения проекта и рабочий каталог. Сохраняет чужую работу, вносит правку, сообщает результат, наблюдения и риски, затем прекращает запись. Оркестратор записывает результат исполнителя в журнал по DEC-progress. Только оркестратор меняет индекс, сохраняет прогресс и создаёт коммиты.
@@ -244,17 +240,14 @@ sources:
   - "cli/internal/apply/transfer.go:55-68"
   - "153c928c:skills/sdd-apply/flows/finalize.md:3-6"
 changes:
-  behavior:
-    modified: ["Выбор доступных задач", "Приёмка и локальный коммит задачи", "Определение состава правки задачи"]
-    removed: ["Предварительное назначение файлов исполнителю"]
+  behavior: {added: ["Выбор доступных задач в sdd-apply2", "Приёмка и локальный коммит задачи в sdd-apply2", "Сверка фактического состава правки в sdd-apply2"]}
   events: {added: ["result", "accept", "finish"]}
-  operations: {removed: ["Обязательный коммит кандидата", "Регистрация transfer и integrate"]}
   terms: {modified: ["Выполнение", "Приёмка задачи"]}
 ```
 
 ### DEC-parallel. Изоляция одновременных правок
 
-Сейчас совпадение файлов блокирует одновременный запуск даже в отдельных деревьях. По J-14 для параллельной работы достаточно принятых зависимостей, свободных ресурсов и разных рабочих деревьев. Оркестратор обходится без расчёта волн и разбирает пересечения при переносе.
+В `sdd-apply` совпадение файлов блокирует одновременный запуск даже в отдельных деревьях. В `sdd-apply2` по J-14 для параллельной работы достаточно принятых зависимостей, свободных ресурсов и разных рабочих деревьев. Оркестратор обходится без расчёта волн и разбирает пересечения при переносе.
 
 Для параллельной работы оркестратор создаёт для каждого исполнителя отдельное рабочее дерево того же Git-репозитория за пределами каталога исходной рабочей копии. Для этого он выбирает каталог вне коллекций скиллов и выполняет `git worktree add --detach` от текущего HEAD. Для каждого исполнителя он выделяет свои порты, базы и временные каталоги, если задачи ими пользуются. Если общий ресурс разделить нельзя, задачи идут последовательно. Оркестратор также изолирует одиночную задачу, если пользователь решил оставить чужие правки в стороне или они влияют на проверку.
 
@@ -272,14 +265,14 @@ sources:
   - "cli/internal/apply/worktree.go:20-63"
   - "153c928c:cli/internal/apply/transfer.go"
 changes:
-  resources: {modified: ["Рабочие деревья задач"]}
-  behavior: {removed: ["Группировка задач в волны", "Запрет параллельного запуска из-за общих файлов"], modified: ["Параллельная реализация задач", "Перенос правки задачи"]}
-  terms: {modified: ["Рабочее дерево"], removed: ["Волна исполнения"]}
+  resources: {added: ["Изолированные рабочие деревья задач sdd-apply2"]}
+  behavior: {added: ["Параллельная реализация задач в sdd-apply2", "Перенос фактической правки задачи в sdd-apply2"]}
+  terms: {modified: ["Рабочее дерево"]}
 ```
 
 ### DEC-review. Проверки, ревью и решение по замечаниям
 
-Проверки запускает сам оркестратор. Каждую задачу оценивает хотя бы один независимый от автора рецензент. Все замечания по задаче разбирает один отдельный судья. Уходят отдельный исследователь для прогона, фиксированная пара линз и безусловный повтор всего набора.
+Сейчас полный прогон поручают исследователю. В `sdd-apply2` проверки запускает оркестратор. Каждую задачу оценивает хотя бы один независимый от автора рецензент. Все замечания по задаче разбирает отдельный судья.
 
 | Кто | Что нужно для приёмки |
 |---|---|
@@ -304,59 +297,64 @@ sources:
   - "153c928c:cli/internal/apply/review.go:163-199"
   - "skills/sdd-spec/references/review.md:112-143"
 changes:
-  behavior: {modified: ["Проверки и независимое ревью задачи"], added: ["Разбор замечаний задачи судьёй"]}
+  behavior: {added: ["Проверки и независимое ревью задачи в sdd-apply2", "Разбор замечаний задачи судьёй в sdd-apply2"]}
   events: {added: ["check", "review", "judgment"]}
-  operations: {removed: ["Обязательный baseline", "Независимый прогон исследователя", "Ведение реестра проверок"]}
-  terms: {modified: ["Свидетельство", "Заключение по критериям", "Рецензент", "Судья"], removed: ["Реестр проверок"]}
+  terms: {modified: ["Свидетельство", "Заключение по критериям", "Рецензент", "Судья"]}
 ```
 
 ### DEC-roles. Профили ролей и обмен через Herdr
 
-Исполнитель и рецензенты сохраняют профили. Место исследователя в выполнении занимает судья с уже существующим профилем `sdd-judge`. Изменение этого профиля в `sdd-setup` отразится и на ревью спецификации. Набор профилей и формат настроек останутся прежними.
+В [реестр CLI](../../../cli/internal/agent/defaults.json) добавляем три роли `sdd-apply2`. Каждая использует существующий профиль. По J-6 проверки запускает оркестратор, по J-8 замечания разбирает судья. Имена и привязки действующих ролей сохраняются.
 
-| Профиль в [defaults.json](../../../cli/internal/agent/defaults.json) | Роли после замены |
+| Новая роль | Профиль запуска |
 |---|---|
-| `sdd-executor`, `sdd-reviewer` | `sdd-apply2.executor` и `sdd-apply2.reviewer` соответственно |
-| `sdd-judge` | `sdd-spec.judge` и `sdd-apply2.judge` |
-| `sdd-explorer` | Только `sdd-spec.explorer` |
+| `sdd-apply2.executor` | `sdd-executor` |
+| `sdd-apply2.reviewer` | `sdd-reviewer` |
+| `sdd-apply2.judge` | `sdd-judge` |
 
-Версия контракта ролей в `sdd skill setup inspect-roles` меняется с 8 на 9, чтобы план настройки со старым распределением ролей требовал пересмотра. Сохраняются приоритеты пользователя, проекта и встроенного профиля. Только `sdd-setup` меняет настройки. В его диалоге и примерах совместное использование профиля теперь относится к судьям.
+В `sdd skill setup inspect-roles` версия контракта ролей меняется с 8 на 9. [План настройки](../../../cli/internal/setup/plan.go#L84-L96) по прежней сверке требует пересмотра. Формат настроек, шесть профилей и приоритеты пользователя, проекта и встроенного профиля сохраняются. Только `sdd-setup` меняет настройки. Перед изменением профиля он показывает все затронутые роли. Например, изменение `sdd-judge` затронет и ревью спецификации. Роли работают в отдельных сессиях.
 
-Оркестратор следует [общему порядку запуска](https://github.com/AndrMoiseev/ai-sdlc/blob/153c928cbcc0255ac69130cd2b14c458508336ba/skills/sdd-shared/references/subagents.md#L31-L67). В исходном проекте он вызывает `sdd skill shared resolve-agent --role <роль>` и `sdd agent open-session --profile <профиль> --cwd <каталог задачи>`. Сверяет фактический запуск с выбором, чтобы передать работу нужной роли. До отправки оркестратор сохраняет параметры запуска в событии `assignment` по DEC-progress. Для восстановления связи в `workers[]` остаются только роль, ID поручения, состояние доставки, имя и адрес терминала. Если фактическую модель или уровень усилия определить нельзя, указывают `null`.
+Оркестратор `sdd-apply2` следует [общему порядку запуска](https://github.com/AndrMoiseev/ai-sdlc/blob/153c928cbcc0255ac69130cd2b14c458508336ba/skills/sdd-shared/references/subagents.md#L31-L67). В исходном проекте он вызывает `sdd skill shared resolve-agent --role <роль>` и `sdd agent open-session --profile <профиль> --cwd <каталог задачи>`. Сверяет фактический запуск с выбором, чтобы передать работу нужной роли. До отправки оркестратор сохраняет параметры запуска в событии `assignment` по DEC-progress. Для восстановления связи в `workers[]` остаются только роль, ID поручения, состояние доставки, имя и адрес терминала. Если фактическую модель или уровень усилия определить нельзя, указывают `null`.
 
 `send-assignment` передаёт ID, задачу, критерии, ограничения, рабочий каталог и ожидаемый ответ. Список файлов исполнителю не задают. Он выбирает их сам. Рецензенты и судья получают фактическую правку из DEC-execution.
 
 Отправка меняет `pending` на `sent` только после подтверждения доставки. Оркестратор получает вывод через `wait-session` и `read-session-result`. Он сверяет ID, охват и источники, запрашивает обрезанную часть в той же сессии. При неясной доставке сначала проверяет адрес и работу через `inspect-session`. До передачи записи другому исполнителю проверяет остановку прежнего, завершённые сессии закрывает через `close-session` и удаляет из `workers[]`. Их результаты остаются в журнале. Для `sdd-apply2` в `sdd-shared` закрепляем этот обмен без файлов поручений и ответов. Недоступность нужной сессии задерживает поручение этой роли.
 
 ```yaml trace
-events: [J-6, J-7, J-8, J-14, J-17]
+events: [J-6, J-7, J-8, J-14, J-17, J-21]
 depends_on: [DEC-progress]
 constraints: [CON-settings]
 sources:
-  - "153c928c:cli/internal/agent/defaults.json:1-8"
+  - "2cbffbdb:cli/internal/agent/defaults.json:1-8"
+  - "2cbffbdb:cli/internal/agent/command_test.go#TestFixedRoleProfiles"
+  - "2cbffbdb:cli/internal/agent/session.go:111-133"
+  - "2cbffbdb:cli/formats/setup/settings.md:3-22"
   - "cli/internal/agent/agent.go:23-54"
   - "153c928c:cli/internal/setup/inspect.go:11,65-84"
   - "cli/internal/setup/plan.go:84-122"
   - "153c928c:cli/internal/setup/profiles_test.go:67-102"
   - "cli/internal/session/session.go:20-28"
   - "153c928c:skills/sdd-shared/references/subagents.md"
-  - "153c928c:skills/sdd-setup/references/dialogue.md:24-27"
-  - "skills/sdd-apply/agents/executor.md:3"
-  - "cli/internal/apply/roles.go:247-257"
-  - "cli/internal/apply/review.go:49-52"
+  - "2cbffbdb:skills/sdd-setup/references/dialogue.md:23-27,46-48"
+  - "2cbffbdb:skills/sdd-setup/references/runtime-setup.md:16-24"
+  - "2cbffbdb:skills/sdd-setup/evals/evals.json:4-5"
 changes:
   modules: {modified: ["cli/internal/agent", "cli/internal/setup", "sdd-setup", "sdd-shared"]}
+  files:
+    modified: ["cli/internal/agent/defaults.json", "cli/internal/agent/command_test.go", "cli/internal/setup/inspect.go", "cli/internal/setup/profiles_test.go",
+      "cli/formats/setup/settings.md", "skills/sdd-shared/references/subagents.md", "skills/sdd-setup/references/dialogue.md",
+      "skills/sdd-setup/references/runtime-setup.md", "skills/sdd-setup/evals/evals.json"]
   events: {added: ["assignment"]}
-  contracts: {modified: ["Роли профилей запуска", "Передача поручения и результата сессии"]}
-  behavior: {removed: ["Предварительное назначение файлов исполнителю"]}
-  terms: {modified: ["Исполнитель", "Исследователь", "Профиль запуска"]}
+  contracts: {modified: ["Роли профилей запуска"], added: ["Поручение и результат сессии sdd-apply2"]}
+  behavior: {added: ["Выбор файлов исполнителем sdd-apply2"]}
+  terms: {modified: ["Исполнитель"]}
 ```
 
 ## DEC-resume. Когда остановиться и с чего продолжить
 
-Сегодня при продолжении `sdd-apply` сверяет сохранённое поручение с последними указаниями и требует чистой исходной копии. После конфликта спецификации доступен только прежний план. В `sdd-apply2` существенный пробел останавливает все задачи. После уточнения пользователь может продолжить то же выполнение с обновлённым планом. Перед продолжением пользователь решает, как поступить с незакоммиченными правками.
+Сейчас при продолжении `sdd-apply` сверяет сохранённое поручение с последними указаниями и требует чистой исходной копии. После конфликта спецификации доступен только прежний план. В `sdd-apply2` существенный пробел останавливает все задачи. После уточнения пользователь может продолжить то же выполнение с обновлённым планом. Перед продолжением пользователь решает, как поступить с незакоммиченными правками.
 
-**Нет прогресса.** Пока есть проверяемая причина и новый способ её устранить в рамках плана, оркестратор продолжает сам. Если повторяется тот же сбой без новых данных или обязательную проверку восстановить не удаётся, он оставляет задачу открытой и указывает, чего недостаёт. Зависимые задачи ждут. Когда доступных действий больше нет, в снимке и чате видны причина паузы, сделанное и условие продолжения. Счётчики попыток и `budget_extend` уходят. Явные ограничения проекта продолжают действовать.
+**Нет прогресса.** Пока есть проверяемая причина и новый способ её устранить в рамках плана, оркестратор продолжает сам. Если повторяется тот же сбой без новых данных или обязательную проверку восстановить не удаётся, он оставляет задачу открытой и указывает, чего недостаёт. Зависимые задачи ждут. Когда доступных действий больше нет, в снимке и чате видны причина паузы, сделанное и условие продолжения. `sdd-apply2` не вводит счётчики попыток и `budget_extend`. Явные ограничения проекта продолжают действовать.
 
 **Общая пауза.** По просьбе пользователя или при существенном пробеле оркестратор прекращает выдачу задач и перенос изменений. Он останавливает проверки и сессии из DEC-roles, подтверждает остановку и сохраняет правки во всех деревьях из DEC-parallel. В `pause` журнала выполнения фиксирует причину остановки и затронутую работу. В снимке выставляет `paused`, кратко указывает причину в `reason` и условие продолжения в `next`. Так же фиксирует отмену или изменение объёма, чтобы не продолжить по прежнему поручению.
 
@@ -375,7 +373,7 @@ changes:
 После сверки оркестратор фиксирует возобновление в `resume` с основанием и решением о правках, если оно требовалось. Снимает паузу в снимке и продолжает с первой доступной незавершённой задачи.
 
 ```yaml trace
-events: [J-1, J-5, J-10, J-12, J-14, J-15, J-17, J-18, J-19]
+events: [J-1, J-5, J-10, J-12, J-14, J-15, J-17, J-18, J-19, J-21]
 depends_on: [DEC-handoff, DEC-progress, DEC-execution, DEC-parallel, DEC-review, DEC-roles]
 sources:
   - "153c928c:skills/sdd-apply/flows/repair.md:19-42"
@@ -386,15 +384,14 @@ sources:
   - "skills/sdd-apply/flows/resume.md:35"
   - "skills/sdd-spec/references/conditions.md:9-31"
 changes:
-  behavior: {modified: ["Пауза и продолжение выполнения", "Проверка незакоммиченных изменений"], added: ["Возобновление по уточнённому плану"]}
+  behavior: {added: ["Пауза и продолжение в sdd-apply2", "Проверка незакоммиченных изменений в sdd-apply2", "Возобновление по уточнённому плану"]}
   events: {added: ["pause", "resume"]}
-  operations: {removed: ["Продление бюджета исправлений", "Передача конфликта через файл"]}
   reliability: {added: ["Сверка снимка с Git после перерыва"]}
 ```
 
 ## DEC-dashboard. Статус и подробности задачи в Herdr
 
-Браузерный дашборд и локальный сервер уходят. Мод `sdd-apply2` показывает тот же снимок, что и чат. Подробности выбранной задачи запрашивает из журнала выполнения через CLI по DEC-progress. Открытие и обновление вкладки не участвуют в допуске задач.
+Мод `sdd-apply2` показывает тот же снимок, что и чат. Подробности выбранной задачи запрашивает из журнала выполнения через CLI по DEC-progress. Для просмотра не нужен локальный сервер. Открытие и обновление вкладки не участвуют в допуске задач.
 
 После первого успешного сохранения оркестратор один раз вызывает `sdd skill apply2 open --change <id>` с ограниченным ожиданием. По просьбе пользователя эта же команда открывает вкладку в любой момент, в том числе до старта. CLI передаёт в [`openTab`](../../../cli/internal/herdr/tab.go#L24-L85) имя мода `sdd-apply2`, заголовок «Выполнение · discount» и абсолютный путь снимка в `props.file`. Мод не вычисляет ключ проекта и не предлагает искать файл вручную.
 
@@ -429,65 +426,71 @@ changes:
   modules: {added: ["herdr/mods/sdd-apply2"], modified: ["cli/internal/herdr"]}
   dependencies: {added: ["herdr/mods/sdd-apply2 → sdd skill apply2 read"]}
   behavior: {added: ["Чтение подробностей задачи по запросу"]}
-  files: {removed: ["execution/dashboard.html", "execution/dashboard-state.js", "execution/server.json"], modified: [".github/workflows/sdd-cli.yml"]}
-  operations: {removed: ["Локальный сервер дашборда"], modified: ["Поставка просмотрщиков Herdr"]}
+  files: {modified: [".github/workflows/sdd-cli.yml"]}
+  operations: {modified: ["Поставка просмотрщиков Herdr"]}
 ```
 
-## DEC-replacement. Замена скилла и его потребителей
+## DEC-replacement. Подключение самостоятельного скилла sdd-apply2
 
-В `aisdlc-core` скилл `sdd-apply2` заменяет `sdd-apply` и работает только с новыми изменениями по J-10. В одну поставку входят команды для личного снимка и журнала по DEC-progress, мод DEC-dashboard и профили DEC-roles. Готовность плана по DEC-handoff не зависит от выбора исполнителя.
+Пользователь явно вызывает `sdd-apply2`. Для запуска и продолжения скилл использует готовый план, общий SDD CLI, профили Herdr и свои данные. По J-21 он не требует установки или запуска `sdd-apply` и не обращается к его инструкциям, командам и состоянию. По J-10 поддерживаются только новые изменения.
 
-В `skills/sdd-apply2/` короткий `SKILL.md` различает выполнение, продолжение, паузу и статус. После явного вызова пользователем скилл работает автономно в рамках поручения. В `SKILL.md` задаём `disable-model-invocation: true`, в `agents/openai.yaml` — `allow_implicit_invocation: false`. README показывает запросы статуса и подробностей по ID изменения, расположение личных файлов и зависимость от пути рабочей копии. Для работы с кодом остаётся `sdd-code-design`, для скиллов — `sdd-skill-conductor`. Дополнительная среда выполнения скиллу не нужна.
+В `skills/sdd-apply2/SKILL.md` разделяем выполнение, продолжение, паузу и просмотр статуса. Указываем `disable-model-invocation: true`, в `agents/openai.yaml` — `allow_implicit_invocation: false`. В README показываем прямой вызов, статус и подробности по ID изменения, расположение личных файлов и зависимость от пути рабочей копии.
 
-| Потребитель | Что меняется |
-|---|---|
-| CLI и `sdd-shared` | Из диспетчера, справки, `cli/commands.md` и `cli/formats.md` уходят 14 операций `sdd skill apply` вместе с `cli/internal/apply` и `cli/formats/apply/`. Вместо старого API и проверки `read-explorer-basis` достаточно общей проверки среды и версии API 2, проверки доступности нужной команды, трёх операций DEC-progress и сессий DEC-roles. В справке описаны запись двух файлов и чтение по ID изменения или абсолютному пути снимка. |
-| `sdd-spec` | `workflow.md` объединяет правила закрытия вопросов и завершения подготовки. `references/handoff.md` удаляем. В инструкциях, README и сценариях разделяем завершение подготовки и отдельные запросы презентации или ревью. |
-| `sdd-setup` и общие ссылки | Обновляются перечень ролей, описание общих профилей и ссылки на исполнителя, включая README `sdd-code-design`. Проверки пакетов в `scripts/tests/sdd/check_packages.py` и манифест `packages/aisdlc-core/apm.yml` переходят на новый каталог. В `.gitattributes` меняется путь правила для скилла. |
-| Пример `sdd-spec` в Herdr | В учебных слайдах, их источниках и README разделяем готовность плана и самостоятельный запуск. Историю ревью черновика сохраняем. |
-| Проверки контрактов | В проверках CLI, сессий, настройки, мода и пакета сохраняются наблюдаемые гарантии при смене границ. В частности, из `TestSpecExecution` сохраняются обе раскладки, запрет старта с вопросом и порядок приёмки. Из примера убираем необходимость игнорировать `execution/`. Проверки удалённых операций, файлов и заданной пары линз уходят. Сценарии общего профиля в `sdd-setup` относятся к судьям. |
+**Условия запуска.** Сейчас [базовая проверка](../../../skills/sdd-shared/references/runtime-setup.md#базовые-проверки) перечисляет все локальные скиллы `aisdlc-core`. Если применить весь список к `sdd-apply2`, отсутствие постороннего скилла заблокирует работу ещё до чтения плана. Для `sdd-apply2` и его ролей в этом же разделе проверяем наличие только `sdd-apply2` и `sdd-shared`. Сверяем версии CLI и пакета, проверяем API 2 и доступность команд выбранной операции. Для задач с кодом подключаем `sdd-code-design`, для разработки скиллов — `sdd-skill-conductor`. В новых сессиях ролей действует та же область проверки, в том числе при обращении к `sdd-code-design`. Требования к остальным потребителям не меняются.
 
-В `memory/CONTEXT-MAP.md` обновляются обе карточки, схема связей и состав пакета. Для `memory/THESAURUS.md` предлагается связать разрешение на выполнение с прямым поручением пользователя, выполнение с личным каталогом исходной рабочей копии, приёмку с проверенным локальным коммитом, свидетельство с наблюдаемым результатом. Снимок выполнения описывает текущее состояние, журнал выполнения — существенные события. Исходное поручение в `start` относится к истории и не даёт разрешения на выполнение. Журнал решений `sdd-spec` и журнал процесса для измерений сохраняют свой смысл. Уточнения касаются также ролей, рабочего дерева и заключения по критериям. Волна и реестр проверок уходят из действующего процесса. Значения терминов в других контекстах сохраняются.
+**Команды и роли.** В [диспетчер CLI](../../../cli/cmd/sdd/main.go#L105-L128) добавляем группу `sdd skill apply2` со своей справкой и обработчиками `save`, `read` и `open` по DEC-progress. Мод DEC-dashboard читает прогресс через `apply2 read`. В `sdd-shared` описываем ответственность скилла и его обращения к общему API, в `sdd-setup` — новые привязки по DEC-roles.
 
-Замена касается исходников и их прямых потребителей. Установленные копии и пользовательские данные остаются без изменений.
+**Подготовка плана.** По J-12 в [процессе sdd-spec](../../../skills/sdd-spec/references/workflow.md#как-пересмотреть-показанную-часть) остаются закрытие вопросов, сверка и сообщение о готовности по DEC-handoff. Из процесса подготовки убираем переход к передаче плана. Файл `skills/sdd-spec/references/handoff.md` остаётся без изменений по прежнему адресу. Сохраняем [заголовок, на который он ссылается](../../../skills/sdd-spec/references/workflow.md#когда-предложить-презентацию), и поясняем под ним, что презентацию готовят по отдельному запросу. В инструкциях, README, сценариях и учебном примере Herdr отделяем готовность от запуска. Сведения о ревью исторического черновика сохраняем.
+
+**Подключение к проекту.** Добавляем путь `../../skills/sdd-apply2` в [манифест aisdlc-core](../../../packages/aisdlc-core/apm.yml#L5-L12) и отдельное правило для скилла в `.gitattributes`. [Общая проверка состава](../../../scripts/tests/sdd/check_packages.py#L160-L169) сейчас приравнивает список в существующей фикстуре ко всем локальным скиллам манифеста. Список фикстуры должен точно совпадать с `local_skills(core["dependencies"]["apm"]) - {"sdd-apply2"}`. Наличие нового пути ровно один раз и явный вызов проверяем отдельно в `check_packages.py`. Фикстура, её сценарии и скрипт запуска остаются прежними.
+
+**Документация.** В карте контекстов описываем `sdd-apply2`, его связи и границы подготовки плана. Для тезауруса предлагаем уточнить, что для `sdd-apply2` разрешение на выполнение даёт прямое поручение пользователя. Приёмка связывает проверенный локальный коммит со свидетельствами и независимым заключением по критериям. Уточнения ролей и рабочего дерева относятся к `sdd-apply2`. Снимок выполнения показывает текущий шаг, журнал выполнения хранит существенные события. Поручение в `start` служит для истории. Значения в других процессах сохраняются.
 
 ```yaml trace
-events: [J-1, J-6, J-7, J-8, J-10, J-12, J-17, J-18, J-19]
+events: [J-1, J-10, J-12, J-17, J-18, J-19, J-21]
 depends_on: [DEC-handoff, DEC-progress, DEC-roles, DEC-dashboard]
 sources:
-  - "153c928c:cli/cmd/sdd/main.go:111-126"
-  - "153c928c:cli/cmd/sdd/main_test.go#TestApplyHelpMatchesDispatch"
-  - "153c928c:skills/sdd-shared/references/runtime-setup.md:41"
-  - "153c928c:skills/sdd-shared/references/api.md:56-112"
-  - "153c928c:skills/sdd-spec/SKILL.md:50-53,61-62"
-  - "153c928c:skills/sdd-spec/README.md:78-80,98"
-  - "153c928c:skills/sdd-spec/references/presentation.md:3-10"
-  - "153c928c:skills/sdd-spec/references/plan.md:128"
-  - "153c928c:skills/sdd-spec/references/review.md:158"
-  - "153c928c:skills/sdd-spec/evals/evals.json:19-20,76-104"
-  - "153c928c:herdr/examples/sdd-spec/sequence.json:135-141"
-  - "153c928c:herdr/examples/sdd-spec/finish.json:3-6,24-45"
-  - "153c928c:herdr/examples/sdd-spec/sources.json:117-138"
-  - "153c928c:herdr/README.md:132,177-179,332-336"
-  - "153c928c:skills/sdd-setup/evals/evals.json:6,15"
-  - "153c928c:skills/sdd-code-design/README.md:13"
-  - "153c928c:packages/aisdlc-core/apm.yml:11"
-  - "153c928c:.gitattributes:16"
-  - "153c928c:scripts/tests/sdd/check_packages.py:24,60,163-172,238-243"
-  - "153c928c:memory/CONTEXT-MAP.md:53-68,92-138"
-  - "153c928c:memory/THESAURUS.md:509-525,750-754,776-822,907-911,958-962"
-  - "memory/THESAURUS.md:564-573,886-901"
-  - "153c928c:cli/internal/apply/spec_test.go:69"
+  - "2cbffbdb:cli/cmd/sdd/main.go:105-128"
+  - "2cbffbdb:cli/cmd/sdd/main_test.go#TestSpecOperations"
+  - "2cbffbdb:skills/sdd-shared/SKILL.md:3,36-40"
+  - "2cbffbdb:skills/sdd-shared/references/runtime-setup.md:12-22,28-41"
+  - "2cbffbdb:skills/sdd-shared/references/api.md:8-12,43-55"
+  - "2cbffbdb:skills/sdd-code-design/SKILL.md:9-13"
+  - "2cbffbdb:skills/sdd-spec/SKILL.md:61-64"
+  - "2cbffbdb:skills/sdd-spec/README.md:101-103,122"
+  - "2cbffbdb:skills/sdd-spec/references/workflow.md:97-112,206-210"
+  - "2cbffbdb:skills/sdd-spec/references/handoff.md:14-38"
+  - "2cbffbdb:skills/sdd-apply/flows/start.md:8-10"
+  - "2cbffbdb:skills/sdd-spec/references/presentation.md:3-10"
+  - "2cbffbdb:skills/sdd-spec/references/plan.md:128"
+  - "2cbffbdb:skills/sdd-spec/references/review.md:186"
+  - "2cbffbdb:skills/sdd-spec/evals/evals.json:19-20,76-104"
+  - "2cbffbdb:herdr/examples/sdd-spec/presentation.json:3"
+  - "2cbffbdb:herdr/examples/sdd-spec/sequence.json:135-141"
+  - "2cbffbdb:herdr/examples/sdd-spec/components.json:174"
+  - "2cbffbdb:herdr/examples/sdd-spec/plan.json:10-11,164"
+  - "2cbffbdb:herdr/examples/sdd-spec/handoff.json:2-15,84-105"
+  - "2cbffbdb:herdr/examples/sdd-spec/finish.json:3-6,24-45"
+  - "2cbffbdb:herdr/examples/sdd-spec/sources.json:54,117-138"
+  - "2cbffbdb:herdr/README.md:132,165,177-179,332-336"
+  - "2cbffbdb:packages/aisdlc-core/apm.yml:5-12"
+  - "2cbffbdb:.gitattributes:16"
+  - "2cbffbdb:scripts/tests/sdd/check_packages.py:24,55-83,160-169,190-216,237-249"
+  - "2cbffbdb:skills/sdd-apply/evals/run_refactoring_tests.py:18-20"
+  - "2cbffbdb:memory/CONTEXT-MAP.md:53-85,92-140,363-401"
+  - "2cbffbdb:memory/THESAURUS.md:522-525,564-573,582-585,606-609,783-819,837-853,886-889,914-917"
 changes:
-  modules: {removed: ["sdd-apply", "cli/internal/apply"], added: ["sdd-apply2"], modified: ["sdd-spec", "cli/cmd/sdd", "aisdlc-core"]}
-  api: {removed: ["sdd skill apply validate", "sdd skill apply initialize", "sdd skill apply read", "sdd skill apply audit", "sdd skill apply read-object", "sdd skill apply list-available-tasks", "sdd skill apply resolve-agent", "sdd skill apply read-explorer-basis", "sdd skill apply event", "sdd skill apply recover-lock", "sdd skill apply render-dashboard", "sdd skill apply serve-dashboard", "sdd skill apply stop-dashboard", "sdd skill apply help"]}
+  modules: {added: ["sdd-apply2"], modified: ["sdd-spec", "sdd-shared", "sdd-setup", "cli/cmd/sdd", "aisdlc-core"]}
+  dependencies:
+    added: ["aisdlc-core → sdd-apply2", "cli/cmd/sdd → cli/internal/apply2", "sdd-apply2 → sdd-shared", "sdd-apply2 → sdd skill apply2", "sdd-apply2 → sdd-code-design", "sdd-apply2 → sdd-skill-conductor"]
   terms: {modified: ["Разрешение на выполнение"], added: ["Снимок выполнения", "Журнал выполнения"]}
   files:
-    removed: ["cli/formats/apply/", "skills/sdd-spec/references/handoff.md"]
+    added: ["skills/sdd-apply2/SKILL.md", "skills/sdd-apply2/agents/openai.yaml", "skills/sdd-apply2/README.md"]
     modified: ["skills/sdd-spec/SKILL.md", "skills/sdd-spec/README.md", "skills/sdd-spec/references/workflow.md",
       "skills/sdd-spec/references/trace.md", "skills/sdd-spec/references/plan.md", "skills/sdd-spec/references/review.md",
       "skills/sdd-spec/references/presentation.md", "skills/sdd-spec/evals/evals.json", "herdr/examples/sdd-spec/", "herdr/README.md",
-      "cli/commands.md", "cli/formats.md", "skills/sdd-code-design/README.md", ".gitattributes", "scripts/tests/sdd/check_packages.py",
-      "packages/aisdlc-core/apm.yml", "memory/CONTEXT-MAP.md", "memory/THESAURUS.md"]
-  transition: {modified: ["Состав пакета aisdlc-core"]}
+      "skills/sdd-shared/SKILL.md", "skills/sdd-shared/README.md", "skills/sdd-shared/references/runtime-setup.md", "skills/sdd-shared/references/api.md",
+      "cli/cmd/sdd/main.go", "cli/cmd/sdd/main_test.go", "cli/commands.md", "cli/formats.md",
+      ".gitattributes", "scripts/tests/sdd/check_packages.py", "packages/aisdlc-core/apm.yml", "memory/CONTEXT-MAP.md", "memory/THESAURUS.md"]
+  contracts: {modified: ["Состав пакета aisdlc-core"], added: ["Базовая проверка зависимостей sdd-apply2"]}
 ```
