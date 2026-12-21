@@ -99,6 +99,8 @@ def check_package(root):
 def check_spec(root):
     manifest = yaml.safe_load(read(SKILLS.parent / "packages/aisdlc-core/apm.yml"))
     assert manifest["dependencies"]["apm"].count({"path": "../../skills/sdd-spec"}) == 1
+    entry = root / "SKILL.md"
+    assert "`mise exec -- sdd interview --instructions`" in read(entry), entry
     assert json.loads(read(root / "evals/evals.json"))["skill_name"] == root.name
     interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
     assert f"${root.name}" in interface["default_prompt"].split()

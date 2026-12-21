@@ -15,6 +15,7 @@ mise exec -- sdd skill spec check --change add-export --stage plan
 | Версия CLI | [version](#version) |
 | Проверка и обновление SDD в проекте | [release](#release) |
 | Установка, обновление и удаление модов Herdr | [herdr](#herdr) |
+| Как вести интервью с пользователем | [interview --instructions](#interview) |
 | Как подготовить, проверить и открыть презентацию | [presentation](#presentation) |
 | Интерактивная схема из `modules.yaml` в Herdr | [modules](#modules) |
 | Правила модулей и формат `modules.yaml` | [lint kotlin-modules --instructions](#lint-kotlin-modules) |
@@ -83,6 +84,22 @@ mise exec -- sdd modules read --file docs/examples/modules/shop/modules.yaml
 `read` проверяет декларацию тем же кодом, что и `lint kotlin-modules --model-only`, и печатает JSON с полями `basePackage` и `modules`. Для каждого модуля `id` указывает на его место в декларации, `parent` содержит идентификатор родителя или пустую строку для верхнего уровня. В каждой связи из `dependencies` поле `target` указывает на цель, `declaredBy` на модуль, который объявил разрешение. Унаследованное разрешение сохраняет ссылку на предка. Автоматический доступ к общим API и экспорту предков в этот список не входит.
 
 Для обеих команд путь по умолчанию — `./modules.yaml`. Сборка Gradle для просмотра не нужна. При ошибке чтения или проверки `read` пишет диагностику в stderr и завершается с кодом 1.
+
+## interview
+
+```sh
+mise exec -- sdd interview --instructions
+```
+
+Команда печатает в stdout [методику интервью](formats/interview.md) и завершается.
+Текст встроен в CLI и доступен без проекта, сети и установленных скиллов.
+В основе методики лежит [grill-me Мэтта Покока](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md).
+В SDD агент обсуждает по одному решению за ход и ждёт ответа в чате.
+
+Поручите агенту прочитать вывод команды и укажите предмет обсуждения.
+Например, [sdd-spec](../skills/sdd-spec/README.md) применяет методику на каждом
+этапе подготовки изменения. Скилл определяет, что обсудить, где сохранить
+решения и когда продолжить работу. CLI не читает ответы и не хранит состояние интервью.
 
 ## presentation
 

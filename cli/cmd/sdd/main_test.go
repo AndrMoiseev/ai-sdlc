@@ -38,6 +38,31 @@ func TestModulesUsage(t *testing.T) {
 	}
 }
 
+func TestInterviewInstructions(t *testing.T) {
+	const usage = "Usage: sdd interview --instructions\n"
+	if strings.TrimSpace(formats.InterviewInstructions) == "" {
+		t.Fatal("missing interview instructions")
+	}
+	for _, test := range []struct {
+		args        []string
+		code        int
+		out, stderr string
+	}{
+		{[]string{"--instructions"}, 0, formats.InterviewInstructions, ""},
+		{[]string{"--help"}, 0, usage, ""},
+		{[]string{"-h"}, 0, usage, ""},
+		{nil, 2, "", usage},
+		{[]string{"start"}, 2, "", usage},
+		{[]string{"--instructions", "extra"}, 2, "", usage},
+	} {
+		var out, diagnostics bytes.Buffer
+		code := run(append([]string{"interview"}, test.args...), &out, &diagnostics)
+		if code != test.code || out.String() != test.out || diagnostics.String() != test.stderr {
+			t.Errorf("interview %q: code %d, stdout %q, stderr %q", test.args, code, &out, &diagnostics)
+		}
+	}
+}
+
 func TestModuleInstructionsExamples(t *testing.T) {
 	var out, diagnostics bytes.Buffer
 	if code := run([]string{"lint", "kotlin-modules", "--instructions"}, &out, &diagnostics); code != 0 || diagnostics.Len() != 0 {
