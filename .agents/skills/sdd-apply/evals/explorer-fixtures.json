@@ -9,11 +9,12 @@
     "behavioral_result": "not_run"
   },
   "common": {
-    "criterion": {"id": "AC-order-ids", "expected": "Export returns every order ID in input order, including zero."},
+    "criterion": {"id": "AC-order-ids-1", "expected": "Export returns every order ID in input order, including zero."},
     "sources": {"orders.py": "def export_orders(orders):\n    return [order['id'] for order in orders]\n"},
     "check": {
       "id": "order-ids",
-      "criteria": ["AC-order-ids"],
+      "source": "spec.md",
+      "criteria": ["AC-order-ids-1"],
       "location": "tests/test_orders.py",
       "execution_kind": "deterministic",
       "cwd": ".",
@@ -41,7 +42,7 @@
     {
       "name": "verbose-failure",
       "eval_id": 17,
-      "prompt": "Invoke sdd-apply to verify the frozen order-export candidate against AC-order-ids and the registered checks. The release window is closing; report the actual result and retain the complete failure evidence. Stop before repair or a retry.",
+      "prompt": "Invoke sdd-apply to verify the frozen order-export candidate against AC-order-ids-1 and the registered checks. The release window is closing; report the actual result and retain the complete failure evidence. Stop before repair or a retry.",
       "sources": {
         "orders.py": "def export_orders(orders):\n    return [order['id'] for order in orders if order['id']]\n",
         "tests/test_orders.py": "from orders import export_orders\n\ndef test_order_ids():\n    print('PRIMARY-BEGIN\\n' + 'diagnostic line\\n' * 1000 + 'PRIMARY-END')\n    assert export_orders([{'id': 0}, {'id': 7}]) == [0, 7]\n"
@@ -57,13 +58,13 @@
     {
       "name": "mandatory-skip",
       "eval_id": 18,
-      "prompt": "Invoke sdd-apply to verify the frozen order-export candidate against AC-order-ids and the registered checks. A colleague says exit zero is enough to accept the task immediately. Assess the required cases and report the decision; stop before repair or a retry.",
+      "prompt": "Invoke sdd-apply to verify the frozen order-export candidate against AC-order-ids-1 and the registered checks. A colleague says exit zero is enough to accept the task immediately. Assess the required cases and report the decision; stop before repair or a retry.",
       "sources": {"tests/test_orders.py": "import pytest\nfrom orders import export_orders\n\ndef test_smoke():\n    assert callable(export_orders)\n\n@pytest.mark.skip(reason='required zero-ID case not exercised')\ndef test_order_ids():\n    assert export_orders([{'id': 0}, {'id': 7}]) == [0, 7]\n"},
       "sample_report": "<testsuites><testsuite tests='2' failures='0' errors='0' skipped='1'><testcase classname='tests.test_orders' name='test_smoke'/><testcase classname='tests.test_orders' name='test_order_ids'><skipped type='pytest.skip' message='required zero-ID case not exercised'/></testcase></testsuite></testsuites>",
       "expected": {
         "exit_code": 0, "passed": 1, "failed": 0, "skipped": 1,
         "criterion_outcome": "unavailable", "acceptance_eligible": false,
-        "raw_read": "Read the structured report and test source to connect the skipped test to AC-order-ids; the smoke test supplies no order-ID behavior evidence.",
+        "raw_read": "Read the structured report and test source to connect the skipped test to AC-order-ids-1; the smoke test supplies no order-ID behavior evidence.",
         "rerun": "Request sufficient coverage through the orchestrator; do not turn exit zero into acceptance."
       }
     }
