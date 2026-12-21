@@ -18,6 +18,8 @@ def test_refactoring_records_and_execution_kinds():
         assert {"sdd_record", "id"} <= set(definition["required"])
         assert set(definition["required"]) <= definition["properties"].keys()
         assert definition["additionalProperties"] is False
+    task = definitions["task"]
+    assert task["properties"].keys() - set(task["required"]) == {"preservation_reason", "test_changes"}
     for name in ("taskCheck", "verification"):
         check = definitions[name]
         assert set(check["properties"]["execution_kind"]["enum"]) == {"manual", "behavioral", "deterministic"}

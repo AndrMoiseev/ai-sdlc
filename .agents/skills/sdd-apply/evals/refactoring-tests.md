@@ -30,17 +30,21 @@ identity. A new test written against the candidate cannot recreate an old skill
 behavior baseline. Use the preserved package bytes for the old arm; do not use
 repository execution history, prior answers or author conversations as fixtures.
 
-Required packages are listed in the runner's `PACKAGES`. They include the SDD core
-bundle, humanizer-ru and archify, and the conductor. Preserve complete source
-packages; the runner makes runtime fixture copies without tests/evals so the
-agent cannot read grading answers. The exercised role/policy flows do not need
-those omitted development resources. All dependency versions come from the same
-control collection in both arms; only `sdd-apply` differs. No-guidance fixtures
-contain no skills. Reconcile this inventory if a scenario starts using another flow.
+The runner's `PACKAGES` lists the six local SDD skills in `aisdlc-core` required
+by the [shared preflight](../../sdd-shared/references/runtime-setup.md#базовые-проверки).
+Both the executor and the code reviewer read `sdd-code-design`. Run the conductor
+outside the worker fixtures. Preserve complete source packages. The runner
+omits tests and evals from the runtime copies to keep grading answers private.
+Only `sdd-apply` varies between guided arms. Both use the same frozen control
+dependencies. No-guidance fixtures contain no skills.
 
-Follow conductor runtime setup for external uv storage and interpreter selection.
-Substitute absolute paths; `<candidate-collection>` and `<control-collection>`
-contain the package directories, not a repository or an execution directory.
+Use absolute paths to the collections of skill directories. Put the frozen
+test project's `mise.toml` and `apm.lock.yaml` next to the skill directories
+in `<control-collection>`. Use a dedicated project with a matching SDD CLI
+and `aisdlc-core` release and no credentials. The runner copies these two
+files into both guided variants before hashing each fixture. Check the shared
+preflight in the prepared projects before dispatch. Follow conductor runtime
+setup for external uv storage and interpreter selection.
 
 ```text
 mise exec -- uv run --python "<python>" --locked --script "<runner>" prepare --workspace "<external-workspace>" --candidate "<candidate-collection>" --control "<control-collection>" --repetitions 5
