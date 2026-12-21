@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd "$(dirname "$0")/../.." && pwd -P)
+runtime="${TMPDIR:-/tmp}/ai-sdlc-$UID"
+mkdir -p -m 700 "$runtime"
+if [[ -L "$runtime" || ! -O "$runtime" ]]; then
+    printf 'Unsafe build directory: %s\n' "$runtime" >&2
+    exit 1
+fi
+
+# Keep a separate executable per checkout. Go checks source and embedded files
+# on every invocation. Only the build changes directory, so sdd sees the caller's cwd.
+binary="$runtime/bin$root/sdd"
+GOCACHE="${GOCACHE:-$runtime/go-build}" go -C "$root/cli" build -mod=readonly -trimpath -o "$binary" ./cmd/sdd
+exec "$binary" "$@"

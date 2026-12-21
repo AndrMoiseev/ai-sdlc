@@ -1,2 +1,6 @@
 [tools]
+go = "1.26.5"
 uv = "0.13.10"
+
+[env]
+_.path = ["./scripts/bin"]
