@@ -146,12 +146,16 @@ func markdownLinks(file string, source []byte) []markdownLink {
 				break
 			}
 		}
-		dest := html.UnescapeString(string(util.UnescapePunctuations(raw)))
+		dest := markdownDestination(raw)
 		links = append(links, markdownLink{file, bytes.Count(source[:offset], []byte{'\n'}) + 1, dest})
 		offset = min(offset+1, len(source))
 		return ast.WalkContinue, nil
 	})
 	return links
+}
+
+func markdownDestination(raw []byte) string {
+	return html.UnescapeString(string(util.UnescapePunctuations(raw)))
 }
 
 func isMarkdown(file string) bool {
@@ -334,10 +338,19 @@ func checkLinks(project fs.FS, change string, report *Report, probe webProbe) er
 	for _, key := range urls {
 		for _, link := range remote[key] {
 			result := results[key]
-			if result.err == nil && key.raw != "" {
+			if result.err == nil {
 				u, _ := parseLink(link.raw)
-				_, _, result.err = lineRange(u.Fragment, result.lines)
-				result.broken = result.err != nil
+				switch {
+				case u.Fragment == "":
+				case key.raw == "":
+					result.err = fmt.Errorf("page available, verify fragment #%s separately", u.Fragment)
+				case lineAnchor.MatchString(u.Fragment):
+					_, _, result.err = lineRange(u.Fragment, result.lines)
+					result.broken = result.err != nil
+				case !result.headings[strings.ToLower(u.Fragment)]:
+					result.err = fmt.Errorf("missing Markdown heading #%s", u.Fragment)
+					result.broken = true
+				}
 			}
 			if result.err != nil {
 				message := link.diagnostic(result.err.Error())

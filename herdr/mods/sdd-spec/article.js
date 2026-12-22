@@ -91,7 +91,7 @@ export function article(view, target, popup, t) {
     for (const ref of refs) {
       const dest = spec.target(ref);
       const chip = row().px(9).py(5).rounded(6).bg(dest ? tint(t) : t.canvas)
-        .child(text(ref + (dest ? '  ↗' : '  ?'), 13, dest ? t.accent : t.blocked, 550));
+        .child(text(ref + (dest ? '  →' : '  ?'), 13, dest ? t.accent : t.blocked, 550));
       list.child(dest ? click(chip.hover(e => e.bg(t.hover)), key + '-link-' + serial++, () => view.open(ref))
         .tooltip(dest.description || dest.page.title) : chip.tooltip('Ссылка не найдена в этой спецификации'));
     }
@@ -144,8 +144,10 @@ export function article(view, target, popup, t) {
   const markdown = (raw, index, owner = page) => TextView.markdown(key + '-body-' + index, raw.replace(/!\[/g, '\\!['))
     .raw_html(false).selectable(true).scrollable(false).text_size(16).text_color(t.foreground).w_full()
     .on_selection_change(s => {
-      if (s?.text && !view.form)
-        view.selection = {page: owner.id, text: s.text, acceptance: owner.parts[index]?.acceptance};
+      if (s?.text && !view.form) {
+        const {acceptance, example} = owner.parts[index] ?? {};
+        view.selection = {page: owner.id, text: s.text, acceptance, example};
+      }
     })
     .on_link_click((url, cx) => {
       view.notice = null;
@@ -169,6 +171,19 @@ export function article(view, target, popup, t) {
     return area.child(body);
   }
   for (const [i, part] of (page.parts ?? []).entries()) {
+    if (part.example) {
+      const slot = JSON.stringify([id, i, part.example]);
+      const expanded = view.nav.expandedExamples.has(slot);
+      const card = col(8).flex_none().rounded(8).border_1().border_color(t.border).bg(t.raised).p(12);
+      const header = row(8).hover(el => el.bg(t.hover))
+        .child(text(expanded ? '▾' : '▸', 15, t.accent))
+        .child(text(part.example, 15, t.muted, 600).flex_1());
+      card.child(click(header, key + '-example-' + i, () => view.nav.toggleExample(slot))
+        .role('button').accessibility_label((expanded ? 'Свернуть ' : 'Развернуть ') + part.example));
+      if (expanded) card.child(markdown(part.markdown, i));
+      body.child(card);
+      continue;
+    }
     const ref = part.acceptance;
     if (!ref) {
       body.child(col().flex_none().child(markdown(part.markdown, i)));
@@ -193,7 +208,7 @@ export function article(view, target, popup, t) {
         continue;
       }
       const line = row(8).rounded(6).p(8).hover(e => e.bg(t.hover))
-        .child(text(section.title, 15, t.accent).flex_1()).child(text(inline ? '›' : '↗', 14, t.muted));
+        .child(text(section.title, 15, t.accent).flex_1()).child(text(inline ? '›' : '→', 14, t.muted));
       contents.child(click(line, key + '-section-' + serial++, () => inline ? view.select(ref) : view.open(ref)).tooltip(ref));
     }
     body.child(contents);
@@ -252,7 +267,8 @@ export function article(view, target, popup, t) {
           sources.child(text(source, 15, t.foreground));
           return;
         }
-        sources.child(click(text(source, 15, t.accent), key + '-source-' + i, cx => {
+        const label = spec.resolve(page.file, source) ? source : '↗ ' + source;
+        sources.child(click(text(label, 15, t.accent), key + '-source-' + i, cx => {
           view.notice = null;
           spec.followLink(page.file, source, view, cx);
         }));

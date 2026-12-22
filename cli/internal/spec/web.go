@@ -21,15 +21,16 @@ type webTarget struct {
 
 type webProbe func([]webTarget) map[webTarget]webResult
 
-// A GitHub file page returns 200 even for a line that does not exist.
-// Only request file contents for a permalink with a line selection.
+// A GitHub file page returns 200 even for a missing line or heading.
+// Only fetch source for a selection in an immutable version of the file.
 var githubBlob = regexp.MustCompile(`^https://github\.com/([\w.-]+/[\w.-]+)/blob/([a-fA-F0-9]{40}/[^?]+)$`)
 
 func webDestination(u *url.URL) webTarget {
 	fragment := u.Fragment
 	u.Fragment, u.RawFragment = "", ""
 	target := webTarget{address: u.String()}
-	if match := githubBlob.FindStringSubmatch(target.address); match != nil && lineAnchor.MatchString(fragment) {
+	if match := githubBlob.FindStringSubmatch(target.address); match != nil &&
+		(lineAnchor.MatchString(fragment) || fragment != "" && isMarkdown(u.Path)) {
 		target.raw = "https://raw.githubusercontent.com/" + match[1] + "/" + match[2]
 	}
 	return target
@@ -37,9 +38,10 @@ func webDestination(u *url.URL) webTarget {
 
 // Unreachable from this machine is different from a confirmed missing page.
 type webResult struct {
-	err    error
-	broken bool
-	lines  int
+	err      error
+	broken   bool
+	lines    int
+	headings map[string]bool
 }
 
 var sharedNetwork = netip.MustParsePrefix("100.64.0.0/10")
@@ -119,7 +121,11 @@ func probeWeb(ctx context.Context, client *http.Client, target webTarget) webRes
 	if len(data) > maxSourceBytes {
 		return webResult{err: fmt.Errorf("could not read source within 4 MiB")}
 	}
-	return webResult{lines: lineCount(data)}
+	result := webResult{lines: lineCount(data)}
+	if isMarkdown(target.raw) {
+		result.headings, result.err = contextAnchors(data)
+	}
+	return result
 }
 
 func checkWebLinks(urls []webTarget) map[webTarget]webResult {

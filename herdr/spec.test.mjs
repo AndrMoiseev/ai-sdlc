@@ -443,6 +443,32 @@ test('a click opens a section, previews project text or sends the full web URL t
   assert.equal(calls.length, 5);
 });
 
+test('an illustration keeps its own source and cannot become the selected criterion or a local task', () => {
+  const data = example();
+  const title = 'Иллюстративный пример из учебного плана';
+  const path = '../../../skills/sdd-spec/templates/split/tasks.md#TASK-export';
+  const part = {example: title, markdown: '[Период ↗ учебный план](' + path + ')'};
+  data.sections[2].parts.splice(1, 0, part);
+  const spec = new Spec(data), nav = new Navigation(spec);
+  nav.select('AC-date-range-1');
+  const {page} = spec.target(nav.current);
+  assert.equal(spec.find('Требования', 'учебного плана')[0], page);
+  assert.equal(spec.target('AC-date-range-1').description, 'Скачать отчёт.');
+  assert.deepEqual(spec.target(page.id).children, ['AC-date-range-3', 'AC-date-range-1']);
+  const slot = JSON.stringify([page.id, 1, title]);
+  assert.equal(nav.expandedExamples.size, 0);
+  nav.toggleExample(slot);
+  assert.equal(new Navigation(new Spec(data), nav).expandedExamples.has(slot), true);
+  const context = requestContext('spec.md', nav, {page: page.id, example: title, text: 'Период'});
+  assert.equal(context.acceptance, undefined);
+  assert.ok(promptFor(context, 'Что это?').includes(title));
+  const opened = [];
+  spec.followLink(page.file, path, {previewLink: url => opened.push(url)}, {});
+  assert.deepEqual(opened, [path]);
+  nav.toggleExample(slot);
+  assert.equal(nav.expandedExamples.size, 0);
+});
+
 test('local Markdown links are scoped and the journal and state stay out of search', () => {
   const data = example();
   data.sections.find(s => s.id === 'TASK-export').task.verification = [

@@ -20,7 +20,8 @@ export function requestContext(file, nav, selection) {
   }
   if (page.event?.question_id) context.question = page.event.question_id;
   const selected = selection?.page === page.id && selection.text;
-  const criterion = (selected && selection.acceptance) || target.acceptance;
+  if (selected && selection.example) context.example = selection.example;
+  const criterion = !context.example && ((selected && selection.acceptance) || target.acceptance);
   if (criterion) {
     context.acceptance = criterion;
     context.criterion = nav.spec.targets.get(criterion)?.description?.slice(0, 1000);
@@ -30,8 +31,8 @@ export function requestContext(file, nav, selection) {
 }
 
 export function topic(context) {
-  const {from, via, section, acceptance, question} = context;
-  return [from, ...(via ?? []), section, acceptance, question].filter(Boolean).join('  →  ') || 'Вся спецификация';
+  const {from, via, section, acceptance, example, question} = context;
+  return [from, ...(via ?? []), section, acceptance, example, question].filter(Boolean).join('  →  ') || 'Вся спецификация';
 }
 
 export function promptFor(context, value) {

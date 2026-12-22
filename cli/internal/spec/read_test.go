@@ -22,6 +22,75 @@ func TestReadBeforeFirstDocument(t *testing.T) {
 	}
 }
 
+func TestReadOnlyLinksExistingTargets(t *testing.T) {
+	content := example()
+	content["spec.md"] = []byte("## REQ-export. Export\n\nSee `TASK-file`, `TASK-email` and `J-1`.\n\n" +
+		eventLinks + "- `AC-1` See `DEC-file`, `TASK-file`, `AC-export-3` and `J-1`.\n" +
+		"- `AC-3` Keep `TASK-export`, `AC-export-2`, `J-2` and `REQ-other`.\n\n" + retired)
+	content["design.md"] = []byte(design)
+	content["tasks.md"] = []byte(plan)
+	mustCheck(t, content, "plan")
+	view, err := readSpec(content, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := view.Sections[0]
+	if req.Summary != "See [TASK-file](#TASK-file), `TASK-email` and [J-1](#J-1)." ||
+		req.Parts[0].Markdown != req.Summary ||
+		req.Parts[1].Markdown != "See [DEC-file](#DEC-file), [TASK-file](#TASK-file), [AC-export-3](#AC-export-3) and [J-1](#J-1)." ||
+		req.Parts[2].Markdown != "Keep `TASK-export`, `AC-export-2`, `J-2` and `REQ-other`." {
+		t.Fatalf("wrong destinations: %+v", req)
+	}
+	delete(content, journalPath)
+	delete(content, "tasks.md")
+	view, err = readSpec(content, "")
+	if err != nil || view.Sections[0].Summary != "See `TASK-file`, `TASK-email` and `J-1`." {
+		t.Fatalf("created links to missing documents: %+v, %v", view, err)
+	}
+}
+
+func TestReadIllustrationIsSeparateFromPlan(t *testing.T) {
+	const title = "Иллюстративный пример из учебного плана"
+	const path = "../../../skills/sdd-spec/templates/split/tasks.md#task-file"
+	content := example()
+	quote := "> **" + title + "**\n>\n> `TASK-file`, `J-1`, `AC-export-1`, `AC-demo-1`.\n" +
+		"> [`TASK-file`](" + path + ")\n>\n> ## TASK-demo. Example\n>\n> - `AC-1` Ignored.\n\n"
+	doc := string(content["spec.md"]) + "\n" + quote + "Continue with `TASK-file`.\n"
+	content["spec.md"] = []byte(strings.ReplaceAll(doc, "\n", "\r\n"))
+	report := mustCheck(t, content, "plan")
+	view, err := readSpec(content, "")
+	if err != nil || len(report.Tasks) != 1 || len(view.Sections) != 3 {
+		t.Fatalf("example changed plan: %+v, %v", view, err)
+	}
+	parts := view.Sections[2].Parts
+	if len(parts) != 3 || parts[1].Example != title || parts[1].Acceptance != "" ||
+		!strings.HasPrefix(parts[1].Markdown, "`TASK-file`, `J-1`, `AC-export-1`, `AC-demo-1`.") ||
+		!strings.Contains(parts[1].Markdown, "[`TASK-file` ↗ `skills/sdd-spec/templates/split/tasks.md`]("+path+")") ||
+		!strings.HasSuffix(parts[1].Markdown, "- `AC-1` Ignored.") ||
+		parts[2].Markdown != "Continue with [TASK-file](#TASK-file)." {
+		t.Fatalf("unexpected parts: %+v", parts)
+	}
+}
+
+func TestReadMarksExternalLinksWithoutChangingTheirTargets(t *testing.T) {
+	content := map[string][]byte{"spec.md": []byte(
+		"# One\n\n[Local](./design.md#dec-file) [event](state/journal.jsonl#J-1) [other][ref]\n\n" +
+			"[`DEC-file`](https://example.org/a_(b)#section) <https://example.org/x>\n\n" +
+			"`[example](other.md)`\n\n```md\n[demo](other.md)\n```\n\n" +
+			"# Two\n\n[ref]: ../other/design.md#dec-file\n"), "design.md": []byte(design), journalPath: []byte(firstEvent)}
+	view, err := readSpec(content, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := view.Sections[0].Parts[0].Markdown
+	want := "[Local](./design.md#dec-file) [event](state/journal.jsonl#J-1) [other ↗ `../other/design.md`](<../other/design.md#dec-file>)\n\n" +
+		"[`DEC-file` ↗ `example.org`](https://example.org/a_(b)#section) ↗ <https://example.org/x>\n\n" +
+		"`[example](other.md)`\n\n```md\n[demo](other.md)\n```"
+	if got != want {
+		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
 func TestReadSectionsAndCoverage(t *testing.T) {
 	for _, split := range []bool{false, true} {
 		content := example()
