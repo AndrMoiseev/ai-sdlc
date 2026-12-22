@@ -362,8 +362,8 @@ func (d *documentSet) checkPlan() error {
 		}
 	}
 	for _, task := range d.Tasks {
-		if ready && (len(task.Covers) == 0 || task.DependsOn == nil || len(task.Verification) == 0) {
-			return fmt.Errorf("%s: expected covers, depends_on and verification", task.ID)
+		if ready && (len(task.Covers) == 0 || task.DependsOn == nil) {
+			return fmt.Errorf("%s: expected covers and depends_on", task.ID)
 		}
 		for _, dependency := range task.DependsOn {
 			if !strings.HasPrefix(dependency, "TASK-") || d.elements[dependency] == "" || slices.Contains(dependencies[task.ID], dependency) {
@@ -371,7 +371,6 @@ func (d *documentSet) checkPlan() error {
 			}
 			dependencies[task.ID] = append(dependencies[task.ID], dependency)
 		}
-		verified := make(map[string]bool)
 		for _, v := range task.Verification {
 			if len(v.Criteria) == 0 || blank(v.TestDescription) {
 				return fmt.Errorf("%s: verification requires criteria and test_description", task.ID)
@@ -380,15 +379,11 @@ func (d *documentSet) checkPlan() error {
 				if !slices.Contains(task.Covers, id) {
 					return fmt.Errorf("%s: verification for %s outside covers", task.ID, id)
 				}
-				verified[id] = true
 			}
 		}
 		for i, id := range task.Covers {
 			if d.acceptance[id] == "" || slices.Contains(task.Covers[:i], id) {
 				return fmt.Errorf("%s: expected unique full references to active criteria, got %s", task.ID, id)
-			}
-			if ready && !verified[id] {
-				return fmt.Errorf("%s: no verification for %s", task.ID, id)
 			}
 			covered[id] = true
 		}

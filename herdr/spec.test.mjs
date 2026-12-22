@@ -22,8 +22,7 @@ function example() {
       {file: 'design.md', level: 2, id: 'DEC-date', title: 'Одна выборка'},
       {file: 'tasks.md', level: 2, id: 'TASK-format', title: 'Обновить формат'},
       {file: 'tasks.md', level: 2, id: 'TASK-export', title: 'Изменить обработчик', task: {
-        covers: ['AC-mail-1', 'AC-date-range-1', 'AC-date-range-3'], depends_on: ['TASK-format'],
-        verification: [{criteria: ['AC-date-range-3'], test_description: 'Поменять даты местами.'}]
+        covers: ['AC-mail-1', 'AC-date-range-1', 'AC-date-range-3'], depends_on: ['TASK-format']
       }},
       {file: 'context.md', level: 1, title: 'Заказы', parts: [{markdown: 'Исходные данные'}]}
     ],
@@ -43,7 +42,7 @@ test('a task opens the right requirement and highlights only the active full ID'
   nav.select('TASK-export');
   const task = spec.targets.get(nav.current).page.task;
   for (const [ref, id] of [[task.covers[0], 'REQ-mail'], [task.covers[1], 'REQ-date-range'],
-    [task.verification[0].criteria[0], 'REQ-date-range']]) {
+    [task.covers[2], 'REQ-date-range']]) {
     assert.ok(nav.open(ref));
     const {page, acceptance} = nav.popup;
     assert.equal(page.id, id);
@@ -445,7 +444,11 @@ test('a click opens a section, previews project text or sends the full web URL t
 });
 
 test('local Markdown links are scoped and the journal and state stay out of search', () => {
-  const spec = new Spec(example());
+  const data = example();
+  data.sections.find(s => s.id === 'TASK-export').task.verification = [
+    {criteria: ['AC-date-range-3'], test_description: 'Поменять даты местами.'}
+  ];
+  const spec = new Spec(data);
   assert.equal(spec.resolve('spec.md', '#заказы'), spec.first);
   const parent = spec.resolve('spec.md', '#что-меняется');
   assert.deepEqual(spec.targets.get(parent).page.children, ['REQ-date-range', 'REQ-mail']);
@@ -459,6 +462,7 @@ test('local Markdown links are scoped and the journal and state stay out of sear
     for (const query of ['БЕЗ ПИСЕМ', 'J-2', 'state']) assert.equal(spec.match(group, query), undefined);
   }
   assert.equal(spec.match('Требования', 'AC-date-range-3').acceptance, 'AC-date-range-3');
+  assert.deepEqual(spec.find('План', 'AC-date-range-1').map(p => p.id), ['TASK-export']);
   assert.equal(spec.match('Постановка', 'AC-date-range-3'), undefined);
   assert.equal(spec.match('Требования', 'Исходные данные'), undefined);
   assert.equal(spec.match('Постановка', 'местами'), undefined);
