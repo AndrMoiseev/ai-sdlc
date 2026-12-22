@@ -26,9 +26,6 @@ const fileChanges = "changes: {modules: {modified: [writer]}}\n"
 const design = "## DEC-file. Write a file\n\nReuse the existing writer.\n\n```yaml trace\nsources: [writer.go]\n" + fileChanges + "```\n\n"
 const plan = "## TASK-file. Export orders\n\nUpdate the writer.\n\n```yaml\n" + `covers: [AC-export-1, AC-export-3]
 depends_on: []
-verification:
-  - criteria: [AC-export-1, AC-export-3]
-    test_description: Match the rows and check the date error.
 ` + "```\n"
 
 func example() map[string][]byte {
@@ -341,14 +338,14 @@ func TestInvalidLinks(t *testing.T) {
 		{"AC-export-3", "AC-3", "AC-3"},
 		{"AC-export-3", "AC-export-4", "AC-export-4"},
 		{"AC-export-3", "AC-other-3", "AC-other-3"},
-		{"criteria: [AC-export-1, AC-export-3]", "criteria: [AC-export-1]", "no verification"},
-		{"criteria: [AC-export-1, AC-export-3]", "criteria: [AC-export-2]", "outside covers"},
+		{"covers: [AC-export-1, AC-export-3]", "covers: []", "expected covers"},
+		{"depends_on: []", "", "depends_on"},
 		{", AC-export-3", "", "no task covers"},
 		{"depends_on: []", "depends_on: [TASK-missing]", "dependency"},
 		{"depends_on: []", "depends_on: [TASK-file]", "cycle"},
 		{design, design + design, "duplicate"},
 		{plan, plan + plan, "duplicate"},
-		{"test_description:", "extra_field:", "extra_field"},
+		{"depends_on:", "extra_field:", "extra_field"},
 	} {
 		content := example()
 		content["spec.md"] = []byte(strings.ReplaceAll(string(content["spec.md"]), test.old, test.new))
@@ -359,6 +356,22 @@ func TestInvalidLinks(t *testing.T) {
 		strings.NewReplacer("TASK-file.", "TASK-two.", "depends_on: []", "depends_on: [TASK-file]").Replace(plan) +
 		design + requirement + active)
 	expectError(t, content, "plan", "cycle")
+}
+
+func TestOptionalTaskVerification(t *testing.T) {
+	const check = "verification:\n  - criteria: [AC-export-1]\n    test_description: Compare exported rows."
+	content := example()
+	source := strings.Replace(string(content["spec.md"]), "depends_on: []", "depends_on: []\n"+check, 1)
+	content["spec.md"] = []byte(source)
+	// The other criterion is covered by the task without a prescribed check.
+	report := mustCheck(t, content, "plan")
+	if len(report.Tasks[0].Verification) != 1 || len(report.Tasks[0].Covers) != 2 {
+		t.Fatalf("lost task details: %+v", report.Tasks)
+	}
+	content["spec.md"] = []byte(strings.Replace(source, "criteria: [AC-export-1]", "criteria: [AC-export-2]", 1))
+	expectError(t, content, "plan", "outside covers")
+	content["spec.md"] = []byte(strings.Replace(source, "Compare exported rows.", "''", 1))
+	expectError(t, content, "plan", "test_description")
 }
 
 func TestStaleDecisionsAtEveryStage(t *testing.T) {

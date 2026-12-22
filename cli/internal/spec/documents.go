@@ -86,7 +86,7 @@ type Task struct {
 	Title        string         `json:"title" yaml:"-"`
 	Covers       []string       `json:"covers" yaml:"covers"`
 	DependsOn    []string       `json:"depends_on" yaml:"depends_on"`
-	Verification []Verification `json:"verification" yaml:"verification"`
+	Verification []Verification `json:"verification,omitempty" yaml:"verification,omitempty"`
 }
 
 type Verification struct {
