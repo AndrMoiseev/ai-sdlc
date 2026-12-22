@@ -674,7 +674,13 @@ dependencies:
   - .agents/skills/sdd-spec/README.md
   - .agents/skills/sdd-spec/SKILL.md
   - .agents/skills/sdd-spec/agents/openai.yaml
+  - .agents/skills/sdd-spec/evals/discount/spec.md
+  - .agents/skills/sdd-spec/evals/discount/state/journal.jsonl
+  - .agents/skills/sdd-spec/evals/discount/state/state.yaml
   - .agents/skills/sdd-spec/evals/evals.json
+  - .agents/skills/sdd-spec/evals/review/spec.md
+  - .agents/skills/sdd-spec/evals/review/state/journal.jsonl
+  - .agents/skills/sdd-spec/evals/review/state/state.yaml
   - .agents/skills/sdd-spec/references/conditions.md
   - .agents/skills/sdd-spec/references/design.md
   - .agents/skills/sdd-spec/references/documents.md
@@ -702,41 +708,47 @@ dependencies:
   - .agents/skills/sdd-spec/templates/split/state/state.yaml
   - .agents/skills/sdd-spec/templates/split/tasks.md
   deployed_file_hashes:
-    .agents/skills/sdd-spec/README.md: sha256:af0b062ad686c9a5c5f569337ec3c474095630e07b73ca0de2380c77d2b1eaa8
-    .agents/skills/sdd-spec/SKILL.md: sha256:b3b40593826c4ab8f512f78cc4f09d1d6d3bf14cf9db82d8e5223bc86d22a0bb
+    .agents/skills/sdd-spec/README.md: sha256:8ab9013c58ef7e26d38b973e8f75162098e396cf0fadce2acf8007c469cb1f7c
+    .agents/skills/sdd-spec/SKILL.md: sha256:66598fcc20e32fb6e80b9272b41d7ff22a2f26bd3345a6e22bc88f7741c1db2f
     .agents/skills/sdd-spec/agents/openai.yaml: sha256:6d64bb8cb16b449ca7d2cee2feeba5e06831c2cf6305e70ffad347e27c8675ee
-    .agents/skills/sdd-spec/evals/evals.json: sha256:5702bb81af612d377735cc13b9af010ee3328d48fa5fd83118120edf5ebeb1b5
+    .agents/skills/sdd-spec/evals/discount/spec.md: sha256:19ff6fbc09acb061c79f11fdb2711e829c509e98095d8b089c17b1215c31e081
+    .agents/skills/sdd-spec/evals/discount/state/journal.jsonl: sha256:07aa6afacc63fff58402551d8268667486168f5a16383b605718ca049e6d15c3
+    .agents/skills/sdd-spec/evals/discount/state/state.yaml: sha256:42f54457380ee092ad03ff79effabac742303e8c38ccccd09cc599adb596b4e6
+    .agents/skills/sdd-spec/evals/evals.json: sha256:866136d4400ff17c1dea8dcd73b598fd14f415297d5a17a65efcc7dcf820fcd0
+    .agents/skills/sdd-spec/evals/review/spec.md: sha256:996f7d033dcdcec00dfda362ce89ab02f7d9f763200d89588a72493e09044e22
+    .agents/skills/sdd-spec/evals/review/state/journal.jsonl: sha256:f8b7b9d3916b6a14ef10d0a4164c7d6b22a5bc42243784546c8c60dfa2a80b4e
+    .agents/skills/sdd-spec/evals/review/state/state.yaml: sha256:5448cb0a1754eb7398dc1733916819bbe93116847a4c8a1509b4bb4ec0578bce
     .agents/skills/sdd-spec/references/conditions.md: sha256:fe85b9b4f1ec3cd8067315fa85fbeed629ea40d9d84a97244c7a3aa87a815294
-    .agents/skills/sdd-spec/references/design.md: sha256:3fc115809b202621012bc34075a310faaaa8be8357759df908d1a7b74da6d1f4
-    .agents/skills/sdd-spec/references/documents.md: sha256:e642452d01de5c3bf38d3ae4ff08b1d8e7e61f6c72d408ab0d400402babcc9b8
+    .agents/skills/sdd-spec/references/design.md: sha256:23d340ba9861ad55b9d3c5b47bcd981b95513c645fa154866fff8993b238a335
+    .agents/skills/sdd-spec/references/documents.md: sha256:72f32b78c9a95f08b18699ded1dfbf47fc19262417a4d4e5b49e5cef03395087
     .agents/skills/sdd-spec/references/explorers.md: sha256:13bd444f45f01788d71308cca7a362e309655cc6dd5ed061a82fbce1a802e836
-    .agents/skills/sdd-spec/references/handoff.md: sha256:770bcf2e28da9acc1eb2c06895936107e0b27cbe877e9fd56a3f609e00f346c1
-    .agents/skills/sdd-spec/references/plan.md: sha256:010305c47b46e71cf7c15fb321549235aa47412935b9fa0e2582335b5adbae43
+    .agents/skills/sdd-spec/references/handoff.md: sha256:1aae4e0432d04407892483d44024dcc8e56eddf2ba745b7d01a4874f2a09ad22
+    .agents/skills/sdd-spec/references/plan.md: sha256:648d63a88ed412c89b3dfd86913b7ffce958d79837025a1177395eec3b0c0f69
     .agents/skills/sdd-spec/references/presentation.md: sha256:fa930538280615b204d5baa4c11d13fb0b4bb9cff99338361f69636df6d75c71
-    .agents/skills/sdd-spec/references/review.md: sha256:362f4fa4bd4c70fce37066c3abb8b124ef4344d2b962fbe75c7ab890ac50b0ca
+    .agents/skills/sdd-spec/references/review.md: sha256:afb5861d60d7a04f9bbf74606cc7ef81be4ec50cff535aa8a9353da5c3f6c170
     .agents/skills/sdd-spec/references/roles.md: sha256:fb7b9cfb9a87ac1271e7cf0a96799fbfc4256ad253aadcfb7d359543cb5c7bf4
-    .agents/skills/sdd-spec/references/trace.md: sha256:b27079c85066d43db762728006c486167da2e70123100a0fba3b2261fda73094
-    .agents/skills/sdd-spec/references/workflow.md: sha256:6fb7baf2196b6efc5bffde946cfc97f80e4aa2795e06ad18beadb7cb9089046f
+    .agents/skills/sdd-spec/references/trace.md: sha256:6dc7b7a0f8df2c52c2ea13a308af2700965fde99f4a8290ebd01b4b378b84deb
+    .agents/skills/sdd-spec/references/workflow.md: sha256:70283451fe19179930b54e114744860f0d697199ae325b13b4f546eb11e26bfb
     .agents/skills/sdd-spec/templates/background/context.md: sha256:6d2efe132efe378260213ba8764dab65ee89485e7b3f5bdaa33b2ba10f7c96fc
     .agents/skills/sdd-spec/templates/background/design.md: sha256:04cb4e0f53faae525e4aa6246c1da80ba8a9bd9c4c0fb6bae2133696eba1074e
-    .agents/skills/sdd-spec/templates/background/spec.md: sha256:c95b0e89b666926cff94982861c9ce0565bc251ca5ea112b8b38ad7f4a270df6
+    .agents/skills/sdd-spec/templates/background/spec.md: sha256:9680746b0e1d5a1125e9e7c9b628d144fd0f39cbf03ff99b53e62eb92737c525
     .agents/skills/sdd-spec/templates/background/state/journal.jsonl: sha256:d3b23b25d7ce837e65af6dd98597162f81b2da8ab6e792cb2b062f4eff969dad
     .agents/skills/sdd-spec/templates/background/state/state.yaml: sha256:c0265bb21014dd4f4aa8f92630a155bf839003b70461b0fe8c6561c8fab62aaa
-    .agents/skills/sdd-spec/templates/background/tasks.md: sha256:620acc1aa6149d48f5306116c2aeb0e583b1ffea6a01cedb545902c9f9bc6eed
-    .agents/skills/sdd-spec/templates/compact/spec.md: sha256:285483e0ac0fe814929fc168220459fdc308ced2d3be29183136ea99530f4944
+    .agents/skills/sdd-spec/templates/background/tasks.md: sha256:6732c72cec61c7909741f5c374479cc7e14bd90bc78d1000a8f8d08de6921fa3
+    .agents/skills/sdd-spec/templates/compact/spec.md: sha256:3c81a35848de59081bb943a5cab1124b01b6d9f4b73baaeb7ebc892c31b77864
     .agents/skills/sdd-spec/templates/compact/state/journal.jsonl: sha256:4448bb3a834b5f9f791769847d23d8a40a5675c676c0beee869c269c7e097388
     .agents/skills/sdd-spec/templates/compact/state/state.yaml: sha256:faef4395dbacbe0bf82bd9dc936b57d0dbad68584e5b271edb2e5bdcbc3b0d23
     .agents/skills/sdd-spec/templates/split/context.md: sha256:1eddc38aad39ae7659f0aa49e5867b350b656457fd06ac4b2906055dcdf5c601
     .agents/skills/sdd-spec/templates/split/design.md: sha256:c07ab31ea4059531559dffe489fba4af984f3d1caca47aebd3ef49e2ef7db3d2
-    .agents/skills/sdd-spec/templates/split/spec.md: sha256:61f5d77f1ca77770913bb3e29da8cb3a34ab8f9e9d29587d25c169994e74542c
+    .agents/skills/sdd-spec/templates/split/spec.md: sha256:a93138a67eb9a59375e5e6c74431740781fc068147704dcd2847f5fd4cb1a30b
     .agents/skills/sdd-spec/templates/split/state/journal.jsonl: sha256:32b4f89a391a8529dc6dea2445764dd0fa1add9399e1e85b638596a5181484f7
     .agents/skills/sdd-spec/templates/split/state/state.yaml: sha256:4fa25d97485c2f1c4a0470ca5e413afe4b5a401d0c7cab9ccbce04452af250e0
-    .agents/skills/sdd-spec/templates/split/tasks.md: sha256:c14bda4152f76d71d170bc64acdaf942d9bfec2513f5b88b6dd0ddbecf3b1bb7
+    .agents/skills/sdd-spec/templates/split/tasks.md: sha256:bfa5215a1a7e81266640f14b0721a688fa186b608d13649079d28513e1968572
   source: local
   local_path: ../../skills/sdd-spec
   declaring_parent: ./packages/aisdlc-core
   anchored_local_path: skills/sdd-spec
-  content_hash: sha256:fa84086ad86944f81fde81444c554dfdff965e2cec77e011de8bbcdc5083f470
+  content_hash: sha256:e1eb0d0b1a018541764690bba7b7b3041e6f3a2d082277b77cdfdeae7440e656
 - repo_url: codealive-ai/ai-driven-development
   materialization_repo_url: CodeAlive-AI/ai-driven-development
   name: fpf-problem-solving
@@ -26440,7 +26452,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:af0b062ad686c9a5c5f569337ec3c474095630e07b73ca0de2380c77d2b1eaa8
+  content_hash: sha256:8ab9013c58ef7e26d38b973e8f75162098e396cf0fadce2acf8007c469cb1f7c
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/SKILL.md
@@ -26449,7 +26461,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:b3b40593826c4ab8f512f78cc4f09d1d6d3bf14cf9db82d8e5223bc86d22a0bb
+  content_hash: sha256:66598fcc20e32fb6e80b9272b41d7ff22a2f26bd3345a6e22bc88f7741c1db2f
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/agents/openai.yaml
@@ -26461,13 +26473,67 @@ deployments:
   content_hash: sha256:6d64bb8cb16b449ca7d2cee2feeba5e06831c2cf6305e70ffad347e27c8675ee
 - kind: project-relative
   target: codex
+  value: .agents/skills/sdd-spec/evals/discount/spec.md
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/sdd-spec
+  active_owner: local:skills/sdd-spec
+  content_hash: sha256:19ff6fbc09acb061c79f11fdb2711e829c509e98095d8b089c17b1215c31e081
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-spec/evals/discount/state/journal.jsonl
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/sdd-spec
+  active_owner: local:skills/sdd-spec
+  content_hash: sha256:07aa6afacc63fff58402551d8268667486168f5a16383b605718ca049e6d15c3
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-spec/evals/discount/state/state.yaml
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/sdd-spec
+  active_owner: local:skills/sdd-spec
+  content_hash: sha256:42f54457380ee092ad03ff79effabac742303e8c38ccccd09cc599adb596b4e6
+- kind: project-relative
+  target: codex
   value: .agents/skills/sdd-spec/evals/evals.json
   runtime: null
   scope: project
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:5702bb81af612d377735cc13b9af010ee3328d48fa5fd83118120edf5ebeb1b5
+  content_hash: sha256:866136d4400ff17c1dea8dcd73b598fd14f415297d5a17a65efcc7dcf820fcd0
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-spec/evals/review/spec.md
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/sdd-spec
+  active_owner: local:skills/sdd-spec
+  content_hash: sha256:996f7d033dcdcec00dfda362ce89ab02f7d9f763200d89588a72493e09044e22
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-spec/evals/review/state/journal.jsonl
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/sdd-spec
+  active_owner: local:skills/sdd-spec
+  content_hash: sha256:f8b7b9d3916b6a14ef10d0a4164c7d6b22a5bc42243784546c8c60dfa2a80b4e
+- kind: project-relative
+  target: codex
+  value: .agents/skills/sdd-spec/evals/review/state/state.yaml
+  runtime: null
+  scope: project
+  owners:
+  - local:skills/sdd-spec
+  active_owner: local:skills/sdd-spec
+  content_hash: sha256:5448cb0a1754eb7398dc1733916819bbe93116847a4c8a1509b4bb4ec0578bce
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/references/conditions.md
@@ -26485,7 +26551,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:3fc115809b202621012bc34075a310faaaa8be8357759df908d1a7b74da6d1f4
+  content_hash: sha256:23d340ba9861ad55b9d3c5b47bcd981b95513c645fa154866fff8993b238a335
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/references/documents.md
@@ -26494,7 +26560,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:e642452d01de5c3bf38d3ae4ff08b1d8e7e61f6c72d408ab0d400402babcc9b8
+  content_hash: sha256:72f32b78c9a95f08b18699ded1dfbf47fc19262417a4d4e5b49e5cef03395087
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/references/explorers.md
@@ -26512,7 +26578,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:770bcf2e28da9acc1eb2c06895936107e0b27cbe877e9fd56a3f609e00f346c1
+  content_hash: sha256:1aae4e0432d04407892483d44024dcc8e56eddf2ba745b7d01a4874f2a09ad22
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/references/plan.md
@@ -26521,7 +26587,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:010305c47b46e71cf7c15fb321549235aa47412935b9fa0e2582335b5adbae43
+  content_hash: sha256:648d63a88ed412c89b3dfd86913b7ffce958d79837025a1177395eec3b0c0f69
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/references/presentation.md
@@ -26539,7 +26605,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:362f4fa4bd4c70fce37066c3abb8b124ef4344d2b962fbe75c7ab890ac50b0ca
+  content_hash: sha256:afb5861d60d7a04f9bbf74606cc7ef81be4ec50cff535aa8a9353da5c3f6c170
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/references/roles.md
@@ -26557,7 +26623,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:b27079c85066d43db762728006c486167da2e70123100a0fba3b2261fda73094
+  content_hash: sha256:6dc7b7a0f8df2c52c2ea13a308af2700965fde99f4a8290ebd01b4b378b84deb
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/references/workflow.md
@@ -26566,7 +26632,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:6fb7baf2196b6efc5bffde946cfc97f80e4aa2795e06ad18beadb7cb9089046f
+  content_hash: sha256:70283451fe19179930b54e114744860f0d697199ae325b13b4f546eb11e26bfb
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/templates/background/context.md
@@ -26593,7 +26659,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:c95b0e89b666926cff94982861c9ce0565bc251ca5ea112b8b38ad7f4a270df6
+  content_hash: sha256:9680746b0e1d5a1125e9e7c9b628d144fd0f39cbf03ff99b53e62eb92737c525
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/templates/background/state/journal.jsonl
@@ -26620,7 +26686,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:620acc1aa6149d48f5306116c2aeb0e583b1ffea6a01cedb545902c9f9bc6eed
+  content_hash: sha256:6732c72cec61c7909741f5c374479cc7e14bd90bc78d1000a8f8d08de6921fa3
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/templates/compact/spec.md
@@ -26629,7 +26695,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:285483e0ac0fe814929fc168220459fdc308ced2d3be29183136ea99530f4944
+  content_hash: sha256:3c81a35848de59081bb943a5cab1124b01b6d9f4b73baaeb7ebc892c31b77864
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/templates/compact/state/journal.jsonl
@@ -26674,7 +26740,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:61f5d77f1ca77770913bb3e29da8cb3a34ab8f9e9d29587d25c169994e74542c
+  content_hash: sha256:a93138a67eb9a59375e5e6c74431740781fc068147704dcd2847f5fd4cb1a30b
 - kind: project-relative
   target: codex
   value: .agents/skills/sdd-spec/templates/split/state/journal.jsonl
@@ -26701,7 +26767,7 @@ deployments:
   owners:
   - local:skills/sdd-spec
   active_owner: local:skills/sdd-spec
-  content_hash: sha256:c14bda4152f76d71d170bc64acdaf942d9bfec2513f5b88b6dd0ddbecf3b1bb7
+  content_hash: sha256:bfa5215a1a7e81266640f14b0721a688fa186b608d13649079d28513e1968572
 - kind: project-relative
   target: codex
   value: .agents/skills/ubiquitous-language
