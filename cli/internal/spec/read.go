@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
 	"unicode/utf8"
 
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
 )
 
@@ -40,6 +40,7 @@ type section struct {
 type part struct {
 	Markdown   string `json:"markdown"`
 	Acceptance string `json:"acceptance,omitempty"`
+	Example    string `json:"example,omitempty"`
 }
 
 // Read only opens known files beside spec.md. Markdown destinations and
@@ -69,14 +70,17 @@ func readSpec(content map[string][]byte, event string) (*Spec, error) {
 	// A tab may open before the change directory exists. Show available
 	// sections, state and decisions as the author creates them in any order.
 	spec := &Spec{Sections: []section{}}
+	refs := make(map[string][]parser.Reference)
 	for _, name := range documents {
 		source := content[name]
 		if len(bytes.TrimSpace(source)) == 0 {
 			continue
 		}
-		if err := spec.document(name, source); err != nil {
+		ctx := parser.NewContext()
+		if err := spec.document(name, source, parser.WithContext(ctx)); err != nil {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
+		refs[name] = ctx.References()
 	}
 	// Assemble the index from the final readable sections, including when
 	// only the Markdown is available. Never publish contradictory totals.
@@ -134,6 +138,7 @@ func readSpec(content map[string][]byte, event string) (*Spec, error) {
 	} else if spec.State != nil {
 		spec.Warnings = append(spec.Warnings, "Нет "+journalPath)
 	}
+	spec.linkReferences(refs)
 	return spec, nil
 }
 
@@ -181,11 +186,11 @@ func eventHistory(events []*decisionEvent, start string) []*decisionEvent {
 
 // Use Markdown source offsets, not a search for matching text: examples can
 // contain identical headers, YAML fences and acceptance numbers.
-func (s *Spec) document(file string, source []byte) error {
+func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) error {
 	if !utf8.Valid(source) {
 		return fmt.Errorf("expected UTF-8 Markdown")
 	}
-	root := goldmark.DefaultParser().Parse(text.NewReader(source))
+	root := goldmark.DefaultParser().Parse(text.NewReader(source), opts...)
 	lineStart := func(pos int) int { return bytes.LastIndexByte(source[:pos], '\n') + 1 }
 	afterLine := func(pos int) int {
 		if n := bytes.IndexByte(source[pos:], '\n'); n >= 0 {
@@ -198,7 +203,7 @@ func (s *Spec) document(file string, source []byte) error {
 	offset := 0
 	flush := func(end int) {
 		if raw := bytes.Trim(source[offset:end], "\r\n"); len(bytes.TrimSpace(raw)) > 0 {
-			current.Parts = append(current.Parts, part{Markdown: linkReferences(raw)})
+			current.Parts = append(current.Parts, part{Markdown: string(raw)})
 		}
 	}
 	finish := func(end int) {
@@ -230,12 +235,39 @@ func (s *Spec) document(file string, source []byte) error {
 			finish(start)
 			current = section{File: file, ID: cursor.id, Title: title, Level: n.Level}
 			if strings.HasPrefix(current.ID, "REQ-") || strings.HasPrefix(current.ID, "DEC-") || isCondition(current.ID) {
-				current.Summary = linkReferences(bytes.TrimSpace(sectionSummary(n, source)))
+				current.Summary = string(bytes.TrimSpace(sectionSummary(n, source)))
 			}
 			offset = afterLine(lines.At(lines.Len() - 1).Start)
 			if !bytes.HasPrefix(bytes.TrimSpace(source[start:offset]), []byte("#")) {
 				offset = afterLine(offset) // Setext underline
 			}
+		case *ast.Blockquote:
+			// Only a labelled top-level quote can become a separate example.
+			// Its contents never define sections, criteria or task metadata.
+			p, ok := n.FirstChild().(*ast.Paragraph)
+			if !ok || p.Lines().Len() == 0 {
+				continue
+			}
+			line := p.Lines().At(0)
+			label := strings.TrimSpace(string(line.Value(source)))
+			if !strings.HasPrefix(label, "**Иллюстративный пример ") || !strings.HasSuffix(label, "**") {
+				continue
+			}
+			flush(lineStart(line.Start))
+			offset = afterLine(line.Start)
+			var body strings.Builder
+			for offset < len(source) {
+				end := afterLine(offset)
+				row := bytes.TrimLeft(source[offset:end], " ")
+				if !bytes.HasPrefix(row, []byte(">")) {
+					break
+				}
+				body.Write(bytes.TrimPrefix(row[1:], []byte(" ")))
+				offset = end
+			}
+			current.Parts = append(current.Parts, part{
+				Example: label[2 : len(label)-2], Markdown: strings.Trim(body.String(), "\r\n"),
+			})
 		case *ast.List:
 			if !strings.HasPrefix(current.ID, "REQ-") {
 				continue
@@ -254,7 +286,7 @@ func (s *Spec) document(file string, source []byte) error {
 				flush(lineStart(lines.At(0).Start))
 				body = strings.TrimSpace(strings.TrimPrefix(body, "`AC-"+match[1]+"`"))
 				current.Parts = append(current.Parts, part{
-					Acceptance: acceptanceID(current.ID, match[1]), Markdown: linkReferences([]byte(body)),
+					Acceptance: acceptanceID(current.ID, match[1]), Markdown: body,
 				})
 				offset = lines.At(lines.Len() - 1).Stop
 			}
@@ -288,41 +320,4 @@ func (s *Spec) document(file string, source []byte) error {
 	}
 	finish(len(source))
 	return nil
-}
-
-var fullAcceptance = regexp.MustCompile("^AC-" + slug + "-[1-9][0-9]*$")
-
-// Turn inline identifiers into local links, leaving existing links, quoted
-// code examples and other code spans untouched.
-func linkReferences(source []byte) string {
-	root := goldmark.DefaultParser().Parse(text.NewReader(source))
-	var out strings.Builder
-	offset := 0
-	ast.Walk(root, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
-		if !entering {
-			return ast.WalkContinue, nil
-		}
-		switch node.Kind() {
-		case ast.KindLink, ast.KindImage, ast.KindBlockquote:
-			return ast.WalkSkipChildren, nil
-		case ast.KindCodeSpan:
-			ref := string(node.Text(source))
-			if !elementID.MatchString(ref) && !fullAcceptance.MatchString(ref) && !eventID.MatchString(ref) {
-				return ast.WalkContinue, nil
-			}
-			first, ok := node.FirstChild().(*ast.Text)
-			if !ok {
-				return ast.WalkContinue, nil
-			}
-			start, end := first.Segment.Start-1, first.Segment.Stop+1
-			if start >= offset && end <= len(source) && string(source[start:end]) == "`"+ref+"`" {
-				out.Write(source[offset:start])
-				out.WriteString("[" + ref + "](#" + ref + ")")
-				offset = end
-			}
-		}
-		return ast.WalkContinue, nil
-	})
-	out.Write(source[offset:])
-	return out.String()
 }

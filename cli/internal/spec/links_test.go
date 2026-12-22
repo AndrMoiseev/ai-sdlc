@@ -48,6 +48,26 @@ func TestLinksInAllChangeMarkdown(t *testing.T) {
 	}
 }
 
+func TestExampleLinksUseTheirOwnFileEvenWhenIDsCoincide(t *testing.T) {
+	const change = "sdd/changes/x"
+	const other = "skills/sdd-spec/templates/compact/spec.md"
+	content := example()
+	content["spec.md"] = append(content["spec.md"], []byte(
+		"\n> **Иллюстративный пример из скилла sdd-spec**\n>\n> [`TASK-file`](../../../"+other+"#TASK-file)\n")...)
+	report := mustCheck(t, content, "plan")
+	project := fstest.MapFS{
+		change + "/spec.md": {Data: content["spec.md"]},
+		other:               {Data: []byte("## TASK-file. Sample\n\nDemo.\n")},
+	}
+	if err := checkLinks(project, change, report, nil); err != nil {
+		t.Fatal(err)
+	}
+	project[other].Data = []byte("## TASK-other. Sample\n")
+	if err := checkLinks(project, change, report, nil); err == nil || !strings.Contains(err.Error(), "missing section #TASK-file") {
+		t.Fatalf("local task masked the missing external destination: %v", err)
+	}
+}
+
 func TestTraceSourcesOnlyFollowExplicitLinks(t *testing.T) {
 	data := []byte("## DEC-file. Decision\n\n```yaml trace\n" +
 		"sources:\n  - 'writer.go:Export'\n  - ./notes.md#data\n  - https://example.org/sources\n```\n\n" +
@@ -150,5 +170,35 @@ func TestWebDestinations(t *testing.T) {
 		if _, err := parseLink(raw); err == nil {
 			t.Errorf("unexpected valid link %q", raw)
 		}
+	}
+}
+
+func TestWebFragmentsCheckedPerSection(t *testing.T) {
+	const blob = "https://github.com/team/app/blob/0123456789012345678901234567890123456789/plan.md"
+	project := fstest.MapFS{"spec.md": {Data: []byte(
+		"[Task](" + blob + "#task-export-выгрузка)\n[Wrong](" + blob + "#task-email)\n" +
+			"[Page](https://example.org/doc)\n[Section](https://example.org/doc#export)\n")}}
+	client := &http.Client{Transport: webTransport(func(req *http.Request) (*http.Response, error) {
+		data := ""
+		if req.URL.Host == "raw.githubusercontent.com" {
+			data = "## TASK-export. Выгрузка\n\n> ## TASK-email\n"
+		}
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(data))}, nil
+	})}
+	report := &Report{}
+	err := checkLinks(project, ".", report, func(targets []webTarget) map[webTarget]webResult {
+		results := map[webTarget]webResult{}
+		for _, target := range targets {
+			results[target] = probeWeb(context.Background(), client, target)
+		}
+		return results
+	})
+	if err == nil || !strings.Contains(err.Error(), "missing Markdown heading #task-email") ||
+		strings.Contains(err.Error(), "spec.md:1:") {
+		t.Fatalf("unexpected heading check: %v", err)
+	}
+	if len(report.LinkWarnings) != 1 || !strings.Contains(report.LinkWarnings[0], "spec.md:4:") ||
+		!strings.Contains(report.LinkWarnings[0], "verify fragment #export") {
+		t.Fatalf("unverified fragment not reported: %v", report.LinkWarnings)
 	}
 }

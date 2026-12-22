@@ -255,7 +255,7 @@ export class Spec {
 }
 
 function searchText({id, title, indexTitle, label, condition, parts, task, basis, changeLines}, targets) {
-  return [id, title, indexTitle, label, condition, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : p.markdown),
+  return [id, title, indexTitle, label, condition, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : [p.example, p.markdown].join(' ')),
     ...(changeLines ?? []).flatMap(line => [line.title, line.label, ...line.names]),
     task?.covers, task?.depends_on, ...(task?.verification ?? []).flatMap(v => [v.criteria, v.test_description]),
     basis?.sources, basis?.decisions, basis?.depends_on, basis?.constraints, basis?.assumptions,
@@ -268,6 +268,7 @@ export class Navigation {
     this.spec = spec;
     this.positions = new Map(previous?.positions);
     this.expandedChanges = new Set(previous?.expandedChanges);
+    this.expandedExamples = new Set(previous?.expandedExamples);
     this.collapsed = new Set();
     for (const id of previous?.collapsed ?? []) {
       if (spec.targets.get(id)?.children?.length) this.collapsed.add(id);
@@ -319,6 +320,10 @@ export class Navigation {
 
   toggleChanges(area) {
     if (!this.expandedChanges.delete(area)) this.expandedChanges.add(area);
+  }
+
+  toggleExample(key) {
+    if (!this.expandedExamples.delete(key)) this.expandedExamples.add(key);
   }
 
   outline(text) {

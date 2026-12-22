@@ -182,6 +182,18 @@ func acceptanceID(requirement, number string) string {
 	return "AC-" + strings.TrimPrefix(requirement, "REQ-") + "-" + number
 }
 
+// Quoted examples are independent of the plan. Explicit links have their
+// own destinations, checked by checkLinks, regardless of the label.
+func inlineReference(code ast.Node, source []byte) string {
+	for parent := code.Parent(); parent != nil; parent = parent.Parent() {
+		switch parent.Kind() {
+		case ast.KindBlockquote, ast.KindLink, ast.KindImage:
+			return ""
+		}
+	}
+	return string(code.Text(source))
+}
+
 // Only a marked fence defines links. Plain YAML outside a task is often
 // a configuration example and stays in the article.
 func traceBlock(block *ast.FencedCodeBlock, source []byte) bool {
@@ -372,7 +384,7 @@ func (d *documentSet) parse(file string, source []byte) error {
 			}
 			ast.Walk(node, func(child ast.Node, entering bool) (ast.WalkStatus, error) {
 				if entering && child.Kind() == ast.KindCodeSpan {
-					ref := string(child.Text(source))
+					ref := inlineReference(child, source)
 					if strings.HasPrefix(ref, "AC-") {
 						d.planReferences[ref] = location
 					}
