@@ -1,6 +1,31 @@
-import {TextView} from 'gpui-base';
+import {Editor, TextView} from 'gpui-base';
 import {col, row, text} from './shared/ui.js';
 import {excerpt, ink, layoutProse} from './markdown.js';
+
+export function codeEditor(view, key, code, t, onFocus) {
+  const {editors} = view;
+  const state = editors.get(key, t);
+  if (state) return Editor.new(state).w_full().font_family(t.mono).text_size(15);
+  const generation = editors.generation;
+  const placeholder = code.path ? text('Открываю файл…', 15, t.muted) : text(code.text, 15, t.foreground).font_family(t.mono);
+  return placeholder.id(key + '-mount-' + generation).w_full().overflow_hidden()
+    .on_size_change((_, cx) => {
+      if (code.path && view.source !== code) return;
+      if (generation !== editors.generation || editors.get(key, t)) return;
+      editors.mount(key, code, t, onFocus);
+      cx.notify();
+    });
+}
+
+function codePanel(view, key, code, context, t) {
+  const height = Math.min(code.text.split('\n').length, 16) * 23 + 10;
+  return col(5).w_full().flex_none().rounded(7).bg(t.canvas).border_1().border_color(t.border)
+    .px(12).py(8).child(text(code.language, 12, t.muted, 550))
+    .on_mouse_down('left', (_, cx) => cx.stop_propagation())
+    .child(codeEditor(view, key, code, t, selected => {
+      view.selection = {...context, get text() { return selected(); }};
+    }).h(height).flex_none());
+}
 
 export function specMarkdown(view, id, owner, part, t) {
   const context = {page: owner.id, acceptance: part.acceptance, example: part.example};
@@ -65,7 +90,8 @@ export function specMarkdown(view, id, owner, part, t) {
   }
   const body = col(12).w_full();
   pieces.forEach((piece, index) => {
-    if (piece.markdown) body.child(native(piece.markdown, id + '-native-' + index));
+    if (piece.code) body.child(codePanel(view, id + '-code-' + index, piece.code, context, t));
+    else if (piece.markdown) body.child(native(piece.markdown, id + '-native-' + index));
     else if (piece.rows) {
       const table = col().border_1().border_color(t.border).rounded(5);
       piece.rows.forEach((cells, i) => {

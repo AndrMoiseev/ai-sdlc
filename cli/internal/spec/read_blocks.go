@@ -16,9 +16,15 @@ import (
 // visible text with its inline styles, keeping colors out of the document.
 type readingBlock struct {
 	Markdown string        `json:"markdown,omitempty"`
+	Code     *codeBlock    `json:"code,omitempty"`
 	Runs     []textRun     `json:"runs,omitempty"`
 	Marker   string        `json:"marker,omitempty"`
 	Rows     [][][]textRun `json:"rows,omitempty"`
+}
+
+type codeBlock struct {
+	Language string `json:"language"`
+	Text     string `json:"text"`
 }
 
 type textRun struct {
@@ -33,9 +39,9 @@ type textRun struct {
 var readingParser = goldmark.New(goldmark.WithExtensions(extension.Table, extension.Strikethrough, extension.Linkify)).Parser()
 
 // Parse the final Markdown, including resolved references and external link
-// captions. Native Markdown retains fences, quotes and complex lists intact.
+// captions. Native Markdown retains unlabelled fences, quotes and complex lists.
 func readingBlocks(raw string) []readingBlock {
-	if !strings.Contains(raw, "`") && !strings.Contains(raw, "**") && !strings.Contains(raw, "__") {
+	if !strings.Contains(raw, "`") && !strings.Contains(raw, "~~~") && !strings.Contains(raw, "**") && !strings.Contains(raw, "__") {
 		return nil
 	}
 	source := []byte(raw)
@@ -61,6 +67,21 @@ func readingBlocks(raw string) []readingBlock {
 		var part []readingBlock
 		var start, end int
 		switch n := node.(type) {
+		case *ast.FencedCodeBlock:
+			language := n.Language(source)
+			lines := n.Lines()
+			if len(language) == 0 || lines.Len() == 0 {
+				continue
+			}
+			start = n.Info.Segment.Start
+			// Goldmark has already matched the fence, including its length
+			// and indentation. A draft may end before the closing line.
+			end = afterLine(source, lines.At(lines.Len()-1).Stop)
+			value := strings.ReplaceAll(string(lines.Value(source)), "\r\n", "\n")
+			part = append(part, readingBlock{Code: &codeBlock{
+				Language: string(language), Text: strings.TrimSuffix(value, "\n"),
+			}})
+			accented = true
 		case *ast.Paragraph:
 			start = n.Lines().At(0).Start
 			end = n.Lines().At(n.Lines().Len() - 1).Stop
@@ -99,12 +120,7 @@ func readingBlocks(raw string) []readingBlock {
 				rows = append(rows, cells)
 			}
 			for i := 0; i <= len(rows); i++ {
-				next := strings.IndexByte(raw[end:], '\n')
-				if next < 0 {
-					end = len(raw)
-					break
-				}
-				end += next + 1
+				end = afterLine(source, end)
 			}
 			part = append(part, readingBlock{Rows: rows})
 		default:

@@ -1,5 +1,5 @@
 export function accents({dark, font_family}) {
-  return {mono: font_family, strong: dark ? '#FFBF62' : '#A04700', code: dark ? '#76D6FF' : '#006596'};
+  return {dark, mono: font_family, strong: dark ? '#FFBF62' : '#A04700', code: dark ? '#76D6FF' : '#006596'};
 }
 
 export function ink(run, theme) {
@@ -13,6 +13,7 @@ const content = runs => (runs ?? []).map(run => run.text).join('');
 export function plainAccents({markdown, blocks}) {
   if (!blocks) return markdown;
   return blocks.map(block => {
+    if (block.code) return block.code.text;
     if (block.markdown) return block.markdown;
     if (block.rows) return block.rows.map(row => row.map(content).join('\t')).join('\n');
     return content(block.runs);
@@ -47,8 +48,8 @@ export function layoutProse(blocks) {
   }
   const pieces = blocks.map((block, i) => {
     if (i) value += '\n\n';
-    if (block.markdown) {
-      value += block.markdown;
+    if (block.code || block.markdown) {
+      value += block.code?.text ?? block.markdown;
       return block;
     }
     if (block.rows) return {rows: block.rows.map((row, r) => {
