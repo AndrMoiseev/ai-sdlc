@@ -62,6 +62,136 @@ func TestServiceDependencies(t *testing.T) {
 	}
 }
 
+func TestNestedModuleAccess(t *testing.T) {
+	const input = `basePackage: shop
+modules:
+  sales:
+    exports: [api]
+    implementationRoot: internal
+    modules:
+      checkout:
+        exports: [api]
+        modules:
+          orders:
+            modules:
+              submit:
+                allowedDependencies: [bank]
+                compositionRoot: wiring
+                modules:
+                  retry: {inheritParentDependencies: true}
+              preview: {}
+              discounts: {kind: shared, allowedDependencies: [money]}
+          bank:
+            kind: service
+            exports: [api]
+            modules:
+              http: {}
+              cache: {kind: shared}
+              client: {kind: regular}
+          money: {kind: shared, exports: [api], modules: {codec: {}}}
+          tax: {kind: shared, allowedDependencies: [money]}
+          units: {kind: shared}
+      returns: {}
+  catalog: {allowedDependencies: [sales]}
+`
+	d, err := ParseDeclaration([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const checkout = "sales.internal.checkout."
+	for _, tc := range []struct{ from, to, rule string }{
+		{checkout + "orders.submit", "bank.api", ""},
+		{checkout + "orders.submit.retry", "bank.api", ""},
+		{checkout + "orders.submit.wiring", "bank.api", ""},
+		{checkout + "orders.preview", "bank.api", "MISSING_DEPENDENCY"},
+		{checkout + "orders.submit", "bank.hidden", "TARGET_NOT_EXPORTED"},
+		{checkout + "orders.submit", "bank.http", "MODULE_NOT_VISIBLE"},
+		{checkout + "orders.submit", "money.api", ""},
+		{checkout + "orders.discounts", "money.api", ""},
+		{checkout + "orders.preview", "money.hidden", "TARGET_NOT_EXPORTED"},
+		{checkout + "api", "money.api", "EXPORT_TO_INTERNAL"},
+		{checkout + "bank.http", "money.api", ""},
+		{checkout + "bank.http", "api", ""},
+		{checkout + "money.codec", "api", ""},
+		{checkout + "money.codec", "hidden", "TARGET_NOT_EXPORTED"},
+		{checkout + "bank.client", "bank.cache", ""},
+		{checkout + "bank.http", "orders", "SERVICE_TO_REGULAR"},
+		{checkout + "bank.client", "orders", "MISSING_DEPENDENCY"},
+		{checkout + "money.codec", "orders", "SHARED_TO_REGULAR"},
+		{checkout + "units", "money.api", "MISSING_DEPENDENCY"},
+		{checkout + "tax", "money.api", ""},
+		{"sales.internal.returns", "money.api", "MODULE_NOT_VISIBLE"},
+		{"sales.internal.returns", "bank.api", "MODULE_NOT_VISIBLE"},
+		{"catalog", "money.api", "MODULE_NOT_VISIBLE"},
+		{"catalog", "bank.api", "MODULE_NOT_VISIBLE"},
+	} {
+		got := d.boundary(d.classify("A", "shop."+tc.from), d.classify("B", "shop."+checkout+tc.to))
+		if got == nil && tc.rule != "" || got != nil && got.RuleID != tc.rule {
+			t.Errorf("%s → %s: want %q, got %+v", tc.from, tc.to, tc.rule, got)
+		}
+	}
+}
+
+func TestDependencyNamesResolveWithinDeclaringModule(t *testing.T) {
+	const input = `basePackage: shop
+modules:
+  log: {kind: service}
+  sales:
+    implementationRoot: internal
+    modules:
+      log: {kind: service}
+      orders:
+        allowedDependencies: [log]
+        modules:
+          log: {kind: service}
+          submit: {allowedDependencies: [log, .log], inheritParentDependencies: true}
+          preview: {allowedDependencies: [.sales.log]}
+          retry:
+            modules:
+              once: {allowedDependencies: [log]}
+      audit.v2: {kind: service}
+      report:
+        modules:
+          summary: {allowedDependencies: [.sales.audit.v2]}
+  support:
+    modules:
+      log: {}
+      report: {allowedDependencies: [log]}
+  catalog: {allowedDependencies: [log]}
+`
+	d, err := ParseDeclaration([]byte(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const orders = "sales.internal.orders"
+	for _, tc := range []struct{ from, to, missing string }{
+		{orders, "sales.internal.log", ""},
+		{orders, "log", ".log"},
+		{orders + ".submit", "log", ""},
+		{orders + ".submit", "sales.internal.log", ""},
+		{orders + ".submit", orders + ".log", ""},
+		{orders + ".preview", "sales.internal.log", ""},
+		{orders + ".preview", orders + ".log", "log"},
+		{orders + ".retry.once", orders + ".log", ""},
+		{orders + ".retry.once", "sales.internal.log", ".sales.log"},
+		{"sales.internal.report.summary", "sales.internal.audit.v2", ""},
+		{"support.report", "support.log", ""},
+		{"support.report", "log", ".log"},
+		{"catalog", "log", ""},
+	} {
+		got := d.boundary(d.classify("A", "shop."+tc.from), d.classify("B", "shop."+tc.to))
+		if tc.missing == "" {
+			if got != nil {
+				t.Errorf("%s → %s: unexpected violation %+v", tc.from, tc.to, got)
+			}
+			continue
+		}
+		if got == nil || got.RuleID != "MISSING_DEPENDENCY" || !strings.Contains(got.Message, `"`+tc.missing+`"`) {
+			t.Errorf("%s → %s: expected suggestion %q, got %+v", tc.from, tc.to, tc.missing, got)
+		}
+	}
+}
+
 func TestExternalDependencies(t *testing.T) {
 	d, err := ParseDeclaration([]byte(banking))
 	if err != nil {

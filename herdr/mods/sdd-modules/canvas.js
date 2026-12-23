@@ -1,6 +1,6 @@
 import {div, PathBuilder, svg} from 'gpui-kit';
 import {h_flex, v_flex} from 'gpui-base';
-import {MOD_NAME} from './diagram.js';
+import {MOD_NAME, moduleExports} from './diagram.js';
 import {layout, linkAt} from './layout.js';
 
 export const row = (gap = 0) => h_flex().min_w(0).items_center().gap(gap);
@@ -13,10 +13,13 @@ export const button = (t, id, label, act) => click(row().flex_none().px(10).h(32
   .bg(t.raised).hover(el => el.bg(t.hover)).child(text(label, 14, t.foreground, 550)), id, act);
 export const packageIcon = (size, ink) => svg('mods/' + MOD_NAME + '/package.svg').size(size).flex_none().text_color(ink);
 
-export function color(t, node) {
+function darkSurface(t) {
   const [r,g,b] = t.surface.slice(1, 7).match(/../g).map(hex => parseInt(hex, 16));
-  const dark = r * 0.3 + g * 0.6 + b * 0.1 < 136;
-  const palette = dark
+  return r * 0.3 + g * 0.6 + b * 0.1 < 136;
+}
+
+export function color(t, node) {
+  const palette = darkSurface(t)
     ? {regular: '#84b5ff', shared: '#60d7bc', service: '#ce9cff'}
     : {regular: '#245ab1', shared: '#047460', service: '#8040b0'};
   return palette[node.kind];
@@ -36,9 +39,51 @@ function region(t, parent, {outside, count, x, y, w, h}, graph, scale) {
       .child(text(String(count), px(13), ink, 600).flex_none()));
 }
 
-function card(view, t, box, scale, adjacent) {
-  const {node, outside, x, y, w, h} = box, {diagram} = view;
-  const selected = diagram.selected === node;
+function inheritedBlock(t, {node, x, y, w, h}, header, scale, active) {
+  const px = value => value * scale;
+  return col().absolute().left(px(x)).top(px(y)).w(px(w)).h(px(h)).rounded(px(12))
+    .bg(t.raised).border(active ? 2 : 1).border_color(active ? t.accent : t.border)
+    .child(div().absolute().left(0).top(px(10)).bottom(px(10)).w(px(3)).rounded(px(2))
+      .bg(active ? t.accent : t.muted))
+    .child(row(px(5)).h(px(header)).px(px(13)).justify_between()
+      .child(text('Унаследовано', px(14), t.foreground, 600))
+      .child(text(String(node.members.length), px(13), t.muted, 600)));
+}
+
+function exportBadge(t, {mode, label, extra}, scale, compact = false) {
+  const px = value => value * scale;
+  const badge = row(px(4)).h(px(compact ? 18 : 21)).rounded(px(5));
+  if (mode === 'some') {
+    if (compact) badge.px(px(4)).bg(t.raised).max_w(px(60));
+    badge.child(text(label, px(compact ? 11 : 13), t.foreground, 550).truncate());
+    if (extra) badge.child(text('+' + extra, px(12), t.muted, 600).flex_none());
+  } else {
+    const all = mode === 'all';
+    const ink = all ? (darkSurface(t) ? '#ffca73' : '#844500') : t.surface;
+    badge.flex_none().px(px(compact ? 3 : 7)).bg(all ? ink + '20' : t.foreground)
+      .child(svg('mods/' + MOD_NAME + '/export-' + mode + '.svg').size(px(15)).flex_none().text_color(ink));
+    if (!compact) badge.child(text(label, px(13), ink, 650));
+  }
+  return badge;
+}
+
+function memberRow(view, t, {node, x, y, w, h}, scale, adjacent, exports) {
+  const selected = view.diagram.selected === node;
+  const ink = color(t, node), px = value => value * scale;
+  const tile = row(px(8)).absolute().left(px(x)).top(px(y)).w(px(w)).h(px(h)).px(px(8)).rounded(px(6))
+    .bg(t.surface).border(selected ? 2 : 1).border_color(selected || adjacent ? ink : t.border)
+    .hover(el => el.border_color(ink).bg(t.hover));
+  if (node.external) tile.child(packageIcon(px(16), ink));
+  else tile.child(div().flex_none().w(px(4)).h(px(24)).rounded(px(2)).bg(ink));
+  return tile.child(col(0).flex_1().justify_center()
+    .child(row(px(4)).child(text(node.fullName, px(14), t.foreground, 600).truncate().flex_1())
+      .child(exportBadge(t, exports, scale, true)))
+    .child(text([node.kind, node.flavor].filter(Boolean).join(' · '), px(12), ink, 550).truncate()));
+}
+
+function moduleCard(view, t, box, scale, adjacent, exports) {
+  const {node, outside, x, y, w, h} = box;
+  const selected = view.diagram.selected === node;
   const ink = color(t, node), px = value => value * scale;
   const name = outside ? node.fullName : node.name;
   const caption = name.length > 21 && name.includes('.') ? '…' + name.slice(name.lastIndexOf('.')) : name;
@@ -77,13 +122,25 @@ function card(view, t, box, scale, adjacent) {
     tile.child(div().absolute().left(0).top(0).bottom(0).w(px(4)).bg(ink))
       .child(col(px(4)).flex_1().pl(px(16)).pr(px(12)).py(px(9)).child(header).child(body));
   }
+  return tile.child(row(px(8)).flex_none().h(px(29)).pl(px(16)).pr(px(12)).justify_between()
+    .border_t(1).border_color(t.border)
+    .child(text('Экспорт', px(13), t.muted, 500).flex_none())
+    .child(exportBadge(t, exports, scale)));
+}
+
+function card(view, t, box, scale, adjacent) {
+  const {node, outside} = box;
+  const render = box.block ? memberRow : moduleCard;
+  const exports = moduleExports(node.exports, box.block ? 7 : Math.floor((box.w - 90) / 7.5));
+  const summary = 'Экспорт · ' + exports.full;
+  const tile = render(view, t, box, scale, adjacent, exports);
   return click(tile, 'card-' + node.id, (_, event) => {
     if (view.canvas.moved) return;
     if (event.click_count === 2 && node.children.length && !outside) view.inside(node);
     else view.select(node);
-  }).accessibility_label([node.fullName, node.external && 'Библиотека', node.kind, node.flavor, node.purpose]
+  }).accessibility_label([node.fullName, node.external && 'Библиотека', node.kind, node.flavor, node.purpose, summary]
     .filter(Boolean).join(' · '))
-    .tooltip([node.fullName, node.purpose, !node.external && node.package].filter(Boolean).join('\n'));
+    .tooltip([node.fullName, node.purpose, !node.external && node.package, summary].filter(Boolean).join('\n'));
 }
 
 function arrow({bends, link}, graph, scale, ink, active) {
@@ -155,14 +212,32 @@ export class Canvas {
     const scene = div().absolute().left(left).top(top)
       .w(graph.width * scale).h(graph.height * scale);
     for (const area of graph.regions) scene.child(region(t, diagram.parent, area, graph, scale));
+    if (graph.bands.some(band => band.kind !== graph.bands[0].kind)) {
+      const pad = graph.pad / 2;
+      for (const band of graph.bands) {
+        scene.child(div().absolute().left((band.x - pad) * scale).top((band.y - pad) * scale)
+          .w((band.w + 2 * pad) * scale).h((band.h + 2 * pad) * scale).rounded(13 * scale)
+          .bg(color(t, band) + '10'));
+      }
+    }
     const adjacent = new Set();
     const focused = this.hovered ?? diagram.selectedLink;
+    const anchor = focused?.links ? focused.from : focused?.to ?? diagram.selected;
     for (const route of graph.routes) {
-      const {from, to} = route.link;
-      const active = focused ? focused === route.link : diagram.selected === from || diagram.selected === to;
-      if (active) { adjacent.add(from); adjacent.add(to); }
-      const ink = active ? color(t, focused?.to ?? diagram.selected) : diagram.selected ? t.border : t.muted;
+      const {from, to, links} = route.link;
+      const targets = to.members ?? [to];
+      const all = focused ? focused === route.link : anchor === from;
+      const active = all || (focused ? links?.includes(focused) : targets.includes(anchor));
+      if (active) {
+        adjacent.add(from);
+        for (const target of all ? targets : [anchor]) adjacent.add(target);
+      }
+      const ink = active ? color(t, anchor) : diagram.selected ? t.border : t.muted;
       scene.child(arrow(route, graph, scale, ink, active));
+    }
+    for (const block of graph.blocks) {
+      const active = block.node.members.some(node => adjacent.has(node) || diagram.selected === node);
+      scene.child(inheritedBlock(t, block, graph.blockHeader, scale, active));
     }
     for (const box of graph.boxes.values()) scene.child(card(view, t, box, scale, adjacent.has(box.node)));
     const hit = ({local_position: point}) => point && linkAt(graph,

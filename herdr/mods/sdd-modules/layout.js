@@ -1,6 +1,9 @@
+import {moduleKinds} from './diagram.js';
+
 // Coordinates are in diagram units. Scaling and panning never change ranks.
-const standard = {width: 226, height: 110, gap: 64, space: 20, margin: 16, pad: 18, header: 48, gutter: 48};
-const compact = {width: 194, height: 100, gap: 38, space: 14, margin: 9, pad: 12, header: 40, gutter: 32};
+const standard = {width: 226, height: 132, gap: 64, space: 20, margin: 16, pad: 18, header: 48, gutter: 48};
+const compact = {width: 194, height: 126, gap: 38, space: 14, margin: 9, pad: 12, header: 40, gutter: 32};
+const blockHeader = 38, memberHeight = 46, inset = 8;
 const center = box => box.y + box.h / 2;
 
 // Keep the full purpose on the node. The last line of the preview is
@@ -19,14 +22,52 @@ function purposeLines(purpose, width) {
   return lines;
 }
 
+// A mixed block has one frame and one arrow per consumer, but each run of
+// rows occupies the same horizontal band as other modules of that kind.
+function blockParts(members) {
+  const parts = [];
+  for (const member of members) {
+    if (!parts.length || parts.at(-1).kind !== member.kind) {
+      const header = parts.length ? 0 : blockHeader;
+      parts.push({kind: member.kind, members: [], header, h: header});
+    }
+    parts.at(-1).members.push(member);
+    parts.at(-1).h += memberHeight;
+  }
+  parts.at(-1).h += inset;
+  if (parts.length > 1) {
+    parts[0].align = 1; // bottom of its band
+    parts.at(-1).align = 0; // top of its band
+  }
+  return parts;
+}
+
+function targetColumns(outside) {
+  if (!outside.length) return [];
+  const mixed = outside.filter(box => box.parts?.length > 1);
+  if (!mixed.length) return [outside];
+  // A frame spanning several kinds must not enclose an unrelated card
+  // in a middle band. Keep those cards in a column before the frame.
+  const first = moduleKinds.indexOf(mixed[0].kind);
+  const last = moduleKinds.indexOf(mixed[0].parts.at(-1).kind);
+  const middle = moduleKinds.slice(first + 1, last);
+  const others = outside.filter(box => !mixed.includes(box));
+  if (mixed.length === 1 && !others.some(box => middle.includes(box.kind))) return [outside];
+  return [others, ...mixed.map(box => [box])].filter(column => column.length);
+}
+
 function layers(diagram, {width, height}) {
   const boxes = new Map();
-  for (const node of diagram.cards.values()) {
+  for (const card of diagram.cards.values()) {
+    const node = diagram.blocks.get(card) ?? card;
+    if (boxes.has(node)) continue;
     const purpose = purposeLines(node.purpose, width);
-    boxes.set(node, {node, outside: !diagram.isLocal(node), purpose, w: width, h: height + purpose.length * 17,
+    const parts = node.members && blockParts(node.members);
+    boxes.set(node, {node, outside: !diagram.isLocal(card), purpose, parts,
+      kind: parts?.[0].kind ?? card.kind ?? 'regular', w: width, h: height + purpose.length * 17,
       rank: 0, pending: 0, targets: [], incoming: [], outgoing: []});
   }
-  for (const {from, to} of diagram.links) {
+  for (const {from, to} of diagram.arrows) {
     boxes.get(from).targets.push(boxes.get(to));
     boxes.get(to).pending++;
   }
@@ -49,8 +90,11 @@ function layers(diagram, {width, height}) {
   if (queue.length + separate.length + outside.length + separateOutside.length !== boxes.size) {
     throw Error('Цикл на схеме модулей.');
   }
-  for (const box of outside) box.rank = columns.length;
-  return {boxes, columns, separate, outside, separateOutside};
+  const targets = targetColumns(outside);
+  targets.forEach((column, i) => {
+    for (const box of column) box.rank = columns.length + i;
+  });
+  return {boxes, columns, separate, targets, separateOutside};
 }
 
 function orderColumns(columns) {
@@ -61,57 +105,136 @@ function orderColumns(columns) {
       const peers = box[side];
       if (peers.length) box.order = peers.reduce((sum, peer) => sum + peer.order, 0) / peers.length;
     }
-    column.sort((a,b) => a.order - b.order);
+    column.sort((a,b) => moduleKinds.indexOf(a.kind) - moduleKinds.indexOf(b.kind) || a.order - b.order);
     column.forEach((box, i) => { box.order = i; });
   };
   for (const column of columns) order(column, 'incoming');
   for (const column of [...columns].reverse()) order(column, 'outgoing');
 }
 
-// Lay out a region in its own coordinates. Unconnected cards belong to
-// that same region even when the other side has a much taller column.
-function region(columns, separate, availableWidth, sizes) {
-  if (!columns.length && !separate.length) return;
-  const {width, gap, space, pad} = sizes;
+// Keep the same x for a dependency rank in every band, including the slots
+// used by long arrows. Isolated modules wrap only within their own band.
+function band(columns, isolated, step, space) {
   const heights = columns.map(column => column.reduce((sum, box) => sum + box.h + space, -space));
   let h = Math.max(0, ...heights);
-  const count = Math.min(separate.length, Math.max(columns.length, 1,
-    Math.floor((availableWidth - 2 * pad + space) / (width + space))));
-  const connectedWidth = columns.length * (width + gap) - gap;
-  const w = Math.max(connectedWidth, count * (width + space) - space);
+  // Fill short columns before adding rows. A card centred between two
+  // ranks would sit in the path of arrows crossing to another kind.
+  const separate = [];
+  for (const box of isolated) {
+    const rank = heights.findIndex(height => height >= 0 && height + space + box.h <= h);
+    if (rank < 0) separate.push(box);
+    else {
+      columns[rank].push(box);
+      heights[rank] += space + box.h;
+    }
+  }
+  let align = 0.5;
   columns.forEach((column, rank) => {
-    let y = (h - heights[rank]) / 2;
+    if (!column.length) return;
+    const edge = column[0].align ?? column.at(-1).align;
+    if (edge !== undefined) align = edge;
+    let y = (h - heights[rank]) * (edge ?? 0.5);
     for (const box of column) {
-      box.x = (w - connectedWidth) / 2 + rank * (width + gap);
+      box.x = rank * step;
       box.y = y;
       y += box.h + space;
     }
   });
+  const count = columns.length;
   for (let start = 0; start < separate.length; start += count) {
     if (h) h += space;
     const row = separate.slice(start, start + count);
-    const rowWidth = row.length * (width + space) - space;
+    const offset = Math.floor((count - row.length) / 2);
     row.forEach((box, i) => {
-      box.x = (w - rowWidth) / 2 + i * (width + space);
+      box.x = (offset + i) * step;
       box.y = h;
     });
     h += Math.max(...row.map(box => box.h));
   }
-  return {boxes: columns.flat().concat(separate), w: w + 2 * pad, h};
+  return {boxes: columns.flat().concat(separate), h, align};
+}
+
+function region(columns, separate, availableWidth, sizes) {
+  if (!columns.length && !separate.length) return;
+  const {width, pad, space} = sizes;
+  const gap = columns.length ? sizes.gap : space;
+  const capacity = Math.max(1, Math.floor((availableWidth - 2 * pad + gap) / (width + gap)));
+  const isolated = moduleKinds.map(kind => ({kind, cards: separate.filter(box => box.kind === kind)}));
+  const largest = Math.max(...isolated.map(group => group.cards.length));
+  const columnCount = Math.max(columns.length, Math.min(capacity, largest));
+  const step = width + gap;
+  const boxes = columns.flat().concat(separate);
+  const count = boxes.reduce((n, box) => n + (box.node ? box.node.members?.length ?? 1 : 0), 0);
+  // Extra grid columns must stay clear of the gap between the two regions.
+  const extra = Array.from({length: columnCount - columns.length}, () => []);
+  const grid = (boxes[0].outside ? columns.concat(extra) : extra.concat(columns))
+    .map(column => column.flatMap(box => box.parts ?? box));
+  const bands = new Map();
+  for (const {kind, cards} of isolated) {
+    const ranks = grid.map(column => column.filter(box => box.kind === kind)
+      .sort((a,b) => (a.align ?? 0.5) - (b.align ?? 0.5)));
+    if (!cards.length && !ranks.some(column => column.length)) continue;
+    bands.set(kind, band(ranks, cards, step, space));
+  }
+  return {bands, w: columnCount * step - gap + 2 * pad, count};
+}
+
+// A kind can sit beside the previous one when their column ranges are
+// disjoint. Include routing slots so no card can cover a through arrow.
+function placeBands(regions, {width, margin, header, pad, space}) {
+  const rows = [];
+  for (const kind of moduleKinds) {
+    const groups = [];
+    for (const area of regions) {
+      const group = area.bands.get(kind);
+      if (!group) continue;
+      for (const box of group.boxes) box.x += area.x + pad;
+      const xs = group.boxes.map(box => box.x);
+      group.x = Math.min(...xs);
+      group.right = Math.max(...xs) + width;
+      groups.push(group);
+    }
+    if (!groups.length) continue;
+    const x = groups[0].x, right = groups.at(-1).right;
+    const row = rows.at(-1);
+    const band = {kind, groups, x, right};
+    if (row && row.every(b => b.right + space <= x || right + space <= b.x)) row.push(band);
+    else rows.push([band]);
+  }
+  const bands = [];
+  let y = margin + header;
+  for (const row of rows) {
+    const rowGroups = row.flatMap(b => b.groups);
+    const continues = rowGroups.some(group => group.boxes.some(box => box.header === 0));
+    if (bands.length) y += continues ? pad : space + pad;
+    const h = Math.max(...rowGroups.map(group => group.h));
+    for (const {kind, groups} of row) {
+      for (const group of groups) {
+        const top = y + (h - group.h) * group.align;
+        for (const box of group.boxes) box.y += top;
+        bands.push({kind, x: group.x, y: top, w: group.right - group.x, h: group.h});
+      }
+    }
+    y += h;
+  }
+  for (const area of regions) area.h = y + pad - margin;
+  return {bands, height: y + pad + margin};
 }
 
 export function layout(diagram, availableWidth) {
   const sizes = availableWidth < 800 ? compact : standard;
   const {width, margin, pad, header, gutter} = sizes;
-  const {boxes, columns, separate, outside, separateOutside} = layers(diagram, sizes);
+  const {boxes, columns, separate, targets, separateOutside} = layers(diagram, sizes);
+  const ranks = columns.concat(targets);
   // A long arrow gets a narrow free slot in each intermediate column.
   // Every curve then lies entirely in the gap between two columns.
-  const routes = diagram.links.map(link => {
+  const routes = diagram.arrows.map(link => {
     const start = boxes.get(link.from), end = boxes.get(link.to);
     const path = [start];
     for (let rank = start.rank + 1; rank < end.rank; rank++) {
-      const slot = {w: width, h: 0, incoming: [], outgoing: []};
-      columns[rank].push(slot);
+      const kind = rank < columns.length ? start.kind : ranks[rank][0].kind;
+      const slot = {kind, w: width, h: 0, incoming: [], outgoing: []};
+      ranks[rank].push(slot);
       path.push(slot);
     }
     path.push(end);
@@ -123,25 +246,25 @@ export function layout(diagram, availableWidth) {
     }
     return {link, path};
   });
-  const targets = outside.length ? [outside] : [];
-  orderColumns(columns.concat(targets));
+  orderColumns(ranks);
   const available = availableWidth - margin * 2;
   const right = region(targets, separateOutside, columns.length || separate.length ? available / 3 : available, sizes);
   const left = region(columns, separate, available - (right ? right.w + gutter : 0), sizes);
-  const contentHeight = Math.max(left?.h ?? 0, right?.h ?? 0);
   const regions = [];
   let x = margin;
   for (const group of [left, right]) {
     if (!group) continue;
     if (regions.length) x += gutter;
-    const y = margin + header + (contentHeight - group.h) / 2;
-    for (const box of group.boxes) {
-      box.x += x + pad;
-      box.y += y;
-    }
-    regions.push({outside: group === right, x, y: margin, w: group.w, h: header + contentHeight + pad,
-      count: group.boxes.filter(box => box.node).length});
+    regions.push({...group, outside: group === right, x, y: margin});
     x += group.w;
+  }
+  const {bands, height} = placeBands(regions, sizes);
+  const blocks = [...boxes.values()].filter(box => box.parts);
+  for (const box of blocks) {
+    const last = box.parts.at(-1);
+    box.x = box.parts[0].x;
+    box.y = box.parts[0].y;
+    box.h = last.y + last.h - box.y;
   }
   // Separate the arrowheads even when several links converge on a module.
   for (const box of boxes.values()) {
@@ -158,7 +281,18 @@ export function layout(diagram, availableWidth) {
     route.bends = arrowBends(route);
     route.points = hitPath(route.bends);
   }
-  return {boxes, routes, regions, pad, header, width: x + margin, height: header + contentHeight + pad + 2 * margin};
+  // Route to the frame, but keep each module's own bounds for navigation.
+  for (const box of blocks) {
+    boxes.delete(box.node);
+    for (const part of box.parts) {
+      const top = part.y + part.header;
+      part.members.forEach((member, i) => boxes.set(member, {
+        node: member, outside: true, block: box, x: box.x + inset, y: top + i * memberHeight,
+        w: box.w - 2 * inset, h: memberHeight - 3
+      }));
+    }
+  }
+  return {boxes, blocks, routes, regions, bands, pad, header, blockHeader, width: x + margin, height};
 }
 
 // Native curves and pointer hit testing share the same control points.
@@ -194,9 +328,9 @@ function hitPath(bends) {
 // Nearest stroke wins when the pointer is within reach of two arrows.
 // Gaps in a dashed stroke and its arrowhead belong to the same link.
 export function linkAt(graph, x, y, radius) {
-  for (const box of graph.boxes.values()) {
-    if (x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h) return;
-  }
+  const inside = box => x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
+  if (graph.blocks?.some(inside)) return;
+  for (const box of graph.boxes.values()) if (inside(box)) return;
   let nearest, distance = radius ** 2;
   for (const {link, points} of graph.routes) {
     if (x < points[0][0] - radius || x > points.at(-1)[0] + radius) continue;

@@ -1,0 +1,98 @@
+# Продажа билетов. Откройте sales, затем orders и выберите пунктирную стрелку.
+basePackage: com.acme.tickets
+modules:
+  sales:
+    flavor: domainComponent
+    purpose: Продаёт билеты и принимает возвраты.
+    # Вход в приложение. Остальным модулям его пакеты не нужны.
+    exports: []
+    allowedDependencies: [seats, payments]
+    modules:
+      orders:
+        flavor: businessProcess
+        purpose: Ведёт заказ от брони до выдачи билета.
+        inheritParentDependencies: true
+        # Два разных журнала. Начальная точка задаёт путь от корня.
+        allowedDependencies: [.sales.log, .log]
+        modules:
+          reserve:
+            flavor: applicationLogic
+            purpose: Бронирует места на время оплаты.
+            exports: []
+            inheritParentDependencies: true
+            allowedDependencies: [timer]
+          log:
+            kind: service
+            flavor: technicalComponent
+            purpose: Хранит историю статусов заказа.
+            modules:
+              # Оба подмодуля наследуют service.
+              append: {flavor: persistence, purpose: Записывает смену статуса.}
+              history: {flavor: persistence, purpose: Читает историю заказа.}
+          confirm:
+            flavor: applicationLogic
+            purpose: Выдаёт билет или отменяет заказ при отказе банка.
+            inheritParentDependencies: true
+            # Короткое имя выбирает sales.orders.log. Обе унаследованные цели сохраняются.
+            allowedDependencies: [log, cancel]
+          status:
+            kind: shared
+            flavor: domainModel
+            purpose: Задаёт допустимые переходы заказа.
+          cancel:
+            flavor: applicationLogic
+            purpose: Освобождает места и отменяет платёж.
+            inheritParentDependencies: true
+          timer:
+            kind: service
+            flavor: adapter
+            purpose: Планирует снятие просроченной брони.
+            allowedDependencies: [log]
+          limits:
+            kind: shared
+            flavor: domainModel
+            purpose: Ограничивает размер и срок брони.
+            modules:
+              # Вид shared действует и уровнем ниже.
+              seats: {flavor: domainModel, purpose: Задаёт число мест на заказ.}
+              timeout: {flavor: domainModel, purpose: Задаёт время на оплату.}
+      pricing:
+        kind: shared
+        flavor: domainModel
+        purpose: Рассчитывает цену билета со скидками.
+      refunds:
+        flavor: businessProcess
+        purpose: Возвращает билет и деньги покупателю.
+        inheritParentDependencies: true
+        allowedDependencies: [log]
+      log:
+        kind: service
+        flavor: technicalComponent
+        purpose: Регистрирует продажи и возвраты.
+  log:
+    kind: service
+    flavor: technicalComponent
+    purpose: Собирает технические события приложения.
+    exports: [events, metrics, diagnostics]
+  seats:
+    flavor: domainComponent
+    purpose: Ведёт учёт свободных и занятых мест.
+    exports: [api]
+  money:
+    kind: shared
+    flavor: domainModel
+    purpose: Определяет сумму и валюту.
+  payments:
+    flavor: domainComponent
+    purpose: Проводит платежи и возвраты.
+    exports: [api, events]
+    modules:
+      charge: {flavor: applicationLogic, allowedDependencies: [bank]}
+      refund: {flavor: applicationLogic, allowedDependencies: [bank]}
+  bank:
+    kind: service
+    flavor: adapter
+    purpose: Передаёт платёжные поручения в банк.
+    allowedDependencies: [com.vendor.bank]
+external:
+  com.vendor.bank: {kind: service, flavor: client, purpose: Клиент банковского API., exports: [payments]}

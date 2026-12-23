@@ -72,3 +72,43 @@ external:
 		}
 	}
 }
+
+func TestNestedKindAndInheritedDependencies(t *testing.T) {
+	const source = `basePackage: shop
+external:
+  vendor.sdk: {kind: service}
+modules:
+  catalog: {}
+  sales:
+    allowedDependencies: [catalog, vendor.sdk]
+    modules:
+      vendor.sdk: {kind: service}
+      payment:
+        kind: service
+        inheritParentDependencies: true
+        allowedDependencies: [vendor.sdk]
+        modules:
+          http: {inheritParentDependencies: true}
+      adapter: {allowedDependencies: [.vendor.sdk]}
+`
+	d, err := ParseDeclaration([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const sales = "/modules/sales"
+	const payment = sales + "/modules/payment"
+	want := []diagramDependency{{"/external/vendor.sdk", sales}, {sales + "/modules/vendor.sdk", payment}}
+	nodes := make(map[string]diagramModule)
+	for _, node := range d.Diagram().Modules {
+		nodes[node.ID] = node
+	}
+	for _, id := range []string{payment, payment + "/modules/http"} {
+		if node := nodes[id]; node.Kind != service || !slices.Equal(node.Dependencies, want) {
+			t.Errorf("unexpected kind or permissions for %s: %+v", id, node)
+		}
+	}
+	const adapter = sales + "/modules/adapter"
+	if got := nodes[adapter].Dependencies; !slices.Equal(got, []diagramDependency{{"/external/vendor.sdk", adapter}}) {
+		t.Errorf("expected the external package, got %+v", got)
+	}
+}

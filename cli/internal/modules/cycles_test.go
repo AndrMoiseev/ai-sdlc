@@ -17,6 +17,9 @@ modules:
       orders: {allowedDependencies: [pricing.rules], inheritParentDependencies: true}
       pricing.rules: {allowedDependencies: [returns]}
       returns: {allowedDependencies: [orders]}
+      bank: {kind: service, modules: {http: {allowedDependencies: [logging]}}}
+      logging: {kind: service, modules: {audit: {allowedDependencies: [.sales.bank]}}}
+  logging: {kind: service}
   report: {allowedDependencies: [sales, common]}
 `
 	_, issues := parseDeclaration([]byte(yaml))
@@ -30,9 +33,13 @@ modules:
 			"/modules/sales/modules/pricing.rules/allowedDependencies/0",
 			"/modules/sales/modules/returns/allowedDependencies/0",
 		},
+		"sales.bank → sales.logging → sales.bank": {
+			"/modules/sales/modules/bank/modules/http/allowedDependencies/0",
+			"/modules/sales/modules/logging/modules/audit/allowedDependencies/0",
+		},
 	}
 	if len(issues) != len(want) {
-		t.Fatalf("expected two independent cycles, got %+v", issues)
+		t.Fatalf("expected %d independent cycles, got %+v", len(want), issues)
 	}
 	for chain, pointers := range want {
 		i := slices.IndexFunc(issues, func(d diagnostic) bool {
