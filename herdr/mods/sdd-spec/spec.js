@@ -1,8 +1,17 @@
+import {plainAccents} from './markdown.js';
+
 export const MOD_NAME = 'sdd-spec';
 export const stages = {brief: 'Постановка', requirements: 'Требования', acceptance: 'Критерии приёмки',
   design: 'Дизайн', plan: 'План'};
 export const actors = {user: 'Пользователь', architect: 'Архитектор', orchestrator: 'Оркестратор'};
 export const eventTypes = {decision: 'Решение', revision: 'Пересмотр', cancellation: 'Отмена', note: 'Заметка'};
+
+export function basisTitle(count) {
+  const digit = count % 10, pair = count % 100;
+  const word = pair >= 11 && pair <= 14 ? 'записей'
+    : digit === 1 ? 'запись' : digit >= 2 && digit <= 4 ? 'записи' : 'записей';
+  return 'Основания решений · ' + count + ' ' + word;
+}
 
 export const menu = ['Постановка', 'Требования', 'Дизайн', 'План'];
 const groupByPrefix = {REQ: 'Требования', DEC: 'Дизайн', TASK: 'План'};
@@ -61,22 +70,23 @@ function registerCriteria(page, register) {
   for (const [name, refs] of Object.entries(scenarios)) {
     for (const ref of refs ?? []) addLink(byCriterion, ref, name);
   }
-  for (const {acceptance, markdown} of page.parts) {
+  for (const part of page.parts) {
+    const {acceptance, markdown} = part;
     if (!acceptance) continue;
     const item = register(acceptance, page);
     const names = byCriterion.get(acceptance);
     const title = names?.length === 1 && scenarios[names[0]].length === 1 ? names[0] : '';
     item.acceptance = acceptance;
-    item.description = markdown;
+    item.description = plainAccents(part);
     item.label = 'AC-' + acceptance.split('-').at(-1);
-    item.preview = title || markdown.replace(/\s+/g, ' ');
-    item.search = [acceptance, item.label, title, markdown].join(' ').toLowerCase();
+    item.preview = title || item.description.replace(/\s+/g, ' ');
+    item.search = [acceptance, item.label, title, item.description, markdown].join(' ').toLowerCase();
   }
 }
 
 // AC numbers are indexed by their full names, never by position in a list.
 export class Spec {
-  constructor({sections, changes, state, event_count = 0, question_events = {}, history = [], warnings = []}) {
+  constructor({sections, changes, state, event_count = 0, event_summaries = {}, question_events = {}, history = [], warnings = []}) {
     this.targets = new Map();
     this.anchors = new Map();
     this.coverage = new Map();
@@ -84,6 +94,7 @@ export class Spec {
     this.dependents = new Map();
     this.revisions = new Map();
     this.eventCount = event_count;
+    this.eventSummaries = event_summaries;
     this.questions = new Map(Object.entries(question_events));
     this.history = history;
     this.warnings = warnings;
@@ -255,7 +266,7 @@ export class Spec {
 }
 
 function searchText({id, title, indexTitle, label, condition, parts, task, basis, changeLines}, targets) {
-  return [id, title, indexTitle, label, condition, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : [p.example, p.markdown].join(' ')),
+  return [id, title, indexTitle, label, condition, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : [p.example, plainAccents(p), p.markdown].join(' ')),
     ...(changeLines ?? []).flatMap(line => [line.title, line.label, ...line.names]),
     task?.covers, task?.depends_on, ...(task?.verification ?? []).flatMap(v => [v.criteria, v.test_description]),
     basis?.sources, basis?.decisions, basis?.depends_on, basis?.constraints, basis?.assumptions,
@@ -269,6 +280,7 @@ export class Navigation {
     this.positions = new Map(previous?.positions);
     this.expandedChanges = new Set(previous?.expandedChanges);
     this.expandedExamples = new Set(previous?.expandedExamples);
+    this.expandedBasis = new Set(previous?.expandedBasis);
     this.collapsed = new Set();
     for (const id of previous?.collapsed ?? []) {
       if (spec.targets.get(id)?.children?.length) this.collapsed.add(id);
@@ -324,6 +336,10 @@ export class Navigation {
 
   toggleExample(key) {
     if (!this.expandedExamples.delete(key)) this.expandedExamples.add(key);
+  }
+
+  toggleBasis(id) {
+    if (!this.expandedBasis.delete(id)) this.expandedBasis.add(id);
   }
 
   outline(text) {

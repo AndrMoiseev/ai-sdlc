@@ -1,15 +1,16 @@
 package spec
 
 import (
+	"bytes"
 	"fmt"
 	"math"
+	"path"
 	"regexp"
 	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 
-	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/text"
 )
@@ -100,6 +101,7 @@ type documentSet struct {
 	trace          map[string]basis  // explicit links from the owning Markdown section
 	acceptance     map[string]string // active full name -> requirement
 	planReferences map[string]string // inline AC reference -> task or plan file
+	inlineEvents   []string          // journal references in the authored prose
 }
 
 func heading(title string) (id, name string, err error) {
@@ -192,6 +194,61 @@ func inlineReference(code ast.Node, source []byte) string {
 		}
 	}
 	return string(code.Text(source))
+}
+
+// Only a labelled top-level quote is separate from the article.
+func illustrationLabel(quote *ast.Blockquote, source []byte) (text.Segment, string) {
+	p, ok := quote.FirstChild().(*ast.Paragraph)
+	if quote.Parent().Kind() != ast.KindDocument || !ok || p.Lines().Len() == 0 {
+		return text.Segment{}, ""
+	}
+	line := p.Lines().At(0)
+	label := strings.TrimSpace(string(line.Value(source)))
+	if !strings.HasPrefix(label, "**Иллюстративный пример ") || !strings.HasSuffix(label, "**") {
+		return text.Segment{}, ""
+	}
+	return line, label[2 : len(label)-2]
+}
+
+var proseEvent = regexp.MustCompile(`\bJ-[1-9][0-9]*\b`)
+
+// Text nodes cover inline code and captions. Check link destinations separately
+// so a descriptive caption cannot hide a journal reference.
+func (d *documentSet) checkProse(file string, root ast.Node, source []byte) {
+	record := func(offset int, id string) {
+		line := bytes.Count(source[:offset], []byte{'\n'}) + 1
+		d.inlineEvents = append(d.inlineEvents, fmt.Sprintf("%s:%d: %s", file, line, id))
+	}
+	ast.Walk(root, func(node ast.Node, entering bool) (ast.WalkStatus, error) {
+		if !entering {
+			return ast.WalkContinue, nil
+		}
+		switch n := node.(type) {
+		case *ast.Blockquote:
+			if _, label := illustrationLabel(n, source); label != "" {
+				return ast.WalkSkipChildren, nil
+			}
+		case *ast.Link:
+			raw := markdownDestination(n.Destination)
+			u, err := parseLink(raw)
+			if err != nil || u.Scheme != "" {
+				break
+			}
+			journal := path.Clean(u.Path) == journalPath
+			if (u.Path == "" || journal) && eventID.MatchString(u.Fragment) {
+				raw = u.Fragment
+			} else if !journal {
+				break
+			}
+			record(linkSpan(n).Start, raw)
+			return ast.WalkSkipChildren, nil
+		case *ast.Text:
+			for _, id := range proseEvent.FindAll(n.Segment.Value(source), -1) {
+				record(n.Segment.Start, string(id))
+			}
+		}
+		return ast.WalkContinue, nil
+	})
 }
 
 // Only a marked fence defines links. Plain YAML outside a task is often
@@ -325,7 +382,8 @@ func (d *documentSet) parse(file string, source []byte) error {
 	if !utf8.Valid(source) || blank(string(source)) {
 		return fmt.Errorf("expected nonempty UTF-8 Markdown")
 	}
-	root := goldmark.DefaultParser().Parse(text.NewReader(source))
+	root := positionedParser.Parse(text.NewReader(source))
+	d.checkProse(file, root, source)
 	isPlanFile := file == d.planFile()
 	var section sectionCursor
 	highest := 0

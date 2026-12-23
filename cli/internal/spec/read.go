@@ -20,27 +20,30 @@ type Spec struct {
 	Changes        ChangeOverview    `json:"changes,omitempty"`
 	State          *state            `json:"state,omitempty"`
 	EventCount     int               `json:"event_count,omitempty"`
+	EventSummaries map[string]string `json:"event_summaries,omitempty"`
 	QuestionEvents map[string]string `json:"question_events,omitempty"`
 	History        []*decisionEvent  `json:"history,omitempty"`
 	Warnings       []string          `json:"warnings,omitempty"`
 }
 
 type section struct {
-	File    string   `json:"file"`
-	ID      string   `json:"id,omitempty"`
-	Title   string   `json:"title"`
-	Level   int      `json:"level"`
-	Summary string   `json:"summary,omitempty"`
-	Anchors []string `json:"anchors,omitempty"`
-	Parts   []part   `json:"parts"`
-	Basis   *basis   `json:"basis,omitempty"`
-	Task    *Task    `json:"task,omitempty"`
+	File          string         `json:"file"`
+	ID            string         `json:"id,omitempty"`
+	Title         string         `json:"title"`
+	Level         int            `json:"level"`
+	Summary       string         `json:"summary,omitempty"`
+	SummaryBlocks []readingBlock `json:"summary_blocks,omitempty"`
+	Anchors       []string       `json:"anchors,omitempty"`
+	Parts         []part         `json:"parts"`
+	Basis         *basis         `json:"basis,omitempty"`
+	Task          *Task          `json:"task,omitempty"`
 }
 
 type part struct {
-	Markdown   string `json:"markdown"`
-	Acceptance string `json:"acceptance,omitempty"`
-	Example    string `json:"example,omitempty"`
+	Markdown   string         `json:"markdown"`
+	Blocks     []readingBlock `json:"blocks,omitempty"`
+	Acceptance string         `json:"acceptance,omitempty"`
+	Example    string         `json:"example,omitempty"`
 }
 
 // Read only opens known files beside spec.md. Markdown destinations and
@@ -106,13 +109,25 @@ func readSpec(content map[string][]byte, event string) (*Spec, error) {
 		}
 	}
 	if data, ok := content[journalPath]; ok {
-		// IDs are consecutive. The viewer can validate links with a count,
-		// without copying the whole journal into every Herdr refresh.
+		// Keep one short caption per referenced decision. Full answers and
+		// discussion history are loaded only when the reader opens an event.
+		linked := make(map[string]bool)
+		for _, section := range spec.Sections {
+			if section.Basis != nil {
+				for _, id := range section.Basis.Events {
+					linked[id] = true
+				}
+			}
+		}
+		summaries := make(map[string]string)
 		var events []*decisionEvent
 		questions := make(map[string]string)
 		count := 0
 		journal, err := scanJournal(data, func(e *decisionEvent) {
 			count++
+			if linked[e.ID] && e.Decision != "" {
+				summaries[e.ID] = decisionSummary(e.Decision)
+			}
 			if event != "" {
 				events = append(events, e)
 			}
@@ -127,7 +142,7 @@ func readSpec(content map[string][]byte, event string) (*Spec, error) {
 		if err != nil {
 			spec.Warnings = append(spec.Warnings, journalPath+": "+err.Error())
 		} else {
-			spec.EventCount, spec.QuestionEvents = count, questions
+			spec.EventCount, spec.QuestionEvents, spec.EventSummaries = count, questions, summaries
 			if event != "" {
 				spec.History = eventHistory(events, event)
 			}
@@ -140,6 +155,22 @@ func readSpec(content map[string][]byte, event string) (*Spec, error) {
 	}
 	spec.linkReferences(refs)
 	return spec, nil
+}
+
+func decisionSummary(decision string) string {
+	s := strings.Join(strings.Fields(decision), " ")
+	if first, _, ok := strings.Cut(s, ". "); ok {
+		s = first + "."
+	}
+	const limit = 160
+	if utf8.RuneCountInString(s) <= limit {
+		return s
+	}
+	prefix := string([]rune(s)[:limit-1])
+	if space := strings.LastIndexByte(prefix, ' '); space > 0 {
+		prefix = prefix[:space]
+	}
+	return prefix + "…"
 }
 
 func (e *decisionEvent) questions() []string {
@@ -242,15 +273,8 @@ func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) 
 				offset = afterLine(offset) // Setext underline
 			}
 		case *ast.Blockquote:
-			// Only a labelled top-level quote can become a separate example.
-			// Its contents never define sections, criteria or task metadata.
-			p, ok := n.FirstChild().(*ast.Paragraph)
-			if !ok || p.Lines().Len() == 0 {
-				continue
-			}
-			line := p.Lines().At(0)
-			label := strings.TrimSpace(string(line.Value(source)))
-			if !strings.HasPrefix(label, "**Иллюстративный пример ") || !strings.HasSuffix(label, "**") {
+			line, label := illustrationLabel(n, source)
+			if label == "" {
 				continue
 			}
 			flush(lineStart(line.Start))
@@ -266,7 +290,7 @@ func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) 
 				offset = end
 			}
 			current.Parts = append(current.Parts, part{
-				Example: label[2 : len(label)-2], Markdown: strings.Trim(body.String(), "\r\n"),
+				Example: label, Markdown: strings.Trim(body.String(), "\r\n"),
 			})
 		case *ast.List:
 			if !strings.HasPrefix(current.ID, "REQ-") {

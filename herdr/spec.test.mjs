@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {menu, MOD_NAME, Navigation, Spec} from './mods/sdd-spec/spec.js';
+import {basisTitle, menu, MOD_NAME, Navigation, Spec} from './mods/sdd-spec/spec.js';
 import {promptFor, requestContext, specQuestion, topic} from './mods/sdd-spec/agent.js';
 import {follow} from './mods/sdd-spec/watch.js';
+import {accents, excerpt, ink, layoutProse} from './mods/sdd-spec/markdown.js';
 import mod from './mods/sdd-spec/mod.json' with {type: 'json'};
 
 function example() {
@@ -35,6 +36,55 @@ function example() {
     ]
   };
 }
+
+test('text colors follow Herdr, with links and strong emphasis taking precedence over code', () => {
+  for (const [dark, strong, code] of [[true, '#FFBF62', '#76D6FF'], [false, '#A04700', '#006596']]) {
+    const t = {foreground: 'body', accent: 'link', ...accents({dark, font_family: 'Mono'})};
+    assert.equal(t.mono, 'Mono');
+    assert.equal(ink({}, t), 'body');
+    assert.equal(ink({strong: true}, t), strong);
+    assert.equal(ink({code: true}, t), code);
+    assert.equal(ink({strong: true, code: true}, t), strong);
+    assert.equal(ink({link: '#req', strong: true, code: true}, t), 'link');
+  }
+});
+
+test('colored text wraps with punctuation and selections cross runs, lines and table cells', () => {
+  const blocks = [{runs: [{text: '🧭 Ответ '}, {text: 'два отзыва', strong: true}, {text: ', потом\n'},
+    {text: 'verification', code: true}, {text: '.'}]},
+    {marker: '•', runs: [{text: 'Проверить ссылку', link: '#target'}]},
+    {rows: [[[ {text: 'Имя'} ], [{text: 'Значение'}]], [[{text: 'id', code: true}], null]]}];
+  const {value, pieces} = layoutProse(blocks);
+  const [first, second] = pieces[0].lines;
+  assert.deepEqual(first.map(w => w.fragments.map(r => r.text).join('')), ['🧭', 'Ответ', 'два', 'отзыва,', 'потом']);
+  assert.deepEqual(second[0].fragments, [{text: 'verification', code: true}, {text: '.'}]);
+  assert.equal(pieces[1].lines[0][1].fragments[0].link, '#target');
+  const phrase = excerpt(value, first[1], second[0]);
+  assert.equal(phrase.text, 'Ответ два отзыва, потом\nverification.');
+  assert.deepEqual(excerpt(value, second[0], first[1]), phrase);
+  assert.equal(excerpt(value, pieces[1], pieces[2].rows[1][0]).text,
+    'Проверить ссылку\n\nИмя\tЗначение\nid');
+});
+
+test('search and criterion previews read through accents without stripping literal code', () => {
+  const marked = (markdown, word, kind) => {
+    const start = markdown.indexOf(word);
+    const before = markdown.slice(0, start).replace(/[*`]+$/, '');
+    const after = markdown.slice(start + word.length).replace(/^[*`]+/, '');
+    return {markdown, blocks: [{runs: [{text: before}, {text: word, [kind]: true}, {text: after}]}]};
+  };
+  const data = example(), parts = data.sections[2].parts;
+  parts[0] = marked('Хранить **15 минут** после заказа.', '15 минут', 'strong');
+  Object.assign(parts[1], marked('Ответ **`link_expired`** получен.', 'link_expired', 'strong'));
+  Object.assign(parts[2], marked('Строка `**пример**` в файле.', '**пример**', 'code'));
+  const spec = new Spec(data), nav = new Navigation(spec);
+  nav.select('REQ-date-range');
+  assert.equal(spec.match('Требования', 'хранить 15 минут после').page.id, nav.current);
+  assert.equal(nav.outline('Ответ link_expired получен').at(-1).id, 'AC-date-range-3');
+  assert.equal(spec.target('AC-date-range-3').preview, 'Ответ link_expired получен.');
+  assert.equal(spec.target('AC-date-range-1').description, 'Строка **пример** в файле.');
+  assert.equal(parts[1].markdown, 'Ответ **`link_expired`** получен.');
+});
 
 test('a task opens the right requirement and highlights only the active full ID', () => {
   assert.ok(mod.palette.some(p => p.command === 'tab.new' && p.args.mod === MOD_NAME));
@@ -389,6 +439,36 @@ test('refresh retains folded branches and falls back to the owning requirement i
   assert.equal(removed.preferred('Требования'), 'REQ-mail');
   assert.deepEqual(removed.outline('').map(row => row.id), ['requirements#overview', 'REQ-date-range', 'REQ-mail']);
   assert.equal(removed.outline('')[2].expanded, undefined);
+});
+
+test('a section keeps its journal references folded separately from the text and other sections', () => {
+  for (const [count, word] of [[1, 'запись'], [2, 'записи'], [8, 'записей'], [11, 'записей'],
+    [14, 'записей'], [21, 'запись'], [24, 'записи']]) {
+    assert.equal(basisTitle(count), 'Основания решений · ' + count + ' ' + word);
+  }
+  const data = example();
+  data.history = [];
+  data.event_summaries = {'J-2': 'Отключить письмо.'};
+  const req = 'REQ-date-range';
+  data.sections.find(s => s.id === 'DEC-date').basis = {events: ['J-2']};
+  const spec = new Spec(data), nav = new Navigation(spec);
+  assert.equal(spec.eventSummaries['J-2'], 'Отключить письмо.');
+  assert.deepEqual(spec.find('Требования', 'Отключить письмо.'), []);
+  assert.deepEqual(spec.usedBy.get('J-2'), [req, 'DEC-date']);
+  nav.select('AC-date-range-3');
+  assert.equal(nav.expandedBasis.size, 0);
+  nav.toggleBasis(req);
+  assert.ok(nav.open('J-2'));
+  assert.ok(nav.popup.page.pending);
+  data.history = example().history;
+  const reloaded = new Navigation(new Spec(data), nav);
+  assert.deepEqual([...reloaded.expandedBasis], [req]);
+  assert.equal(reloaded.popup.page.event.id, 'J-2');
+  assert.equal(reloaded.popup.page.event.decision, 'Уточнение');
+  reloaded.back();
+  assert.equal(reloaded.current, 'AC-date-range-3');
+  reloaded.toggleBasis(req);
+  assert.equal(reloaded.expandedBasis.size, 0);
 });
 
 test('linked events share one popup, preserve their source and refresh the selected event', () => {

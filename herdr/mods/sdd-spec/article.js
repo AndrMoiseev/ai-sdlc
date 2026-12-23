@@ -1,7 +1,8 @@
 import {div} from 'gpui-kit';
 import {TextView} from 'gpui-base';
 import {button, click, col, row, text, tint} from './shared/ui.js';
-import {actors, eventTypes, stages} from './spec.js';
+import {actors, basisTitle, eventTypes, stages} from './spec.js';
+import {specMarkdown} from './prose.js';
 
 export function sourceArticle(view, source, t) {
   const {url, path, first, last, text: content} = source;
@@ -51,6 +52,28 @@ function eventCard(view, event, active, t, links) {
   related('Связанные разделы', view.spec.usedBy.get(id));
   return active ? card : click(card.hover(el => el.bg(t.hover)), 'event-' + id, () => view.open(id))
     .tooltip('Выбрать событие ' + id);
+}
+
+function basisCard(view, {id, basis}, key, t) {
+  const {spec, nav} = view;
+  const expanded = nav.expandedBasis.has(id);
+  const title = basisTitle(basis.events.length);
+  const card = col(6).flex_none().pt(12).border_t(1).border_color(t.border);
+  const header = row(8).p(8).rounded(6).hover(el => el.bg(t.hover))
+    .child(text(expanded ? '▾' : '▸', 15, t.accent)).child(text(title, 14, t.muted, 600));
+  card.child(click(header, key + '-basis', () => nav.toggleBasis(id))
+    .role('button').accessibility_label((expanded ? 'Свернуть ' : 'Развернуть ') + title));
+  if (!expanded) return card;
+  for (const ref of basis.events) {
+    const available = spec.target(ref);
+    const caption = available ? spec.eventSummaries[ref] || 'Открыть запись журнала' : 'Запись недоступна';
+    const line = row(10).p(8).rounded(6)
+      .child(text(ref, 14, available ? t.accent : t.blocked, 600).flex_none())
+      .child(text(caption, 15, t.foreground).flex_1());
+    card.child(available ? click(line.hover(el => el.bg(t.hover)), key + '-basis-' + ref, () => view.open(ref))
+      .role('button').accessibility_label(ref + ' · ' + caption) : line);
+  }
+  return card;
 }
 
 function changesCard(view, {area, title, operations}, key, t, links) {
@@ -141,19 +164,7 @@ export function article(view, target, popup, t) {
   const paragraph = (caption, value) => {
     if (value) body.child(block(t, caption).child(text(value, 15, t.foreground)));
   };
-  const markdown = (raw, index, owner = page) => TextView.markdown(key + '-body-' + index, raw.replace(/!\[/g, '\\!['))
-    .raw_html(false).selectable(true).scrollable(false).text_size(16).text_color(t.foreground).w_full()
-    .on_selection_change(s => {
-      if (s?.text && !view.form) {
-        const {acceptance, example} = owner.parts[index] ?? {};
-        view.selection = {page: owner.id, text: s.text, acceptance, example};
-      }
-    })
-    .on_link_click((url, cx) => {
-      view.notice = null;
-      spec.followLink(owner.file, url, view, cx);
-      cx.notify();
-    });
+  const markdown = (part, index, owner = page) => specMarkdown(view, key + '-body-' + index, owner, part, t);
   if (page.changeGroups) {
     if (page.missing.length) sectionLinks('В этих решениях ещё не указаны изменения', page.missing);
     for (const group of page.changeGroups) body.child(changesCard(view, group, key, t, links));
@@ -165,7 +176,7 @@ export function article(view, target, popup, t) {
       const heading = row(8).py(4).rounded(6).hover(el => el.bg(t.hover))
         .child(text(root.title, 18, t.accent, 650).flex_1()).child(text('›', 18, t.muted));
       entry.child(click(heading, key + '-root-' + root.id, () => view.select(root.id)).tooltip(root.id));
-      if (root.summary) entry.child(markdown(root.summary, root.id, root));
+      if (root.summary) entry.child(markdown({markdown: root.summary, blocks: root.summary_blocks}, root.id, root));
       body.child(entry);
     }
     return area.child(body);
@@ -180,13 +191,13 @@ export function article(view, target, popup, t) {
         .child(text(part.example, 15, t.muted, 600).flex_1());
       card.child(click(header, key + '-example-' + i, () => view.nav.toggleExample(slot))
         .role('button').accessibility_label((expanded ? 'Свернуть ' : 'Развернуть ') + part.example));
-      if (expanded) card.child(markdown(part.markdown, i));
+      if (expanded) card.child(markdown(part, i));
       body.child(card);
       continue;
     }
     const ref = part.acceptance;
     if (!ref) {
-      body.child(col().flex_none().child(markdown(part.markdown, i)));
+      body.child(col().flex_none().child(markdown(part, i)));
       continue;
     }
     const active = ref === acceptance;
@@ -196,7 +207,7 @@ export function article(view, target, popup, t) {
     if (tasks) heading.child(links(tasks));
     body.child(col(6).flex_none().px(14).py(10).rounded(9).bg(active ? tint(t) : t.raised)
       .border_l(active ? 5 : 2).border_color(active ? t.accent : t.border)
-      .child(heading).child(markdown(part.markdown, i)));
+      .child(heading).child(markdown(part, i)));
   }
   const relatedSections = (caption, refs, inline = false) => {
     if (!refs?.length) return;
@@ -258,7 +269,6 @@ export function article(view, target, popup, t) {
       body.child(list);
     }
     sectionLinks('Архитектурные решения', basis.decisions);
-    sectionLinks('Основания в журнале', basis.events);
     relatedSections('Результаты исследования', page.research);
     if (page.citations?.length) {
       const sources = block(t, 'Источники');
@@ -297,5 +307,6 @@ export function article(view, target, popup, t) {
   }
   if (page.condition || file === 'context.md') relatedSections('Где используется', spec.usedBy.get(id));
   else sectionLinks(task ? 'От этой задачи зависят' : 'Связанные требования', spec.usedBy.get(id));
+  if (basis?.events?.length) body.child(basisCard(view, page, key, t));
   return area.child(body);
 }
