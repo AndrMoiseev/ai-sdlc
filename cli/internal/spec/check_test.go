@@ -52,6 +52,35 @@ func mustCheck(t *testing.T, content map[string][]byte, stage string) *Report {
 	return report
 }
 
+func TestJournalReferencesBelongInTrace(t *testing.T) {
+	content := example()
+	content["spec.md"] = []byte("# По J-28 и J-29\n\n" + requirement +
+		"- `AC-1` См. `J-1`.\n- `AC-3` [J-7](#REQ-export)\n")
+	content["design.md"] = []byte(design + "| Область | Решение |\n|---|---|\n| Сайт | (J-10) |\n")
+	content["tasks.md"] = []byte("[Выбор](#J-1) и\r\n[ответ][link]\r\n[основание](state/journal.jsonl#L3)\n\n" + plan +
+		"\n> По **J-4**.\n\n[link]: ./state/journal.jsonl#J-2\n")
+	for _, stage := range []string{"brief", "plan"} {
+		_, err := checkBundle(content, stage)
+		for _, want := range []string{"yaml trace", "events", "spec.md:1", "J-28", "J-29",
+			"spec.md:11: J-1", "J-7", "design.md:12: J-10", "tasks.md:1: J-1",
+			"tasks.md:2: J-2", "tasks.md:3: state/journal.jsonl#L3", "J-4"} {
+			if err == nil || !strings.Contains(err.Error(), want) {
+				t.Fatalf("expected %q at %s, got %v", want, stage, err)
+			}
+		}
+	}
+
+	content = example()
+	content["spec.md"] = append(content["spec.md"], []byte("\nСерии OBJ-1, J-23a. [Выбор](#REQ-export)\n\n"+
+		"[Справка](https://example.org/#J-1) <https://example.org/J-17> [Пример](../other/state/journal.jsonl#J-1)\n\n"+
+		"```json\n{\"id\": \"J-2\"}\n```\n\n    J-3\n\n"+
+		"> **Иллюстративный пример из учебного проекта**\n>\n> По J-4 и [ответу](#J-1).\n")...)
+	content["context.md"] = []byte("История исследования по J-1.")
+	if got := mustCheck(t, content, "plan").ByEvent; !reflect.DeepEqual(got, map[string][]string{"J-1": {"REQ-export"}}) {
+		t.Fatalf("unexpected journal links: %v", got)
+	}
+}
+
 func TestLayoutsAndStableIDs(t *testing.T) {
 	compact := mustCheck(t, example(), "plan")
 	withProse := example()

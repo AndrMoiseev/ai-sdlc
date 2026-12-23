@@ -22,6 +22,32 @@ func TestReadBeforeFirstDocument(t *testing.T) {
 	}
 }
 
+func TestReadSummarizesOnlyLinkedDecisions(t *testing.T) {
+	content := example()
+	content[journalPath] = []byte(strings.Replace(firstEvent, "Export all rows.", "Выгрузить\\nвсе строки. Подробности.", 1) +
+		strings.Replace(firstEvent, "J-1", "J-2", 1))
+	content[statePath] = []byte(strings.Replace(snapshot, "J-1", "J-2", 1))
+	want := map[string]string{"J-1": "Выгрузить все строки."}
+	for _, event := range []string{"", "J-1"} {
+		view, err := readSpec(content, event)
+		if err != nil || !reflect.DeepEqual(view.EventSummaries, want) {
+			t.Fatalf("expected only the linked decision, got %+v, %v", view, err)
+		}
+		if event == "" && len(view.History) != 0 || event != "" && (len(view.History) != 2 ||
+			view.History[0].Decision != "Выгрузить\nвсе строки. Подробности." || view.History[0].Answer != "All") {
+			t.Fatalf("unexpected history: %+v", view.History)
+		}
+	}
+	if got := decisionSummary(strings.Repeat("а", 155) + " подробно"); got != strings.Repeat("а", 155)+"…" {
+		t.Fatalf("caption cut inside a word: %q", got)
+	}
+	content[journalPath] = append(content[journalPath], '{')
+	view, err := readSpec(content, "")
+	if err != nil || len(view.EventSummaries) != 0 || len(view.Warnings) == 0 {
+		t.Fatalf("incomplete journal leaked captions: %+v, %v", view, err)
+	}
+}
+
 func TestReadOnlyLinksExistingTargets(t *testing.T) {
 	content := example()
 	content["spec.md"] = []byte("## REQ-export. Export\n\nSee `TASK-file`, `TASK-email` and `J-1`.\n\n" +
@@ -29,15 +55,15 @@ func TestReadOnlyLinksExistingTargets(t *testing.T) {
 		"- `AC-3` Keep `TASK-export`, `AC-export-2`, `J-2` and `REQ-other`.\n\n" + retired)
 	content["design.md"] = []byte(design)
 	content["tasks.md"] = []byte(plan)
-	mustCheck(t, content, "plan")
+	expectError(t, content, "plan", "yaml trace")
 	view, err := readSpec(content, "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	req := view.Sections[0]
-	if req.Summary != "See [TASK-file](#TASK-file), `TASK-email` and [J-1](#J-1)." ||
+	if req.Summary != "See [TASK-file](#TASK-file), `TASK-email` and `J-1`." ||
 		req.Parts[0].Markdown != req.Summary ||
-		req.Parts[1].Markdown != "See [DEC-file](#DEC-file), [TASK-file](#TASK-file), [AC-export-3](#AC-export-3) and [J-1](#J-1)." ||
+		req.Parts[1].Markdown != "See [DEC-file](#DEC-file), [TASK-file](#TASK-file), [AC-export-3](#AC-export-3) and `J-1`." ||
 		req.Parts[2].Markdown != "Keep `TASK-export`, `AC-export-2`, `J-2` and `REQ-other`." {
 		t.Fatalf("wrong destinations: %+v", req)
 	}
@@ -91,6 +117,84 @@ func TestReadMarksExternalLinksWithoutChangingTheirTargets(t *testing.T) {
 	}
 }
 
+func TestReadHighlightsDisplayedMarkdown(t *testing.T) {
+	const intro = "🧭 [**Правило**][ref] и `REQ-order`: **ровно 2** отзыва, `review`."
+	const body = "## REQ-order. Приёмка\r\n\r\n" + intro + "\r\n\r\n" +
+		"- `AC-1` Оставить **`draft`** и ``a`b``, *курсив* и \\*\\*текст\\*\\*.\r\n\r\n" +
+		"~~~md\n**пример** и `code`\n~~~\n\n    **тоже код**\n\n" +
+		"![**рисунок**](image.png) [`ссылка`](#req-order) __конец__\n\n" +
+		"## Ссылки\n\n[ref]: https://example.org/book\n"
+	view, err := readSpec(map[string][]byte{"spec.md": []byte(body)}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := view.Sections[0]
+	visible := func(blocks []readingBlock) []textRun {
+		var got []textRun
+		for _, block := range blocks {
+			for _, run := range block.Runs {
+				if run.Link == "" && (run.Code || run.Strong || run.Italic) {
+					got = append(got, run)
+				}
+			}
+		}
+		return got
+	}
+	if len(req.Parts) != 3 || !strings.Contains(req.Summary, "↗ `example.org`") ||
+		!strings.Contains(req.Summary, "[REQ-order](#REQ-order)") {
+		t.Fatalf("wrong article: %+v", req)
+	}
+	wanted := []textRun{{Text: "ровно 2", Strong: true}, {Text: "review", Code: true}}
+	if !reflect.DeepEqual(visible(req.SummaryBlocks), wanted) || !reflect.DeepEqual(visible(req.Parts[0].Blocks), wanted) {
+		t.Fatalf("wrong summary: %+v", req.SummaryBlocks)
+	}
+	links := map[string]string{}
+	for _, run := range req.SummaryBlocks[0].Runs {
+		if run.Link != "" {
+			links[run.Text] = run.Link
+		}
+	}
+	if links["Правило"] != "https://example.org/book" || links["example.org"] != links["Правило"] || links["REQ-order"] != "#REQ-order" {
+		t.Fatalf("lost destinations: %v", links)
+	}
+	wantAC := []textRun{{Text: "draft", Code: true, Strong: true}, {Text: "a`b", Code: true}, {Text: "курсив", Italic: true}}
+	if got := visible(req.Parts[1].Blocks); !reflect.DeepEqual(got, wantAC) {
+		t.Fatalf("wrong criterion: %+v", got)
+	}
+	last := req.Parts[2].Blocks
+	if len(last) != 2 || !strings.Contains(last[0].Markdown, "    **тоже код**") ||
+		!reflect.DeepEqual(visible(last), []textRun{{Text: "конец", Strong: true}}) {
+		t.Fatalf("wrong code or link handling: %+v", last)
+	}
+}
+
+func TestReadingBlocks(t *testing.T) {
+	if got := readingBlocks("~~~\n**пример**\n~~~\n\n[`ссылка`](#intro)"); got != nil {
+		t.Fatalf("unexpected accents: %+v", got)
+	}
+	raw := "3. **Шаг**\\\n   второй ряд\n4. `код` и &amp; \\*текст\\*\n\n" +
+		"| Имя | Итог |\n|---|---|\n| `id` | [файл](#file) |\n| № | |\n\n" +
+		"~~~md\n**пример**\n~~~\n\nПосле <b>**конец**</b>."
+	blocks := readingBlocks(raw)
+	if len(blocks) != 5 || blocks[0].Marker != "3." || blocks[1].Marker != "4." || blocks[3].Markdown != "~~~md\n**пример**\n~~~" {
+		t.Fatalf("wrong blocks: %+v", blocks)
+	}
+	content := func(block readingBlock) string {
+		var text string
+		for _, r := range block.Runs {
+			text += r.Text
+		}
+		return text
+	}
+	if content(blocks[0]) != "Шаг\nвторой ряд" || content(blocks[1]) != "код и & *текст*" || content(blocks[4]) != "После <b>конец</b>." {
+		t.Fatalf("lost inline text: %+v", blocks)
+	}
+	rows := blocks[2].Rows
+	if len(rows) != 3 || rows[1][0][0] != (textRun{Text: "id", Code: true}) || rows[1][1][0].Link != "#file" {
+		t.Fatalf("wrong table: %+v", rows)
+	}
+}
+
 func TestReadSectionsAndCoverage(t *testing.T) {
 	for _, split := range []bool{false, true} {
 		content := example()
@@ -98,7 +202,7 @@ func TestReadSectionsAndCoverage(t *testing.T) {
 			"> ## REQ-fake. Example\n> - `AC-export-1` Example\n\n" +
 			"````md\n" + requirement + active + "````\n\n"
 		req := exportIntro + "### Ответ\n\n" + eventLinks + active + retired
-		tasks := strings.Replace(plan, "Update the writer.", "See `AC-export-3`, `DEC-file` and [`J-1`](#example).", 1)
+		tasks := strings.Replace(plan, "Update the writer.", "See `AC-export-3` and [the file format](#DEC-file).", 1)
 		tasks = strings.ReplaceAll(tasks, "```", "~~~") + "\nKeep this paragraph.\n"
 		content["spec.md"] = []byte(intro + req)
 		if split {
@@ -125,7 +229,7 @@ func TestReadSectionsAndCoverage(t *testing.T) {
 		}
 		task := spec.Sections[3]
 		if !reflect.DeepEqual(task.Task, &report.Tasks[0]) || len(task.Parts) != 2 ||
-			task.Parts[0].Markdown != "See [AC-export-3](#AC-export-3), [DEC-file](#DEC-file) and [`J-1`](#example)." ||
+			task.Parts[0].Markdown != "See [AC-export-3](#AC-export-3) and [the file format](#DEC-file)." ||
 			task.Parts[1].Markdown != "Keep this paragraph." {
 			t.Fatalf("task body or coverage lost: %+v", task)
 		}

@@ -4,6 +4,7 @@ import {appHome, checking, exec, nextCommand, pickFiles, props, readTextFile, se
 import {basename, dirname, join} from 'path';
 import {menu, MOD_NAME, Navigation, Spec, stages} from './spec.js';
 import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
+import {accents} from './markdown.js';
 import {specQuestion} from './agent.js';
 import {follow} from './watch.js';
 import {article, sourceArticle} from './article.js';
@@ -191,7 +192,7 @@ export default class Specification extends View {
     return true;
   }
 
-  key(event) {
+  key(event, cx) {
     if (this.form) return event.key === 'escape' && this.back();
     if (this.source) return event.key === 'escape' && this.back();
     if (!this.spec?.first && !this.nav?.popup) return false;
@@ -204,6 +205,10 @@ export default class Specification extends View {
         return true;
       }
       return this.back();
+    }
+    if (key === 'c' && (modifiers.control || modifiers.platform) && !this.typing && this.selection?.id) {
+      cx.write_to_clipboard(this.selection.text);
+      return true;
     }
     if (modifiers.alt || modifiers.control || modifiers.platform || this.typing) return false;
     if (!this.nav.popup && (key === '/' || event.key_char === '/')) {
@@ -313,7 +318,8 @@ export default class Specification extends View {
   }
 
   render() {
-    const t = theme(), zoom = Number(settings().zoom) || 1;
+    const config = settings();
+    const t = {...theme(), ...accents(config)}, zoom = Number(config.zoom) || 1;
     const width = this.size.width / zoom, height = this.size.height / zoom;
     this.compact = width < 720;
     this.inset = this.compact ? 16 : 28;
@@ -322,7 +328,8 @@ export default class Specification extends View {
     const root = col().id('spec').size_full().relative().overflow_hidden().bg(t.surface)
       .text_color(t.foreground).track_focus(this.focus)
       .on_size_change((size, cx) => { this.size = size; cx.notify(); })
-      .on_key_down((e, cx) => { if (this.key(e)) { cx.stop_propagation(); cx.notify(); } })
+      .on_key_down((e, cx) => { if (this.key(e, cx)) { cx.stop_propagation(); cx.notify(); } })
+      .on_window_mouse_up('left', () => { this.drag = null; })
       .on_mouse_down('back', (_, cx) => { if (this.back()) { cx.stop_propagation(); cx.notify(); } })
       .on_drop((e, cx) => { if (!this.file && e.paths?.[0]) this.follow(e.paths[0], cx); cx.notify(); });
     if (spec) root.child(this.toolbar(t, width, sidebar));

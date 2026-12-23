@@ -136,6 +136,9 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 			return nil, fmt.Errorf("%s: %w", name, err)
 		}
 	}
+	if len(d.inlineEvents) > 0 {
+		return nil, fmt.Errorf("move journal references from prose to events in the relevant yaml trace, keeping the decision and rationale in the text:\n%s", strings.Join(d.inlineEvents, "\n"))
+	}
 	if err := d.checkTrace(journal); err != nil {
 		return nil, err
 	}
