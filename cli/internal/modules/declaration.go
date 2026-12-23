@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -61,6 +60,7 @@ type module struct {
 	path               []string // Declared module names from the top level through this module.
 	parent             *module
 	children           []*module
+	childrenByName     map[string]*module
 	kind               moduleKind
 	external           bool
 	composition        bool
@@ -158,7 +158,6 @@ func yamlLocation(n *yaml.Node, path string) location {
 type reader struct {
 	issues   []diagnostic
 	active   map[*yaml.Node]bool
-	globals  map[string]*module
 	declared dependencyGraph
 }
 
@@ -230,9 +229,20 @@ func (r *reader) names(f field) []nameRef {
 	out := make([]nameRef, 0, len(v.Content))
 	for i, n := range v.Content {
 		path := childPointer(f.at.Pointer, strconv.Itoa(i))
-		if name, ok := r.stringValue(n, path, true); ok {
-			out = append(out, nameRef{name, yamlLocation(n, path)})
+		name, ok := r.stringValue(n, path, false)
+		if !ok {
+			continue
 		}
+		at := yamlLocation(n, path)
+		key := name
+		if f.key == "allowedDependencies" {
+			key = strings.TrimPrefix(name, ".")
+		}
+		if !validName(key) {
+			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное имя %q в %s.", name, f.key), at)
+			continue
+		}
+		out = append(out, nameRef{name, at})
 	}
 	return out
 }
@@ -274,13 +284,9 @@ func parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
 		r.issue("MISSING_BASE_PACKAGE", "Укажите базовый JVM-пакет приложения в basePackage.", root.at)
 	}
 	if len(r.issues) == 0 {
-		r.globals = maps.Clone(d.external)
 		for _, child := range root.children {
 			if ext := d.external[child.name]; ext != nil {
 				r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Имя %q уже занято модулем приложения.", child.name), ext.at, child.at)
-			}
-			if child.kind == service {
-				r.globals[child.name] = child
 			}
 		}
 		r.declared = dependencyGraph{}
@@ -325,7 +331,7 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 			if ok && !slices.Contains(moduleFlavors, flavor) {
 				r.issue("INVALID_FLAVOR", fmt.Sprintf("Неизвестный флейвор %q. Допустимые значения — %s.", flavor, strings.Join(moduleFlavors, ", ")), yamlLocation(f.node, f.at.Pointer))
 			}
-		case f.key == "kind" && m.parent == d.root:
+		case f.key == "kind" && !isRoot:
 			hasKind = true
 			if kind, ok := r.stringValue(f.node, f.at.Pointer, false); ok {
 				m.kind = moduleKind(kind)
@@ -415,10 +421,49 @@ func (r *reader) addChild(d *Declaration, parent *module, childBase string, ref 
 	return m
 }
 
+// Walk the consumer's declared parents, nearest first. A dotted local key
+// stays intact. A leading dot changes how we match names, never visibility.
+func (d *Declaration) dependency(consumer *module, name string) *module {
+	fullName, absolute := strings.CutPrefix(name, ".")
+	for branch := consumer; branch.parent != nil; branch = branch.parent {
+		parent := branch.parent
+		key := fullName
+		if absolute && parent != d.root {
+			var ok bool
+			if key, ok = strings.CutPrefix(fullName, parent.fullName+"."); !ok {
+				continue
+			}
+		}
+		target := parent.childrenByName[key]
+		if target == nil || target == branch || target.composition {
+			continue
+		}
+		if branch == consumer || target.kind == service || target.kind == shared {
+			return target
+		}
+	}
+	return d.external[fullName]
+}
+
+func (m *module) dependencyRestriction(target *module) (rule, message string) {
+	if target.kind == regular {
+		switch m.kind {
+		case shared:
+			return "SHARED_TO_REGULAR", fmt.Sprintf("Общий модуль %s не может зависеть от обычного %s.", m.fullName, target.fullName)
+		case service:
+			return "SERVICE_TO_REGULAR", fmt.Sprintf("Служебный модуль %s не может зависеть от обычного %s.", m.fullName, target.fullName)
+		}
+	}
+	return "", ""
+}
+
 func (r *reader) resolve(d *Declaration, m *module) {
-	neighbors := make(map[string]*module, len(m.children))
+	if len(m.children) == 0 {
+		return
+	}
+	m.childrenByName = make(map[string]*module, len(m.children))
 	for _, c := range m.children {
-		neighbors[c.name] = c
+		m.childrenByName[c.name] = c
 		for _, export := range m.exports {
 			pkg := m.pkg + "." + export.name
 			if overlaps(pkg, c.pkg) {
@@ -430,27 +475,24 @@ func (r *reader) resolve(d *Declaration, m *module) {
 	for _, c := range m.children {
 		c.grants = make(map[*module]grant)
 		if c.inherit {
-			maps.Copy(c.grants, m.grants)
+			for target, permission := range m.grants {
+				if rule, _ := c.dependencyRestriction(target); rule == "" {
+					c.grants[target] = permission
+				}
+			}
 		}
 		for _, dep := range c.dependencies {
-			target := neighbors[dep.name]
-			global := r.globals[dep.name]
-			if target == nil || target == c || target.composition {
-				target = global
+			target := d.dependency(c, dep.name)
+			if target == nil {
+				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("У %s нет доступной зависимости %q. Укажите соседа, видимый общий или служебный модуль либо пакет из external. Полное имя от корня начинается с точки.", c.fullName, dep.name), dep.at, c.at)
+				continue
 			}
-			switch {
-			case global != nil && target != global:
-				r.issue("AMBIGUOUS_DEPENDENCY", fmt.Sprintf("Имя %q обозначает и соседа, и модуль верхнего уровня.", dep.name), dep.at, target.at, global.at)
-			case target == nil || c.within(target):
-				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("У %s нет доступной зависимости %q. Укажите ключ соседа, служебного модуля верхнего уровня или полный пакет из external.", c.fullName, dep.name), dep.at, c.at)
-			case c.kind == shared && target.kind == regular:
-				r.issue("SHARED_TO_REGULAR", fmt.Sprintf("Общий модуль %s не может зависеть от обычного %s.", c.fullName, target.fullName), dep.at, target.at)
-			case c.kind == service && target.kind == regular:
-				r.issue("SERVICE_TO_REGULAR", fmt.Sprintf("Служебный модуль %s не может зависеть от обычного %s.", c.fullName, target.fullName), dep.at, target.at)
-			default:
-				c.grants[target] = grant{c, dep.at}
-				r.declared.addModules(c, target, moduleDependency{at: dep.at})
+			if rule, message := c.dependencyRestriction(target); rule != "" {
+				r.issue(rule, message, dep.at, target.at)
+				continue
 			}
+			c.grants[target] = grant{c, dep.at}
+			r.declared.addModules(c, target, moduleDependency{at: dep.at})
 		}
 		r.resolve(d, c)
 	}

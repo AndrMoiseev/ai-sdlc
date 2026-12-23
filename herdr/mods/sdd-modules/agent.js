@@ -18,7 +18,15 @@ export function diagramQuestion(file, diagram, stale) {
   const topic = [diagram.basePackage, ...diagram.path().map(part => part.name)].join('  ›  ');
   const details = [];
   let title;
-  if (link) {
+  if (link?.links) {
+    title = 'Унаследованные зависимости ' + link.from.fullName;
+    details.push('Откуда · ' + moduleDetails(link.from));
+    for (const dependency of link.links) {
+      const {to, grants: [grant]} = dependency;
+      details.push(to.fullName + (to.external ? ' (библиотека)' : '') + ' · ' +
+        permissionLabel(dependency, grant) + ' (строка ' + grant.by.line + ')');
+    }
+  } else if (link) {
     title = 'Зависимость ' + link.from.fullName + ' → ' + link.to.fullName;
     details.push(summarize(link.grants, grant => permissionLabel(link, grant) + ' (строка ' + grant.by.line + ')'));
     details.push('Откуда · ' + moduleDetails(link.from), 'Куда · ' + moduleDetails(link.to));

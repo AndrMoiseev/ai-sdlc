@@ -2,7 +2,7 @@ import {View} from 'gpui-kit';
 import {Input, InputState} from 'gpui-base';
 import {appHome, checking, exec, nextCommand, pickFiles, props, readTextFile, settings, theme} from 'herdr';
 import {basename, join} from 'path';
-import {ModuleDiagram, MOD_NAME, permissionLabel} from './diagram.js';
+import {ModuleDiagram, MOD_NAME, moduleExports, permissionLabel} from './diagram.js';
 import {diagramQuestion} from './agent.js';
 import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
 import {button, Canvas, click, col, color, packageIcon, row, text} from './canvas.js';
@@ -226,8 +226,9 @@ export default class Modules extends View {
     bar.child(crumbs);
     const action = questionAction(this, t, 'ask');
     if (width >= (action ? 840 : 670)) {
-      bar.child(text('Карточек ' + diagram.cards.size + '   ·   Связей ' + diagram.links.length,
-        13, t.muted).flex_none().mr(10));
+      const counts = ['Модулей ' + diagram.cards.size, 'Связей ' + diagram.links.length];
+      if (diagram.blocks.size) counts.push('Стрелок ' + diagram.arrows.length);
+      bar.child(text(counts.join('   ·   '), 13, t.muted).flex_none().mr(10));
     }
     bar.child(button(t, 'find', 'Поиск', () => this.find(true)).tooltip('Найти модуль (/)'));
     if (action) bar.child(this.sending ? action : action.tooltip('Спросить о текущем уровне или выбранном элементе (Q)'));
@@ -253,19 +254,38 @@ export default class Modules extends View {
       .child(button(t, 'fit', 'Вписать', () => canvas.reset()).tooltip('Вся схема (0)'));
   }
 
+  dependencyEntry(t, link, outgoing) {
+    const other = outgoing ? link.to : link.from;
+    const ink = color(t, other);
+    const target = row(6).child(text(outgoing ? '→' : '←', 14, ink, 600).flex_none());
+    if (other.external) target.child(packageIcon(16, ink));
+    const entry = col(4).flex_none().rounded(8).p(10).bg(t.raised).hover(el => el.bg(t.hover))
+      .child(target.child(text(other.fullName, 14, ink, 600)));
+    for (const grant of link.grants) entry.child(text(permissionLabel(link, grant), 13, t.muted));
+    return click(entry, 'link-' + other.id, () => this.select(outgoing ? link : other, true));
+  }
+
   inspector(t, side) {
     const {diagram} = this, {selected: node, selectedLink} = diagram;
     const panel = col().flex_none().bg(t.chrome).border_color(t.border);
     if (side) panel.w(330).border_l(1);
     else panel.h('40%').border_t(1);
-    const title = selectedLink ? 'Зависимость' : node.fullName;
+    const title = selectedLink?.links ? 'Унаследованные зависимости' : selectedLink ? 'Зависимость' : node.fullName;
     panel.child(row(8).flex_none().px(16).py(10)
       .child(text(title, 17, t.foreground, 650).flex_1().truncate().tooltip(title))
       .child(button(t, 'close', '×', () => this.select(null)).tooltip('Закрыть (Esc)')));
-    const body = col(14).id('details-' + node.id + '-' + (selectedLink?.from.id ?? ''))
+    const other = selectedLink?.links ? selectedLink.to : selectedLink?.from;
+    const body = col(14).id('details-' + node.id + '-' + (other?.id ?? ''))
       .flex_1().min_h(0).overflow_y_scrollbar().px(16).pb(20);
     const field = (name, value) => body.child(col(3).flex_none().child(text(name, 12, t.muted, 550))
       .child(text(value, 14, t.foreground)));
+    if (selectedLink?.links) {
+      const consumer = col(3).flex_none().rounded(8).p(10).bg(t.raised).hover(el => el.bg(t.hover))
+        .child(text('Потребитель', 12, t.muted)).child(text(node.fullName, 15, t.foreground, 600));
+      body.child(click(consumer, 'consumer', () => this.select(node, true)));
+      for (const link of selectedLink.links) body.child(this.dependencyEntry(t, link, true));
+      return panel.child(body);
+    }
     if (selectedLink) {
       const {from, to, grants} = selectedLink;
       const dependency = col(5).flex_none().rounded(8).p(10).bg(t.raised).hover(el => el.bg(t.hover))
@@ -284,13 +304,14 @@ export default class Modules extends View {
     }
     field('JVM-пакет', node.package);
     if (node.implementationRoot) field('Корневой пакет реализации', node.implementationRoot);
-    field('Экспорт', node.exports === null ? 'Все собственные пакеты' : node.exports.join(', ') || 'Нет');
+    field('Экспорт', moduleExports(node.exports).full);
     if (node.inheritParentDependencies) field('Наследование разрешений', 'Включено');
-    if (!node.parent && node.kind === 'shared' && node.exports?.length !== 0) {
-      field('Кому доступен экспорт', 'Обычным и служебным модулям автоматически, общим по разрешению.');
+    if (node.kind === 'shared' && node.exports?.length !== 0) {
+      const scope = node.parent ? 'Внутри ' + diagram.nodes.get(node.parent).fullName : 'Во всём приложении';
+      field('Кому доступен экспорт', scope + ' обычным и служебным модулям автоматически, общим по разрешению.');
     }
     if (!node.external && (node.parent || node.kind !== 'shared')) {
-      const access = [node.parent && 'предков', node.kind !== 'shared' && 'общих модулей верхнего уровня'];
+      const access = [node.parent && 'предков', node.kind !== 'shared' && 'видимых общих модулей'];
       field('Автоматический доступ', 'Экспорт ' + access.filter(Boolean).join(' и '));
     }
     for (const outgoing of [true, false]) {
@@ -298,16 +319,7 @@ export default class Modules extends View {
       if (!links.length) continue;
       const heading = outgoing ? 'Разрешённые зависимости' : selectedLink ? 'Другие потребители' : 'Потребители';
       body.child(text(heading, 13, t.muted, 550).flex_none());
-      for (const link of links) {
-        const other = outgoing ? link.to : link.from;
-        const ink = color(t, other);
-        const target = row(6).child(text(outgoing ? '→' : '←', 14, ink, 600).flex_none());
-        if (other.external) target.child(packageIcon(16, ink));
-        const entry = col(4).flex_none().rounded(8).p(10).bg(t.raised).hover(el => el.bg(t.hover))
-          .child(target.child(text(other.fullName, 14, ink, 600)));
-        for (const grant of link.grants) entry.child(text(permissionLabel(link, grant), 13, t.muted));
-        body.child(click(entry, 'link-' + other.id, () => this.select(outgoing ? link : other, true)));
-      }
+      for (const link of links) body.child(this.dependencyEntry(t, link, outgoing));
     }
     body.child(text('modules.yaml · строка ' + node.line, 12, t.muted).flex_none());
     return panel.child(body);

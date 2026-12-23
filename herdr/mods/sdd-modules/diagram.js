@@ -1,8 +1,60 @@
 export const MOD_NAME = 'sdd-modules';
+export const moduleKinds = ['regular', 'service', 'shared'];
+
+// The CLI encodes omitted exports as null. An explicit [] is a closed API.
+// Leave a long first package to the renderer and keep the count outside it.
+export function moduleExports(packages, limit = Infinity) {
+  if (packages === null) return {mode: 'all', label: 'Всё', full: 'Все собственные пакеты'};
+  if (!packages.length) return {mode: 'none', label: 'Нет', full: 'Нет экспортируемых пакетов'};
+  const full = packages.join(', ');
+  let shown = packages.length;
+  if (full.length > limit) {
+    shown = 1;
+    let length = packages[0].length;
+    while (shown < packages.length) {
+      length += 2 + packages[shown].length;
+      if (length + (' +' + (packages.length - shown - 1)).length > limit) break;
+      shown++;
+    }
+  }
+  return {mode: 'some', label: packages.slice(0, shown).join(', '), extra: packages.length - shown, full};
+}
 
 export function permissionLabel(link, {source, by}) {
   if (by !== source) return 'Унаследовано от ' + by.fullName;
   return source === link.from ? 'Прямое разрешение' : 'Из подмодуля ' + source.fullName;
+}
+
+// An arrow into a block represents access to every target in it. Group targets
+// only when their consumers match and every grant comes from inheritance.
+function inheritedBlocks(links) {
+  if (!links.some(link => link.type === 'inherited')) return {blocks: new Map(), arrows: links};
+  const incoming = new Map();
+  for (const link of links) {
+    if (!incoming.has(link.to)) incoming.set(link.to, []);
+    incoming.get(link.to).push(link);
+  }
+  const byConsumers = new Map();
+  for (const column of incoming.values()) {
+    if (column.some(link => link.type !== 'inherited' || link.grants.length !== 1)) continue;
+    // level() visits each consumer once, in declaration order.
+    const key = JSON.stringify(column.map(link => link.from.id));
+    if (!byConsumers.has(key)) byConsumers.set(key, []);
+    byConsumers.get(key).push(column);
+  }
+  const blocks = new Map(), arrows = [];
+  for (const columns of byConsumers.values()) {
+    if (columns.length < 2) continue;
+    // Keep the rows and the grants shown for an arrow in the same order.
+    columns.sort((a, b) => moduleKinds.indexOf(a[0].to.kind) - moduleKinds.indexOf(b[0].to.kind));
+    const members = columns.map(column => column[0].to);
+    const block = {members, id: JSON.stringify(members.map(node => node.id).sort())};
+    for (const node of members) blocks.set(node, block);
+    columns[0].forEach(({from}, i) => {
+      arrows.push({from, to: block, type: 'inherited', links: columns.map(column => column[i])});
+    });
+  }
+  return {blocks, arrows: links.filter(link => !blocks.has(link.to)).concat(arrows)};
 }
 
 // Parents come from the YAML structure. Neither dotted keys nor JVM packages
@@ -22,9 +74,10 @@ export class ModuleDiagram {
     const path = previous?.path() ?? [];
     const parent = path.reverse().find(node => this.nodes.get(node.id)?.children.length);
     this.show(parent?.id ?? '', previous?.selected?.id);
-    if (previous?.selectedLink) {
-      this.selectedLink = this.links.find(link =>
-        link.from.id === previous.selectedLink.from.id && link.to === this.selected);
+    const selected = previous?.selectedLink;
+    if (selected) {
+      this.selectedLink = (selected.links ? this.arrows : this.links).find(link =>
+        link.from.id === selected.from.id && link.to.id === selected.to.id);
     }
   }
 
@@ -56,13 +109,16 @@ export class ModuleDiagram {
     const {cards, links} = this.level();
     this.cards = cards;
     this.links = links;
+    const {blocks, arrows} = inheritedBlocks(links);
+    this.blocks = blocks;
+    this.arrows = arrows;
     this.select(cards.get(selected));
   }
 
-  // Selecting an arrow opens its target and retains the exact permission.
+  // Keep selection on a real module even when the arrow has several targets.
   select(item) {
     this.selectedLink = item?.to ? item : undefined;
-    this.selected = item?.to ?? item;
+    this.selected = item?.links ? item.from : item?.to ?? item;
   }
 
   inside(node) {
@@ -81,6 +137,8 @@ export class ModuleDiagram {
     const local = this.parent?.children ?? this.top;
     const cards = new Map(local.map(node => [node.id, node]));
     const links = [];
+    const path = this.path();
+    const levels = new Set(['', ...path.map(node => node.id)]);
     // Project a dependency onto a visible branch only when it leaves that
     // branch. Keep the actual consumer for the inspector, including deep ones.
     for (const branch of local) {
@@ -88,9 +146,9 @@ export class ModuleDiagram {
       const visit = source => {
         for (const {target, declaredBy} of source.dependencies ?? []) {
           const to = this.nodes.get(target);
-          // Only a new grant to a global target can cross this boundary
-          // from deeper down. Sibling grants stay inside the branch.
-          if (source !== branch && (declaredBy !== source.id || to.parent)) continue;
+          // Keep grants to this level or an enclosing one. Grants between
+          // descendants stay inside their branch until the user opens it.
+          if (source !== branch && (declaredBy !== source.id || !levels.has(to.parent))) continue;
           cards.set(target, to);
           let link = byTarget.get(target);
           if (!link) {
@@ -107,8 +165,13 @@ export class ModuleDiagram {
     }
     // Shared APIs are available without a grant. Show those targets without
     // manufacturing a fan of arrows for all regular and service consumers.
-    if (this.parent && this.parent.kind !== 'shared') {
-      for (const node of this.top) if (node.kind === 'shared') cards.set(node.id, node);
+    if (local.some(node => node.kind !== 'shared')) {
+      for (const branch of path) {
+        const siblings = branch.parent ? this.nodes.get(branch.parent).children : this.top;
+        for (const node of siblings) {
+          if (node !== branch && node.kind === 'shared') cards.set(node.id, node);
+        }
+      }
     }
     return {cards, links};
   }
