@@ -53,7 +53,7 @@ export function specMarkdown(view, id, owner, part, t) {
     if (run.code) label.font_family(t.mono);
     if (run.italic) label.italic();
     if (run.strike) label.line_through();
-    if (run.link) label.id(key).underline().cursor_pointer().on_click((_, cx) => {
+    if (run.link) label.id(key).underline().cursor_pointer().tooltip(run.link).on_click((_, cx) => {
       if (view.selection?.id !== id) follow(run.link, cx);
     });
     return label;

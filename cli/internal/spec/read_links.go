@@ -1,8 +1,6 @@
 package spec
 
 import (
-	"path"
-	"slices"
 	"strings"
 
 	"github.com/yuin/goldmark/ast"
@@ -46,8 +44,7 @@ type positionedLink struct{ parser.InlineParser }
 func (p positionedLink) Parse(parent ast.Node, r text.Reader, ctx parser.Context) ast.Node {
 	_, start := r.Position()
 	node := p.InlineParser.Parse(parent, r, ctx)
-	switch node.(type) {
-	case *ast.Link, *ast.AutoLink:
+	if _, ok := node.(*ast.Link); ok {
 		_, end := r.Position()
 		node.SetAttributeString("span", text.NewSegment(start.Start, end.Start))
 	}
@@ -68,28 +65,13 @@ func linkSpan(node ast.Node) text.Segment {
 var positionedParser = func() parser.Parser {
 	inline := parser.DefaultInlineParsers()
 	for i, p := range inline {
-		if p.Value == parser.NewLinkParser() || p.Value == parser.NewAutoLinkParser() {
+		if p.Value == parser.NewLinkParser() {
 			inline[i].Value = positionedLink{p.Value.(parser.InlineParser)}
 		}
 	}
 	return parser.NewParser(parser.WithBlockParsers(parser.DefaultBlockParsers()...),
 		parser.WithInlineParsers(inline...), parser.WithParagraphTransformers(parser.DefaultParagraphTransformers()...))
 }()
-
-func externalSource(raw string) string {
-	u, err := parseLink(raw)
-	if err != nil || u.Path == "" && u.Scheme == "" {
-		return ""
-	}
-	if u.Scheme != "" {
-		return u.Host
-	}
-	name := path.Clean(u.Path)
-	if slices.Contains(documents, name) || name == journalPath && eventID.MatchString(u.Fragment) {
-		return ""
-	}
-	return strings.TrimPrefix(name, "../../../")
-}
 
 func displayMarkdown(raw string, refs []parser.Reference, targets map[string]bool) (string, []readingBlock) {
 	if !strings.ContainsAny(raw, "`[<*_~") {
@@ -117,23 +99,13 @@ func displayMarkdown(raw string, refs []parser.Reference, targets map[string]boo
 			return ast.WalkSkipChildren, nil
 		case *ast.Link:
 			span := linkSpan(n)
-			if name := externalSource(markdownDestination(n.Destination)); name != "" {
-				// Use literal text for the source, even if a path includes Markdown.
-				name = strings.NewReplacer("`", "%60", "|", "%7C").Replace(name)
-				replace(span.Start, span.Start, " ↗ `"+name+"`")
-			}
 			// Each part renders independently. Its reference definition can
-			// be in another section, so include the resolved destination.
+			// be in another section. Resolve it without changing the caption.
 			if !strings.HasPrefix(raw[span.Start:], "](") {
 				dest := strings.NewReplacer("<", "%3C", ">", "%3E").Replace(string(n.Destination))
 				replace(span.Start, span.Stop, "](<"+dest+">)")
 			}
 			return ast.WalkSkipChildren, nil
-		case *ast.AutoLink:
-			if n.AutoLinkType == ast.AutoLinkURL && externalSource(string(n.URL(source))) != "" {
-				start := linkSpan(n).Start
-				replace(start, start, "↗ ")
-			}
 		case *ast.CodeSpan:
 			id := inlineReference(n, source)
 			if !targets[id] {

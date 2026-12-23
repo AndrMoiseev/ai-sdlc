@@ -38,21 +38,21 @@ type textRun struct {
 
 var readingParser = goldmark.New(goldmark.WithExtensions(extension.Table, extension.Strikethrough, extension.Linkify)).Parser()
 
-// Parse the final Markdown, including resolved references and external link
-// captions. Native Markdown retains unlabelled fences, quotes and complex lists.
+// Parse resolved Markdown. Even a plain link needs a separate caption and
+// destination for previews, selections and hover text in Herdr.
 func readingBlocks(raw string) []readingBlock {
-	if !strings.Contains(raw, "`") && !strings.Contains(raw, "~~~") && !strings.Contains(raw, "**") && !strings.Contains(raw, "__") {
+	if !strings.ContainsAny(raw, "`[<") && !strings.Contains(raw, "~~~") && !strings.Contains(raw, "**") && !strings.Contains(raw, "__") {
 		return nil
 	}
 	source := []byte(raw)
 	root := readingParser.Parse(text.NewReader(source))
 	var blocks []readingBlock
-	var accented bool
+	var formatted bool
 	collect := func(n ast.Node) []textRun {
 		runs := inlineRuns(n, source)
 		for _, r := range runs {
-			if r.Link == "" && (r.Strong || r.Code) {
-				accented = true
+			if r.Link != "" || r.Strong || r.Code {
+				formatted = true
 			}
 		}
 		return runs
@@ -81,7 +81,7 @@ func readingBlocks(raw string) []readingBlock {
 			part = append(part, readingBlock{Code: &codeBlock{
 				Language: string(language), Text: strings.TrimSuffix(value, "\n"),
 			}})
-			accented = true
+			formatted = true
 		case *ast.Paragraph:
 			start = n.Lines().At(0).Start
 			end = n.Lines().At(n.Lines().Len() - 1).Stop
@@ -130,7 +130,7 @@ func readingBlocks(raw string) []readingBlock {
 		blocks = append(blocks, part...)
 		offset = end
 	}
-	if !accented {
+	if !formatted {
 		return nil
 	}
 	native(raw[offset:])
