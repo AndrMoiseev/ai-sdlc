@@ -215,6 +215,13 @@ func eventHistory(events []*decisionEvent, start string) []*decisionEvent {
 	return history
 }
 
+func afterLine(source []byte, pos int) int {
+	if n := bytes.IndexByte(source[pos:], '\n'); n >= 0 {
+		return pos + n + 1
+	}
+	return len(source)
+}
+
 // Use Markdown source offsets, not a search for matching text: examples can
 // contain identical headers, YAML fences and acceptance numbers.
 func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) error {
@@ -223,12 +230,6 @@ func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) 
 	}
 	root := goldmark.DefaultParser().Parse(text.NewReader(source), opts...)
 	lineStart := func(pos int) int { return bytes.LastIndexByte(source[:pos], '\n') + 1 }
-	afterLine := func(pos int) int {
-		if n := bytes.IndexByte(source[pos:], '\n'); n >= 0 {
-			return pos + n + 1
-		}
-		return len(source)
-	}
 	var cursor sectionCursor
 	current := section{File: file}
 	offset := 0
@@ -268,9 +269,9 @@ func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) 
 			if strings.HasPrefix(current.ID, "REQ-") || strings.HasPrefix(current.ID, "DEC-") || isCondition(current.ID) {
 				current.Summary = string(bytes.TrimSpace(sectionSummary(n, source)))
 			}
-			offset = afterLine(lines.At(lines.Len() - 1).Start)
+			offset = afterLine(source, lines.At(lines.Len()-1).Start)
 			if !bytes.HasPrefix(bytes.TrimSpace(source[start:offset]), []byte("#")) {
-				offset = afterLine(offset) // Setext underline
+				offset = afterLine(source, offset) // Setext underline
 			}
 		case *ast.Blockquote:
 			line, label := illustrationLabel(n, source)
@@ -278,10 +279,10 @@ func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) 
 				continue
 			}
 			flush(lineStart(line.Start))
-			offset = afterLine(line.Start)
+			offset = afterLine(source, line.Start)
 			var body strings.Builder
 			for offset < len(source) {
-				end := afterLine(offset)
+				end := afterLine(source, offset)
 				row := bytes.TrimLeft(source[offset:end], " ")
 				if !bytes.HasPrefix(row, []byte(">")) {
 					break
@@ -339,7 +340,7 @@ func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) 
 				continue
 			}
 			flush(lineStart(n.Info.Segment.Start))
-			offset = afterLine(lines.At(lines.Len() - 1).Stop) // closing fence
+			offset = afterLine(source, lines.At(lines.Len()-1).Stop) // closing fence
 		}
 	}
 	finish(len(source))

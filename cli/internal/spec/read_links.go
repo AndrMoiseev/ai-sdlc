@@ -92,7 +92,7 @@ func externalSource(raw string) string {
 }
 
 func displayMarkdown(raw string, refs []parser.Reference, targets map[string]bool) (string, []readingBlock) {
-	if !strings.ContainsAny(raw, "`[<*_") {
+	if !strings.ContainsAny(raw, "`[<*_~") {
 		return raw, nil
 	}
 	source := []byte(raw)

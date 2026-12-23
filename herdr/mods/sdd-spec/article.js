@@ -1,8 +1,7 @@
 import {div} from 'gpui-kit';
-import {TextView} from 'gpui-base';
 import {button, click, col, row, text, tint} from './shared/ui.js';
 import {actors, basisTitle, eventTypes, stages} from './spec.js';
-import {specMarkdown} from './prose.js';
+import {codeEditor, specMarkdown} from './prose.js';
 
 export function sourceArticle(view, source, t) {
   const {url, path, first, last, text: content} = source;
@@ -10,14 +9,9 @@ export function sourceArticle(view, source, t) {
     .child(text(path ?? url, 15, t.foreground, 600).flex_1().truncate().tooltip(url));
   if (last) header.child(text(first === last ? 'Строка ' + first : 'Строки ' + first + '–' + last, 13, t.muted));
   header.child(button(t, 'close-source', 'Назад', () => view.back()));
-  const body = col().id('source-content-' + url).flex_1().min_h(0).overflow_y_scrollbar().p(16);
+  const body = col().flex_1().min_h(0).p(16);
   if (!content) body.child(text(path ? 'Пустой файл' : 'Открываю файл…', 15, t.muted));
-  else {
-    // Always display the literal source, including Markdown and embedded HTML.
-    const fence = '```' + (content.match(/`+/g) ?? []).reduce((a, b) => a.length >= b.length ? a : b, '');
-    body.child(TextView.markdown('source-' + url, fence + '\n' + content + '\n' + fence)
-      .raw_html(false).selectable(true).scrollable(false).text_size(15).text_color(t.foreground).w_full());
-  }
+  else body.child(codeEditor(view, 'source', source, t).flex_1().min_h(0));
   return col().flex_1().min_h(0).child(header).child(body);
 }
 

@@ -1,10 +1,11 @@
 import {View, div, svg} from 'gpui-kit';
-import {Input, InputState, ScrollHandle} from 'gpui-base';
+import {EditorState, Input, InputState, ScrollHandle} from 'gpui-base';
 import {appHome, checking, exec, nextCommand, pickFiles, props, readTextFile, settings, theme, watchFolder} from 'herdr';
 import {basename, dirname, join} from 'path';
 import {menu, MOD_NAME, Navigation, Spec, stages} from './spec.js';
 import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
 import {accents} from './markdown.js';
+import {CodeEditors} from './code.js';
 import {specQuestion} from './agent.js';
 import {follow} from './watch.js';
 import {article, sourceArticle} from './article.js';
@@ -29,6 +30,7 @@ async function read(file, event, link) {
 
 export default class Specification extends View {
   init(_, cx) {
+    this.editors = new CodeEditors(EditorState);
     this.focus = cx.focus_handle();
     this.pageScroll = ScrollHandle.new();
     this.popupScroll = ScrollHandle.new();
@@ -98,6 +100,7 @@ export default class Specification extends View {
         this.nav = nav;
         this.spec = spec;
         this.selection = null;
+        this.editors.clear();
         this.error = '';
         if (nav.group !== previous?.group) this.input.set_value('');
         if (nav.popup) this.reveal();
@@ -106,9 +109,13 @@ export default class Specification extends View {
     });
   }
 
-  async close() { this.reader?.stop(); }
+  async close() {
+    this.reader?.stop();
+    this.editors.clear();
+  }
 
   previewLink(url, cx) {
+    this.editors.release('source');
     const source = {url};
     this.source = source;
     this.focus.focus();
@@ -181,7 +188,12 @@ export default class Specification extends View {
 
   back() {
     if (this.form) { this.form.close(); return true; }
-    if (this.source) { this.source = null; this.focus.focus(); return true; }
+    if (this.source) {
+      this.editors.release('source');
+      this.source = null;
+      this.focus.focus();
+      return true;
+    }
     this.selection = null;
     if (this.nav?.back()) {
       this.notice = null;

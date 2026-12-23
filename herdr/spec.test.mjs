@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {basisTitle, menu, MOD_NAME, Navigation, Spec} from './mods/sdd-spec/spec.js';
 import {promptFor, requestContext, specQuestion, topic} from './mods/sdd-spec/agent.js';
 import {follow} from './mods/sdd-spec/watch.js';
-import {accents, excerpt, ink, layoutProse} from './mods/sdd-spec/markdown.js';
+import {accents, excerpt, ink, layoutProse, plainAccents} from './mods/sdd-spec/markdown.js';
+import {CodeEditors} from './mods/sdd-spec/code.js';
 import mod from './mods/sdd-spec/mod.json' with {type: 'json'};
 
 function example() {
@@ -64,6 +65,91 @@ test('colored text wraps with punctuation and selections cross runs, lines and t
   assert.deepEqual(excerpt(value, second[0], first[1]), phrase);
   assert.equal(excerpt(value, pieces[1], pieces[2].rows[1][0]).text,
     'Проверить ссылку\n\nИмя\tЗначение\nid');
+});
+
+test('fenced code stays literal and searchable between formatted paragraphs', () => {
+  const code = {language: 'json', text: '{\n  "status": "not_started",\n  "note": "![x](file) **x**"\n}'};
+  const blocks = [{runs: [{text: 'Ответ', strong: true}]}, {code}, {runs: [{text: 'Дальше'}]}];
+  const {pieces, value} = layoutProse(blocks);
+  assert.equal(pieces[1].code, code);
+  assert.equal(plainAccents({blocks}), 'Ответ\n\n' + code.text + '\n\nДальше');
+  assert.equal(excerpt(value, pieces[0], pieces[2]).text, plainAccents({blocks}));
+  assert.equal(excerpt(value, pieces[2], pieces[2]).text, 'Дальше');
+  const data = example();
+  data.sections[2].parts.push({example: 'Ответ сервера', markdown: '```json\n' + code.text + '\n```', blocks});
+  assert.equal(new Spec(data).match('Требования', 'not_started').page.id, 'REQ-date-range');
+});
+
+test('read-only code keeps a live selection across theme changes and releases old editors', () => {
+  const editors = new CodeEditors({new(options) {
+    return {
+      options,
+      on(event, handler) { this[event] = handler; },
+      selected_range() { assert.ok(!this.released); return this.range; },
+      set_selected_range(range) { this.range = range; },
+      release() { this.released = true; }
+    };
+  }});
+  const dark = {...accents({dark: true, font_family: 'Mono'}), foreground: '#EEEEEF'};
+  const light = {...accents({dark: false, font_family: 'Mono'}), foreground: '#222222'};
+  const code = {language: 'JSON', text: '{"title":"🧭","status":"готово"}'};
+  let selection;
+  function focused(selected) {
+    selection = {page: 'REQ-date-range', example: 'Ответ сервера', get text() { return selected(); }};
+  }
+  editors.mount('example', code, dark, focused);
+  const original = editors.get('example', dark);
+  assert.equal(original.options.language, 'json');
+  assert.equal(original.options.readonly, true);
+  assert.equal(original.options.value, code.text);
+  const {string, number, boolean, punctuation} = original.options.syntax;
+  assert.equal(new Set([string, number, boolean, punctuation]).size, 4);
+  original.focus();
+  const start = code.text.indexOf('готово');
+  original.set_selected_range({start, end: start + 6});
+  const nav = new Navigation(new Spec(example()));
+  nav.select('REQ-date-range');
+  assert.equal(requestContext('spec.md', nav, selection).quote, 'готово');
+  assert.equal(editors.get('example', light), undefined);
+  editors.mount('example', code, light, focused);
+  assert.ok(original.released);
+  assert.notEqual(editors.get('example', light).options.syntax.string, string);
+  assert.equal(selection.text, 'готово');
+  editors.mount('other', {language: 'python', text: 'return 1'}, light, focused);
+  const other = editors.get('other', light);
+  assert.equal(other.options.language, 'py');
+  editors.clear();
+  assert.ok(other.released);
+  assert.equal(editors.get('example', light), undefined);
+});
+
+test('linked files use the resolved extension, preserve the exact excerpt and release it on return', () => {
+  const t = {...accents({dark: true, font_family: 'Mono'}), foreground: '#EEEEEF'};
+  const editors = new CodeEditors({new: options => ({options, release() { this.released = true; }})});
+  const source = {
+    url: '../../../cli/internal/apply/inputs.go#L129-L130', path: 'cli/internal/apply/inputs.go',
+    first: 129, last: 130, text: 'func admitSource(basis mapping, head string) error {\n\tproject := str(basis["project_root"])'
+  };
+  editors.mount('source', source, t);
+  const go = editors.get('source', t);
+  assert.equal(go.options.language, 'go');
+  assert.equal(go.options.value, source.text);
+  assert.equal(go.options.readonly, true);
+  assert.equal(go.options.soft_wrap, true);
+  assert.equal(go.options.syntax.function, t.code);
+  editors.release('source');
+  assert.ok(go.released);
+  assert.equal(editors.get('source', t), undefined);
+
+  for (const [path, language] of [['src/app.MJS', 'js'], ['a.b/status.json', 'json'],
+    ['docs/spec.md', 'md'], ['dir.go/LICENSE', 'text']]) {
+    const text = '<a href="file">literal</a>\n```json\n{}\n```';
+    editors.mount('source', {path, text}, t);
+    const options = editors.get('source', t).options;
+    assert.equal(options.language, language);
+    assert.equal(options.value, text);
+    editors.release('source');
+  }
 });
 
 test('search and criterion previews read through accents without stripping literal code', () => {

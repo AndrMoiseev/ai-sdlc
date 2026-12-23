@@ -162,7 +162,8 @@ func TestReadHighlightsDisplayedMarkdown(t *testing.T) {
 		t.Fatalf("wrong criterion: %+v", got)
 	}
 	last := req.Parts[2].Blocks
-	if len(last) != 2 || !strings.Contains(last[0].Markdown, "    **тоже код**") ||
+	if len(last) != 3 || last[0].Code == nil || last[0].Code.Text != "**пример** и `code`" ||
+		!strings.Contains(last[1].Markdown, "    **тоже код**") ||
 		!reflect.DeepEqual(visible(last), []textRun{{Text: "конец", Strong: true}}) {
 		t.Fatalf("wrong code or link handling: %+v", last)
 	}
@@ -176,22 +177,51 @@ func TestReadingBlocks(t *testing.T) {
 		"| Имя | Итог |\n|---|---|\n| `id` | [файл](#file) |\n| № | |\n\n" +
 		"~~~md\n**пример**\n~~~\n\nПосле <b>**конец**</b>."
 	blocks := readingBlocks(raw)
-	if len(blocks) != 5 || blocks[0].Marker != "3." || blocks[1].Marker != "4." || blocks[3].Markdown != "~~~md\n**пример**\n~~~" {
+	if len(blocks) != 5 || blocks[0].Marker != "3." || blocks[1].Marker != "4." ||
+		!reflect.DeepEqual(blocks[3].Code, &codeBlock{Language: "md", Text: "**пример**"}) {
 		t.Fatalf("wrong blocks: %+v", blocks)
 	}
-	content := func(block readingBlock) string {
-		var text string
-		for _, r := range block.Runs {
-			text += r.Text
-		}
-		return text
-	}
-	if content(blocks[0]) != "Шаг\nвторой ряд" || content(blocks[1]) != "код и & *текст*" || content(blocks[4]) != "После <b>конец</b>." {
+	if blockText(blocks[0]) != "Шаг\nвторой ряд" || blockText(blocks[1]) != "код и & *текст*" || blockText(blocks[4]) != "После <b>конец</b>." {
 		t.Fatalf("lost inline text: %+v", blocks)
 	}
 	rows := blocks[2].Rows
 	if len(rows) != 3 || rows[1][0][0] != (textRun{Text: "id", Code: true}) || rows[1][1][0].Link != "#file" {
 		t.Fatalf("wrong table: %+v", rows)
+	}
+}
+
+func blockText(block readingBlock) string {
+	var text string
+	for _, r := range block.Runs {
+		text += r.Text
+	}
+	return text
+}
+
+func TestReadFencedCode(t *testing.T) {
+	const label = "Иллюстративный пример из контракта"
+	const payload = "{\"change\":\"sdd-apply2\",\"status\":\"not_started\"}"
+	const source = "# Пример\n\n> **" + label + "**\n>\n> Ответ сервера.\n>\n> ```json\n> " +
+		payload + "\n> ```\n\n~~~go\nfunc main() {}\n~~~"
+	view, err := readSpec(map[string][]byte{"spec.md": []byte(source)}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts := view.Sections[0].Parts
+	if len(parts) != 2 || parts[0].Example != label || len(parts[0].Blocks) != 2 ||
+		!reflect.DeepEqual(parts[0].Blocks[1].Code, &codeBlock{"json", payload}) ||
+		!reflect.DeepEqual(parts[1].Blocks, []readingBlock{{Code: &codeBlock{"go", "func main() {}"}}}) {
+		t.Fatalf("lost code or example boundary: %+v", parts)
+	}
+	// The parser must keep literal Markdown inside a longer fence, even
+	// when the next block is a draft without a closing line.
+	const raw = "````md title\r\n```\r\n  ![x](img) <b>**x**</b>\r\n````\r\n" +
+		"После кода.\r\n~~~yaml\r\nkey:\r\n  value: true  "
+	blocks := readingBlocks(raw)
+	if len(blocks) != 3 || blockText(blocks[1]) != "После кода." ||
+		!reflect.DeepEqual(blocks[0].Code, &codeBlock{"md", "```\n  ![x](img) <b>**x**</b>"}) ||
+		!reflect.DeepEqual(blocks[2].Code, &codeBlock{"yaml", "key:\n  value: true  "}) {
+		t.Fatalf("unexpected code blocks: %+v", blocks)
 	}
 }
 
