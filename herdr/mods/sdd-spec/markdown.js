@@ -1,9 +1,14 @@
 export function accents({dark, font_family}) {
-  return {dark, mono: font_family, strong: dark ? '#FFBF62' : '#A04700', code: dark ? '#76D6FF' : '#006596'};
+  return {
+    dark, mono: font_family,
+    strong: dark ? '#FFBF62' : '#A04700',
+    code: dark ? '#76D6FF' : '#006596',
+    link: dark ? '#CEAAFF' : '#7035B9'
+  };
 }
 
 export function ink(run, theme) {
-  if (run.link) return theme.accent;
+  if (run.link) return theme.link;
   if (run.strong) return theme.strong;
   return run.code ? theme.code : theme.foreground;
 }

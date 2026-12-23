@@ -62,7 +62,7 @@ function basisCard(view, {id, basis}, key, t) {
     const available = spec.target(ref);
     const caption = available ? spec.eventSummaries[ref] || 'Открыть запись журнала' : 'Запись недоступна';
     const line = row(10).p(8).rounded(6)
-      .child(text(ref, 14, available ? t.accent : t.blocked, 600).flex_none())
+      .child(text(ref, 14, available ? t.link : t.blocked, 600).flex_none())
       .child(text(caption, 15, t.foreground).flex_1());
     card.child(available ? click(line.hover(el => el.bg(t.hover)), key + '-basis-' + ref, () => view.open(ref))
       .role('button').accessibility_label(ref + ' · ' + caption) : line);
@@ -108,7 +108,7 @@ export function article(view, target, popup, t) {
     for (const ref of refs) {
       const dest = spec.target(ref);
       const chip = row().px(9).py(5).rounded(6).bg(dest ? tint(t) : t.canvas)
-        .child(text(ref + (dest ? '  →' : '  ?'), 13, dest ? t.accent : t.blocked, 550));
+        .child(text(ref + (dest ? '  →' : '  ?'), 13, dest ? t.link : t.blocked, 550));
       list.child(dest ? click(chip.hover(e => e.bg(t.hover)), key + '-link-' + serial++, () => view.open(ref))
         .tooltip(dest.description || dest.page.title) : chip.tooltip('Ссылка не найдена в этой спецификации'));
     }
@@ -135,7 +135,7 @@ export function article(view, target, popup, t) {
     const path = row(5).flex_wrap();
     for (const ref of page.ancestors) {
       const parent = spec.targets.get(ref).page;
-      path.child(click(text(parent.title, 14, t.accent, 550), key + '-parent-' + ref,
+      path.child(click(text(parent.title, 14, t.link, 550), key + '-parent-' + ref,
         () => popup ? view.open(ref) : view.select(ref)).tooltip(ref)).child(text('›', 15, t.muted));
     }
     head.child(path);
@@ -168,7 +168,7 @@ export function article(view, target, popup, t) {
     for (const root of page.roots) {
       const entry = col(8).flex_none().pb(16).border_b(1).border_color(t.border);
       const heading = row(8).py(4).rounded(6).hover(el => el.bg(t.hover))
-        .child(text(root.title, 18, t.accent, 650).flex_1()).child(text('›', 18, t.muted));
+        .child(text(root.title, 18, t.link, 650).flex_1()).child(text('›', 18, t.muted));
       entry.child(click(heading, key + '-root-' + root.id, () => view.select(root.id)).tooltip(root.id));
       if (root.summary) entry.child(markdown({markdown: root.summary, blocks: root.summary_blocks}, root.id, root));
       body.child(entry);
@@ -213,7 +213,7 @@ export function article(view, target, popup, t) {
         continue;
       }
       const line = row(8).rounded(6).p(8).hover(e => e.bg(t.hover))
-        .child(text(section.title, 15, t.accent).flex_1()).child(text(inline ? '›' : '→', 14, t.muted));
+        .child(text(section.title, 15, t.link).flex_1()).child(text(inline ? '›' : '→', 14, t.muted));
       contents.child(click(line, key + '-section-' + serial++, () => inline ? view.select(ref) : view.open(ref)).tooltip(ref));
     }
     body.child(contents);
@@ -271,7 +271,7 @@ export function article(view, target, popup, t) {
           sources.child(text(source, 15, t.foreground));
           return;
         }
-        sources.child(click(text(source, 15, t.accent), key + '-source-' + i, cx => {
+        sources.child(click(text(source, 15, t.link).underline(), key + '-source-' + i, cx => {
           view.notice = null;
           spec.followLink(page.file, source, view, cx);
         }));
