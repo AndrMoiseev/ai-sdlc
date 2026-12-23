@@ -609,11 +609,31 @@ test('a click opens a section, previews project text or sends the full web URL t
   assert.equal(calls.length, 5);
 });
 
+test('link captions stay readable in criterion previews, selections and questions', () => {
+  const link = '../../../cli/internal/apply/inputs.go#L129-L158';
+  const part = {acceptance: 'AC-date-range-3', markdown: 'См. [условия запуска](' + link + ').',
+    blocks: [{runs: [{text: 'См. '}, {text: 'условия запуска', link}, {text: '.'}]}]};
+  const data = example();
+  data.sections[2].parts[1] = part;
+  const spec = new Spec(data), nav = new Navigation(spec);
+  nav.select(part.acceptance);
+  const caption = 'См. условия запуска.';
+  assert.equal(spec.target(part.acceptance).preview, caption);
+  assert.equal(requestContext('spec.md', nav).criterion, caption);
+  const {value, pieces} = layoutProse(part.blocks);
+  assert.equal(value, caption);
+  const [, first, last] = pieces[0].lines[0];
+  assert.equal(excerpt(value, first, last).text, 'условия запуска.');
+  assert.equal(first.fragments[0].link, link);
+  assert.equal(last.fragments[0].link, link);
+  assert.equal(last.fragments[1].link, undefined);
+});
+
 test('an illustration keeps its own source and cannot become the selected criterion or a local task', () => {
   const data = example();
   const title = 'Иллюстративный пример из учебного плана';
   const path = '../../../skills/sdd-spec/templates/split/tasks.md#TASK-export';
-  const part = {example: title, markdown: '[Период ↗ учебный план](' + path + ')'};
+  const part = {example: title, markdown: '[Период в учебном плане](' + path + ')'};
   data.sections[2].parts.splice(1, 0, part);
   const spec = new Spec(data), nav = new Navigation(spec);
   nav.select('AC-date-range-1');

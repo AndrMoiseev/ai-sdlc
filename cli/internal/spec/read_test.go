@@ -91,14 +91,14 @@ func TestReadIllustrationIsSeparateFromPlan(t *testing.T) {
 	parts := view.Sections[2].Parts
 	if len(parts) != 3 || parts[1].Example != title || parts[1].Acceptance != "" ||
 		!strings.HasPrefix(parts[1].Markdown, "`TASK-file`, `J-1`, `AC-export-1`, `AC-demo-1`.") ||
-		!strings.Contains(parts[1].Markdown, "[`TASK-file` ↗ `skills/sdd-spec/templates/split/tasks.md`]("+path+")") ||
+		!strings.Contains(parts[1].Markdown, "[`TASK-file`]("+path+")") ||
 		!strings.HasSuffix(parts[1].Markdown, "- `AC-1` Ignored.") ||
 		parts[2].Markdown != "Continue with [TASK-file](#TASK-file)." {
 		t.Fatalf("unexpected parts: %+v", parts)
 	}
 }
 
-func TestReadMarksExternalLinksWithoutChangingTheirTargets(t *testing.T) {
+func TestReadPreservesLinkCaptionsAndResolvesReferences(t *testing.T) {
 	content := map[string][]byte{"spec.md": []byte(
 		"# One\n\n[Local](./design.md#dec-file) [event](state/journal.jsonl#J-1) [other][ref]\n\n" +
 			"[`DEC-file`](https://example.org/a_(b)#section) <https://example.org/x>\n\n" +
@@ -109,11 +109,30 @@ func TestReadMarksExternalLinksWithoutChangingTheirTargets(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := view.Sections[0].Parts[0].Markdown
-	want := "[Local](./design.md#dec-file) [event](state/journal.jsonl#J-1) [other ↗ `../other/design.md`](<../other/design.md#dec-file>)\n\n" +
-		"[`DEC-file` ↗ `example.org`](https://example.org/a_(b)#section) ↗ <https://example.org/x>\n\n" +
+	want := "[Local](./design.md#dec-file) [event](state/journal.jsonl#J-1) [other](<../other/design.md#dec-file>)\n\n" +
+		"[`DEC-file`](https://example.org/a_(b)#section) <https://example.org/x>\n\n" +
 		"`[example](other.md)`\n\n```md\n[demo](other.md)\n```"
 	if got != want {
 		t.Fatalf("got %q, want %q", got, want)
+	}
+}
+
+func TestReadSeparatesPlainLinkCaptionsFromDestinations(t *testing.T) {
+	const file = "../../../cli/internal/apply/inputs.go#L129-L158"
+	const site = "https://example.org/docs?q=1&lang=ru#result"
+	const raw = "См. [запуск](" + file + ") и [результат](" + site + ")."
+	markdown, blocks := displayMarkdown(raw, nil, nil)
+	if markdown != raw || len(blocks) != 1 || blockText(blocks[0]) != "См. запуск и результат." {
+		t.Fatalf("unexpected captions in %q: %+v", markdown, blocks)
+	}
+	var links []string
+	for _, run := range blocks[0].Runs {
+		if run.Link != "" {
+			links = append(links, run.Link)
+		}
+	}
+	if !reflect.DeepEqual(links, []string{file, site}) {
+		t.Fatalf("lost destinations: %v", links)
 	}
 }
 
@@ -140,7 +159,7 @@ func TestReadHighlightsDisplayedMarkdown(t *testing.T) {
 		}
 		return got
 	}
-	if len(req.Parts) != 3 || !strings.Contains(req.Summary, "↗ `example.org`") ||
+	if len(req.Parts) != 3 || !strings.Contains(req.Summary, "[**Правило**](<https://example.org/book>)") ||
 		!strings.Contains(req.Summary, "[REQ-order](#REQ-order)") {
 		t.Fatalf("wrong article: %+v", req)
 	}
@@ -154,7 +173,7 @@ func TestReadHighlightsDisplayedMarkdown(t *testing.T) {
 			links[run.Text] = run.Link
 		}
 	}
-	if links["Правило"] != "https://example.org/book" || links["example.org"] != links["Правило"] || links["REQ-order"] != "#REQ-order" {
+	if len(links) != 2 || links["Правило"] != "https://example.org/book" || links["REQ-order"] != "#REQ-order" {
 		t.Fatalf("lost destinations: %v", links)
 	}
 	wantAC := []textRun{{Text: "draft", Code: true, Strong: true}, {Text: "a`b", Code: true}, {Text: "курсив", Italic: true}}
@@ -170,7 +189,7 @@ func TestReadHighlightsDisplayedMarkdown(t *testing.T) {
 }
 
 func TestReadingBlocks(t *testing.T) {
-	if got := readingBlocks("~~~\n**пример**\n~~~\n\n[`ссылка`](#intro)"); got != nil {
+	if got := readingBlocks("~~~\n**пример** и [ссылка](#intro)\n~~~"); got != nil {
 		t.Fatalf("unexpected accents: %+v", got)
 	}
 	raw := "3. **Шаг**\\\n   второй ряд\n4. `код` и &amp; \\*текст\\*\n\n" +

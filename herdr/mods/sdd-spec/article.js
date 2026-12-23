@@ -271,8 +271,7 @@ export function article(view, target, popup, t) {
           sources.child(text(source, 15, t.foreground));
           return;
         }
-        const label = spec.resolve(page.file, source) ? source : '↗ ' + source;
-        sources.child(click(text(label, 15, t.accent), key + '-source-' + i, cx => {
+        sources.child(click(text(source, 15, t.accent), key + '-source-' + i, cx => {
           view.notice = null;
           spec.followLink(page.file, source, view, cx);
         }));
