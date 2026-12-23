@@ -38,15 +38,20 @@ function example() {
   };
 }
 
-test('text colors follow Herdr, with links and strong emphasis taking precedence over code', () => {
-  for (const [dark, strong, code] of [[true, '#FFBF62', '#76D6FF'], [false, '#A04700', '#006596']]) {
-    const t = {foreground: 'body', accent: 'link', ...accents({dark, font_family: 'Mono'})};
+test('links keep their own color on plain text and code in both themes', () => {
+  for (const [dark, strong, code, link] of [
+    [true, '#FFBF62', '#76D6FF', '#CEAAFF'],
+    [false, '#A04700', '#006596', '#7035B9']
+  ]) {
+    const t = {foreground: 'body', accent: 'navigation', ...accents({dark, font_family: 'Mono'})};
     assert.equal(t.mono, 'Mono');
     assert.equal(ink({}, t), 'body');
     assert.equal(ink({strong: true}, t), strong);
     assert.equal(ink({code: true}, t), code);
     assert.equal(ink({strong: true, code: true}, t), strong);
-    assert.equal(ink({link: '#req', strong: true, code: true}, t), 'link');
+    assert.equal(ink({link: '#req'}, t), link);
+    assert.equal(ink({link: 'event.go#L377-L412', code: true}, t), link);
+    assert.equal(ink({link: '#req', strong: true, code: true}, t), link);
   }
 });
 
