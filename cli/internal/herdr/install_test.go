@@ -104,6 +104,7 @@ func TestInstallBundle(t *testing.T) {
 			"mods/sdd-shared/mod.json": file("{}"), "mods/sdd-shared/main.js": file("shared"),
 			"mods/sdd-spec/mod.json": file("{}"), "mods/sdd-spec/main.js": file("spec"),
 			"mods/sdd-modules/mod.json": file("{}"), "mods/sdd-modules/main.js": file("modules"),
+			"mods/sdd-presentation/mod.json": file("{}"), "mods/sdd-presentation/main.js": file("slides"),
 			"shared/compose.js":                   file("question form"),
 			"mods/" + name + "/shared/compose.js": file("own form"),
 		}
@@ -124,6 +125,10 @@ func TestInstallBundle(t *testing.T) {
 	}
 	install(original, "1.0.0", "install")
 	install(original, "1.0.0", "install")
+	const generated = "sdd-presentation/shared/gpui-kit.d.ts"
+	if err := os.WriteFile(filepath.Join(dir, generated), []byte("generated"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(dir, "sdd-shared/jsconfig.json"), []byte("editor"), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -135,6 +140,8 @@ func TestInstallBundle(t *testing.T) {
 	check("sdd-deck/shared/compose.js", "own form")
 	check("sdd-spec/shared/compose.js", "updated form")
 	check("sdd-modules/shared/compose.js", "updated form")
+	check("sdd-presentation/shared/compose.js", "updated form")
+	check(generated, "generated")
 	check("sdd-deck-v2/main.js", "sdd-deck-v2")
 	check("sdd-shared/main.js", "new shared")
 	check("sdd-shared/jsconfig.json", "editor")
@@ -169,6 +176,10 @@ func TestInstallBundle(t *testing.T) {
 		t.Fatal(err)
 	}
 	install(next, "2.0.0", "uninstall")
+	check(generated, "generated")
+	if s, err := readStatus(dir, HerdrMod{Name: "sdd-presentation"}); err != nil || s.State != "missing" {
+		t.Fatalf("only the generated editor file remains, got %+v %v", s, err)
+	}
 	check("sdd-shared/jsconfig.json", "editor")
 	if s, err := readStatus(dir, HerdrMod{Name: "sdd-shared"}); err != nil || s.State != "missing" {
 		t.Fatalf("expected no mod after uninstall, got %+v %v", s, err)

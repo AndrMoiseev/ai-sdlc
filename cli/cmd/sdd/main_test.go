@@ -13,8 +13,13 @@ import (
 func TestHerdrCommands(t *testing.T) {
 	var out, diagnostics bytes.Buffer
 	if code := run([]string{"herdr", "--help"}, &out, &diagnostics); code != 0 ||
-		out.String() != "Usage: sdd herdr <install|status|uninstall>\n" || diagnostics.Len() > 0 {
+		out.String() != "Usage: sdd herdr <feedback|install|status|uninstall>\n" || diagnostics.Len() > 0 {
 		t.Fatalf("help: %d %s %s", code, &out, &diagnostics)
+	}
+	out.Reset()
+	if code := run([]string{"herdr", "feedback", "--help"}, &out, &diagnostics); code != 0 ||
+		!strings.Contains(out.String(), "prepare [FILE]") || !strings.Contains(out.String(), "publish") {
+		t.Fatalf("feedback: %d %s %s", code, &out, &diagnostics)
 	}
 	for _, name := range []string{"install", "status", "uninstall"} {
 		out.Reset()

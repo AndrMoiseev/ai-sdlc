@@ -1,7 +1,8 @@
 import { View, div, image } from 'gpui-kit';
 import { Scrollbar, Textarea, TextareaState, TextView } from 'gpui-base';
 import { agents, appHome, checking, focused, hc, home, nextCommand, pickFiles, props,
-  readTextFile, run, settings, watchFolder, writeTextFile } from 'herdr';
+  readTextFile, run, settings, theme, watchFolder, writeTextFile } from 'herdr';
+import { feedbackButton } from './shared/feedback-form.js';
 import { basename, dirname, join } from 'path';
 import { createHash, randomUUID } from 'crypto';
 import * as fs from 'fs/promises';
@@ -79,8 +80,25 @@ export default class PresentationViewer extends View {
   panel() { return this.history[this.history.length - 1]; }
 
   focus() {
-    if (this.panel()?.name === 'ask') this.input.focus();
+    if (this.form) this.form.input.focus();
+    else if (this.panel()?.name === 'ask') this.input.focus();
     else this.handle.focus();
+  }
+
+  async close() {
+    this.pendingWatch?.cancel();
+    this.pause();
+    this.input.release();
+    await this.form?.dispose();
+  }
+
+  feedbackContext() {
+    this.pause();
+    if (this.error && this.requestedFile !== this.file) return {file: this.requestedFile, error: this.error};
+    const slide = this.slide();
+    const selection = slide && 'Слайд ' + (this.page + 1) + ' · ' + slide.id + '\n' +
+      JSON.stringify(savedSelection(slide, this.state()));
+    return {file: this.file ?? this.requestedFile, selection, error: this.error};
   }
 
   pick(cx) {
@@ -99,6 +117,7 @@ export default class PresentationViewer extends View {
       this.error = 'Выберите файл presentation.json';
       return;
     }
+    this.requestedFile = file;
     const request = ++this.request;
     this.loading = true;
     cx.spawn(async cx => {
@@ -243,6 +262,7 @@ export default class PresentationViewer extends View {
   }
 
   back() {
+    if (this.form) { this.form.close(); return true; }
     if (!this.panel()) {
       if (this.playback) { this.pause(); return true; }
       if (this.diagramCommand('back')) return true;
@@ -271,6 +291,7 @@ export default class PresentationViewer extends View {
   }
 
   command(key, cx) {
+    if (this.form) return (key === 'escape' || key === 'back') && this.back();
     if (!this.presentation) return false;
     if ((key === 'escape' || key === 'back') && this.back()) return true;
     if (this.panel()?.name === 'ask') return false;
@@ -497,12 +518,18 @@ export default class PresentationViewer extends View {
         if (event.modifiers.control || event.modifiers.platform || event.modifiers.alt) return;
         if (this.command(event.key_char === '?' ? '?' : event.key, cx)) { cx.stop_propagation(); cx.notify(); }
       })
-      .on_drop((e, cx) => { if (e.paths?.[0]) this.load(e.paths[0], cx); cx.notify(); });
-    if (!this.presentation) return root.child(col(18).p(30).size_full().items_center().justify_center()
-      .child(tag('Herdr   /   Презентации', 13))
-      .child(line(this.loading ? 'Загружаю слайды…' : 'Выберите presentation.json', 26, ink, 660))
-      .when(!!this.error, el => el.child(line(this.error, 15, '#a03b23')))
-      .child(button('open', 'Открыть файл', cx => this.pick(cx), true)));
+      .on_drop((e, cx) => { if (!this.form && e.paths?.[0]) this.load(e.paths[0], cx); cx.notify(); });
+    const feedback = compact => feedbackButton(this, MOD_NAME, {raised:white, foreground:ink, border:rule}, compact);
+    if (!this.presentation) {
+      root.child(col(18).p(30).size_full().items_center().justify_center()
+        .child(tag('Herdr   /   Презентации', 13))
+        .child(line(this.loading ? 'Загружаю слайды…' : 'Выберите presentation.json', 26, ink, 660))
+        .when(!!this.error, el => el.child(line(this.error, 15, '#a03b23')))
+        .child(button('open', 'Открыть файл', cx => this.pick(cx), true))
+        .child(feedback(false)));
+      if (this.form) root.child(this.form.render(theme(), width, height));
+      return root;
+    }
     const p = this.presentation, n = p.slides.length;
     const scale = Math.min(1.35, Math.max(0.82, Math.min(width / 1080, height / 685)));
     const inset = Math.max(14, Math.round(width * 0.042));
@@ -525,10 +552,11 @@ export default class PresentationViewer extends View {
       .when(canReturn && !this.reading, el => el.child(backButton()));
     if (!canReturn || width > 520) header.child(click(row(9).child(image('mods/' + MOD_NAME + '/mark.svg').size(22))
       .child(line(p.title, Math.round(20 * scale), ink, 660).truncate()), 'brand', () => this.go(0)));
-    if (p.subtitle && width > (canReturn ? 990 : 830)) header.child(line(p.subtitle, size, muted).truncate());
+    if (p.subtitle && width > (canReturn ? 1140 : 980)) header.child(line(p.subtitle, size, muted).truncate());
     header.child(spacer()).child(button('toc', compact ? 'Слайды' : 'Содержание', () => this.open('index'), false, size))
       .child(button('question', (compact ? 'Вопрос' : 'Задать вопрос') + (this.notes.length ? ' · ' + this.notes.length : ''),
         cx => this.ask(cx), false, size))
+      .child(feedback(width < 960))
       .when(width > 425, el => el.child(button('reload', '↻', cx => this.load(this.file, cx), false, size)))
       .when(!compact, el => el.child(click(row().p(7).rounded(6).hover(s => s.bg(pale))
         .child(image('mods/' + MOD_NAME + '/expand.svg').size(17)), 'read', () => { this.reading = true; })));
@@ -558,6 +586,7 @@ export default class PresentationViewer extends View {
       root.child(click(div().absolute().left(0).top(0).bottom(0).right(panelWidth).bg('#15192566'), 'shade', () => this.back()));
       root.child(div().absolute().right(0).top(0).bottom(0).w(panelWidth).child(this.renderPanel()));
     }
+    if (this.form) root.child(this.form.render(theme(), width, height));
     return root;
   }
 }

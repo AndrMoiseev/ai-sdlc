@@ -66,7 +66,7 @@ var root = group("sdd", commands{
 	"interview":    runInterview,
 	"presentation": runPresentation,
 	"modules":      group("sdd modules", commands{"read": runModules, "open": runModules}),
-	"herdr":        group("sdd herdr", commands{"install": runHerdr, "status": runHerdr, "uninstall": runHerdr}),
+	"herdr":        group("sdd herdr", commands{"feedback": herdr.Feedback, "install": runHerdr, "status": runHerdr, "uninstall": runHerdr}),
 	"release":      group("sdd release", commands{"check": runRelease, "update": runRelease}),
 	"version":      runVersion,
 	"agent": group("sdd agent", commands{

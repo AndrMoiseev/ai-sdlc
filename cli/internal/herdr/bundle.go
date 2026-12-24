@@ -26,7 +26,7 @@ type HerdrMod struct {
 }
 
 func (m HerdrMod) fileViewer() bool {
-	return m.Name == "sdd-spec" || m.Name == "sdd-modules"
+	return m.Name == "sdd-spec" || m.Name == "sdd-modules" || m.Name == "sdd-presentation"
 }
 
 var releaseTag = regexp.MustCompile(`^([0-9]+)\.([0-9]+)\.([0-9]+)(?:-rc\.([1-9][0-9]*))?$`)
@@ -66,9 +66,8 @@ func digest(data []byte) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// The Herdr runtime creates these editor files next to main.js. Neither
-// the SDD release nor a user's own editor configuration owns the other.
-func editorFile(name string) bool { return name == "gpui-kit.d.ts" || name == "jsconfig.json" }
+// Herdr also writes declarations alongside modules imported from shared/.
+var editorFiles = []string{"gpui-kit.d.ts", "jsconfig.json", "shared/gpui-kit.d.ts"}
 
 func fileHashes(dir fs.FS) (map[string]string, error) {
 	files := make(map[string]string)
@@ -82,7 +81,7 @@ func fileHashes(dir fs.FS) (map[string]string, error) {
 		if !d.Type().IsRegular() {
 			return fmt.Errorf("unexpected link or special file: %s", name)
 		}
-		if name == receipt || editorFile(name) {
+		if name == receipt || slices.Contains(editorFiles, name) {
 			return nil
 		}
 		data, err := fs.ReadFile(dir, name)
@@ -137,8 +136,8 @@ func bundledMods(root fs.FS, version string) ([]HerdrMod, error) {
 			for file, hash := range common {
 				files[path.Join("shared", file)] = hash
 			}
-			// Use this release's Markdown and YAML reader even when the chosen
-			// project has no CLI. Never source tools from a dropped directory.
+			// Use the installing CLI for document readers and feedback.
+			// Never source tools from a dropped directory.
 			mod.Reader, err = os.Executable()
 			if err != nil {
 				return nil, err
@@ -164,8 +163,17 @@ func inspect(dir fs.FS, want HerdrMod) (status, error) {
 	}
 	found, empty := false, true
 	for _, e := range entries {
-		if e.Type().IsRegular() && editorFile(e.Name()) {
+		if e.Type().IsRegular() && slices.Contains(editorFiles, e.Name()) {
 			continue
+		}
+		if e.IsDir() && e.Name() == "shared" {
+			children, err := fs.ReadDir(dir, "shared")
+			if err != nil {
+				return result, err
+			}
+			if len(children) == 1 && children[0].Type().IsRegular() && children[0].Name() == "gpui-kit.d.ts" {
+				continue
+			}
 		}
 		empty = false
 		if e.Name() == receipt && e.Type().IsRegular() {

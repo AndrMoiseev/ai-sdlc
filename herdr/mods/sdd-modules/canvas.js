@@ -289,6 +289,9 @@ export class Canvas {
       .on_pinch((event, cx) => { this.zoomBy(1 + event.delta); cx.notify(); });
     if (this.hovered) frame.cursor_pointer();
     else if (dx < 0 || dy < 0) frame.cursor_grab();
-    return frame.child(scene);
+    frame.child(scene);
+    // The CLI locates the canvas in physical pixels, even on a scaled display.
+    if (view.form?.captureColor) frame.child(div().absolute().inset_0().border(3).border_color(view.form.captureColor));
+    return frame;
   }
 }

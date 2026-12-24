@@ -189,7 +189,7 @@ func stage(root fs.FS, dir, next string, mod HerdrMod, install bool) error {
 		}
 		return os.WriteFile(dest, data, 0644)
 	}
-	for _, name := range []string{"gpui-kit.d.ts", "jsconfig.json"} {
+	for _, name := range editorFiles {
 		src := filepath.Join(dir, name)
 		info, err := os.Lstat(src)
 		if errors.Is(err, fs.ErrNotExist) {
@@ -201,7 +201,7 @@ func stage(root fs.FS, dir, next string, mod HerdrMod, install bool) error {
 		if !info.Mode().IsRegular() {
 			return fmt.Errorf("unexpected editor file: %s", src)
 		}
-		if err := os.MkdirAll(next, 0755); err != nil {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(next, name)), 0755); err != nil {
 			return err
 		}
 		// Preserve permissions and any concurrent writes by Herdr. The
