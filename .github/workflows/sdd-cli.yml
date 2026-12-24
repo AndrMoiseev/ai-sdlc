@@ -191,6 +191,38 @@ jobs:
           compression-level: 0
           overwrite: true
 
+  ci:
+    name: SDD CLI checks
+    needs: [herdr, module-collector, build]
+    # A skipped required job would allow merging even if a dependency failed.
+    if: always() && github.event.deleted != true
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+    steps:
+      - name: Check dependencies
+        env:
+          HERDR: ${{ needs.herdr.result }}
+          COLLECTOR: ${{ needs.module-collector.result }}
+          BUILDS: ${{ needs.build.result }}
+        run: |
+          echo "Herdr=$HERDR ArchUnit=$COLLECTOR builds=$BUILDS"
+          [[ "$HERDR" == success && "$COLLECTOR" == success && "$BUILDS" == success ]]
+      - name: Verify each platform build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          # A job that never got a runner can leave needs.build.result at success.
+          successful=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "success") | .name')
+          for target in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64; do
+            if ! grep -Fxq "Build $target" <<< "$successful"; then
+              echo "::error::Build $target did not complete successfully"
+              exit 1
+            fi
+          done
+
   release:
     name: Publish CLI release
     if: github.event_name == 'push' && github.ref_type == 'tag'

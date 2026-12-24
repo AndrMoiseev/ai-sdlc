@@ -34,6 +34,8 @@ mise use 'github:AndrMoiseev/ai-sdlc[version_prefix=sdd-v,prerelease=true]@0.5.0
 
 [GitHub Actions](../.github/workflows/sdd-cli.yml) собирает CLI для всех pull request и при каждом push в `main`, независимо от того, какие файлы изменились. Сборку выбранной ветки можно также запустить вручную через **Actions → SDD CLI → Run workflow**.
 
+Для слияния в `main` обязательна проверка `SDD CLI checks`. Она проходит, только если успешно завершились проверки Herdr и коллектора ArchUnit, а также сборки на всех четырёх платформах. Если GitHub отменил задание из-за нехватки раннеров, в разделе **Actions** откройте запуск и выберите **Re-run failed jobs**.
+
 | Платформа | Архив релиза |
 |---|---|
 | Linux x86-64 (Ubuntu 24.04 LTS) | `sdd-linux-amd64.tar.gz` |
