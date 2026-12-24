@@ -171,7 +171,7 @@ jobs:
               and all(.mods[]; .state == "current" and .installed_version == $version)'
           expected="$RUNNER_TEMP/expected-mods"
           cp -R herdr/mods "$expected"
-          for viewer in sdd-spec sdd-modules; do
+          for viewer in sdd-spec sdd-modules sdd-presentation; do
             cp -R herdr/shared "$expected/$viewer/shared"
           done
           diff -r -x .sdd-herdr.json "$expected" "$HERDR_APP_HOME/mods"
