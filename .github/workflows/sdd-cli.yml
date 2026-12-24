@@ -191,6 +191,23 @@ jobs:
           compression-level: 0
           overwrite: true
 
+  ci:
+    name: SDD CLI checks
+    needs: [herdr, module-collector, build]
+    # A skipped required job would allow merging even if a dependency failed.
+    if: always() && github.event.deleted != true
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Require successful tests and builds on all platforms
+        env:
+          HERDR: ${{ needs.herdr.result }}
+          COLLECTOR: ${{ needs.module-collector.result }}
+          BUILDS: ${{ needs.build.result }}
+        run: |
+          echo "Herdr=$HERDR ArchUnit=$COLLECTOR builds=$BUILDS"
+          [[ "$HERDR" == success && "$COLLECTOR" == success && "$BUILDS" == success ]]
+
   release:
     name: Publish CLI release
     if: github.event_name == 'push' && github.ref_type == 'tag'
