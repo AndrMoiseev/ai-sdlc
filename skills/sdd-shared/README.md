@@ -10,8 +10,9 @@ investigates refactoring opportunities.
 plans a focused change against the working code using its own document format.
 [sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-apply/README.md)
 implements that plan on the user's instruction once all open questions are resolved.
-The architect synthesizes findings, compares solutions and authors assigned
-materials. Explorer gathers assigned source facts or runs exact assigned checks.
+In an audit, the architect synthesizes findings and compares solutions. In
+`sdd-spec`, the agent in the user's session writes the documents and maintains
+the state and decision journal. Explorer gathers facts or runs assigned checks.
 Each workflow chooses the documents, checks, role sequence and context policy;
 its orchestrator handles user decisions, assignments and transitions. Shared
 coordination preserves actual results, one writer for each output area and a

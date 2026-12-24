@@ -51,7 +51,7 @@ evidence, approvals and final response requirements.
 
 ## Explorer evidence
 
-For direct research in `sdd-spec`, the architect assigns the question, reads
+For direct research in `sdd-spec`, the orchestrator assigns the question, reads
 the answer and preserves the findings, primary sources and limits in the change.
 For file-based explorer work, hand off the saved assignment and actual result references
 under [the explorer contract](explorer.md). At the step defined by the calling

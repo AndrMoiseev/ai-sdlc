@@ -63,7 +63,7 @@ may add the final `report.md` to the project. It must stand on its own and
 contain no references to personal files, even in plain text or examples.
 Before assigning work read [assignments and context](references/orchestration.md).
 Use the shared [role keys](../sdd-shared/references/subagents.md)
-`sdd-spec.explorer` and `sdd-spec.architect` with the
+`sdd-spec.explorer` and `sdd-architect.architect` with the
 [audit session contract](references/agent-session.md).
 The orchestrator owns transitions and checks saved results.
 Only a successful full audit publishes [project status](references/quality-indicators.md).
