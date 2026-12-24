@@ -24,7 +24,7 @@ decisions, review authorization and execution.
    For file-based research or check delegation, read the
    [explorer assignment contract](references/explorer.md) and pass the
    [explorer instructions](agents/explorer.md) to the worker.
-5. For architectural synthesis and authorship, pass the
+5. When the workflow assigns work to a separate architect, pass the
    [architect instructions](agents/architect.md) with the calling workflow's
    assignment, sources, output boundaries and result format.
 

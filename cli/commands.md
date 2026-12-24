@@ -367,8 +367,10 @@ sdd skill spec save-state --change ID --request FILE
 sdd skill spec check --change ID [--stage brief|requirements|acceptance|design|plan]
 ```
 
-Первая команда принимает событие в JSON. Она присваивает ему `id` и
-`recorded_by`, добавляет строку в `state/journal.jsonl` и выводит её содержимое.
+Первая команда принимает событие в JSON. В `actor` укажите `user` для решения
+пользователя или `orchestrator` для решения или заметки агента, который ведёт
+спецификацию. Команда присваивает событию `id` и `recorded_by: orchestrator`,
+добавляет строку в `state/journal.jsonl` и выводит её содержимое.
 Отмена и замена требуют ссылки `supersedes` на существующее решение.
 Вторая команда принимает полный снимок хода работы в YAML и заменяет
 `state/state.yaml` без обращения к журналу и документам. Связи в снимок

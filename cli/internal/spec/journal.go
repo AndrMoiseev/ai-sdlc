@@ -65,12 +65,12 @@ func parseEvent(data []byte) (*decisionEvent, error) {
 		if e.Type == "note" || e.QuestionID == "" || blank(e.Answer) {
 			return nil, fmt.Errorf("record a user decision with question_id and verbatim answer")
 		}
-	case "architect", "orchestrator":
+	case "orchestrator":
 		if e.Answer != "" || e.Delegates != nil || (e.Type != "note" && (blank(e.Reason) || blank(e.Scope))) {
 			return nil, fmt.Errorf("agent choices require reason and scope, without user answer or delegates")
 		}
 	default:
-		return nil, fmt.Errorf("actor must be user, architect or orchestrator")
+		return nil, fmt.Errorf("actor must be user or orchestrator")
 	}
 	if e.Delegates != nil {
 		if len(e.Delegates) == 0 || blank(e.Scope) || e.Type == "cancellation" {

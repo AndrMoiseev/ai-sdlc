@@ -4,7 +4,7 @@ SDD CLI фиксирует привязку каждой роли к профи�
 
 | Профиль | Агентские роли |
 | --- | --- |
-| `sdd-architect` | `sdd-spec.architect` |
+| `sdd-architect` | `sdd-architect.architect` |
 | `sdd-explorer` | `sdd-spec.explorer`, `sdd-apply.explorer` |
 | `sdd-spec-reviewer` | `sdd-spec.reviewer` |
 | `sdd-judge` | `sdd-spec.judge` |

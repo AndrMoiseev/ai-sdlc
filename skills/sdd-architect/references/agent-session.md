@@ -1,6 +1,6 @@
 # Herdr sessions for audit roles
 
-Use the [shared session commands](../../sdd-shared/references/subagents.md) for both the architect and explorer. Resolve `sdd-spec.architect` or `sdd-spec.explorer` from the audit's original project. Use the context boundaries and output assignments in [orchestration](orchestration.md).
+Use the [shared session commands](../../sdd-shared/references/subagents.md) for both the architect and explorer. Resolve `sdd-architect.architect` or `sdd-spec.explorer` from the audit's original project. Use the context boundaries and output assignments in [orchestration](orchestration.md).
 
 Save `assignments/<id>/request.json` with the instructions, report, phase, basis, exact outputs and limits. Open the selected profile, record its address and launch evidence in `assignments/<id>/launch.json`, then send one text assignment referencing the absolute request path. Instruct the worker to write its complete result to its assigned `assignments/<id>/result.json`. Preserve read-only task boundaries by assigning result publication to the orchestrator when required.
 

@@ -3,7 +3,7 @@ import {plainAccents} from './markdown.js';
 export const MOD_NAME = 'sdd-spec';
 export const stages = {brief: 'Постановка', requirements: 'Требования', acceptance: 'Критерии приёмки',
   design: 'Дизайн', plan: 'План'};
-export const actors = {user: 'Пользователь', architect: 'Архитектор', orchestrator: 'Оркестратор'};
+export const actors = {user: 'Пользователь', orchestrator: 'Агент'};
 export const eventTypes = {decision: 'Решение', revision: 'Пересмотр', cancellation: 'Отмена', note: 'Заметка'};
 
 export function basisTitle(count) {

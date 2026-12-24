@@ -107,9 +107,11 @@ def check_spec(root):
     profiles = json.loads(read(SKILLS.parent / "cli/internal/agent/defaults.json"))
     roles = {role for profile in profiles.values() for role in profile["roles"]
              if role.startswith("sdd-spec.")}
-    instructions = read(root / "references/roles.md")
-    assert roles == {f"{root.name}.{role}" for role in ("architect", "explorer", "reviewer", "judge")}
-    assert set(re.findall(r"\bsdd-spec\.[a-z]+\b", instructions)) == roles
+    role_names = re.compile(r"\bsdd-spec\.[a-z]+\b")
+    assert roles == {f"{root.name}.{role}" for role in ("explorer", "reviewer", "judge")}
+    assert set(role_names.findall(read(root / "references/roles.md"))) == roles
+    for path in (entry, *root.glob("references/*.md"), root / "evals/evals.json"):
+        assert set(role_names.findall(read(path))) <= roles, path
 
 
 def check_setup(root):

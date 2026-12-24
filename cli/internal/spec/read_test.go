@@ -347,9 +347,9 @@ func TestReadLinkedHistory(t *testing.T) {
 		"open_questions: {}", "open_questions: {Q-2: 'How?'}",
 	).Replace(snapshot))
 	content[journalPath] = []byte(firstEvent + `{"id":"J-2","type":"revision","actor":"user","recorded_by":"orchestrator","question_id":"Q-2","context":"Split?","answer":"Yes","decision":"First part","supersedes":"J-1"}
-{"id":"J-3","type":"note","actor":"architect","recorded_by":"orchestrator","context":"Unrelated"}
+{"id":"J-3","type":"note","actor":"orchestrator","recorded_by":"orchestrator","context":"Unrelated"}
 {"id":"J-4","type":"revision","actor":"user","recorded_by":"orchestrator","question_id":"Q-3","context":"Other?","answer":"You decide","decision":"Delegate","delegates":["Q-4"],"scope":"Second part","supersedes":"J-1"}
-{"id":"J-5","type":"decision","actor":"architect","recorded_by":"orchestrator","question_id":"Q-4","context":"How?","decision":"Reuse","reason":"Simpler","scope":"File"}
+{"id":"J-5","type":"decision","actor":"orchestrator","recorded_by":"orchestrator","question_id":"Q-4","context":"How?","decision":"Reuse","reason":"Simpler","scope":"File"}
 {"id":"J-6","type":"cancellation","actor":"user","recorded_by":"orchestrator","question_id":"Q-5","context":"Keep?","answer":"No","decision":"Drop","supersedes":"J-5"}
 {"id":"J-7","type":"note","actor":"orchestrator","recorded_by":"orchestrator","question_id":"Q-2","context":"Follow-up"}
 `)
