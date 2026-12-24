@@ -11,6 +11,11 @@ function moduleDetails(node) {
     .filter(Boolean).join(' · ');
 }
 
+function moduleReference(node) {
+  if (!node.external) return node.fullName;
+  return node.label + (node.alias ? ' (библиотека ' + node.package + ')' : ' (библиотека)');
+}
+
 // Pin the visible level and selection when the form opens. A save can
 // replace the diagram, including the selected permission, while typing.
 export function diagramQuestion(file, diagram, stale) {
@@ -23,15 +28,15 @@ export function diagramQuestion(file, diagram, stale) {
     details.push('Откуда · ' + moduleDetails(link.from));
     for (const dependency of link.links) {
       const {to, grants: [grant]} = dependency;
-      details.push(to.fullName + (to.external ? ' (библиотека)' : '') + ' · ' +
+      details.push(moduleReference(to) + ' · ' +
         permissionLabel(dependency, grant) + ' (строка ' + grant.by.line + ')');
     }
   } else if (link) {
-    title = 'Зависимость ' + link.from.fullName + ' → ' + link.to.fullName;
+    title = 'Зависимость ' + link.from.fullName + ' → ' + link.to.label;
     details.push(summarize(link.grants, grant => permissionLabel(link, grant) + ' (строка ' + grant.by.line + ')'));
     details.push('Откуда · ' + moduleDetails(link.from), 'Куда · ' + moduleDetails(link.to));
   } else if (node) {
-    title = (node.external ? 'Внешний модуль ' : 'Модуль ') + node.fullName;
+    title = (node.external ? 'Внешний модуль ' : 'Модуль ') + node.label;
     details.push(moduleDetails(node));
     if (node.purpose) {
       const purpose = node.purpose.replace(/\s+/g, ' ').trim();
@@ -42,8 +47,7 @@ export function diagramQuestion(file, diagram, stale) {
     const local = [], outside = [];
     for (const card of diagram.cards.values()) (diagram.isLocal(card) ? local : outside).push(card);
     if (local.length) details.push('На уровне · ' + summarize(local, card => card.name));
-    if (outside.length) details.push('За пределами уровня · ' + summarize(outside,
-      card => card.fullName + (card.external ? ' (библиотека)' : '')));
+    if (outside.length) details.push('За пределами уровня · ' + summarize(outside, moduleReference));
     if (!diagram.cards.size) details.push('На схеме нет модулей.');
   }
   if (stale) details.push('На схеме последняя успешно прочитанная версия файла.');

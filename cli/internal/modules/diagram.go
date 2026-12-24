@@ -18,6 +18,7 @@ type diagramModule struct {
 	Parent                    string              `json:"parent"`
 	Name                      string              `json:"name"`
 	FullName                  string              `json:"fullName"`
+	Alias                     string              `json:"alias,omitempty"`
 	Package                   string              `json:"package"`
 	Kind                      moduleKind          `json:"kind"`
 	Flavor                    string              `json:"flavor,omitempty"`
@@ -42,7 +43,7 @@ func (d *Declaration) Diagram() ModuleDiagram {
 	visit = func(m *module) {
 		node := diagramModule{
 			ID: m.at.Pointer, Parent: m.parent.at.Pointer, Name: m.name, FullName: m.fullName,
-			Package: m.pkg, Kind: m.kind, Flavor: m.flavor, Purpose: m.purpose,
+			Alias: m.alias.name, Package: m.pkg, Kind: m.kind, Flavor: m.flavor, Purpose: m.purpose,
 			ImplementationRoot: m.implementationRoot, CompositionRoot: m.composition,
 			External: m.external, InheritParentDependencies: m.inherit, Line: m.at.Line,
 		}

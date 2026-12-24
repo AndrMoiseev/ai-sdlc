@@ -3,6 +3,7 @@ package modules
 
 import (
 	"bytes"
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -54,6 +55,7 @@ const (
 
 type module struct {
 	nameRef            // Local name, possibly containing multiple package segments.
+	alias              nameRef
 	fullName, pkg      string
 	purpose, flavor    string
 	implementationRoot string
@@ -82,6 +84,7 @@ type Declaration struct {
 	root     *module
 	packages map[string]*module
 	external map[string]*module // Absolute package names, outside the application tree.
+	aliases  map[string]*module // Dependency names only. Never used to match JVM packages.
 }
 
 func readDeclarationFile(root string) ([]byte, error) {
@@ -165,7 +168,7 @@ func (r *reader) issue(id, msg string, at location, related ...location) {
 	r.issues = append(r.issues, diagnostic{RuleID: id, Message: msg, Location: &at, Related: related})
 }
 
-// An alias retains the location of its use in the declaration tree.
+// A YAML alias retains the location of its use in the declaration tree.
 func value(n *yaml.Node) *yaml.Node {
 	if n.Kind == yaml.AliasNode {
 		return n.Alias
@@ -288,6 +291,9 @@ func parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
 			if ext := d.external[child.name]; ext != nil {
 				r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Имя %q уже занято модулем приложения.", child.name), ext.at, child.at)
 			}
+			if ext := d.aliases[child.name]; ext != nil {
+				r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Алиас %q совпадает с именем модуля приложения.", child.name), ext.alias.at, child.at)
+			}
 		}
 		r.declared = dependencyGraph{}
 		r.resolve(d, root)
@@ -315,6 +321,17 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 			d.baseAt = f.at
 		case f.key == "external" && isRoot:
 			r.readExternal(d, f)
+		case f.key == "alias" && m.external:
+			alias, ok := r.stringValue(f.node, f.at.Pointer, false)
+			if !ok {
+				continue
+			}
+			at := yamlLocation(f.node, f.at.Pointer)
+			if !validName(alias) || alias != strings.TrimSpace(alias) {
+				r.issue("INVALID_ALIAS", fmt.Sprintf("Некорректный алиас %q. Укажите непустое имя зависимости без начальной точки и пробелов по краям.", alias), at)
+				continue
+			}
+			m.alias = nameRef{alias, at}
 		case f.key == "modules" && !m.external:
 			submodules = &f
 		case f.key == "implementationRoot" && !isRoot && !m.external:
@@ -402,6 +419,22 @@ func (r *reader) readExternal(d *Declaration, f field) {
 		d.external[m.pkg] = m
 		r.readModule(d, m, entry.node)
 	}
+	// Check against the complete set of package keys, regardless of YAML order.
+	d.aliases = make(map[string]*module)
+	for _, m := range entries {
+		alias := m.alias
+		if alias.name == "" {
+			continue
+		}
+		if other := d.external[alias.name]; other != nil && other != m {
+			r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Алиас %q совпадает с пакетом другого внешнего модуля.", alias.name), alias.at, other.at)
+		}
+		if first := d.aliases[alias.name]; first != nil {
+			r.issue("DUPLICATE_ALIAS", fmt.Sprintf("Алиас %q уже задан для %s.", alias.name, first.pkg), alias.at, first.alias.at)
+			continue
+		}
+		d.aliases[alias.name] = m
+	}
 }
 
 func (r *reader) addChild(d *Declaration, parent *module, childBase string, ref nameRef, composition bool) *module {
@@ -442,7 +475,7 @@ func (d *Declaration) dependency(consumer *module, name string) *module {
 			return target
 		}
 	}
-	return d.external[fullName]
+	return cmp.Or(d.external[fullName], d.aliases[fullName])
 }
 
 func (m *module) dependencyRestriction(target *module) (rule, message string) {
@@ -484,7 +517,7 @@ func (r *reader) resolve(d *Declaration, m *module) {
 		for _, dep := range c.dependencies {
 			target := d.dependency(c, dep.name)
 			if target == nil {
-				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("У %s нет доступной зависимости %q. Укажите соседа, видимый общий или служебный модуль либо пакет из external. Полное имя от корня начинается с точки.", c.fullName, dep.name), dep.at, c.at)
+				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("У %s нет доступной зависимости %q. Укажите соседа, видимый общий или служебный модуль. Для библиотеки укажите пакет или алиас из external. Имя от корня начинается с точки.", c.fullName, dep.name), dep.at, c.at)
 				continue
 			}
 			if rule, message := c.dependencyRestriction(target); rule != "" {

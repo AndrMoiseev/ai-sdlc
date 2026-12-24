@@ -83,7 +83,7 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 		if !target.external && target.within(source.parent) {
 			return nil
 		}
-		consumer = source.parent // Outside its subtree the composition root uses its parent's rights.
+		consumer = source.parent // Other application modules follow the parent's permissions.
 	}
 	if target.composition {
 		return deny("COMPOSITION_ROOT_ACCESS", fmt.Sprintf("Точка сборки %s доступна коду запуска и точкам сборки, в область которых она входит.", target.fullName), target.at)
@@ -109,6 +109,7 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 	}
 	grant, explicit := consumer.grants[target]
 	sharedAPI := consumer.kind != shared && target.kind == shared
+	externalAPI := source.composition && target.external
 	if !to.exported {
 		message := fmt.Sprintf("Пакет %s находится вне экспорта %s. Используйте публичный контракт этого модуля.", to.pkg, target.fullName)
 		related := []location{target.exportsAt}
@@ -118,13 +119,11 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 		}
 		return deny("TARGET_NOT_EXPORTED", message, related...)
 	}
-	if explicit || ancestor || sharedAPI {
+	if explicit || ancestor || sharedAPI || externalAPI {
 		return nil
 	}
 	message := fmt.Sprintf("У %s нет разрешения обращаться к %s.", source.fullName, target.fullName)
-	if consumer == d.root {
-		message += " Обратитесь к библиотеке из модуля с явным разрешением."
-	} else if name := d.dependencyName(consumer, target); name != "" {
+	if name := d.dependencyName(consumer, target); name != "" {
 		message += fmt.Sprintf(" Если связь нужна и не замкнёт цикл, объявите %q в allowedDependencies у %s.", name, consumer.fullName)
 	} else if _, parentGrant := consumer.parent.grants[target]; parentGrant {
 		message += fmt.Sprintf(" Разрешение есть у %s. Проверьте inheritParentDependencies у %s.", consumer.parent.fullName, consumer.fullName)
@@ -135,7 +134,11 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 }
 
 func (d *Declaration) dependencyName(consumer, target *module) string {
-	for _, name := range []string{target.name, "." + target.fullName} {
+	names := []string{target.name, "." + target.fullName}
+	if alias := target.alias.name; alias != "" {
+		names = append([]string{alias, "." + alias}, names...)
+	}
+	for _, name := range names {
 		if d.dependency(consumer, name) == target {
 			return name
 		}

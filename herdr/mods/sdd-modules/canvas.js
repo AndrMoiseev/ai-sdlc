@@ -76,7 +76,7 @@ function memberRow(view, t, {node, x, y, w, h}, scale, adjacent, exports) {
   if (node.external) tile.child(packageIcon(px(16), ink));
   else tile.child(div().flex_none().w(px(4)).h(px(24)).rounded(px(2)).bg(ink));
   return tile.child(col(0).flex_1().justify_center()
-    .child(row(px(4)).child(text(node.fullName, px(14), t.foreground, 600).truncate().flex_1())
+    .child(row(px(4)).child(text(node.label, px(14), t.foreground, 600).truncate().flex_1())
       .child(exportBadge(t, exports, scale, true)))
     .child(text([node.kind, node.flavor].filter(Boolean).join(' · '), px(12), ink, 550).truncate()));
 }
@@ -86,7 +86,7 @@ function moduleCard(view, t, box, scale, adjacent, exports) {
   const selected = view.diagram.selected === node;
   const ink = color(t, node), px = value => value * scale;
   const name = outside ? node.fullName : node.name;
-  const caption = name.length > 21 && name.includes('.') ? '…' + name.slice(name.lastIndexOf('.')) : name;
+  const caption = node.alias ?? (name.length > 21 && name.includes('.') ? '…' + name.slice(name.lastIndexOf('.')) : name);
   const body = col(px(3)).justify_center().flex_1()
     .child(text(caption, px(caption.length > 16 ? 15 : 18), t.foreground, 650).truncate());
   if (node.flavor) body.child(text(node.flavor, px(14), ink, 500).truncate());
@@ -138,9 +138,9 @@ function card(view, t, box, scale, adjacent) {
     if (view.canvas.moved) return;
     if (event.click_count === 2 && node.children.length && !outside) view.inside(node);
     else view.select(node);
-  }).accessibility_label([node.fullName, node.external && 'Библиотека', node.kind, node.flavor, node.purpose, summary]
+  }).accessibility_label([node.label, node.external && 'Библиотека', node.kind, node.flavor, node.purpose, summary]
     .filter(Boolean).join(' · '))
-    .tooltip([node.fullName, node.purpose, !node.external && node.package, summary].filter(Boolean).join('\n'));
+    .tooltip([node.label, node.purpose, node.label !== node.package && node.package, summary].filter(Boolean).join('\n'));
 }
 
 function arrow({bends, link}, graph, scale, ink, active) {

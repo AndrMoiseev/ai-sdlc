@@ -12,7 +12,7 @@ function moduleInfo(t, node, size, showPackage = false) {
   const ink = color(t, node);
   const line = row(5).flex_none();
   if (node.external) line.child(packageIcon(size + 2, ink));
-  const fields = [node.external && 'Библиотека', node.kind, node.flavor, showPackage && !node.external && node.package];
+  const fields = [node.external && 'Библиотека', node.kind, node.flavor, showPackage && node.label !== node.package && node.package];
   return line.child(text(fields.filter(Boolean).join(' · '), size, ink, 600));
 }
 
@@ -33,7 +33,7 @@ async function read(file) {
 export default class Modules extends View {
   init(_, cx) {
     this.focus = cx.focus_handle();
-    this.query = InputState.new({placeholder: 'Имя, JVM-пакет, kind или flavor'});
+    this.query = InputState.new({placeholder: 'Имя, алиас, JVM-пакет, kind или flavor'});
     this.query.on('change', (_, cx) => cx.notify());
     this.query.on('submit', (_, cx) => {
       const node = this.diagram?.find(this.query.value())[0];
@@ -206,7 +206,7 @@ export default class Modules extends View {
     if (!results.length) list.child(text(term.trim() ? 'Ничего не найдено' : 'Поиск по всем уровням', 14, t.muted));
     for (const node of results) {
       const entry = col(3).flex_none().rounded(8).px(12).py(9).hover(el => el.bg(t.hover))
-        .child(text(node.fullName, 16, t.foreground, 600))
+        .child(text(node.label, 16, t.foreground, 600))
         .child(moduleInfo(t, node, 13, true));
       if (node === results[0]) entry.bg(t.raised);
       list.child(click(entry, 'result-' + node.id, () => this.jump(node)));
@@ -265,7 +265,7 @@ export default class Modules extends View {
     const target = row(6).child(text(outgoing ? '→' : '←', 14, ink, 600).flex_none());
     if (other.external) target.child(packageIcon(16, ink));
     const entry = col(4).flex_none().rounded(8).p(10).bg(t.raised).hover(el => el.bg(t.hover))
-      .child(target.child(text(other.fullName, 14, ink, 600)));
+      .child(target.child(text(other.label, 14, ink, 600)));
     for (const grant of link.grants) entry.child(text(permissionLabel(link, grant), 13, t.muted));
     return click(entry, 'link-' + other.id, () => this.select(outgoing ? link : other, true));
   }
@@ -275,7 +275,7 @@ export default class Modules extends View {
     const panel = col().flex_none().bg(t.chrome).border_color(t.border);
     if (side) panel.w(330).border_l(1);
     else panel.h('40%').border_t(1);
-    const title = selectedLink?.links ? 'Унаследованные зависимости' : selectedLink ? 'Зависимость' : node.fullName;
+    const title = selectedLink?.links ? 'Унаследованные зависимости' : selectedLink ? 'Зависимость' : node.label;
     panel.child(row(8).flex_none().px(16).py(10)
       .child(text(title, 17, t.foreground, 650).flex_1().truncate().tooltip(title))
       .child(button(t, 'close', '×', () => this.select(null)).tooltip('Закрыть (Esc)')));
@@ -294,11 +294,11 @@ export default class Modules extends View {
     if (selectedLink) {
       const {from, to, grants} = selectedLink;
       const dependency = col(5).flex_none().rounded(8).p(10).bg(t.raised).hover(el => el.bg(t.hover))
-        .child(text(from.fullName + ' → ' + to.fullName, 15, t.foreground, 600));
+        .child(text(from.fullName + ' → ' + to.label, 15, t.foreground, 600));
       for (const grant of grants) dependency.child(text(permissionLabel(selectedLink, grant), 13, t.muted));
       body.child(click(dependency, 'consumer', () => this.select(from, true))
         .tooltip('Открыть модуль ' + from.fullName));
-      body.child(text(node.fullName, 17, t.foreground, 650).flex_none());
+      body.child(text(node.label, 17, t.foreground, 650).flex_none());
     }
     body.child(moduleInfo(t, node, 14));
     if (node.purpose) body.child(text(node.purpose, 15, t.foreground).flex_none());

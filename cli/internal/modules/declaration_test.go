@@ -150,6 +150,25 @@ func TestModuleFlavorValues(t *testing.T) {
 	}
 }
 
+func TestExternalAliasConflicts(t *testing.T) {
+	for _, tc := range []struct {
+		yaml, rule, pointer, related string
+	}{
+		{"external:\n  com.pay: {kind: shared, alias: sdk}\n  org.pay: {kind: service, alias: sdk}",
+			"DUPLICATE_ALIAS", "/external/org.pay/alias", "/external/com.pay/alias"},
+		{"external:\n  com.pay: {kind: service, alias: org.pay}\n  org.pay: {kind: shared}",
+			"OVERLAPPING_MODULES", "/external/com.pay/alias", "/external/org.pay"},
+		{"external: {com.pay: {kind: service, alias: sdk}}\nmodules: {sdk: {}}",
+			"OVERLAPPING_MODULES", "/external/com.pay/alias", "/modules/sdk"},
+	} {
+		_, issues := parseDeclaration([]byte("basePackage: shop\n" + tc.yaml))
+		if len(issues) != 1 || issues[0].RuleID != tc.rule || issues[0].Location.Pointer != tc.pointer ||
+			len(issues[0].Related) != 1 || issues[0].Related[0].Pointer != tc.related {
+			t.Errorf("expected %s at %s with %s, got %+v", tc.rule, tc.pointer, tc.related, issues)
+		}
+	}
+}
+
 func TestInvalidDeclarations(t *testing.T) {
 	for _, tc := range []struct{ yaml, rule, pointer string }{
 		{"{}", "MISSING_BASE_PACKAGE", ""},
@@ -170,6 +189,11 @@ func TestInvalidDeclarations(t *testing.T) {
 		{"external: []", "EXPECTED_MAPPING", "/external"},
 		{"external: {com.bank: {}}", "MISSING_KIND", "/external/com.bank"},
 		{"external: {com.bank: {kind: regular}}", "INVALID_KIND", "/external/com.bank/kind"},
+		{"alias: sdk", "INVALID_FIELD", "/alias"},
+		{"modules: {a: {alias: sdk}}", "INVALID_FIELD", "/modules/a/alias"},
+		{"external: {com.bank: {kind: service, alias: 1}}", "EXPECTED_STRING", "/external/com.bank/alias"},
+		{"external: {com.bank: {kind: shared, alias: '  '}}", "INVALID_ALIAS", "/external/com.bank/alias"},
+		{"external: {com.bank: {kind: service, alias: .sdk}}", "INVALID_ALIAS", "/external/com.bank/alias"},
 		{"external: {com..bank: {kind: shared}}", "INVALID_PACKAGE_NAME", "/external/com..bank"},
 		{"external: {com.bank: {kind: service, modules: {}}}", "INVALID_FIELD", "/external/com.bank/modules"},
 		{"external: {com.bank: {kind: shared, allowedDependencies: []}}", "INVALID_FIELD", "/external/com.bank/allowedDependencies"},
