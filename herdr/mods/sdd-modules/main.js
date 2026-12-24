@@ -5,6 +5,7 @@ import {basename, join} from 'path';
 import {ModuleDiagram, MOD_NAME, moduleExports, permissionLabel} from './diagram.js';
 import {diagramQuestion} from './agent.js';
 import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
+import {feedbackButton} from './shared/feedback-form.js';
 import {button, Canvas, click, col, color, packageIcon, row, text} from './canvas.js';
 
 function moduleInfo(t, node, size, showPackage = false) {
@@ -62,7 +63,7 @@ export default class Modules extends View {
   async close() {
     this.poll?.cancel();
     this.reading = null;
-    this.form?.input.release();
+    await this.form?.dispose();
   }
 
   pick(cx) {
@@ -119,6 +120,10 @@ export default class Modules extends View {
         if (request === this.reading) this.reading = null;
       }
     });
+  }
+
+  feedbackContext() {
+    return {file: this.file, error: this.error, diagram: !!this.diagram?.cards.size};
   }
 
   ask() {
@@ -225,14 +230,14 @@ export default class Modules extends View {
     path.forEach((node, i) => crumb(node.name, node.id, path[i + 1]));
     bar.child(crumbs);
     const action = questionAction(this, t, 'ask');
-    if (width >= (action ? 840 : 670)) {
+    if (width >= (action ? 980 : 810)) {
       const counts = ['Модулей ' + diagram.cards.size, 'Связей ' + diagram.links.length];
       if (diagram.blocks.size) counts.push('Стрелок ' + diagram.arrows.length);
       bar.child(text(counts.join('   ·   '), 13, t.muted).flex_none().mr(10));
     }
     bar.child(button(t, 'find', 'Поиск', () => this.find(true)).tooltip('Найти модуль (/)'));
     if (action) bar.child(this.sending ? action : action.tooltip('Спросить о текущем уровне или выбранном элементе (Q)'));
-    return bar;
+    return bar.child(feedbackButton(this, MOD_NAME, t, width < (action ? 810 : 660)));
   }
 
   footer(t, width) {
@@ -339,13 +344,19 @@ export default class Modules extends View {
         .child(col(14).flex_none().items_center().py(46)
           .child(text('Схема модулей', 25, t.foreground, 650))
           .child(text(this.file || 'Перетащите сюда modules.yaml из корня проекта', 15, t.muted))
-          .child(button(t, 'choose', 'Выбрать modules.yaml', cx => this.pick(cx))));
+          .child(button(t, 'choose', 'Выбрать modules.yaml', cx => this.pick(cx)))
+          .child(feedbackButton(this, MOD_NAME, t)));
       if (this.error) empty.child(text(this.error, 14, t.blocked).flex_none());
       else if (this.file) empty.child(text('Читаю декларацию…', 14, t.muted));
-      return root.child(empty);
+      return questionOverlays(this, root.child(empty), t, width, this.size.height / zoom);
     }
     if (this.finding) root.child(this.search(t));
     else this.renderDiagram(root, t, width, zoom);
+    // Keep the form and notices out of the frame while taking the picture.
+    if (this.form?.captureColor) return root.child(col().absolute().inset_0()
+      .on_mouse_down('left', (_, cx) => cx.stop_propagation())
+      .on_click((_, cx) => cx.stop_propagation())
+      .on_scroll_wheel((_, cx) => cx.stop_propagation()));
     return questionOverlays(this, root, t, width, this.size.height / zoom);
   }
 

@@ -4,6 +4,7 @@ import {appHome, checking, exec, nextCommand, pickFiles, props, readTextFile, se
 import {basename, dirname, join} from 'path';
 import {menu, MOD_NAME, Navigation, Spec, stages} from './spec.js';
 import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
+import {feedbackButton} from './shared/feedback-form.js';
 import {accents} from './markdown.js';
 import {CodeEditors} from './code.js';
 import {specQuestion} from './agent.js';
@@ -79,7 +80,7 @@ export default class Specification extends View {
   }
 
   follow(file, cx) {
-    if (this.file) return;
+    if (this.file || this.form) return;
     if (typeof file !== 'string' || !file.startsWith('/') || basename(file) !== 'spec.md') {
       this.error = 'Выберите корневой файл spec.md.';
       return;
@@ -112,6 +113,7 @@ export default class Specification extends View {
   async close() {
     this.reader?.stop();
     this.editors.clear();
+    await this.form?.dispose();
   }
 
   previewLink(url, cx) {
@@ -134,6 +136,14 @@ export default class Specification extends View {
     });
   }
 
+  feedbackContext() {
+    this.input.blur();
+    const {file, error, nav} = this;
+    const target = nav?.popup ?? nav?.spec.targets.get(nav.current);
+    const selection = [nav?.group, target?.page.id, target?.acceptance].filter(Boolean).join(' › ');
+    return {file, error, selection};
+  }
+
   ask() {
     if (!this.file || this.form || this.sending || this.nav?.popup?.page.pending || !currentAgent(this.origin)) return;
     this.input.blur();
@@ -141,9 +151,10 @@ export default class Specification extends View {
     this.form = new QuestionForm(this, specQuestion(this.file, this.nav, this.selection));
   }
 
-  addQuestion(container, t, id) {
+  addActions(container, t, id, compact = true) {
     const action = questionAction(this, t, id);
     if (action) container.child(action);
+    container.child(feedbackButton(this, MOD_NAME, t, compact));
   }
 
   select(id) {
@@ -289,7 +300,7 @@ export default class Specification extends View {
   toolbar(t, width, sidebar) {
     const {spec, nav, compact} = this;
     const menuOnly = width < 360;
-    const tight = width < 480 || (!compact && width < 850);
+    const tight = width < 480 || (!compact && width < 950);
     const bar = row().flex_none().pr(12).bg(t.chrome).border_b(1).border_color(t.border);
     if (menuOnly) bar.flex_wrap().justify_between();
     else bar.h(54);
@@ -308,7 +319,11 @@ export default class Specification extends View {
       }) : tab.opacity(0.45).tooltip('Пока нет материалов'));
     }
     if (!menuOnly) bar.child(div().flex_1());
-    if (!compact && !nav.popup) this.addQuestion(bar, t, 'main-question');
+    if (!compact && !nav.popup) {
+      const actions = row(6).flex_none();
+      this.addActions(actions, t, 'main-question', width < 1080);
+      bar.child(actions);
+    }
     const count = Object.keys(spec.state?.open_questions ?? {}).length;
     const warning = spec.warnings.length;
     const hint = ['Состояние', stages[spec.state?.stage], count && 'Открытых вопросов ' + count,
@@ -320,12 +335,12 @@ export default class Specification extends View {
       .child(click(info.hover(el => el.bg(t.hover)), 'status', () => this.open('state')).tooltip(hint));
     if (!menuOnly) bar.child(status);
     if (!compact) return bar;
-    const tools = row(8).flex_none().px(10).py(7).border_b(1).border_color(t.border);
+    const tools = row(8).flex_none().flex_wrap().px(10).py(7).border_b(1).border_color(t.border);
     if (spec.first) tools.child(button(t, 'toggle', this.showIndex ? 'К тексту' : 'Разделы',
       () => { this.showIndex = !this.showIndex; }));
     tools.child(menuOnly ? div().flex_1() : title.flex_1());
-    if (!nav.popup) this.addQuestion(tools, t, 'main-question');
-    if (menuOnly) tools.flex_wrap().child(status);
+    if (!nav.popup) this.addActions(tools, t, 'main-question');
+    if (menuOnly) tools.child(status);
     return col().flex_none().child(bar).child(tools);
   }
 
@@ -333,7 +348,7 @@ export default class Specification extends View {
     const config = settings();
     const t = {...theme(), ...accents(config)}, zoom = Number(config.zoom) || 1;
     const width = this.size.width / zoom, height = this.size.height / zoom;
-    this.compact = width < 720;
+    this.compact = width < 800;
     this.inset = this.compact ? 16 : 28;
     const sidebar = Math.min(345, Math.max(255, width * 0.28));
     const spec = this.spec;
@@ -351,13 +366,14 @@ export default class Specification extends View {
       if (!this.file) {
         empty.child(text('Спецификация', 25, t.foreground, 650))
           .child(text('Перетащите сюда spec.md из каталога изменения', 15, t.muted))
-          .child(button(t, 'pick', 'Выбрать spec.md', cx => this.pick(cx), true));
+          .child(button(t, 'pick', 'Выбрать spec.md', cx => this.pick(cx), true))
+          .child(feedbackButton(this, MOD_NAME, t));
       } else {
         empty.child(text(basename(dirname(this.file)), 24, t.foreground, 650))
           .child(text(this.file, 13, t.muted).truncate().tooltip(this.file))
           .child(text(this.error ? 'Пока не удалось прочитать спецификацию. Повторю автоматически.'
             : this.spec ? 'Когда агент сохранит первый черновик, он появится здесь.' : 'Читаю спецификацию…', 15, t.muted));
-        if (!spec) this.addQuestion(empty, t, 'draft-question');
+        if (!spec) this.addActions(empty, t, 'draft-question', false);
       }
       if (this.error) empty.child(text(this.error, 14, t.blocked));
       root.child(empty);

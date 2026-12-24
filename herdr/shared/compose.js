@@ -23,10 +23,14 @@ export class QuestionForm {
     this.input.focus();
   }
 
+  dispose() {
+    this.input.release();
+  }
+
   close() {
     if (this.view.form !== this) return;
     this.view.form = null;
-    this.input.release();
+    this.dispose();
     this.view.focus.focus();
   }
 

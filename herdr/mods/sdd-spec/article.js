@@ -126,7 +126,7 @@ export function article(view, target, popup, t) {
     + ' из ' + spec.history.length, 13, t.muted));
   if (popup) {
     bar.child(div().flex_1());
-    if (!page.pending) view.addQuestion(bar, t, 'popup-question');
+    if (!page.pending) view.addActions(bar, t, 'popup-question');
     if (view.nav.stack.length > 1) bar.child(button(t, 'back', '← Назад', () => view.back()));
     bar.child(button(t, 'close', 'Закрыть', () => view.closePopup()));
   }
