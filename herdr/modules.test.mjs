@@ -184,6 +184,35 @@ function inheritedExample() {
   ]};
 }
 
+test('an external alias labels one library across search, arrows, inherited rows and reloads', () => {
+  const data = inheritedExample();
+  const library = data.modules.find(node => node.id === 'vendor.sdk');
+  library.alias = 'bankSdk';
+  const diagram = questionDiagram(data);
+  const node = diagram.cards.get(library.id);
+  assert.equal(node.label, 'bankSdk');
+  for (const term of ['BANKSDK', 'bank', 'vendor.sdk', 'vendor']) {
+    assert.deepEqual(diagram.find(term), [node]);
+  }
+  const file = '/shop/modules.yaml';
+  diagram.select(diagram.links.find(link => link.to === node));
+  const question = diagramQuestion(file, diagram);
+  assert.equal(question.title, 'Зависимость orders → bankSdk');
+  assert.match(question.prompt('Зачем?'), /vendor\.sdk/);
+  diagram.show('orders');
+  assert.ok(diagram.blocks.get(node).members.includes(node));
+  diagram.select(diagram.arrows[0]);
+  assert.match(diagramQuestion(file, diagram).details.join(' '), /bankSdk \(библиотека vendor\.sdk\)/);
+  diagram.select(node);
+  library.alias = 'paymentSdk';
+  const reloaded = new ModuleDiagram(data, diagram);
+  assert.equal(reloaded.selected.id, library.id);
+  assert.equal(reloaded.selected.label, 'paymentSdk');
+  assert.deepEqual(reloaded.find('bankSdk'), []);
+  delete library.alias;
+  assert.equal(new ModuleDiagram(data, reloaded).selected.label, 'vendor.sdk');
+});
+
 test('three consumers share one block of four inherited targets with separate clickable rows', () => {
   const diagram = questionDiagram(inheritedExample());
   assert.equal(diagram.arrows.length, 4); // Direct grants on the parent stay separate.

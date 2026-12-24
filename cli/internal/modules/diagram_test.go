@@ -73,6 +73,47 @@ external:
 	}
 }
 
+func TestExternalAliasResolvesToOnePackage(t *testing.T) {
+	const source = `basePackage: shop
+external:
+  com.vendor.bank.sdk: {kind: service, alias: bankSdk}
+modules:
+  sales:
+    allowedDependencies: [bankSdk, com.vendor.bank.sdk]
+    modules:
+      bankSdk: {}
+      client: {allowedDependencies: [bankSdk, .bankSdk]}
+      inherited: {inheritParentDependencies: true}
+`
+	d, err := ParseDeclaration([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const sales = "/modules/sales"
+	const client = sales + "/modules/client"
+	const sdk = "/external/com.vendor.bank.sdk"
+	nodes := make(map[string]diagramModule)
+	for _, node := range d.Diagram().Modules {
+		nodes[node.ID] = node
+	}
+	if ext := nodes[sdk]; len(nodes) != 5 || ext.Alias != "bankSdk" || ext.Package != "com.vendor.bank.sdk" ||
+		ext.FullName != ext.Package || !ext.External {
+		t.Fatalf("unexpected library: %+v", nodes)
+	}
+	for _, id := range []string{sales, sales + "/modules/inherited"} {
+		if got := nodes[id].Dependencies; !slices.Equal(got, []diagramDependency{{sdk, sales}}) {
+			t.Errorf("expected one grant to the library for %s, got %+v", id, got)
+		}
+	}
+	want := []diagramDependency{{sdk, client}, {sales + "/modules/bankSdk", client}}
+	if got := nodes[client].Dependencies; !slices.Equal(got, want) {
+		t.Errorf("expected sibling and library, got %+v", got)
+	}
+	if got := d.dependencyName(d.packages["shop.sales.client"], d.external["com.vendor.bank.sdk"]); got != ".bankSdk" {
+		t.Errorf("suggested dependency %q would not select the library by alias", got)
+	}
+}
+
 func TestNestedKindAndInheritedDependencies(t *testing.T) {
 	const source = `basePackage: shop
 external:

@@ -65,7 +65,7 @@ export class ModuleDiagram {
     // Composition roots are leaves in the declaration, not navigable modules.
     // Exclude them before indexing so search and child counts agree with the canvas.
     this.nodes = new Map(modules.filter(node => !node.compositionRoot)
-      .map(node => [node.id, {...node, children: []}]));
+      .map(node => [node.id, {...node, label: node.alias ?? node.fullName, children: []}]));
     this.top = [];
     for (const node of this.nodes.values()) {
       const siblings = node.parent ? this.nodes.get(node.parent).children : this.top;
@@ -96,9 +96,9 @@ export class ModuleDiagram {
     if (!term) return [];
     const exact = [], matches = [];
     for (const node of this.nodes.values()) {
-      if ([node.name, node.fullName, node.package].some(name => name.toLowerCase() === term)) {
+      if ([node.name, node.label, node.package].some(name => name.toLowerCase() === term)) {
         exact.push(node);
-      } else if ([node.fullName, node.package, node.kind, node.flavor, node.purpose]
+      } else if ([node.label, node.package, node.kind, node.flavor, node.purpose]
         .some(value => value?.toLowerCase().includes(term))) matches.push(node);
     }
     return exact.concat(matches);

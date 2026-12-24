@@ -19,18 +19,18 @@ modules:
           inherited: {inheritParentDependencies: true}
           private: {}
       other: {flavor: adapter}
-  common: {kind: shared, exports: [api]}
+  common: {kind: shared, exports: [api], compositionRoot: wiring}
   bank:
     kind: service
     flavor: client
     exports: [api]
     compositionRoot: wiring
-    allowedDependencies: [com.vendor.sdk]
+    allowedDependencies: [bankSdk]
     modules:
       http: {allowedDependencies: [logging, org.transport], inheritParentDependencies: true}
   logging: {kind: service}
 external:
-  com.vendor.sdk: {kind: service, exports: [api]}
+  com.vendor.sdk: {kind: service, alias: bankSdk, exports: [api]}
   org.money: {kind: shared, exports: [types]}
   org.transport: {kind: service}
 `
@@ -215,15 +215,16 @@ external,Bootstrap,com.vendor.sdk.api.Config,Bootstrap.kt,8,config
 end,4,10
 `
 	issues, stats, err := d.checkFacts(strings.NewReader(input))
-	if err != nil || stats != (statistics{Classes: 4, Dependencies: 10}) || len(issues) != 4 {
+	if err != nil || stats != (statistics{Classes: 4, Dependencies: 10}) || len(issues) != 3 {
 		t.Fatalf("issues=%+v stats=%v err=%v", issues, stats, err)
 	}
-	for i, rule := range []string{"MISSING_DEPENDENCY", "TARGET_NOT_EXPORTED", "TARGET_NOT_EXPORTED", "MISSING_DEPENDENCY"} {
+	for i, rule := range []string{"MISSING_DEPENDENCY", "TARGET_NOT_EXPORTED", "TARGET_NOT_EXPORTED"} {
 		if issues[i].RuleID != rule || issues[i].Location.Line != i+5 {
 			t.Errorf("expected %s at line %d, got %+v", rule, i+5, issues[i])
 		}
 	}
 	if issues[0].TargetModule != "com.vendor.sdk" || issues[0].SourceModule != "sales.payment" ||
+		!strings.Contains(issues[0].Message, `"bankSdk"`) ||
 		len(issues[0].Related) != 2 || len(issues[1].Related) != 2 ||
 		issues[0].Related[1].Pointer != "/external/com.vendor.sdk" ||
 		issues[1].Related[0].Pointer != "/external/com.vendor.sdk/exports" ||
@@ -241,6 +242,37 @@ end,4,10
 	}
 }
 
+func TestCompositionRootsCanUseAllExternalExports(t *testing.T) {
+	d, err := ParseDeclaration([]byte(banking))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const input = `sdd-archunit,1
+class,Bootstrap,shop.bootstrap
+class,Wiring,shop.common.wiring
+class,Common,shop.common
+class,Main,shop
+external,Bootstrap,org.transport.Connection,Bootstrap.kt,1,construct
+external,Wiring,com.vendor.sdk.api.Config,Wiring.kt,2,construct
+external,Wiring,org.money.types.Amount,Wiring.kt,3,construct
+external,Bootstrap,com.vendor.sdk.internal.Token,Bootstrap.kt,4,hidden
+external,Wiring,org.money.private.Helper,Wiring.kt,5,hidden
+external,Common,com.vendor.sdk.api.Config,Common.kt,6,missing grant
+external,Main,org.transport.Connection,Main.kt,7,startup
+end,4,7
+`
+	issues, _, err := d.checkFacts(strings.NewReader(input))
+	want := []string{"TARGET_NOT_EXPORTED", "TARGET_NOT_EXPORTED", "MISSING_DEPENDENCY", "STARTUP_TARGET"}
+	if err != nil || len(issues) != len(want) {
+		t.Fatalf("issues=%+v err=%v", issues, err)
+	}
+	for i, rule := range want {
+		if issues[i].RuleID != rule || issues[i].Location.Line != i+4 {
+			t.Errorf("expected %s at line %d, got %+v", rule, i+4, issues[i])
+		}
+	}
+}
+
 func TestExternalFactsRequireKnownEndpoints(t *testing.T) {
 	d, err := ParseDeclaration([]byte(banking))
 	if err != nil {
@@ -249,6 +281,7 @@ func TestExternalFactsRequireKnownEndpoints(t *testing.T) {
 	for _, edge := range []string{
 		"external,Unknown,com.vendor.sdk.api.Request",
 		"external,App,com.vendor.sdk2.Request",
+		"external,App,bankSdk.api.Request",
 		"external,App,Request",
 		"external,App,shop.bank.Client",
 		"dependency,App,com.vendor.sdk.api.Request",

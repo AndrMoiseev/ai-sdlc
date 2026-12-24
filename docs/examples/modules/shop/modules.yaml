@@ -30,11 +30,11 @@ modules:
     flavor: client
     purpose: Отправляет запросы банку.
     exports: [api]
-    allowedDependencies: [com.vendor.bank]
+    allowedDependencies: [bankSdk]
   money:
     kind: shared
     flavor: domainModel
     purpose: Определяет сумму и валюту.
     exports: [api]
 external:
-  com.vendor.bank: {kind: service, flavor: client, exports: [payments]}
+  com.vendor.bank: {kind: service, alias: bankSdk, flavor: client, exports: [payments]}
