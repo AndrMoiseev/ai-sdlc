@@ -122,12 +122,12 @@ method: static source review and session tool schema inspection
 
 Эти проверки подтверждают реализацию и регрессии в проверенных сценариях. Поведенческий A/B-бенчмарк с чистыми контекстами, проверка формулировок на серии независимых запусков и измерение токенов не проводились. Установка и упаковка не выполнялись.
 
-[apply]: ../../../skills/sdd-apply/SKILL.md
-[conductor]: ../../../skills/sdd-skill-conductor/SKILL.md
-[sop]: ../../../skills/sdd-skill-conductor/references/sop-practices.md
-[apply-codex]: ../../../skills/sdd-apply/agents/codex.md
-[api]: ../../../skills/sdd-apply/references/api.md
+[apply]: ../../../src/skills/sdd-apply/SKILL.md
+[conductor]: ../../../src/skills/sdd-skill-conductor/SKILL.md
+[sop]: ../../../src/skills/sdd-skill-conductor/references/sop-practices.md
+[apply-codex]: ../../../src/skills/sdd-apply/agents/codex.md
+[api]: ../../../src/skills/sdd-apply/references/api.md
 [dispatch]: ../../../skills/sdd-apply/scripts/lib/api.py
 [state]: ../../../skills/sdd-apply/scripts/lib/state.py
-[roles]: ../../../skills/sdd-apply/references/roles.md
-[repair]: ../../../skills/sdd-apply/flows/repair.md
+[roles]: ../../../src/skills/sdd-apply/references/roles.md
+[repair]: ../../../src/skills/sdd-apply/flows/repair.md

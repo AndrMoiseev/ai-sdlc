@@ -40,7 +40,7 @@ dependencies:
     .agents/skills/sdd-cli-release/evals/evals.json: sha256:c13179944362745a0d8ab1b278504865cc6e529c76ec1f9da0f52e0a5f318b23
     .agents/skills/sdd-cli-release/references/github.md: sha256:d819440efb5eb034419f6fc18882554828b38c6de0b8c1e111ed965d60f6b483
   source: local
-  local_path: ./skills/sdd-cli-release
+  local_path: ./src/skills/sdd-cli-release
   content_hash: sha256:a1a6421a15c4e6ceb6e4e9fa94bc7a994f8c7420157f0f63687e08c44d2849d6
 - repo_url: _local/common-dependencies
   name: common-dependencies
@@ -159,9 +159,9 @@ dependencies:
     .agents/skills/sdd-apply/schemas/event.schema.json: sha256:4eaf00665407c4d867488448d0acafcb6feab6c5da66e1501cc142971463d312
     .agents/skills/sdd-apply/tests/test_package.py: sha256:8a2245e002cfa2f0edc9eef8385b1ac3f247963a67f64cda002d61ea59f4218d
   source: local
-  local_path: ../../skills/sdd-apply
+  local_path: ../../src/skills/sdd-apply
   declaring_parent: ./packages/aisdlc-core
-  anchored_local_path: skills/sdd-apply
+  anchored_local_path: src/skills/sdd-apply
   content_hash: sha256:bd7a6b9d9bd2488e7902aa4a9665ccde9e665b450db7680113f17da17c81bfd5
 - repo_url: _local/sdd-architect
   name: sdd-architect
@@ -231,9 +231,9 @@ dependencies:
     .agents/skills/sdd-architect/references/tech-debt-plan.md: sha256:41635e9d313a0eb8d7e716324b2b94508f3cdcf61cbd3182f5f1a8d08a8e1540
     .agents/skills/sdd-architect/references/workflow.md: sha256:be088eb3c20efb197929094e3d881a5e40d849ca42d4a0fde65480becc2efbb0
   source: local
-  local_path: ../../skills/sdd-architect
+  local_path: ../../src/skills/sdd-architect
   declaring_parent: ./packages/aisdlc-core
-  anchored_local_path: skills/sdd-architect
+  anchored_local_path: src/skills/sdd-architect
   content_hash: sha256:d9baf8637a7a5b5fff383fb78bba25f096a8089481fdbf415fec2667dd0d808f
 - repo_url: _local/sdd-code-design
   name: sdd-code-design
@@ -431,9 +431,9 @@ dependencies:
     .agents/skills/sdd-code-design/workflows/review-code.md: sha256:f0e062af78dfdc40631e6abc673aec08edb7713580f9b1293848b138b9316ebe
     .agents/skills/sdd-code-design/workflows/threat-model.md: sha256:63a28dee6810b03bcc1f6568635192161feb4f3463a8bcfb11c025c4961f9db9
   source: local
-  local_path: ../../skills/sdd-code-design
+  local_path: ../../src/skills/sdd-code-design
   declaring_parent: ./packages/aisdlc-core
-  anchored_local_path: skills/sdd-code-design
+  anchored_local_path: src/skills/sdd-code-design
   content_hash: sha256:724e3e7eab83f36567ab99894ba61cf1786d73f747b10bd580547a45ca7b06de
 - repo_url: _local/sdd-setup
   name: sdd-setup
@@ -491,9 +491,9 @@ dependencies:
     .agents/skills/sdd-setup/references/sdd-release.md: sha256:f09b7a436b96933ec2d3d035a258dadba588614dded37fbd169c91f9db841175
     .agents/skills/sdd-setup/references/typespec.md: sha256:796eb3de6dacd295a07bbb72e9b44991cf2c2681d7bb23b491f4157f6acde0c8
   source: local
-  local_path: ../../skills/sdd-setup
+  local_path: ../../src/skills/sdd-setup
   declaring_parent: ./packages/aisdlc-core
-  anchored_local_path: skills/sdd-setup
+  anchored_local_path: src/skills/sdd-setup
   content_hash: sha256:741496a7297b382eaef86c452c53550f676669da3f67b8a46076065d9df39bb5
 - repo_url: _local/sdd-shared
   name: sdd-shared
@@ -549,9 +549,9 @@ dependencies:
     .agents/skills/sdd-shared/templates/settings.example.json: sha256:1855ab7c5f099b82d909258d0770f5792a424ef20d839ad35da4e50c09b4cfd4
     .agents/skills/sdd-shared/tests/test_contract.py: sha256:981e7e3c59ba68c1a92a2f1494daa4d0e7fbae1f63e7a83de4891af3c1bcbddc
   source: local
-  local_path: ../../skills/sdd-shared
+  local_path: ../../src/skills/sdd-shared
   declaring_parent: ./packages/aisdlc-core
-  anchored_local_path: skills/sdd-shared
+  anchored_local_path: src/skills/sdd-shared
   content_hash: sha256:8deef28ab11af4ade5bc01bec2ea01366b38372040753fac081cfa4094923fbc
 - repo_url: _local/sdd-skill-conductor
   name: sdd-skill-conductor
@@ -659,9 +659,9 @@ dependencies:
     .agents/skills/sdd-skill-conductor/scripts/test_smoke.py.lock: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
     .agents/skills/sdd-skill-conductor/scripts/utils.py: sha256:235e41b139f34d6e5ff5244c9c42e0a9ae7b4a4b089d95b7b5d6ed7df9901aaa
   source: local
-  local_path: ../../skills/sdd-skill-conductor
+  local_path: ../../src/skills/sdd-skill-conductor
   declaring_parent: ./packages/aisdlc-skills
-  anchored_local_path: skills/sdd-skill-conductor
+  anchored_local_path: src/skills/sdd-skill-conductor
   content_hash: sha256:d96dd8b844ed0125d4235e7d9d678f935bd6cdf83b8bb35181b8a61da92b7ef1
 - repo_url: _local/sdd-spec
   name: sdd-spec
@@ -745,9 +745,9 @@ dependencies:
     .agents/skills/sdd-spec/templates/split/state/state.yaml: sha256:4fa25d97485c2f1c4a0470ca5e413afe4b5a401d0c7cab9ccbce04452af250e0
     .agents/skills/sdd-spec/templates/split/tasks.md: sha256:bfa5215a1a7e81266640f14b0721a688fa186b608d13649079d28513e1968572
   source: local
-  local_path: ../../skills/sdd-spec
+  local_path: ../../src/skills/sdd-spec
   declaring_parent: ./packages/aisdlc-core
-  anchored_local_path: skills/sdd-spec
+  anchored_local_path: src/skills/sdd-spec
   content_hash: sha256:e1eb0d0b1a018541764690bba7b7b3041e6f3a2d082277b77cdfdeae7440e656
 - repo_url: codealive-ai/ai-driven-development
   materialization_repo_url: CodeAlive-AI/ai-driven-development
@@ -23975,8 +23975,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: null
 - kind: project-relative
   target: codex
@@ -23984,8 +23984,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:69a0fbb31fb51e6d7c099e829a81bc0759d6c5be1ba23ed03910d89ebe261644
 - kind: project-relative
   target: codex
@@ -23993,8 +23993,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:1e5ac581c1003689d039c4600480e479a8815ae0f3a12ac227872ec6a5f635f6
 - kind: project-relative
   target: codex
@@ -24002,8 +24002,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:0d605ca391b7374767fe611962b4607b41ada65de9e3930c2038b61c7d5e57c8
 - kind: project-relative
   target: codex
@@ -24011,8 +24011,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:9ceb283a1d72b2ba932137021ff7971d321404a121bf76db79ac7956df234b5d
 - kind: project-relative
   target: codex
@@ -24020,8 +24020,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:64993425b9449dc79565e0e95f8b9dcda9f1dba53f9dca4bc60b3ad985c64c4b
 - kind: project-relative
   target: codex
@@ -24029,8 +24029,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:6fefb7c5024d8b3a8292194126a3bd9f2ae00d0167323a32e234a6cca4684391
 - kind: project-relative
   target: codex
@@ -24038,8 +24038,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:86354adc3139d63e8e35cc5feb672a84ca389bc88e7eaecf35905c7ed23120d2
 - kind: project-relative
   target: codex
@@ -24047,8 +24047,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:58f0d1727110534b563dff44ba470dfc80fdf1afa44127e0a8416fe291b27a86
 - kind: project-relative
   target: codex
@@ -24056,8 +24056,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:fec038e1415f5b4e27a1082dd6bbb10c2ea485054076685988415107d5d02c9c
 - kind: project-relative
   target: codex
@@ -24065,8 +24065,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:feeae07c0d2dbd192a2666bb2125d681c5a78de7279a34d41eb9b614f87fbf41
 - kind: project-relative
   target: codex
@@ -24074,8 +24074,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:d7d49c9cc101467ddabf4f5c60df0ccb70d0b3219de307f35895a8bee03c6d39
 - kind: project-relative
   target: codex
@@ -24083,8 +24083,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:dc35204040a977dc9b8a03c5cfcdbc761892763aa3d780b7555c95a2c43b9271
 - kind: project-relative
   target: codex
@@ -24092,8 +24092,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:0362c0fc47a82514c611695799704f5bb8ecc81ba02a6418f6356915a685ce59
 - kind: project-relative
   target: codex
@@ -24101,8 +24101,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:ab7f52bd26528d401504300eb68640cbbc50ee9e74c639dfec8fc9425cf5db10
 - kind: project-relative
   target: codex
@@ -24110,8 +24110,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:330dcc65e1b473b9a134c5893860f9333c9442b1354b4b06aa58f48a0dc5b109
 - kind: project-relative
   target: codex
@@ -24119,8 +24119,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:91272a853dffacef764c694095b0ed20182665c302b3c7b9f07049c0acf7b25c
 - kind: project-relative
   target: codex
@@ -24128,8 +24128,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:f1c2f7966049fb2a4ac5c1de86fe8688541a7ceeb29d8e8d937e4696c80709a9
 - kind: project-relative
   target: codex
@@ -24137,8 +24137,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:d46a0885373f03a0256c008de9109f9b532b7dd55d75e088f5e7cf7d11a60334
 - kind: project-relative
   target: codex
@@ -24146,8 +24146,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:f8b659450fa24250a0838311b5ce2a62d5ad7fb79010c016262b50f5eff2d08e
 - kind: project-relative
   target: codex
@@ -24155,8 +24155,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:0f44f5d44f71fa0141f92d0e57eca9f3774224ac4f8c43c67638fa7978dff880
 - kind: project-relative
   target: codex
@@ -24164,8 +24164,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:9c7cccb2599f7d404c499e27a98f947f2f178c99d0bafa991c42c821698dc997
 - kind: project-relative
   target: codex
@@ -24173,8 +24173,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:99d3be90e441c53215142fc2ce22164f6f03d5984c52404a4de085fecafa3ded
 - kind: project-relative
   target: codex
@@ -24182,8 +24182,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:b73b29f7f54dec1b26e14618c961743d934757a9b2f6e95fccea9cc942f3551f
 - kind: project-relative
   target: codex
@@ -24191,8 +24191,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:55b00f25b5796dc5d06a54b1621d53f3ae05c2897e3a408165b8d22a2b7a9c7a
 - kind: project-relative
   target: codex
@@ -24200,8 +24200,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:9a22aa55ef1d77b622eb8a42251221b8ed3b014b9fde1de553225dc39b9a5bac
 - kind: project-relative
   target: codex
@@ -24209,8 +24209,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
 - kind: project-relative
   target: codex
@@ -24218,8 +24218,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:6f67139d20b16255c2426d147374e2caafcb0e0a67541ed7649081fcef420aa8
 - kind: project-relative
   target: codex
@@ -24227,8 +24227,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:9de0cb44f583c2267e77d34b45ece1310940e277f0e60f8e7cf8180cd87b85d0
 - kind: project-relative
   target: codex
@@ -24236,8 +24236,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:65d923f291259f6a6cae1a6444456dc6bd04e8e70c88d66d4b8042308eb9b207
 - kind: project-relative
   target: codex
@@ -24245,8 +24245,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:14857e8d4f146ad5436427e6cc39140c0e0e759fbdc951eb76912992bdfd9b73
 - kind: project-relative
   target: codex
@@ -24254,8 +24254,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:c4df15e5cc99c070e88d4db14af5c3bf359521b35bcc653ffc25d39b423af545
 - kind: project-relative
   target: codex
@@ -24263,8 +24263,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:9bd92f887ed189bb2cb287e10add98b0e15ebff96613b0271d4723e2d2356eb0
 - kind: project-relative
   target: codex
@@ -24272,8 +24272,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:cc4870b58e071259dd7c2fd0beccc14b09667c3b9604963673e347f7c4ff0a83
 - kind: project-relative
   target: codex
@@ -24281,8 +24281,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:04b31beed595263667258991b4939ab7058ee1513defa36ebe8ab3a5afa0e017
 - kind: project-relative
   target: codex
@@ -24290,8 +24290,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:0605b7163226965deecff3ea785e6b4ea2b148599a6527b8c3ec6f57e6bfc572
 - kind: project-relative
   target: codex
@@ -24299,8 +24299,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:30ba29b4f87679194b278ef45a6f1e8441cf3fbf17b1c111657ce370e895f564
 - kind: project-relative
   target: codex
@@ -24308,8 +24308,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:32954337e70785742ec88e94dab6d1e1776f5782c43f631def4cbbfec0b9b69c
 - kind: project-relative
   target: codex
@@ -24317,8 +24317,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:114f8c6ea6c90782d2f1965ace87e8aa67bf2473af838f1727608948909d8d8b
 - kind: project-relative
   target: codex
@@ -24326,8 +24326,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:6f96e5f38f49f40b70aaffa3d41e3de9223dca2b99bfacf4b71c333db023fb5f
 - kind: project-relative
   target: codex
@@ -24335,8 +24335,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:6114b88230564e26c4407ce359fddb1d6cd1f12b529ff75466f420d83c0123ed
 - kind: project-relative
   target: codex
@@ -24344,8 +24344,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:64275f2e0550c08141da9975be895b1c259608be4ad248918e63b9d5f51b3ffe
 - kind: project-relative
   target: codex
@@ -24353,8 +24353,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:00df25c3f27cc1a2385b5fed6c7391b59011bd87a74fe7aee98aa577415c84c8
 - kind: project-relative
   target: codex
@@ -24362,8 +24362,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:1d8395cf2c4c416fe7106aab4a2a00a65b1b206cbc4ece035b3a38053daf795f
 - kind: project-relative
   target: codex
@@ -24371,8 +24371,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:85a48d6325ee7f42ba35b4ebea5f7cb9e15a0d7e02565967bbb7a276fbdd9af8
 - kind: project-relative
   target: codex
@@ -24380,8 +24380,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:4e46b3e8bb514ac23cc44fc9646bea0bb4cbd15878e6a0f8ba0e5711d56794f8
 - kind: project-relative
   target: codex
@@ -24389,8 +24389,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:7cd469ad13ea3a4d36194776d4940efc47bb0b7566ad3c7159875cc6bebc9209
 - kind: project-relative
   target: codex
@@ -24398,8 +24398,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:4eaf00665407c4d867488448d0acafcb6feab6c5da66e1501cc142971463d312
 - kind: project-relative
   target: codex
@@ -24407,8 +24407,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-apply
-  active_owner: local:skills/sdd-apply
+  - local:src/skills/sdd-apply
+  active_owner: local:src/skills/sdd-apply
   content_hash: sha256:8a2245e002cfa2f0edc9eef8385b1ac3f247963a67f64cda002d61ea59f4218d
 - kind: project-relative
   target: codex
@@ -24416,8 +24416,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: null
 - kind: project-relative
   target: codex
@@ -24425,8 +24425,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:5ab196fe75b0ee740e28279c05858fabe2cb5cd9f84d6cd0ad3818cd90881a66
 - kind: project-relative
   target: codex
@@ -24434,8 +24434,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:d7c6c52421bd68c7c85e109803e0b8c49f5aba49ac54e61f9985b2d4cf151c8b
 - kind: project-relative
   target: codex
@@ -24443,8 +24443,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:859dd6875d1e1eeb6a1e3229d0bb07437291db6e071f2d9916c8f900976ffcbf
 - kind: project-relative
   target: codex
@@ -24452,8 +24452,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:dd3e87f37bc3de52e18fb90ff1f28562db1eb1e900a7455faac88612a7c71cf2
 - kind: project-relative
   target: codex
@@ -24461,8 +24461,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:c880ccef92195876e447de678f9007a50b72a42366e426fc28ee69131efc9964
 - kind: project-relative
   target: codex
@@ -24470,8 +24470,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:91c826b3be675321624d9d3eb9d76683465c19c8038d88bd24fed948929e566d
 - kind: project-relative
   target: codex
@@ -24479,8 +24479,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:116a1358f7b068974875acc3366871d5053d9ff5b96094dfa4502f74c7c863d1
 - kind: project-relative
   target: codex
@@ -24488,8 +24488,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:aada77002cad21c5c41dad3280b367e36ec9639f1d9a1133ca2112f005a4ed3f
 - kind: project-relative
   target: codex
@@ -24497,8 +24497,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:f3d3c195ab27ba4bb808fe987cf74a9cdf9c3ead01c1a036ebd82148efbae54a
 - kind: project-relative
   target: codex
@@ -24506,8 +24506,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:f4f098923c83a8dadfd1f6e4afaab9703f075c023cecd3f5d393949e8347b05a
 - kind: project-relative
   target: codex
@@ -24515,8 +24515,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:5b8430482c8dd145dbd0872bf8c564690ff2bca43c0e9fa8299227425d9bfb68
 - kind: project-relative
   target: codex
@@ -24524,8 +24524,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:26a05edd9da0938278d5fd2a05e6cfc217751e4d15868e32d739a0bfa6e8311e
 - kind: project-relative
   target: codex
@@ -24533,8 +24533,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:50e8bd1f687fc71872a80b9921fb9e4cab9906a892b5251b7945dd1305735656
 - kind: project-relative
   target: codex
@@ -24542,8 +24542,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:2f31de8f2535879b5d1159c5df9e63266082553a3ba6a1bce32f791ea3eb4a0a
 - kind: project-relative
   target: codex
@@ -24551,8 +24551,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:81d56b75df70a022914ce55667997d6eed69ec4c1d8e4a2b24a5c88a38922a23
 - kind: project-relative
   target: codex
@@ -24560,8 +24560,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:f492c949597c461e668a334f9a389303e7146859d1996dad848df89400ec369e
 - kind: project-relative
   target: codex
@@ -24569,8 +24569,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:7692018b3772686c62bd452a1a05ffabc437ab5a1d584eadbc22d3fdc503cb40
 - kind: project-relative
   target: codex
@@ -24578,8 +24578,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:1aeca990ec2fa1b4fb4ff07916c3e08dd80885605cb57aabe87afeb18c31b039
 - kind: project-relative
   target: codex
@@ -24587,8 +24587,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:67a334e5aa61fd602705e59479bd3c35de392da45eb32700452de7502f9f90c5
 - kind: project-relative
   target: codex
@@ -24596,8 +24596,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:e20ab5541c84f5f3199e242517f58500db0f3023c5bb7e337f8226d7abdc1eaf
 - kind: project-relative
   target: codex
@@ -24605,8 +24605,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:0ffca39fdbd9e360456d9466723a92c5ab29e8107a6c0d347e2d9a7bda54a365
 - kind: project-relative
   target: codex
@@ -24614,8 +24614,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:7384e421bd275496a6491bdebacc3864421ace5f0b788fc6679690a05b0c732a
 - kind: project-relative
   target: codex
@@ -24623,8 +24623,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:5c6ab0b4998a9674ababe57c02290b849e27edd5fcfc83999fdda1b65507fa38
 - kind: project-relative
   target: codex
@@ -24632,8 +24632,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:946b94024d5da2351ba63c02895ff6a074462de31f1939d7868626cc50582013
 - kind: project-relative
   target: codex
@@ -24641,8 +24641,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:a3ef74bdcd834c2c1fcf4ddf7299e94a31759e78b4da01edcca5102b3a1830ac
 - kind: project-relative
   target: codex
@@ -24650,8 +24650,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:012b044cbaf4bfe63b8d7028184d41c299bb55dd897bfa84055b4ed2225ff3be
 - kind: project-relative
   target: codex
@@ -24659,8 +24659,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:059cf4b99e9a1b529fdacf7b532ea46039d00187cef7916da619bcf02ccd1fb3
 - kind: project-relative
   target: codex
@@ -24668,8 +24668,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:41635e9d313a0eb8d7e716324b2b94508f3cdcf61cbd3182f5f1a8d08a8e1540
 - kind: project-relative
   target: codex
@@ -24677,8 +24677,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-architect
-  active_owner: local:skills/sdd-architect
+  - local:src/skills/sdd-architect
+  active_owner: local:src/skills/sdd-architect
   content_hash: sha256:be088eb3c20efb197929094e3d881a5e40d849ca42d4a0fde65480becc2efbb0
 - kind: project-relative
   target: codex
@@ -24686,8 +24686,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - ./skills/sdd-cli-release
-  active_owner: ./skills/sdd-cli-release
+  - ./src/skills/sdd-cli-release
+  active_owner: ./src/skills/sdd-cli-release
   content_hash: null
 - kind: project-relative
   target: codex
@@ -24695,8 +24695,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - ./skills/sdd-cli-release
-  active_owner: ./skills/sdd-cli-release
+  - ./src/skills/sdd-cli-release
+  active_owner: ./src/skills/sdd-cli-release
   content_hash: sha256:313ef9c0d7b3412f265c3bcee1226aa2bccc8069eefbdfe4503a1f0740bd05b9
 - kind: project-relative
   target: codex
@@ -24704,8 +24704,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - ./skills/sdd-cli-release
-  active_owner: ./skills/sdd-cli-release
+  - ./src/skills/sdd-cli-release
+  active_owner: ./src/skills/sdd-cli-release
   content_hash: sha256:9316e608eff241220e638565df19a5c6b3c5c7b32f4a8ea34b9225767e97d32f
 - kind: project-relative
   target: codex
@@ -24713,8 +24713,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - ./skills/sdd-cli-release
-  active_owner: ./skills/sdd-cli-release
+  - ./src/skills/sdd-cli-release
+  active_owner: ./src/skills/sdd-cli-release
   content_hash: sha256:c13179944362745a0d8ab1b278504865cc6e529c76ec1f9da0f52e0a5f318b23
 - kind: project-relative
   target: codex
@@ -24722,8 +24722,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - ./skills/sdd-cli-release
-  active_owner: ./skills/sdd-cli-release
+  - ./src/skills/sdd-cli-release
+  active_owner: ./src/skills/sdd-cli-release
   content_hash: sha256:d819440efb5eb034419f6fc18882554828b38c6de0b8c1e111ed965d60f6b483
 - kind: project-relative
   target: codex
@@ -24731,8 +24731,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: null
 - kind: project-relative
   target: codex
@@ -24740,8 +24740,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:1029926e33afb9e0453b11488b6d409ba7af5e3802618b199192ed5fffd00080
 - kind: project-relative
   target: codex
@@ -24749,8 +24749,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:afb87bb26a1c453bf06744a8f4db2f66495605651ab83886577e49d4a4179dd7
 - kind: project-relative
   target: codex
@@ -24758,8 +24758,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
 - kind: project-relative
   target: codex
@@ -24767,8 +24767,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:5a383200498848fed278e4bf56a1032fef02d216b1ea164e0a4cdc518045ae41
 - kind: project-relative
   target: codex
@@ -24776,8 +24776,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:44286f8c862614a6da4ecf1d5e0e55365ce56c93dd9b2ca78822778a907cd833
 - kind: project-relative
   target: codex
@@ -24785,8 +24785,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:ea9808f3e40f3fd5aca903d8856081dfa0801447c4fb35eafe7ed9419ed8ba12
 - kind: project-relative
   target: codex
@@ -24794,8 +24794,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:fcb042e4cfd822ef31cb1143e6849990f1692ed7e2b6c2edba1969880cb50cfc
 - kind: project-relative
   target: codex
@@ -24803,8 +24803,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:01081132370ab3d74877fb5cecbc42ee240d0594da845cba0f66971a8cc2a13a
 - kind: project-relative
   target: codex
@@ -24812,8 +24812,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:8928715c8c87d48e8cd7fbb985d5202bde61dff01fbba441d71126a5845f380c
 - kind: project-relative
   target: codex
@@ -24821,8 +24821,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:f5d137962e740979302e266cb793ac056546cf8d8b06f9c32e5912b44b16992f
 - kind: project-relative
   target: codex
@@ -24830,8 +24830,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:296b326cd10b6f61fce0504b48ec1ac490e6f87e0b6e7769d7a586ec246cf57e
 - kind: project-relative
   target: codex
@@ -24839,8 +24839,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:33800f91638291328e877e8018aaf02355f7fb474427b836d9ad929f43ce1399
 - kind: project-relative
   target: codex
@@ -24848,8 +24848,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:f52ba2f3cf3ec0589f0e5d978728ef6684d6e22c458626aedc0aabe6b8ae2728
 - kind: project-relative
   target: codex
@@ -24857,8 +24857,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:815b2e59c08e566dc9354ce439f0d4d197be8f2f5a29f481fb68cc8cc9a9611d
 - kind: project-relative
   target: codex
@@ -24866,8 +24866,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:aeb68d4a243f43953e3065646aa408920bc586524d777d1229fe4c701bae9d72
 - kind: project-relative
   target: codex
@@ -24875,8 +24875,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:aa33f7769970e4df4634e1b9d586ba79aa0983234b5dae29801cb5802185303b
 - kind: project-relative
   target: codex
@@ -24884,8 +24884,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:f77a64e08ab6b404e524d2aa9629fc322a9f51c4e1e099802d4b63f97fe944f0
 - kind: project-relative
   target: codex
@@ -24893,8 +24893,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:523473aec30008c0891f603ef0327014c263e321d4fc9be26213a85c0c4ff64d
 - kind: project-relative
   target: codex
@@ -24902,8 +24902,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:64f4af504c9239daeb9c5a05c3a63cd3fdbf2de6417b436ab6f1a7e320986d8e
 - kind: project-relative
   target: codex
@@ -24911,8 +24911,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:3543236755330ebd4c66f35376f619d672d2fc52ac62e1eda931d2790207a41d
 - kind: project-relative
   target: codex
@@ -24920,8 +24920,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:15723353387ff1f351737374349f336d7d05b9d6987c97f18231ceeb7da8d10c
 - kind: project-relative
   target: codex
@@ -24929,8 +24929,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:d9f4de0acafbc554eaf729c7149dcf65957ed2ff2c530fde6908bf5de73723c9
 - kind: project-relative
   target: codex
@@ -24938,8 +24938,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:ff1c9e13094ffa0f745b89dc8fe3127442c61a4e5b3263f9f6a374f6563b5e0c
 - kind: project-relative
   target: codex
@@ -24947,8 +24947,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:a8ba7f756a4f4337c1603649393ea47e44bd84ade4a47b9f179aafe990e98f9a
 - kind: project-relative
   target: codex
@@ -24956,8 +24956,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:2043c3c3cd65f963a385dc814f7a5898a8bfeaab2f2ba792e0634b7db4e24e1e
 - kind: project-relative
   target: codex
@@ -24965,8 +24965,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:6bf72360ad1e7b8c15624e4a286c25d655f93c2d8dd18e8f319e2ecea8c9883a
 - kind: project-relative
   target: codex
@@ -24974,8 +24974,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:6506f79f126d42ae8612e979089c21a632f0eb35525399521d5993836e3d54aa
 - kind: project-relative
   target: codex
@@ -24983,8 +24983,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:50bde83dbc1b9c06cf5c335aa7e3093e469e73eeb2a27a48666635d0fdeaa099
 - kind: project-relative
   target: codex
@@ -24992,8 +24992,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:67be1b2fb116f92e5fff54442bb2fbfa6c2ac1e8cefa923b3191073d8ad0b7a9
 - kind: project-relative
   target: codex
@@ -25001,8 +25001,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:39eb377866d2aee126909d9620759ece95dc401625478a94364d2834231db51a
 - kind: project-relative
   target: codex
@@ -25010,8 +25010,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:69610eb73454547dc4b0ecf4b314ef4d5f71bd41d73a15513b3d770656d10fa7
 - kind: project-relative
   target: codex
@@ -25019,8 +25019,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:dadbcf8639e397070a73b023c7c1d6839d6e3d72845eaaf59b05a384896da96b
 - kind: project-relative
   target: codex
@@ -25028,8 +25028,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:0ab95ae1b3efef32146b4c643197248d9450a0d542943cbef4ebfbe3d06cb2cd
 - kind: project-relative
   target: codex
@@ -25037,8 +25037,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:593cf353ca23c3cd3c976877d981f44400c99930c523eb04cae9cb537a0a8e02
 - kind: project-relative
   target: codex
@@ -25046,8 +25046,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:bdaedeb78bb6d1763ce09c0694ebada349a8e95c12a7e9583c23c4e265dc0fab
 - kind: project-relative
   target: codex
@@ -25055,8 +25055,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:a76b65b7cddd0c41ee55dd89b5a416d5715ecb43b15619351d6d341a6ea9ab32
 - kind: project-relative
   target: codex
@@ -25064,8 +25064,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:b1284b37a9b30a1e1a009781b407fefce1e0558b6298feb894b4aa1a8b254587
 - kind: project-relative
   target: codex
@@ -25073,8 +25073,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:b3e0f52fe61dcf1981876e36b4a575f964832675746554d3fa727225885d63d1
 - kind: project-relative
   target: codex
@@ -25082,8 +25082,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:ae63678f89144f96fe557e5574d0dc2b84951e78769899263ef195cda195e73f
 - kind: project-relative
   target: codex
@@ -25091,8 +25091,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:dfb6189bbd6c82ad9a625fc9a70507eca45615b7f2e950818d2f7184a6f6e477
 - kind: project-relative
   target: codex
@@ -25100,8 +25100,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:66bfaa78a012c73166d4f2523927bb0ffccd9150861271120f5ba9731016caf7
 - kind: project-relative
   target: codex
@@ -25109,8 +25109,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:0ed26315a7eab49b7b1ba70bf122e115ea370232e7baa4033d140d6d39c3fd12
 - kind: project-relative
   target: codex
@@ -25118,8 +25118,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:914ea284825305fb3c1b157549141e0573c7cdbdd695b9c2109c3cf107da2dbe
 - kind: project-relative
   target: codex
@@ -25127,8 +25127,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:a1025f944c62597d00389a8cdb48b3263d8c0b5e3278db28b6428e84a733aa4c
 - kind: project-relative
   target: codex
@@ -25136,8 +25136,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:1e72d5b55af3d4603abca7a9c53efcac77443c6638e7a0e96e02deb540abdf1f
 - kind: project-relative
   target: codex
@@ -25145,8 +25145,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:80bca5364769240d6ac5ae5432a1152cc69ea37999c016ed0525c0513b114746
 - kind: project-relative
   target: codex
@@ -25154,8 +25154,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:b955f6961ced818a9ae4e529e19421d2758653c9d9ad9f29caf867b19a582217
 - kind: project-relative
   target: codex
@@ -25163,8 +25163,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:3271f15a07d049c723fbd1f85a37ca9de4ff3f6b3f9704a80c7484893b272209
 - kind: project-relative
   target: codex
@@ -25172,8 +25172,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:c3b5afaec6982b3704f70544552378dcb940f33e83fbfb88600a6b5a38bb742a
 - kind: project-relative
   target: codex
@@ -25181,8 +25181,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:e87fadae5e96b50602cb7aa548891d9c0f43e46befbef6d010b23e2f100d56b5
 - kind: project-relative
   target: codex
@@ -25190,8 +25190,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:cf5652e8c27af35999c31fe9aaa7d01ec738e26f4a90fc833fce8dc6b3d930e0
 - kind: project-relative
   target: codex
@@ -25199,8 +25199,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:62ac693f20fd06ea73e4503bd53d5319a83d1b1f5e49188eb2ea024ff612f653
 - kind: project-relative
   target: codex
@@ -25208,8 +25208,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:65f6e668c926f62c2713daa833769e6d18382e663ab69a1fc36025c6541bab4a
 - kind: project-relative
   target: codex
@@ -25217,8 +25217,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:411819ddbc45a685da58bfb6682b9888905c4b698ce0992f5b3ab575e7fdadbc
 - kind: project-relative
   target: codex
@@ -25226,8 +25226,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:cb5949bf1db83b24993bc4de42fe0a6103dead67a61021d6774485ab2e584e3e
 - kind: project-relative
   target: codex
@@ -25235,8 +25235,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:b457d1a70014e84de0bd0ed337a6c2da5451a73fe4397620e422cb391618ddb6
 - kind: project-relative
   target: codex
@@ -25244,8 +25244,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:be193233269f3396a7fc600cb60c94cb9576bdc351835c8dd94bcddd37df0a52
 - kind: project-relative
   target: codex
@@ -25253,8 +25253,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:ba5c418ed56e94b6c11e212991a1bb08c5dc75625ab43e551fd6a68c3ba79412
 - kind: project-relative
   target: codex
@@ -25262,8 +25262,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:2060bbeb4057d61e16e507f69383b5e8b5f63f9931bf63dc0b569c77f1103d0d
 - kind: project-relative
   target: codex
@@ -25271,8 +25271,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:feb3ceefc0e20c09575a983a7d85069ec57d3fa930b4911da981884ad146e234
 - kind: project-relative
   target: codex
@@ -25280,8 +25280,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:e04f44d2115b1e4720daafbd1799e1d1d8ecb4ae3fd36e62d0b45a4e2daba6e4
 - kind: project-relative
   target: codex
@@ -25289,8 +25289,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:3672a67657b22552a1273cf061193d1a44393052acba097ded5fd63868d794b1
 - kind: project-relative
   target: codex
@@ -25298,8 +25298,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:f6a1b5405d18a67e271291b0e0d9a9ea384a76c6f338abaddf25b92a833a2840
 - kind: project-relative
   target: codex
@@ -25307,8 +25307,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:b87c087687f978494bd3162dfefb1bdcfe337b0dd4b1d5cd497e462eb4bf734f
 - kind: project-relative
   target: codex
@@ -25316,8 +25316,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:37663ae7eb628aa89fd2215c3c58f55a0a8db9a68390e39a35894e5a299993c3
 - kind: project-relative
   target: codex
@@ -25325,8 +25325,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:c9adda654a19981feedc47e98bb3cbaedbdc5a4b52be4c46f1290c22a74e7668
 - kind: project-relative
   target: codex
@@ -25334,8 +25334,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:bf4dbcae588cb216e255bc0dd756fa7d9fb6744716fdedc4b6fe15bbb6f7e41e
 - kind: project-relative
   target: codex
@@ -25343,8 +25343,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:46aece2f4f66e93a52a0d199fac0b4ab5925100ae8f7b8eb0f14a8954721f46a
 - kind: project-relative
   target: codex
@@ -25352,8 +25352,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:a5668d420544502b652d92f0218c023283d5851dc86939620cb5f0a2e27de558
 - kind: project-relative
   target: codex
@@ -25361,8 +25361,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:5cbc539b937e969202e51cbb6743948c2251d03d7c8e00c42e0a2c9ea127d127
 - kind: project-relative
   target: codex
@@ -25370,8 +25370,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:f401c27a5332ede4b69fb21491bb7d6bef92b9d37f99c3d96bfa64e3f4d7c585
 - kind: project-relative
   target: codex
@@ -25379,8 +25379,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:1ba1dd90c92443ee5bce1a9324fce437f40c4db5c4dc7b9980e12296ba582544
 - kind: project-relative
   target: codex
@@ -25388,8 +25388,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:416315b476c383ff8def62526f0aaf05d9c93ba5efec5bc41a8a89f00478f7dd
 - kind: project-relative
   target: codex
@@ -25397,8 +25397,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:44627a17e330186e787ff3f80ab736b5ca8b250cbd39f2242ba8c8ce14561902
 - kind: project-relative
   target: codex
@@ -25406,8 +25406,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:f9f501f09374d33707bbe93a400530aea652db2f43ca6d73c9db9a9d872b42e5
 - kind: project-relative
   target: codex
@@ -25415,8 +25415,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:ddf040b39836c81a1b7eb3ef0a157c0e27bfa405712368947c2438e48770e880
 - kind: project-relative
   target: codex
@@ -25424,8 +25424,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:4ee1816b691ca5da324a434a4a00fcb55c4046a479bf6d751df8b6afcebeda01
 - kind: project-relative
   target: codex
@@ -25433,8 +25433,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:176e9fb85c5cfac5d6befb80f6d985af4533b463ca14a9d16d1725a8efb803c5
 - kind: project-relative
   target: codex
@@ -25442,8 +25442,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:73f63bb375c0990dec56acffaf4cc9461dd893962bb374e103dcebb5c36717db
 - kind: project-relative
   target: codex
@@ -25451,8 +25451,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:d1d8555a0bc7dfb38bd25b6ab58aeecd3d03fa2d4fcd9e167c46b0d98f867aa3
 - kind: project-relative
   target: codex
@@ -25460,8 +25460,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:25db064f7e4edd92705cc836206c76e4ca8f709fe4e0cf1c9c84995a667e4978
 - kind: project-relative
   target: codex
@@ -25469,8 +25469,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:21a5a0dc229251154ec10c5176759315f1bce8d03c61b9db41884eb47206ca37
 - kind: project-relative
   target: codex
@@ -25478,8 +25478,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:c12a9507229c7c0fec6c6f69b26847b01e2611b3418c3bc5491af5547b797438
 - kind: project-relative
   target: codex
@@ -25487,8 +25487,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:ec8cf7627eae16047f3693812fdf6a4033a042745c128bde8f6244d736af28e4
 - kind: project-relative
   target: codex
@@ -25496,8 +25496,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:e4e206309dcf82e061b691560717e8f3d25cb0e1f8b9c3a85bc050de1ee2e186
 - kind: project-relative
   target: codex
@@ -25505,8 +25505,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:203dda83fdf0dd0b11a4432c2eed3ea9139d8c90e607198d31ad4cc6ed7be45e
 - kind: project-relative
   target: codex
@@ -25514,8 +25514,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:f528e9f940284b9ffd0a9346620bcae40bfff3d0858b74a9d025f2ef60ca3436
 - kind: project-relative
   target: codex
@@ -25523,8 +25523,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:6a52592ec68317a9dee59fc129077fcea3c385b9b825ca325a70fa17d2384350
 - kind: project-relative
   target: codex
@@ -25532,8 +25532,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:671a90c6ed2fe53d43099df6b788590e9f15ae023335978223c0dde7a6ab6565
 - kind: project-relative
   target: codex
@@ -25541,8 +25541,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:8167b63fdb237c9f1a8a0ef363ace367e0f016253eb66401886536d91067bcb5
 - kind: project-relative
   target: codex
@@ -25550,8 +25550,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:191287c9d8c2e2c40a80475d105f2cd9a7967dfe468d7322ad8a4bb51c9c36bd
 - kind: project-relative
   target: codex
@@ -25559,8 +25559,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:f0e062af78dfdc40631e6abc673aec08edb7713580f9b1293848b138b9316ebe
 - kind: project-relative
   target: codex
@@ -25568,8 +25568,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-code-design
-  active_owner: local:skills/sdd-code-design
+  - local:src/skills/sdd-code-design
+  active_owner: local:src/skills/sdd-code-design
   content_hash: sha256:63a28dee6810b03bcc1f6568635192161feb4f3463a8bcfb11c025c4961f9db9
 - kind: project-relative
   target: codex
@@ -25577,8 +25577,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: null
 - kind: project-relative
   target: codex
@@ -25586,8 +25586,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:a276cd8dcdbf051eb763d2ca2e6cb488bac1ec919609cdebc6a97f80807697e5
 - kind: project-relative
   target: codex
@@ -25595,8 +25595,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:742b7a80f77b41c34e0ec34df60e4e0bd36953fa39b9ed96e139a1280cebca53
 - kind: project-relative
   target: codex
@@ -25604,8 +25604,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:cf43f4212f48285f3d2aed00dee019bc2f79515f2d74839582298c06cd355df4
 - kind: project-relative
   target: codex
@@ -25613,8 +25613,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:ebbdc4efdfb172b7db00d41386e3f68e8442a6d80a6a8be65b92382f7a152c2d
 - kind: project-relative
   target: codex
@@ -25622,8 +25622,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:886e0e93de842d836c6b4bd18b51cf3848347e70bd09e248d7162659ef9df2c4
 - kind: project-relative
   target: codex
@@ -25631,8 +25631,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:04317feb2933d29c8badff340ec4a469cfcc65fe0b5d6f4d079744c7b0f8f261
 - kind: project-relative
   target: codex
@@ -25640,8 +25640,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:40fd8cfee472a8dbdfe2abbec24d325a3dc2ac7fd31f825b3a5d9d5662e86056
 - kind: project-relative
   target: codex
@@ -25649,8 +25649,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:380d13b4da47004f03cc2220d13146415e6d94c7df6387332c371101ed1aa6f9
 - kind: project-relative
   target: codex
@@ -25658,8 +25658,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:551e6b8ca0b004c8a9dda4245def1caf99a62d5929b97ac470788a379555d625
 - kind: project-relative
   target: codex
@@ -25667,8 +25667,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:ccb2209847b27fc3688a91eaf19007c461b36e7d7c0d34fb8d8f57ba942d4afc
 - kind: project-relative
   target: codex
@@ -25676,8 +25676,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:00d9ed0e8408a76c78853e8f2f3cfe05bb8231b0905fd32b790042feb7aceb75
 - kind: project-relative
   target: codex
@@ -25685,8 +25685,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:8adf349d00be349d453ccf653fe2e8bd1a4a51b8178781645bfeb2cf353f04b5
 - kind: project-relative
   target: codex
@@ -25694,8 +25694,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:a59e2e4d2341389c88a5376049aaaa52613efb531e1ba4faab81c94a93182cbf
 - kind: project-relative
   target: codex
@@ -25703,8 +25703,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:be318ae855eea20585e7b149afb89b97af4d9ffefea6abb96f5ff78aacf4b3e8
 - kind: project-relative
   target: codex
@@ -25712,8 +25712,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:45ff3a132de3933e35014fb0697b53521f45d9343c8a42742d40a376b8457dbe
 - kind: project-relative
   target: codex
@@ -25721,8 +25721,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:43616e3c2bc58129c81b4c9842290e2631ec7eb68ccbbb2b895e78d46abd1786
 - kind: project-relative
   target: codex
@@ -25730,8 +25730,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:b0f108535149ba7271e2bdfddcd22f56a7516492e8f9e466b273a17619df4488
 - kind: project-relative
   target: codex
@@ -25739,8 +25739,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:01cb4a02fd34ba388f17cff70a5c1517d737b2a6bd7e92b96186e79126aacebb
 - kind: project-relative
   target: codex
@@ -25748,8 +25748,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:9fe2a5db388865f069d6d39e045407cc270cb9b69332bb9ae89285a6e717b1fa
 - kind: project-relative
   target: codex
@@ -25757,8 +25757,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:6149b89fd490854ad33ce25090b71cca727483e20257f26789d08cce116bcf3c
 - kind: project-relative
   target: codex
@@ -25766,8 +25766,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:bb1654081d12107714bb00ccfe405d5ba968a7e2e903310251e5b4333ed4c4ad
 - kind: project-relative
   target: codex
@@ -25775,8 +25775,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:f09b7a436b96933ec2d3d035a258dadba588614dded37fbd169c91f9db841175
 - kind: project-relative
   target: codex
@@ -25784,8 +25784,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-setup
-  active_owner: local:skills/sdd-setup
+  - local:src/skills/sdd-setup
+  active_owner: local:src/skills/sdd-setup
   content_hash: sha256:796eb3de6dacd295a07bbb72e9b44991cf2c2681d7bb23b491f4157f6acde0c8
 - kind: project-relative
   target: codex
@@ -25793,8 +25793,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: null
 - kind: project-relative
   target: codex
@@ -25802,8 +25802,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:27f3146b2765fc7f7c9fb0953886491a53ba7d303983af74bf1e3bb119b0802e
 - kind: project-relative
   target: codex
@@ -25811,8 +25811,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:6177bd2a1924b72dffe6f4246d099c5ee5ede956c981349b641cac47aeda5d82
 - kind: project-relative
   target: codex
@@ -25820,8 +25820,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:a342361672843f2b15d1a6f92a5b30436557541f689eec4165dd4ce64166b174
 - kind: project-relative
   target: codex
@@ -25829,8 +25829,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:ca216aec63bb3211e3cecedf66f6ffd8315d58ec4f4158c98c42c3946db63a96
 - kind: project-relative
   target: codex
@@ -25838,8 +25838,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:04215071f6ea41e6574cc3c949ac1fb9da8bd5216646f24abb72225518c8b5ac
 - kind: project-relative
   target: codex
@@ -25847,8 +25847,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:5d10d4c91767ed9e570cb885d40d90ae0a3a86f5773f86658f487b70d3c20dea
 - kind: project-relative
   target: codex
@@ -25856,8 +25856,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:9aac6ba89f4c95403793a4f9ab7bbf1231c847f272141b4415369c3d7f090f91
 - kind: project-relative
   target: codex
@@ -25865,8 +25865,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:e83aa23c9c6f61337e594fbdb1c55d7a7bf22b043228df30e2e6b3aaf6b94da9
 - kind: project-relative
   target: codex
@@ -25874,8 +25874,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:509012bcd464b8462175961bec12f3bbe2741f6c9b3e1911784656e6210e9f1f
 - kind: project-relative
   target: codex
@@ -25883,8 +25883,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:94375ab80d9ec398e95aaaae312bcc22cb1c39f64e6d4ccd15dd1be891c854be
 - kind: project-relative
   target: codex
@@ -25892,8 +25892,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:386a373e0f1354747631a4e813079fb6d463b347b54e02b12a0e145e07578d89
 - kind: project-relative
   target: codex
@@ -25901,8 +25901,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:8ff3e06cf42444e175251ea5e73bf7427d5e7f6fb8d49602cb7f4e913ddf9203
 - kind: project-relative
   target: codex
@@ -25910,8 +25910,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:1b5ca2f1e530e52de6ef57776723af6070642ab50816fe8bd1a145d8e60ce7d5
 - kind: project-relative
   target: codex
@@ -25919,8 +25919,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:5607d89b136647f2af0de2f21dd78c23b49f07967d00a44f63ebbf79d82c246c
 - kind: project-relative
   target: codex
@@ -25928,8 +25928,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:a7abebc3286dd8ca4f0e87b09245af5f7026bd6862e0d2e64963decb2b2d7de1
 - kind: project-relative
   target: codex
@@ -25937,8 +25937,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:4b0edb1beaa50d9a39af8e005d08702a56e3fd9e8364b8554e59a8bb0fc926dd
 - kind: project-relative
   target: codex
@@ -25946,8 +25946,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:f97cdb6780e8b1b9d150cd79780f7a5a7a1cc9fca2e40d900fe960636cf7064d
 - kind: project-relative
   target: codex
@@ -25955,8 +25955,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:411a96cbe9ef66e8b15f81ffec90a2b915d61febd526196107473ffdf0315982
 - kind: project-relative
   target: codex
@@ -25964,8 +25964,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:bf42cb8afa48c18237e7b8b6dc1a4cd1948008cc2de8a83c301ca2a55f19562a
 - kind: project-relative
   target: codex
@@ -25973,8 +25973,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:04ec8c9ae879e3837d9c9b9d27228a108c37333a8adb0f8c31759e64301ea0ab
 - kind: project-relative
   target: codex
@@ -25982,8 +25982,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:1855ab7c5f099b82d909258d0770f5792a424ef20d839ad35da4e50c09b4cfd4
 - kind: project-relative
   target: codex
@@ -25991,8 +25991,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-shared
-  active_owner: local:skills/sdd-shared
+  - local:src/skills/sdd-shared
+  active_owner: local:src/skills/sdd-shared
   content_hash: sha256:981e7e3c59ba68c1a92a2f1494daa4d0e7fbae1f63e7a83de4891af3c1bcbddc
 - kind: project-relative
   target: codex
@@ -26000,8 +26000,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: null
 - kind: project-relative
   target: codex
@@ -26009,8 +26009,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:f6b228e652a56584f0c298fb331d5569c101b5705d3b9563412aa2c390e9726e
 - kind: project-relative
   target: codex
@@ -26018,8 +26018,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:8d9023219efac7227fbc09ece44380cee76b5c1313529e9a05e1dad871531f74
 - kind: project-relative
   target: codex
@@ -26027,8 +26027,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:d99373f48570e406d2344afe7a89f3f0e8d50cb4e9dd78c4ddc0edaf9eb425d0
 - kind: project-relative
   target: codex
@@ -26036,8 +26036,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:e6f76794b92f31be7a207976f4fa737814ad810212d4ab714d8e0739432f06df
 - kind: project-relative
   target: codex
@@ -26045,8 +26045,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:f6828a5bd5a49a50419881ca1054ba173b16b9c7d146702ef948f7d34666ea31
 - kind: project-relative
   target: codex
@@ -26054,8 +26054,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:b72b59dc7e35e5d585926290d519ec02ce71645beaa11de7b4b81c7848729fca
 - kind: project-relative
   target: codex
@@ -26063,8 +26063,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:35fc7d2368bf173ebd1639832693af89cae01a606b732c3cd8b8a06d218f0666
 - kind: project-relative
   target: codex
@@ -26072,8 +26072,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:70fd6c4e75051a7dcf192767d096f897c4e5a2f2c9e88c46dc073de9fbec173f
 - kind: project-relative
   target: codex
@@ -26081,8 +26081,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
 - kind: project-relative
   target: codex
@@ -26090,8 +26090,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:449aaeeb9df60c90ec430c526cc2351263914103f52a3a1aeda1e2c937282d87
 - kind: project-relative
   target: codex
@@ -26099,8 +26099,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:240e140cbf1b1be71705a968bed6536d836c723dfbc9a46f49c4db3a2787f8ef
 - kind: project-relative
   target: codex
@@ -26108,8 +26108,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:845ad19124126325fa6cbd846ec05d8ac2cc63a69509d60b0b040ebef05cd473
 - kind: project-relative
   target: codex
@@ -26117,8 +26117,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:da2938c63d226d8488cfebc827095d4b6450df64ae14656b4138245d66b3b521
 - kind: project-relative
   target: codex
@@ -26126,8 +26126,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:12d0a05962ee10dc3f80ed3aad2d557c9a79e9719677df49a14b9c39e834c103
 - kind: project-relative
   target: codex
@@ -26135,8 +26135,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:a417b34ae25d7aaf47b82850651705b19a7b8ab08d35afa89a039eb08efd6296
 - kind: project-relative
   target: codex
@@ -26144,8 +26144,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:a1c0cb548aa18481f9a64ac3736614b0ee093b3ff41b063dcf2cc682164a994f
 - kind: project-relative
   target: codex
@@ -26153,8 +26153,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:7c1c1a919e6afacddc449510b8c5b9be2c480262da790c5d4151a002bd74f832
 - kind: project-relative
   target: codex
@@ -26162,8 +26162,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:b22309edfa0d31c1e40f4db95bd46ae11002a7d6ab122b34bf5c4c9bb6c8da25
 - kind: project-relative
   target: codex
@@ -26171,8 +26171,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:5f0d4b59b9bfccee1c81b1645b14d5c5f4f0698b4b2e48d5e4bdf83bdc21eae2
 - kind: project-relative
   target: codex
@@ -26180,8 +26180,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:47dd247623393ca0739d6da401de44eef6cbd7f1093745937f3014c01a6a98ec
 - kind: project-relative
   target: codex
@@ -26189,8 +26189,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:fabc11c8772341fa3dc109f8306c7757679d06e427902b272708e2bb2036a39e
 - kind: project-relative
   target: codex
@@ -26198,8 +26198,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
 - kind: project-relative
   target: codex
@@ -26207,8 +26207,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:4c93a5cd41c0eecec7fc6cecfa526007ac0d53476acc17ac0d25071d22ae0de0
 - kind: project-relative
   target: codex
@@ -26216,8 +26216,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
 - kind: project-relative
   target: codex
@@ -26225,8 +26225,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:629241d1c3cc934922020e51eaa179f04a6066f573922a3a4ff021067506205c
 - kind: project-relative
   target: codex
@@ -26234,8 +26234,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
 - kind: project-relative
   target: codex
@@ -26243,8 +26243,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:bd311e653873ded32b966335364fbc77c302f563af12a721a1ab8dcaf8a7ac10
 - kind: project-relative
   target: codex
@@ -26252,8 +26252,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:e7d8acca5f48f94662d4d06de6e4bf62714fda536c084a911fcc1fc4adad6cde
 - kind: project-relative
   target: codex
@@ -26261,8 +26261,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
 - kind: project-relative
   target: codex
@@ -26270,8 +26270,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:6bfed99e381c59881bc67d580c45169dee3e73f45fe8f702fd2b9446ec4fe195
 - kind: project-relative
   target: codex
@@ -26279,8 +26279,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
 - kind: project-relative
   target: codex
@@ -26288,8 +26288,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:347c0bf9f51da6336b30902c428c0bcbe80a529fad7c8bb9d8f9bfb053364e03
 - kind: project-relative
   target: codex
@@ -26297,8 +26297,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
 - kind: project-relative
   target: codex
@@ -26306,8 +26306,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:78daf365c4f5d15c930df0ad44b6423c16a83571b8cf57f850b1dc5a42469751
 - kind: project-relative
   target: codex
@@ -26315,8 +26315,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
 - kind: project-relative
   target: codex
@@ -26324,8 +26324,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:30b35c16d626cd4df2ba957cfb52d4d20f303f24b5802537ed2858c1b4b95f90
 - kind: project-relative
   target: codex
@@ -26333,8 +26333,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
 - kind: project-relative
   target: codex
@@ -26342,8 +26342,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:d20917aec9416a8452c376c735c12e4ac2e44cd3cbdf3688320c7b19d621f40d
 - kind: project-relative
   target: codex
@@ -26351,8 +26351,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
 - kind: project-relative
   target: codex
@@ -26360,8 +26360,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:56965ad92ed12aee2f2202540573f8cc039515b8d5bf462fed2b48573cd9f524
 - kind: project-relative
   target: codex
@@ -26369,8 +26369,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
 - kind: project-relative
   target: codex
@@ -26378,8 +26378,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:266c97eb17774254b5ae3499d9ef3cc25282dc755cc8129a1f01896c8a9bf865
 - kind: project-relative
   target: codex
@@ -26387,8 +26387,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:2d72f2201ddc177a8927b2104f2e26ff0278bcdf181b6a11d5504ada691e7c45
 - kind: project-relative
   target: codex
@@ -26396,8 +26396,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:2bf4b01a8954c1ead42428640c3945d61b045f66a1dedfa8208abded4ab4b144
 - kind: project-relative
   target: codex
@@ -26405,8 +26405,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
 - kind: project-relative
   target: codex
@@ -26414,8 +26414,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:1673508deb07f806f98858d8b0e6f2ad4dbacf0a04e557ed740053a58c3d947a
 - kind: project-relative
   target: codex
@@ -26423,8 +26423,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:feaf56c45a58ebac38b67e76773f07cc13e23d8d5e4061bec7464f773d121692
 - kind: project-relative
   target: codex
@@ -26432,8 +26432,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-skill-conductor
-  active_owner: local:skills/sdd-skill-conductor
+  - local:src/skills/sdd-skill-conductor
+  active_owner: local:src/skills/sdd-skill-conductor
   content_hash: sha256:235e41b139f34d6e5ff5244c9c42e0a9ae7b4a4b089d95b7b5d6ed7df9901aaa
 - kind: project-relative
   target: codex
@@ -26441,8 +26441,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: null
 - kind: project-relative
   target: codex
@@ -26450,8 +26450,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:8ab9013c58ef7e26d38b973e8f75162098e396cf0fadce2acf8007c469cb1f7c
 - kind: project-relative
   target: codex
@@ -26459,8 +26459,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:66598fcc20e32fb6e80b9272b41d7ff22a2f26bd3345a6e22bc88f7741c1db2f
 - kind: project-relative
   target: codex
@@ -26468,8 +26468,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:6d64bb8cb16b449ca7d2cee2feeba5e06831c2cf6305e70ffad347e27c8675ee
 - kind: project-relative
   target: codex
@@ -26477,8 +26477,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:19ff6fbc09acb061c79f11fdb2711e829c509e98095d8b089c17b1215c31e081
 - kind: project-relative
   target: codex
@@ -26486,8 +26486,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:07aa6afacc63fff58402551d8268667486168f5a16383b605718ca049e6d15c3
 - kind: project-relative
   target: codex
@@ -26495,8 +26495,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:42f54457380ee092ad03ff79effabac742303e8c38ccccd09cc599adb596b4e6
 - kind: project-relative
   target: codex
@@ -26504,8 +26504,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:866136d4400ff17c1dea8dcd73b598fd14f415297d5a17a65efcc7dcf820fcd0
 - kind: project-relative
   target: codex
@@ -26513,8 +26513,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:996f7d033dcdcec00dfda362ce89ab02f7d9f763200d89588a72493e09044e22
 - kind: project-relative
   target: codex
@@ -26522,8 +26522,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:f8b7b9d3916b6a14ef10d0a4164c7d6b22a5bc42243784546c8c60dfa2a80b4e
 - kind: project-relative
   target: codex
@@ -26531,8 +26531,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:5448cb0a1754eb7398dc1733916819bbe93116847a4c8a1509b4bb4ec0578bce
 - kind: project-relative
   target: codex
@@ -26540,8 +26540,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:fe85b9b4f1ec3cd8067315fa85fbeed629ea40d9d84a97244c7a3aa87a815294
 - kind: project-relative
   target: codex
@@ -26549,8 +26549,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:23d340ba9861ad55b9d3c5b47bcd981b95513c645fa154866fff8993b238a335
 - kind: project-relative
   target: codex
@@ -26558,8 +26558,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:72f32b78c9a95f08b18699ded1dfbf47fc19262417a4d4e5b49e5cef03395087
 - kind: project-relative
   target: codex
@@ -26567,8 +26567,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:13bd444f45f01788d71308cca7a362e309655cc6dd5ed061a82fbce1a802e836
 - kind: project-relative
   target: codex
@@ -26576,8 +26576,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:1aae4e0432d04407892483d44024dcc8e56eddf2ba745b7d01a4874f2a09ad22
 - kind: project-relative
   target: codex
@@ -26585,8 +26585,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:648d63a88ed412c89b3dfd86913b7ffce958d79837025a1177395eec3b0c0f69
 - kind: project-relative
   target: codex
@@ -26594,8 +26594,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:fa930538280615b204d5baa4c11d13fb0b4bb9cff99338361f69636df6d75c71
 - kind: project-relative
   target: codex
@@ -26603,8 +26603,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:afb5861d60d7a04f9bbf74606cc7ef81be4ec50cff535aa8a9353da5c3f6c170
 - kind: project-relative
   target: codex
@@ -26612,8 +26612,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:fb7b9cfb9a87ac1271e7cf0a96799fbfc4256ad253aadcfb7d359543cb5c7bf4
 - kind: project-relative
   target: codex
@@ -26621,8 +26621,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:6dc7b7a0f8df2c52c2ea13a308af2700965fde99f4a8290ebd01b4b378b84deb
 - kind: project-relative
   target: codex
@@ -26630,8 +26630,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:70283451fe19179930b54e114744860f0d697199ae325b13b4f546eb11e26bfb
 - kind: project-relative
   target: codex
@@ -26639,8 +26639,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:6d2efe132efe378260213ba8764dab65ee89485e7b3f5bdaa33b2ba10f7c96fc
 - kind: project-relative
   target: codex
@@ -26648,8 +26648,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:04cb4e0f53faae525e4aa6246c1da80ba8a9bd9c4c0fb6bae2133696eba1074e
 - kind: project-relative
   target: codex
@@ -26657,8 +26657,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:9680746b0e1d5a1125e9e7c9b628d144fd0f39cbf03ff99b53e62eb92737c525
 - kind: project-relative
   target: codex
@@ -26666,8 +26666,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:d3b23b25d7ce837e65af6dd98597162f81b2da8ab6e792cb2b062f4eff969dad
 - kind: project-relative
   target: codex
@@ -26675,8 +26675,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:c0265bb21014dd4f4aa8f92630a155bf839003b70461b0fe8c6561c8fab62aaa
 - kind: project-relative
   target: codex
@@ -26684,8 +26684,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:6732c72cec61c7909741f5c374479cc7e14bd90bc78d1000a8f8d08de6921fa3
 - kind: project-relative
   target: codex
@@ -26693,8 +26693,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:3c81a35848de59081bb943a5cab1124b01b6d9f4b73baaeb7ebc892c31b77864
 - kind: project-relative
   target: codex
@@ -26702,8 +26702,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:4448bb3a834b5f9f791769847d23d8a40a5675c676c0beee869c269c7e097388
 - kind: project-relative
   target: codex
@@ -26711,8 +26711,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:faef4395dbacbe0bf82bd9dc936b57d0dbad68584e5b271edb2e5bdcbc3b0d23
 - kind: project-relative
   target: codex
@@ -26720,8 +26720,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:1eddc38aad39ae7659f0aa49e5867b350b656457fd06ac4b2906055dcdf5c601
 - kind: project-relative
   target: codex
@@ -26729,8 +26729,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:c07ab31ea4059531559dffe489fba4af984f3d1caca47aebd3ef49e2ef7db3d2
 - kind: project-relative
   target: codex
@@ -26738,8 +26738,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:a93138a67eb9a59375e5e6c74431740781fc068147704dcd2847f5fd4cb1a30b
 - kind: project-relative
   target: codex
@@ -26747,8 +26747,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:32b4f89a391a8529dc6dea2445764dd0fa1add9399e1e85b638596a5181484f7
 - kind: project-relative
   target: codex
@@ -26756,8 +26756,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:4fa25d97485c2f1c4a0470ca5e413afe4b5a401d0c7cab9ccbce04452af250e0
 - kind: project-relative
   target: codex
@@ -26765,8 +26765,8 @@ deployments:
   runtime: null
   scope: project
   owners:
-  - local:skills/sdd-spec
-  active_owner: local:skills/sdd-spec
+  - local:src/skills/sdd-spec
+  active_owner: local:src/skills/sdd-spec
   content_hash: sha256:bfa5215a1a7e81266640f14b0721a688fa186b608d13649079d28513e1968572
 - kind: project-relative
   target: codex

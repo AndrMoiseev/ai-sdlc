@@ -2,7 +2,7 @@
 # Exercise uv's cache and lock handling from real consumer directories.
 set -euo pipefail
 
-source_dir=$(cd "$(dirname "$0")/../../../skills/sdd-kb" && pwd)
+source_dir=$(cd "$(dirname "$0")/../../../src/skills/sdd-kb" && pwd)
 work=$(mktemp -d "${TMPDIR:-/tmp}/sdd-kb-runtime.XXXXXXXX")
 printf 'Runtime workspace: %s\n' "$work"
 python=$(uv python find --system --no-managed-python '>=3.10')

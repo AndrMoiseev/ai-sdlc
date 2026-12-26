@@ -20,7 +20,8 @@ from markdown_it import MarkdownIt
 import yaml
 
 
-SKILLS = Path(__file__).resolve().parents[3] / "skills"
+ROOT = Path(__file__).resolve().parents[3]
+SKILLS = ROOT / "src/skills"
 PACKAGES = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect", "sdd-shared")
 MARKDOWN = MarkdownIt()
 
@@ -97,8 +98,8 @@ def check_package(root):
 
 
 def check_spec(root):
-    manifest = yaml.safe_load(read(SKILLS.parent / "packages/aisdlc-core/apm.yml"))
-    assert manifest["dependencies"]["apm"].count({"path": "../../skills/sdd-spec"}) == 1
+    manifest = yaml.safe_load(read(ROOT / "packages/aisdlc-core/apm.yml"))
+    assert manifest["dependencies"]["apm"].count({"path": "../../src/skills/sdd-spec"}) == 1
     entry = root / "SKILL.md"
     assert "`mise exec -- sdd interview --instructions`" in read(entry), entry
     assert json.loads(read(root / "evals/evals.json"))["skill_name"] == root.name
@@ -161,13 +162,13 @@ def check_setup(root):
 
 def local_skills(deps):
     return {Path(dep["path"]).name for dep in deps
-            if isinstance(dep, dict) and dep.get("path", "").startswith("../../skills/")}
+            if isinstance(dep, dict) and dep.get("path", "").startswith("../../src/skills/")}
 
 
 def check_apply(root):
     assert json.loads(read(root / "schemas/event.schema.json"))["type"] == "object"
     runner = runpy.run_path(str(root / "evals/run_refactoring_tests.py"))
-    core = yaml.safe_load(read(SKILLS.parent / "packages/aisdlc-core/apm.yml"))
+    core = yaml.safe_load(read(ROOT / "packages/aisdlc-core/apm.yml"))
     assert set(runner["PACKAGES"]) == local_skills(core["dependencies"]["apm"])
 
     fixture = json.loads(read(root / "evals/explorer-fixtures.json"))
@@ -209,10 +210,10 @@ def check_shared(root):
     assert commands == {"mise ls --current --json", "mise exec -- sdd version"}, commands
     assert {"apm.lock.yaml", "packages/aisdlc-core", "resolved_ref", "sdd-v<версия>", "SKILL.md"} <= snippets
     assert snippets.isdisjoint({"resolved_commit", "deployed_file_hashes"})
-    packages = SKILLS.parent / "packages"
+    packages = ROOT / "packages"
     for bundle in ("aisdlc-core", "aisdlc-skills"):
         deps = yaml.safe_load(read(packages / bundle / "apm.yml"))["dependencies"]["apm"]
-        assert {"path": "../../skills/sdd-shared"} in deps and {"path": "../../skills/sdd-setup"} in deps, bundle
+        assert {"path": "../../src/skills/sdd-shared"} in deps and {"path": "../../src/skills/sdd-setup"} in deps, bundle
         if bundle == "aisdlc-core":
             skills = local_skills(deps)
             assert skills <= snippets, skills - snippets

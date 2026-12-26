@@ -12,5 +12,5 @@ fi
 # Keep a separate executable per checkout. Go checks source and embedded files
 # on every invocation. Only the build changes directory, so sdd sees the caller's cwd.
 binary="$runtime/bin$root/sdd"
-GOCACHE="${GOCACHE:-$runtime/go-build}" go -C "$root/cli" build -mod=readonly -trimpath -o "$binary" ./cmd/sdd
+GOCACHE="${GOCACHE:-$runtime/go-build}" go -C "$root/src/cli" build -mod=readonly -trimpath -o "$binary" ./cmd/sdd
 exec "$binary" "$@"

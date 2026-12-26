@@ -4,5 +4,5 @@ apm_modules/
 /.cache/
 skill-workspaces/
 /sdd/changes/*/execution/
-/herdr/mods/*/gpui-kit.d.ts
-/herdr/mods/*/jsconfig.json
+/src/herdr/mods/*/gpui-kit.d.ts
+/src/herdr/mods/*/jsconfig.json

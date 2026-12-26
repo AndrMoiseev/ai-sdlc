@@ -186,15 +186,15 @@ Explorer выглядит подходящим направлением для �
 Зафиксированное направление: одна роль explorer с двумя видами поручений; все детерминированные запуски передаются ей; verifier сохраняет содержательную проверку; движок сохраняет первичные результаты и применяет условия процесса. Детали контрактов и измерение выигрыша остаются предметом следующего этапа.
 
 [token-research]: 0007-sdd-spec-apply-token-efficiency.md
-[subagents]: ../../../skills/sdd-shared/references/subagents.md
+[subagents]: ../../../src/skills/sdd-shared/references/subagents.md
 [role-catalog]: ../../../skills/sdd-shared/scripts/sdd_shared/subagents.py
 [verifier]: ../../../skills/sdd-apply/agents/verifier.md
 [verification-code]: ../../../skills/sdd-apply/scripts/lib/verification.py
 [final-checks-code]: ../../../skills/sdd-apply/scripts/lib/final_checks.py
-[apply-api]: ../../../skills/sdd-apply/references/api.md
+[apply-api]: ../../../src/skills/sdd-apply/references/api.md
 [setup-defaults]: ../../../skills/sdd-setup/assets/defaults.json
-[apply-skill]: ../../../skills/sdd-apply/SKILL.md
-[checks-contract]: ../../../skills/sdd-apply/references/api-checks.md
+[apply-skill]: ../../../src/skills/sdd-apply/SKILL.md
+[checks-contract]: ../../../src/skills/sdd-apply/references/api-checks.md
 [fpf-skill]: ../../../.agents/skills/fpf-problem-solving/SKILL.md
 [fpf-a3]: ../../../.agents/skills/fpf-problem-solving/sections/05-part-a---kernel-architecture-cluster/19-a-3---transformer-quartet-distinguish-work-performer-method.md
 [fpf-a159]: ../../../.agents/skills/fpf-problem-solving/sections/07-cluster-a-v---constitutional-principles-of-the-kernel/24-a-15-9---use-or-request-a-bounded-result-from-another-practi.md

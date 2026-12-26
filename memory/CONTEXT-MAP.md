@@ -1,7 +1,7 @@
 # Карта контекстов ai-sdlc
 
 Карта помогает выбрать скилл по нужному результату и определить, где заканчивается
-его ответственность. Она охватывает **10 собственных скиллов из `skills/`**
+его ответственность. Она охватывает **10 собственных скиллов из `src/skills/`**
 и показывает внешние скиллы, от которых зависит их работа.
 
 Связи подготовки и выполнения плана обновлены **2026-12-24**. `SKILL.md` и связанные
@@ -77,11 +77,11 @@ SDD CLI фиксирует привязку агентских ролей к п�
 и effort для Codex или имя другого CLI из `PATH` с необязательными аргументами.
 Для `sdd-architect`, `sdd-spec` и `sdd-apply` SDD CLI открывает отдельные сессии
 через Herdr. Скилл передаёт текст поручения и хранит адрес терминала вместе с
-результатами своей работы. [Общий контракт](../skills/sdd-shared/references/subagents.md).
+результатами своей работы. [Общий контракт](../src/skills/sdd-shared/references/subagents.md).
 
 `sdd-shared` обслуживает настройку, аудит и SDD-процессы общими контрактами.
-Скиллы SDD-процесса используют его [базовые проверки среды](../skills/sdd-shared/references/runtime-setup.md#базовые-проверки).
-`sdd-skill-conductor` отдельно [проверяет uv через mise](../skills/sdd-skill-conductor/references/runtime-setup.md#check-uv).
+Скиллы SDD-процесса используют его [базовые проверки среды](../src/skills/sdd-shared/references/runtime-setup.md#базовые-проверки).
+`sdd-skill-conductor` отдельно [проверяет uv через mise](../src/skills/sdd-skill-conductor/references/runtime-setup.md#check-uv).
 `sdd-setup` готовит проект к их использованию и единолично меняет настройки
 проекта и пользователя. Он проверяет mise и настраивает профили запуска для ролей.
 Для каждого нового аудита `sdd-architect` определяет область сбора по текущему проекту
@@ -102,11 +102,11 @@ SDD CLI фиксирует привязку агентских ролей к п�
   Тот же агент ведёт журнал решений и состояние в `state/`. По запросу команда
   получает интерактивную презентацию готовой части в `presentation/`.
   Методика показа решения принадлежит
-  [sdd-spec](../skills/sdd-spec/references/presentation.md), общая справка
-  о формате доступна через [sdd presentation --instructions](../cli/commands.md#presentation).
+  [sdd-spec](../src/skills/sdd-spec/references/presentation.md), общая справка
+  о формате доступна через [sdd presentation --instructions](../src/cli/commands.md#presentation).
 - **Границы.** Поиск задачи, исполнение кода и перенос требований в baseline
   остаются за пределами скилла. Автор документов сам ведёт интервью на каждом этапе
-  по [общей методике SDD CLI](../cli/commands.md#interview). Скилл определяет
+  по [общей методике SDD CLI](../src/cli/commands.md#interview). Скилл определяет
   предмет обсуждения, сохраняет решения и приостанавливает подготовку до ответа.
   На вопросы из чата и Herdr отвечает сам автор.
 - **Связи.** Сессии и профили следуют контракту `sdd-shared`, их настраивает
@@ -115,9 +115,9 @@ SDD CLI фиксирует привязку агентских ролей к п�
   независимо проверяют одну версию. Замечания разбирает судья. У каждого
   своя сессия. При закрытых вопросах и поручении реализовать план его получает `sdd-apply`.
 
-См. [точку входа](../skills/sdd-spec/SKILL.md),
-[границы ролей](../skills/sdd-spec/references/roles.md)
-и [передачу плана](../skills/sdd-spec/references/handoff.md).
+См. [точку входа](../src/skills/sdd-spec/SKILL.md),
+[границы ролей](../src/skills/sdd-spec/references/roles.md)
+и [передачу плана](../src/skills/sdd-spec/references/handoff.md).
 
 ### sdd-apply — выполнить порученный план
 
@@ -139,8 +139,8 @@ SDD CLI фиксирует привязку агентских ролей к п�
   применяют `sdd-code-design`. Нормативный конфликт возвращает к пересмотру основания
   работы.
 
-Источники: [SKILL.md](../skills/sdd-apply/SKILL.md),
-[политика ревью](../skills/sdd-apply/references/review-policy.md).
+Источники: [SKILL.md](../src/skills/sdd-apply/SKILL.md),
+[политика ревью](../src/skills/sdd-apply/references/review-policy.md).
 
 ## Архитектура и проектирование
 
@@ -173,10 +173,10 @@ SDD CLI фиксирует привязку агентских ролей к п�
   и SDD CLI для разметки, сбора, продолжения и публикации. Пользователь может
   выбрать идею для отдельной проработки в `sdd-spec`.
 
-См. [инструкции](../skills/sdd-architect/SKILL.md),
-[разметку модулей](../skills/sdd-architect/references/module-declaration.md),
-[этапы аудита](../skills/sdd-architect/references/workflow.md)
-и [формат отчёта](../skills/sdd-architect/references/decision-output.md).
+См. [инструкции](../src/skills/sdd-architect/SKILL.md),
+[разметку модулей](../src/skills/sdd-architect/references/module-declaration.md),
+[этапы аудита](../src/skills/sdd-architect/references/workflow.md)
+и [формат отчёта](../src/skills/sdd-architect/references/decision-output.md).
 
 ### sdd-code-design — применить эвристики программного дизайна
 
@@ -198,8 +198,8 @@ SDD CLI фиксирует привязку агентских ролей к п�
 - **Связи:** поставляет методы проектирования и оценки; вызывающий процесс сохраняет
   ответственность за план, разрешения, состояние работы и приёмку.
 
-Источники: [SKILL.md](../skills/sdd-code-design/SKILL.md),
-[выбор рекомендаций по задаче](../skills/sdd-code-design/guidelines.md).
+Источники: [SKILL.md](../src/skills/sdd-code-design/SKILL.md),
+[выбор рекомендаций по задаче](../src/skills/sdd-code-design/guidelines.md).
 
 ## Документация для людей и память для агентов
 
@@ -207,7 +207,7 @@ SDD CLI фиксирует привязку агентских ролей к п�
 ### sdd-kb — эксперимент с Markdown-базой знаний; не используется
 
 - **Статус:** экспериментальный скилл, который сейчас никак не используется.
-  Его наличие в `skills/` не означает включение в рабочий процесс проекта.
+  Его наличие в `src/skills/` не означает включение в рабочий процесс проекта.
 - **Назначение эксперимента по исходникам:** работа с Markdown-базой знаний через
   GitMark: поиск и ответы по документам, структурные запросы, проверка метаданных
   и ссылок, создание и обновление документов, построение карты связей.
@@ -226,10 +226,10 @@ SDD CLI фиксирует привязку агентских ролей к п�
   общее правило: проектные настройки доступны только для чтения.
 
 Основание статуса: решение владельца от 2026-11-15.
-Источники возможностей эксперимента: [SKILL.md](../skills/sdd-kb/SKILL.md),
-[ведение документов](../skills/sdd-kb/references/curate.md),
-[построение базы](../skills/sdd-kb/references/build.md),
-[карта документов](../skills/sdd-kb/references/map.md).
+Источники возможностей эксперимента: [SKILL.md](../src/skills/sdd-kb/SKILL.md),
+[ведение документов](../src/skills/sdd-kb/references/curate.md),
+[построение базы](../src/skills/sdd-kb/references/build.md),
+[карта документов](../src/skills/sdd-kb/references/map.md).
 
 ### sdd-doc — обновлять документацию для людей; заморожен
 
@@ -250,9 +250,9 @@ SDD CLI фиксирует привязку агентских ролей к п�
   `ubiquitous-language` не означает, что тот заменил задуманную роль `sdd-doc`.
 
 Основание назначения и статуса: решение владельца от 2026-11-15.
-Источники текущего поведения: [SKILL.md](../skills/sdd-doc/SKILL.md),
-[работа с глоссарием](../skills/sdd-doc/references/glossary.md),
-[политика вызова в Codex](../skills/sdd-doc/agents/openai.yaml).
+Источники текущего поведения: [SKILL.md](../src/skills/sdd-doc/SKILL.md),
+[работа с глоссарием](../src/skills/sdd-doc/references/glossary.md),
+[политика вызова в Codex](../src/skills/sdd-doc/agents/openai.yaml).
 
 ## Разработка скиллов
 
@@ -273,15 +273,15 @@ SDD CLI фиксирует привязку агентских ролей к п�
   этого требуется отдельное явное согласие пользователя.
 - **Связи:** может применяться внутри разрешённой реализации плана `sdd-apply`,
   если предмет задачи — скилл. Тогда `sdd-apply` управляет выполнением плана,
-  а conductor задаёт правила разработки скилла. Изменяются исходники в `skills/`;
+  а conductor задаёт правила разработки скилла. Изменяются исходники в `src/skills/`;
   обновление установленных копий требует отдельного поручения.
 
-Источники: [SKILL.md](../skills/sdd-skill-conductor/SKILL.md),
+Источники: [SKILL.md](../src/skills/sdd-skill-conductor/SKILL.md),
 [правила репозитория](../AGENTS.md).
 
 ## Выпуск SDD CLI
 
-[`sdd-cli-release`](../skills/sdd-cli-release/SKILL.md) выпускает CLI из `main`
+[`sdd-cli-release`](../src/skills/sdd-cli-release/SKILL.md) выпускает CLI из `main`
 репозитория `AndrMoiseev/ai-sdlc`. Владелец утверждает версию, коммит и Release Notes.
 Архивы собирает и публикует [GitHub Actions](../.github/workflows/sdd-cli.yml).
 Скилл проверяет результат публикации и относится к сопровождению этого репозитория.
@@ -307,9 +307,9 @@ SDD CLI фиксирует привязку агентских ролей к п�
   `sdd-apply`. Вызывающий процесс принимает решения на основании
   общей проверки; запись настроек проекта и пользователя остаётся исключительно за `sdd-setup`.
 
-Источники: [SKILL.md](../skills/sdd-shared/SKILL.md),
-[разделение ролей и процессов](../skills/sdd-shared/references/coordination.md),
-[выбор субагентов](../skills/sdd-shared/references/subagents.md).
+Источники: [SKILL.md](../src/skills/sdd-shared/SKILL.md),
+[разделение ролей и процессов](../src/skills/sdd-shared/references/coordination.md),
+[выбор субагентов](../src/skills/sdd-shared/references/subagents.md).
 
 ### sdd-setup — подготовить проект к агентной разработке
 
@@ -345,9 +345,9 @@ SDD CLI фиксирует привязку агентских ролей к п�
   не передаёт право записи другому скиллу.
 
 Основание назначения и исключительного права записи: решение владельца от 2026-11-15.
-Источники текущего поведения: [SKILL.md](../skills/sdd-setup/SKILL.md),
-[интерфейс настройки](../skills/sdd-setup/references/api.md),
-[требования к проекту](../skills/sdd-setup/references/project-audit.md).
+Источники текущего поведения: [SKILL.md](../src/skills/sdd-setup/SKILL.md),
+[интерфейс настройки](../src/skills/sdd-setup/references/api.md),
+[требования к проекту](../src/skills/sdd-setup/references/project-audit.md).
 
 ## Границы, на которых легко выбрать не тот скилл
 
@@ -375,10 +375,10 @@ SDD CLI фиксирует привязку агентских ролей к п�
 | `humanizer-ru` | В `sdd-spec` редактирует текст по просьбе пользователя. Исходники замороженного `sdd-doc` тоже содержат этот этап | Не меняет факты, нормативную силу требований и канонические термины ради гладкости текста |
 | `archify` | Помогает объяснить устройство и связи через диаграммы | Не подменяет выбор архитектурного решения и не подтверждает его реализацию |
 
-Связи описаны в разделах о [выборе решения](../skills/sdd-spec/references/plan.md),
-[презентации](../skills/sdd-spec/references/presentation.md) и
-[редактуре в sdd-spec](../skills/sdd-spec/references/documents.md). См. также
-[редактура в sdd-doc](../skills/sdd-doc/references/editorial-pass.md) и
+Связи описаны в разделах о [выборе решения](../src/skills/sdd-spec/references/plan.md),
+[презентации](../src/skills/sdd-spec/references/presentation.md) и
+[редактуре в sdd-spec](../src/skills/sdd-spec/references/documents.md). См. также
+[редактура в sdd-doc](../src/skills/sdd-doc/references/editorial-pass.md) и
 [AGENTS.md](../AGENTS.md).
 
 Фактический состав пакетов на дату карты:
@@ -391,7 +391,7 @@ SDD CLI фиксирует привязку агентских ролей к п�
 - [common-dependencies](../packages/common-dependencies/apm.yml): `humanizer-ru`
   и `archify`.
 - [aisdlc-experimental](../packages/aisdlc-experimental/apm.yml): зависимостей нет.
-- `sdd-doc` и `sdd-kb` существуют в `skills/`, но в эти пакеты сейчас не включены.
+- `sdd-doc` и `sdd-kb` существуют в `src/skills/`, но в эти пакеты сейчас не включены.
 - [Корневой манифест](../apm.yml) подключает `sdd-cli-release` напрямую для сопровождения этого репозитория.
 
 В [README](../README.md) описана установка SDD CLI и `aisdlc-core` в проект.
@@ -433,7 +433,7 @@ SDD CLI фиксирует привязку агентских ролей к п�
 общая схема и связанные выводы, которые опирались на прежнее прочтение назначения.
 
 При изменении назначения скилла обновляй его карточку, связанные переходы
-и отрицательные границы. При добавлении или удалении `skills/*/SKILL.md`
+и отрицательные границы. При добавлении или удалении `src/skills/*/SKILL.md`
 пересматривай охват; при изменении `packages/*/apm.yml` — раздел распространения.
 Решение пользователя по открытой границе должно заменить вопрос и уточнить
 затронутые карточки; изменение самой карты не меняет поведение скиллов.

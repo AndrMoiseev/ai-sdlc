@@ -4,11 +4,11 @@ description: Specification-driven development, architecture recommendations, imp
 dependencies:
   apm:
     - path: ../common-dependencies
-    - path: ../../skills/sdd-shared
-    - path: ../../skills/sdd-setup
-    - path: ../../skills/sdd-architect
-    - path: ../../skills/sdd-spec
-    - path: ../../skills/sdd-apply
-    - path: ../../skills/sdd-code-design
+    - path: ../../src/skills/sdd-shared
+    - path: ../../src/skills/sdd-setup
+    - path: ../../src/skills/sdd-architect
+    - path: ../../src/skills/sdd-spec
+    - path: ../../src/skills/sdd-apply
+    - path: ../../src/skills/sdd-code-design
     - CodeAlive-AI/ai-driven-development/skills/ubiquitous-language
     - CodeAlive-AI/ai-driven-development/skills/fpf-problem-solving

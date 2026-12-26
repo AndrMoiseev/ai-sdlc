@@ -9,7 +9,7 @@ dependencies:
     - path: ./packages/aisdlc-core
     - path: ./packages/aisdlc-skills
     - path: ./packages/aisdlc-experimental
-    - ./skills/sdd-cli-release
+    - ./src/skills/sdd-cli-release
 executables:
   allow:
     github.com/tt-a1i/archify/archify:

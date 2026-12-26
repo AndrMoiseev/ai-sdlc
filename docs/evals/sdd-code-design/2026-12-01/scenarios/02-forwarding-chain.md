@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Proposed removal of a pure forwarding chain.
 
-Входные файлы из каталога эвалов. [forwarding-chain.ts](../../../../../skills/sdd-code-design/evals/files/forwarding-chain.ts)
+Входные файлы из каталога эвалов. [forwarding-chain.ts](../../../../../src/skills/sdd-code-design/evals/files/forwarding-chain.ts)
 
 ## Со скиллом
 

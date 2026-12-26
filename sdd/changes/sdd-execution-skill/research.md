@@ -246,7 +246,7 @@ TASK-ID. Сам коммит без проверок не доказывает �
 ### Окружения автономных скриптов
 
 Для нового пакета приняты действующие правила
-[sdd-skill-conductor](../../../skills/sdd-skill-conductor/references/package-runtime.md):
+[sdd-skill-conductor](../../../src/skills/sdd-skill-conductor/references/package-runtime.md):
 собственные Python-точки входа содержат PEP 723 и соседние lock-файлы,
 запускаются через `uv run --locked --script`. Окружениями управляет uv;
 кэш хранится вне пакетов, отчёты сохраняются отдельно от временного кэша.
@@ -348,8 +348,8 @@ HTML-дашборд показывают его состояние. При пе�
 поведения, проверки ошибочных путей и чистоты исходного и установленного
 пакетов. Окружения, кэши и временные результаты должны находиться вне
 каталогов скиллов. Эти испытания сейчас не проводились.
-[Conductor](../../../skills/sdd-skill-conductor/SKILL.md),
-[требования к runtime](../../../skills/sdd-skill-conductor/references/package-runtime.md).
+[Conductor](../../../src/skills/sdd-skill-conductor/SKILL.md),
+[требования к runtime](../../../src/skills/sdd-skill-conductor/references/package-runtime.md).
 
 ## Происхождение
 

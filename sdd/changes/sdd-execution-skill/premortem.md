@@ -223,7 +223,7 @@ AC-test-repair-counting, AC-test-repair-last-success, AC-test-repair-resume.
 lock-файлы и `uv run --locked --script`; временный кэш отделён от отчётов.
 
 **Основания:** FIND-runtime-launch-contract в [исходном ревью](review/20261008T045227Z-consistency/consistency.md)
-и действующий [package-runtime](../../../skills/sdd-skill-conductor/references/package-runtime.md).
+и действующий [package-runtime](../../../src/skills/sdd-skill-conductor/references/package-runtime.md).
 
 **Дальнейшее действие:** REQ-portable-package, AC-uv-script-runtime
 и AC-uv-runtime-failures. Проверить исходную и установленную копии,

@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Независимый образец для проверки клиента.
 
-Входные файлы из каталога эвалов. [meter-window.md](../../../../../skills/sdd-code-design/evals/files/meter-window.md)
+Входные файлы из каталога эвалов. [meter-window.md](../../../../../src/skills/sdd-code-design/evals/files/meter-window.md)
 
 ## Со скиллом
 

@@ -260,21 +260,21 @@ Kotlin-документация показывает, что `@Volatile` не д
 
 Исследование даёт достаточное основание для ограниченного изменения инструкций, но не для заявления о доказанном росте качества и не для полного импорта пакета. Открытая развилка о широте поиска не мешает зафиксировать полезные приёмы и их ограничения; выбор расширенной области остаётся за пользователем.
 
-[local-conductor]: ../../../skills/sdd-skill-conductor/SKILL.md
-[local-encapsulation]: ../../../skills/sdd-code-design/references/encapsulation/rules.md#1-a-domain-object-must-never-exist-in-an-invalid-state
-[local-types]: ../../../skills/sdd-code-design/references/agent-native/types-as-guardrails.md#complementary-guardrails
-[local-diagnosis]: ../../../skills/sdd-code-design/workflows/diagnose-code.md
-[local-effects]: ../../../skills/sdd-code-design/references/decomposition/patterns.md#preserve-behavior-when-moving-effects
-[local-kotlin-example]: ../../../skills/sdd-code-design/references/decomposition-examples/kotlin.md
-[local-observability]: ../../../skills/sdd-code-design/references/separation-of-concerns/rules.md#editorial-amendment-2026--not-from-the-book
-[local-reassessment]: ../../../skills/sdd-architect/references/reassessment.md
-[local-architect-diagnosis]: ../../../skills/sdd-architect/references/diagnosis.md
-[local-guide]: ../../../skills/sdd-code-design/guidelines.md#by-symptom--smell
-[local-feature]: ../../../skills/sdd-code-design/workflows/add-feature-outside-in.md#proposed-design
-[local-refactoring]: ../../../skills/sdd-code-design/workflows/refactor-code.md#proposed-design
-[local-architect-workflow]: ../../../skills/sdd-architect/references/workflow.md#phase-3-substantive-analysis
-[local-decision-output]: ../../../skills/sdd-architect/references/decision-output.md
-[local-architect-entry]: ../../../skills/sdd-architect/SKILL.md
+[local-conductor]: ../../../src/skills/sdd-skill-conductor/SKILL.md
+[local-encapsulation]: ../../../src/skills/sdd-code-design/references/encapsulation/rules.md#1-a-domain-object-must-never-exist-in-an-invalid-state
+[local-types]: ../../../src/skills/sdd-code-design/references/agent-native/types-as-guardrails.md#complementary-guardrails
+[local-diagnosis]: ../../../src/skills/sdd-code-design/workflows/diagnose-code.md
+[local-effects]: ../../../src/skills/sdd-code-design/references/decomposition/patterns.md#preserve-behavior-when-moving-effects
+[local-kotlin-example]: ../../../src/skills/sdd-code-design/references/decomposition-examples/kotlin.md
+[local-observability]: ../../../src/skills/sdd-code-design/references/separation-of-concerns/rules.md#editorial-amendment-2026--not-from-the-book
+[local-reassessment]: ../../../src/skills/sdd-architect/references/reassessment.md
+[local-architect-diagnosis]: ../../../src/skills/sdd-architect/references/diagnosis.md
+[local-guide]: ../../../src/skills/sdd-code-design/guidelines.md#by-symptom--smell
+[local-feature]: ../../../src/skills/sdd-code-design/workflows/add-feature-outside-in.md#proposed-design
+[local-refactoring]: ../../../src/skills/sdd-code-design/workflows/refactor-code.md#proposed-design
+[local-architect-workflow]: ../../../src/skills/sdd-architect/references/workflow.md#phase-3-substantive-analysis
+[local-decision-output]: ../../../src/skills/sdd-architect/references/decision-output.md
+[local-architect-entry]: ../../../src/skills/sdd-architect/SKILL.md
 [fpf-assess]: ../../../.agents/skills/fpf-problem-solving/dpfs/engineering-dpf-suite/kcae/18-kcae-assess---determine-what-a-candidate-can-support.md
 [fpf-crc]: ../../../.agents/skills/fpf-problem-solving/sections/09-part-c---kernel-extension-specifications/22-c-11-crc---configuration-relative-contribution-comparison.md
 [fpf-synthesis]: ../../../.agents/skills/fpf-problem-solving/sections/12-part-f---the-unification-suite-concept-sets-sensecells-and-system-role/02-f-0-2---semantic-synthesis-across-source-ontologies.md
