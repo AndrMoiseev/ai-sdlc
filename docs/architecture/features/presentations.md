@@ -29,7 +29,7 @@ flowchart TD
     display -->|"после подтверждения"| chat["Исходный чат"]
 ```
 
-- [Манифест](../../../src/cli/formats/presentation/overview.md) задаёт порядок
+- [Манифест](../../../src/cli/internal/formats/presentation/overview.md) задаёт порядок
   слайдов. Для каждого идентификатора загрузчик читает одноимённый JSON.
   В `sources.json` могут лежать выдержки с указанием происхождения. Они
   отражают момент подготовки слайдов и могут устареть после правки оригинала.
@@ -68,7 +68,7 @@ mise exec -- sdd presentation check src/herdr/examples/sdd-spec/presentation.jso
 
 | Изменение | Где проверить последствия |
 |---|---|
-| Новый вид слайда или правило перехода | [Справка CLI](../../../src/cli/formats/presentation/), схема, загрузчик, [проверки примеров](../../../src/herdr/presentation.test.mjs) и [компонентов](../../../src/herdr/components.test.mjs) |
+| Новый вид слайда или правило перехода | [Справка CLI](../../../src/cli/internal/formats/presentation/), схема, загрузчик, [проверки примеров](../../../src/herdr/presentation.test.mjs) и [компонентов](../../../src/herdr/components.test.mjs) |
 | Изменение состава комплекта | Встраивание в CLI, [установка мода](installation.md) и отбор файлов для обращения |
 | Выбор на слайде и отправка вопроса | [Сохранение контекста](../../../src/herdr/questions.test.mjs) и [сценарии работы с чатом](../../../src/herdr/README.md#вопросы-к-презентации) |
 

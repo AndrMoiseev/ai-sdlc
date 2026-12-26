@@ -5,32 +5,33 @@ import (
 	"strings"
 )
 
-type jvmClass struct {
+type codeElement struct {
 	name, pkg string
 	owner     *module
 	exported  bool
+	startup   bool
 }
 
-func packageOwner(packages map[string]*module, pkg string) *module {
+func (l packageLayout) owner(packages map[string]*module, pkg string) *module {
 	for p := pkg; p != ""; {
 		if m := packages[p]; m != nil {
 			return m
 		}
-		dot := strings.LastIndexByte(p, '.')
-		if dot < 0 {
+		end := strings.LastIndex(p, string(l))
+		if end < 0 {
 			break
 		}
-		p = p[:dot]
+		p = p[:end]
 	}
 	return nil
 }
 
-func (d *Declaration) classify(name, pkg string) jvmClass {
-	owner := packageOwner(d.packages, pkg)
-	return jvmClass{name: name, pkg: pkg, owner: owner, exported: owner != nil && owner.exportsPackage(pkg)}
+func (d *Declaration) classify(name, pkg string) codeElement {
+	owner := d.layout.owner(d.packages, pkg)
+	return codeElement{name: name, pkg: pkg, owner: owner, exported: owner != nil && d.layout.exportsPackage(owner, pkg)}
 }
 
-func (m *module) exportsPackage(pkg string) bool {
+func (l packageLayout) exportsPackage(m *module, pkg string) bool {
 	if m.composition {
 		return false
 	}
@@ -38,7 +39,13 @@ func (m *module) exportsPackage(pkg string) bool {
 		return true
 	}
 	for _, export := range m.exports {
-		if containsPackage(m.pkg+"."+export.name, pkg) {
+		if l == goLayout && export.name == "." {
+			if pkg == m.pkg {
+				return true
+			}
+			continue
+		}
+		if l.contains(l.join(m.pkg, export.name), pkg) {
 			return true
 		}
 	}
@@ -54,7 +61,18 @@ func (m *module) within(ancestor *module) bool {
 	return false
 }
 
-func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
+// Both collectors use the same evidence for boundary diagnostics and cycles.
+func (d *Declaration) checkDependency(graph dependencyGraph, edge moduleDependency, issues []diagnostic) []diagnostic {
+	graph.addModules(edge.source.owner, edge.target.owner, edge)
+	if v := d.boundary(edge.source, edge.target); v != nil {
+		v.Location = &edge.at
+		v.Evidence = edge.evidence
+		return append(issues, *v)
+	}
+	return issues
+}
+
+func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 	source, target := from.owner, to.owner
 	deny := func(id, message string, related ...location) *diagnostic {
 		v := &diagnostic{RuleID: id, Message: message, Source: from.name, Target: to.name, Related: related}
@@ -66,17 +84,34 @@ func (d *Declaration) boundary(from, to jvmClass) *diagnostic {
 		}
 		return v
 	}
-	if from.pkg == d.base {
+	if from.startup || (!d.IsGo() && from.pkg == d.base) {
+		if d.IsGo() && !d.root.hasComposition {
+			if to.startup {
+				return deny("STARTUP_INBOUND", "Пакет запуска нельзя импортировать.", d.baseAt)
+			}
+			if target == nil || !target.external {
+				return nil
+			}
+			if target.kind == shared && to.exported {
+				return nil
+			}
+			return deny("STARTUP_TARGET", "Неявная сборка приложения не открывает доступ к закрытым пакетам и служебным библиотекам.", d.baseAt, target.at)
+		}
 		if target != nil && target.composition {
 			return nil
 		}
 		return deny("STARTUP_TARGET", "Код запуска может обращаться только к точкам сборки приложения.", d.baseAt)
 	}
-	if to.pkg == d.base && containsPackage(d.base, from.pkg) {
+	if to.startup || (!d.IsGo() && to.pkg == d.base && d.layout.contains(d.base, from.pkg)) {
 		return deny("STARTUP_INBOUND", "Вложенный код приложения обращается к пакету запуска. Перенесите общую зависимость из пакета запуска.", d.baseAt)
 	}
 	if source == nil || target == nil {
 		return nil // Gradual adoption, after the two startup checks.
+	}
+	// In Go only the exact module package can assemble its own subtree.
+	// It retains normal permissions for siblings and external dependencies.
+	if d.IsGo() && !source.composition && !source.hasComposition && from.pkg == source.pkg && target.within(source) {
+		return nil
 	}
 	consumer := source
 	if source.composition {

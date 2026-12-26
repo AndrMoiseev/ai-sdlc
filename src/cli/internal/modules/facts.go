@@ -3,13 +3,29 @@ package modules
 import (
 	"bytes"
 	"encoding/csv"
+	"encoding/json"
 	"fmt"
 	"io"
 	"strconv"
 	"strings"
 )
 
+type goStatistics struct {
+	Packages          int `json:"packages"`
+	UncoveredPackages int `json:"uncoveredPackages"`
+	Dependencies      int `json:"dependencies"`
+}
+
+func (s statistics) MarshalJSON() ([]byte, error) {
+	if s.goStats != nil {
+		return json.Marshal(s.goStats)
+	}
+	type jvmStats statistics
+	return json.Marshal(jvmStats(s))
+}
+
 type statistics struct {
+	goStats          *goStatistics
 	Classes          int `json:"classes"`
 	UncoveredClasses int `json:"uncoveredClasses"`
 	Dependencies     int `json:"dependencies"`
@@ -18,7 +34,7 @@ type statistics struct {
 // The inventory contains only application classes. A library can be an edge
 // target, but never owns an application class or contributes a source file.
 func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, error) {
-	classes := map[string]jvmClass{}
+	classes := map[string]codeElement{}
 	dependencies := dependencyGraph{}
 	var issues []diagnostic
 	uncovered := 0
@@ -31,18 +47,13 @@ func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, err
 	}, func(edge dependencyFact) error {
 		source, target := classes[edge.from], classes[edge.to]
 		if pkg := edge.externalPackage; pkg != "" {
-			owner := packageOwner(d.external, pkg)
+			owner := d.layout.owner(d.external, pkg)
 			if owner == nil {
 				return fmt.Errorf("необъявленная внешняя цель в отчёте ArchUnit: %s", edge.to)
 			}
-			target = jvmClass{name: edge.to, pkg: pkg, owner: owner, exported: owner.exportsPackage(pkg)}
+			target = codeElement{name: edge.to, pkg: pkg, owner: owner, exported: d.layout.exportsPackage(owner, pkg)}
 		}
-		dependencies.addModules(source.owner, target.owner, moduleDependency{at: edge.at, source: source, target: target, evidence: edge.evidence})
-		if v := d.boundary(source, target); v != nil {
-			v.Location = &edge.at
-			v.Evidence = edge.evidence
-			issues = append(issues, *v)
-		}
+		issues = d.checkDependency(dependencies, moduleDependency{at: edge.at, source: source, target: target, evidence: edge.evidence}, issues)
 		return nil
 	})
 	stats.UncoveredClasses = uncovered

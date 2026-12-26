@@ -5,8 +5,9 @@ import (
 	"strings"
 )
 
-// ModuleDiagram describes permissions in the declaration, independent of JVM facts.
+// ModuleDiagram describes permissions in the declaration, independent of build facts.
 type ModuleDiagram struct {
+	Stack       string          `json:"stack,omitempty"`
 	BasePackage string          `json:"basePackage"`
 	Modules     []diagramModule `json:"modules"`
 }
@@ -38,7 +39,10 @@ type diagramDependency struct {
 }
 
 func (d *Declaration) Diagram() ModuleDiagram {
-	result := ModuleDiagram{d.base, make([]diagramModule, 0, len(d.packages)+len(d.external))}
+	result := ModuleDiagram{BasePackage: d.base, Modules: make([]diagramModule, 0, len(d.packages)+len(d.external))}
+	if d.IsGo() {
+		result.Stack = "go"
+	}
 	var visit func(*module)
 	visit = func(m *module) {
 		node := diagramModule{

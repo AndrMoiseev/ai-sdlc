@@ -18,7 +18,8 @@ mise exec -- sdd skill spec check --change add-export --stage plan
 | Как вести интервью с пользователем | [interview --instructions](#interview) |
 | Как подготовить, проверить и открыть презентацию | [presentation](#presentation) |
 | Интерактивная схема из `modules.yaml` в Herdr | [modules](#modules) |
-| Правила модулей и формат `modules.yaml` | [lint kotlin-modules --instructions](#lint-kotlin-modules) |
+| Правила модулей и формат `modules.yaml` | [lint kotlin-modules --instructions](#lint-kotlin-modules) или [lint go-modules --instructions](#lint-go-modules) |
+| Проверка границ модулей Go | [lint go-modules](#lint-go-modules) |
 | Проверка границ модулей Kotlin/JVM | [lint kotlin-modules](#lint-kotlin-modules) |
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
 | Управление агентскими сессиями | [agent](#agent) |
@@ -78,7 +79,7 @@ mise exec -- sdd version
 
 ## modules
 
-Из корня приложения с [декларацией модулей](formats/modules/declaration.md) выполните `mise exec -- sdd modules open`. Для другого каталога укажите путь к файлу. Следующие команды открывают и читают [учебный пример магазина](../../docs/examples/modules/shop/modules.yaml) из документации.
+Из корня приложения с [декларацией модулей](internal/formats/modules/declaration.md) выполните `mise exec -- sdd modules open`. Для другого каталога укажите путь к файлу. Следующие команды открывают и читают [учебный пример магазина](../../docs/examples/modules/shop/modules.yaml) из документации.
 
 ```sh
 mise exec -- sdd modules open --file docs/examples/modules/shop/modules.yaml
@@ -87,9 +88,11 @@ mise exec -- sdd modules read --file docs/examples/modules/shop/modules.yaml
 
 `open` открывает [схему модулей](../herdr/README.md#схема-модулей) в запущенном Herdr с [установленным комплектом модов](#herdr). Вкладка читает файл самостоятельно и обновляется после сохранения. Если файл ещё не создан, вкладка дождётся его появления. При запуске из чата агента в Herdr на схеме можно [задать ему вопрос](../herdr/README.md#вопрос-по-схеме) об открытом уровне, модуле или зависимости.
 
-`read` проверяет декларацию тем же кодом, что и `lint kotlin-modules --model-only`, и печатает JSON с полями `basePackage` и `modules`. Для каждого модуля `id` указывает на его место в декларации, `parent` содержит идентификатор родителя или пустую строку для верхнего уровня. В каждой связи из `dependencies` поле `target` указывает на цель, `declaredBy` на модуль, который объявил разрешение. Унаследованное разрешение сохраняет ссылку на предка. Автоматический доступ к общим API и экспорту предков в этот список не входит.
+`read` проверяет декларацию тем же кодом, что и `--model-only` выбранного линтера, и печатает JSON с полями `basePackage` и `modules`. Для каждого модуля `id` указывает на его место в декларации, `parent` содержит идентификатор родителя или пустую строку для верхнего уровня. В каждой связи из `dependencies` поле `target` указывает на цель, `declaredBy` на модуль, который объявил разрешение. Унаследованное разрешение сохраняет ссылку на предка. Автоматический доступ к общим API и экспорту предков в этот список не входит.
 
-Если у [внешнего модуля](formats/modules/declaration.md#внешние-модули) задан `alias`, `read` выводит его отдельным полем. Схема показывает алиас, а `name`, `fullName` и `package` содержат полный ключ библиотеки. При смене алиаса обновите ссылки на него в `allowedDependencies`. Идентификатор модуля на схеме останется прежним.
+Если у [внешнего модуля](internal/formats/modules/declaration.md#внешние-модули) задан `alias`, `read` выводит его отдельным полем. Схема показывает алиас, а `name`, `fullName` и `package` содержат полный ключ библиотеки. При смене алиаса обновите ссылки на него в `allowedDependencies`. Идентификатор модуля на схеме останется прежним.
+
+Для `stack: go` команда `read` читает соседний `go.mod` без запуска Go. В JSON добавляется `"stack": "go"`, поле `basePackage` содержит путь из директивы `module`, а `package` указывает полный путь импорта. Логические имена и структура связей остаются общими для обоих стеков.
 
 Для обеих команд путь по умолчанию — `./modules.yaml`. Сборка Gradle для просмотра не нужна. При ошибке чтения или проверки `read` пишет диагностику в stderr и завершается с кодом 1.
 
@@ -99,7 +102,7 @@ mise exec -- sdd modules read --file docs/examples/modules/shop/modules.yaml
 mise exec -- sdd interview --instructions
 ```
 
-Команда печатает в stdout [методику интервью](formats/interview.md) и завершается.
+Команда печатает в stdout [методику интервью](internal/formats/interview.md) и завершается.
 Текст встроен в CLI и доступен без проекта, сети и установленных скиллов.
 В основе методики лежит [grill-me Мэтта Покока](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md).
 В SDD агент обсуждает по одному решению за ход и ждёт ответа в чате.
@@ -132,7 +135,30 @@ mise exec -- sdd presentation open docs/delivery/presentation.json
 
 Без агентской сессии [вопросы к презентации](../herdr/README.md#вопросы-к-презентации) можно сохранить в личном каталоге Herdr. При открытии из терминала агента появляется возможность отправить вопрос в этот чат после подтверждения. Сохранённые вопросы автоматически не отправляются.
 
-[Правила формата](formats/presentation/overview.md) общие для всех презентаций. Профильные скиллы определяют, о чём рассказать конкретной аудитории. Например, [sdd-spec](../skills/sdd-spec/references/presentation.md) помогает представить решение команде по материалам изменения.
+[Правила формата](internal/formats/presentation/overview.md) общие для всех презентаций. Профильные скиллы определяют, о чём рассказать конкретной аудитории. Например, [sdd-spec](../skills/sdd-spec/references/presentation.md) помогает представить решение команде по материалам изменения.
+
+## lint go-modules
+
+В каталоге с `go.mod` создайте [декларацию Go](internal/formats/modules/go.md).
+Для примера из [исходников SDD CLI](modules.yaml) выполните из корня репозитория
+
+```sh
+cd src/cli
+mise exec -- sdd lint go-modules --instructions
+mise exec -- sdd lint go-modules --model-only
+mise exec -- sdd lint go-modules --format json
+```
+
+Справка `--instructions` доступна без проекта. Проверка `--model-only` читает
+`modules.yaml` и путь модуля из `go.mod`. Полный запуск получает прямые импорты
+через `go list -mod=readonly` для `./...` с отключённым `go.work`. В область
+входит один Go-модуль со всеми командами, без тестов и вложенных Go-модулей.
+Учитываются файлы для текущей конфигурации сборки. Для зависимостей может
+потребоваться доступ к сети. После проверки границ отдельно запускайте тесты проекта.
+
+По умолчанию вывод текстовый. Флаг `--format json` даёт [структурированный отчёт](formats/modules/report.md).
+Код выхода 0 означает успех, 1 означает нарушение декларации или границ,
+2 означает ошибку запуска или неполные данные.
 
 ## lint kotlin-modules
 
@@ -153,11 +179,11 @@ CLI сначала проверяет декларацию. При коррек�
 | `--gradle-project :path` | Включить `main` указанного подпроекта. Повторите флаг для всех частей приложения. По умолчанию в область входят все проекты этой сборки с JVM source set `main`. |
 | `--format json` | Выдать структурированный отчёт в stdout. Вывод Gradle идёт в stderr. Формат по умолчанию — `text`. |
 
-Для сборки с несколькими самостоятельными приложениями задайте полный список частей проверяемого приложения, например `sdd lint kotlin-modules --gradle-project :shop --gradle-project :catalog`. Чтобы проверять обращения к сторонним библиотекам, перечислите их пакеты в [разделе `external`](formats/modules/declaration.md#внешние-модули).
+Для сборки с несколькими самостоятельными приложениями задайте полный список частей проверяемого приложения, например `sdd lint kotlin-modules --gradle-project :shop --gradle-project :catalog`. Чтобы проверять обращения к сторонним библиотекам, перечислите их пакеты в [разделе `external`](internal/formats/modules/declaration.md#внешние-модули).
 
 Файл с результатом импорта Gradle хранит в `.gradle/sdd/modules/`. При изменении разрешений линтер повторно использует данные о классах. Изменение байткода, списка внешних пакетов, области анализа или коллектора актуализирует их. Импорт ArchUnit в JVM архитектурных тестах выполняется отдельно.
 
-Коды выхода — `0` при успешной проверке, `1` при нарушениях декларации или границ, `2` при ошибке запуска либо неполных входных данных. [Декларация modules.yaml](formats/modules/declaration.md) · [Отчёт в JSON](formats/modules/report.md)
+Коды выхода — `0` при успешной проверке, `1` при нарушениях декларации или границ, `2` при ошибке запуска либо неполных входных данных. [Декларация modules.yaml](internal/formats/modules/declaration.md) · [Отчёт в JSON](formats/modules/report.md)
 
 ## agent
 

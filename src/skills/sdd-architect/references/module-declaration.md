@@ -6,14 +6,25 @@ Document the architecture in use today. Ask about current responsibilities,
 contracts and accepted dependencies. Leave future rules and proposed improvements
 out of the declaration and the discussion.
 
-Read the module rules and YAML format for the installed CLI with
-`mise exec -- sdd lint kotlin-modules --instructions`. Use this reference throughout the discussion.
+1. **Inspect the current application.** Identify the stack and application root.
+   If several applications are possible, ask which one to describe. Run commands
+   from the selected root and use its `modules.yaml`. Obtain the installed CLI's
+   shared rules and stack conventions before proposing any boundaries.
 
-1. **Inspect the current application.** Read Gradle settings and production source sets,
-   JVM package declarations, entry points and wiring, representative implementations
-   and callers, architecture decisions and boundary tests. Read any existing
-   `modules.yaml` as evidence. Identify the application and its candidate base package.
-   If the checkout contains several applications, ask which one to describe.
+   - **Kotlin/JVM on Gradle.** Read `mise exec -- sdd lint kotlin-modules --instructions`.
+     Inspect Gradle settings, production source sets, JVM packages, the candidate
+     base package, entry points and wiring.
+   - **Go.** Read `mise exec -- sdd lint go-modules --instructions`. Select one
+     directory containing `go.mod`. Inspect the module path, production imports,
+     `internal` directories and every `package main`. Use `stack: go`. Check whether
+     the default top-level `internal` matches the layout. Confirm how each module
+     assembles its implementation. Only its exact root package has implicit
+     assembly rights within its subtree. An explicit `compositionRoot` replaces
+     those rights. Respect native visibility and discuss any additional export
+     restrictions. Avoid adding API or wiring packages just to fit the model.
+
+   For both stacks inspect representative implementations and callers, decisions,
+   boundary tests and any existing declaration.
 2. **Propose boundaries and ask what they mean.** Show a candidate tree with concrete
    source paths. For each claim, state the hypothesis and ask a question the user can
    answer, correct or reject. For example, “Both checkout and refunds import
@@ -24,7 +35,7 @@ Read the module rules and YAML format for the installed CLI with
    whether each module exposes all directly owned packages (omit `exports`),
    none (`exports: []`), or selected package trees (for example, `exports: [api]`),
    who can use each export and which permissions children should inherit in the
-   current architecture. Gradle project names and package nesting are clues.
+   current architecture. Build layout and package nesting are clues.
    An observed import might be a boundary violation. Ask whether the dependency is permitted.
 3. **Resolve the hypotheses in conversation.** Track the exact claims the user has
    confirmed, rejected or left open. A reply about one module settles only the
@@ -44,19 +55,26 @@ Read the module rules and YAML format for the installed CLI with
    text are confirmed, write exactly that text to the root file. If the existing
    file changed during review, reconcile the differences with the user first.
    Read the result back before running the check.
-6. **Verify the declared boundaries against production code.** From the project
-   root run `mise exec -- sdd lint kotlin-modules --format json` after each write.
-   For a build containing several applications, repeat `--gradle-project :path` for
-   every part of the selected application. Keep that scope on retries.
+6. **Verify the declared boundaries against production code.** After each
+   write run the full check for the selected stack from the application root.
+   Keep the same scope on retries. A model-only check cannot complete mapping.
 
-   - On exit 0, require `check: jvm-dependencies`, `status: passed` and empty
-     `diagnostics`. Give the file path, scope, checked and uncovered class counts,
-     and direct dependency count from `statistics`. Only this result completes the route.
+   | Stack | Command | Required check | Counts in `statistics` |
+   | --- | --- | --- | --- |
+   | Kotlin/JVM | `mise exec -- sdd lint kotlin-modules --format json` | `jvm-dependencies` | `classes`, `uncoveredClasses`, `dependencies` |
+   | Go | `mise exec -- sdd lint go-modules --format json` | `go-imports` | `packages`, `uncoveredPackages`, `dependencies` |
+
+   For a Gradle build containing several applications, repeat `--gradle-project :path`
+   for every part of the selected application. For Go report the selected
+   `go.mod` and current build configuration. Test files are excluded.
+
+   - On exit 0, require the matching `check`, `status: passed` and empty
+     `diagnostics`. Give the file path, scope and counts from the table.
    - On exit 1, show the reported rule and locations. For a boundary violation,
      identify the source and target and ask whether the declaration accurately
      describes the boundary in force today. If it misstates current practice,
      repeat steps 3–6 with the corrected proposal.
-     Never broaden permissions or exclude classes simply to clear a diagnostic.
+     Never broaden permissions or exclude code simply to clear a diagnostic.
      If the code violates a confirmed rule, report the outstanding
      violation and its locations. Preserve the confirmed declaration, leave the
      code untouched and report that the check failed.

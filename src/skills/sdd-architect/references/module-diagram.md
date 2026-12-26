@@ -4,7 +4,8 @@ Handle a request to view the diagram in the user's current chat. Leave files
 and any ongoing work unchanged. Viewing requires no Gradle build, lint, module
 declaration discussion, audit or additional agent session.
 
-Before each display, check both conditions from the project root.
+Before each display, use the selected application root for both checks.
+For Go this is the directory containing the selected `go.mod`.
 
 1. Check `test -f ./modules.yaml`. If the file is missing, report the expected
    path and stop. The viewer would otherwise open an empty tab and wait for

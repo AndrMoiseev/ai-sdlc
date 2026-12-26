@@ -18,13 +18,13 @@
 | Участник | Что делает |
 |---|---|
 | [Скилл sdd-architect](../src/skills/sdd-architect/references/module-declaration.md) | Согласует границы с пользователем, записывает декларацию и запускает проверку. Аудит начинается по отдельному запросу. |
-| [Справочник CLI](../src/cli/formats/modules/declaration.md) | Задаёт правила для агента. CLI выдаёт этот текст по команде `sdd lint kotlin-modules --instructions`. |
-| [CLI · internal/modules](../src/cli/internal/modules/) | Разбирает и проверяет YAML. Линтер сопоставляет фактические зависимости JVM-классов с разрешениями. |
-| [CLI · internal/architect](../src/cli/internal/architect/) | По дереву модулей и принадлежности пакетов группирует результаты измерений для аудита. |
+| [Справочники CLI](../src/cli/internal/formats/modules/) | Команда `sdd lint kotlin-modules --instructions` или `sdd lint go-modules --instructions` объединяет общие правила с инструкцией стека. |
+| [CLI · internal/modules](../src/cli/internal/modules/) | Разбирает и проверяет YAML. Общий код проверяет разрешения и циклы по прямым ссылкам JVM-классов или импортам пакетов Go. |
+| [CLI · internal/architect](../src/cli/internal/architect/) | По дереву модулей и принадлежности пакетов группирует результаты измерений для аудита Kotlin/JVM. |
 | [Herdr · sdd-modules](../src/herdr/mods/sdd-modules/) | Показывает иерархию и разрешения. Стрелка не доказывает, что код использует связь. |
 
 **Как обновляется схема.** Линтер, аудит и `sdd modules read` используют общий
-парсер CLI. При изменении файла мод вызывает `sdd modules read --file …` и получает
+парсер CLI. Когда меняется `modules.yaml` или соседний `go.mod` в проекте Go, мод вызывает `sdd modules read --file …` и получает
 готовую модель в JSON. При установке мода CLI записывает путь к своему бинарнику
 в поле `reader` файла `.sdd-herdr.json`. Этот CLI может отличаться от того,
 которым пользователь открыл схему через `sdd modules open`.

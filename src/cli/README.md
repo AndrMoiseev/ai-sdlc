@@ -26,6 +26,13 @@ mise use 'github:AndrMoiseev/ai-sdlc[version_prefix=sdd-v,prerelease=true]@0.5.0
 
 Для сборки нужен Go 1.22 или новее. Каталоги `src/cli/` и [`src/herdr/`](../herdr/) должны находиться рядом. Из каталога `src/cli` выполните `go build ./cmd/sdd`. На Linux и macOS команда создаёт бинарник `sdd`. Для команд, которые работают с репозиторием или запускают проверки проекта, нужны Git и инструменты, указанные в настройках проекта.
 
+## Границы модулей CLI
+
+Из каталога `src/cli` выполните `mise exec -- sdd lint go-modules`.
+Команда сверит прямые импорты с [разрешениями CLI](modules.yaml).
+Для просмотра схемы выполните `mise exec -- sdd modules open`.
+[Правила и параметры проверки](commands.md#lint-go-modules).
+
 ## CI и релизы
 
 Адаптер ArchUnit для `lint kotlin-modules` входит в бинарник через `go:embed`. Чтобы пересобрать его после изменения Java-исходников, из каталога `src/cli/internal/modules/collector` запустите `sh gradlew jar`. Сборка сверяет SHA-256 библиотек. CI пересобирает JAR из исходников, проверяет его на двух Kotlin/JVM-сборках и включает проверенный JAR во все платформенные архивы.

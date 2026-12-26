@@ -158,7 +158,7 @@ jobs:
           # is the only source of mods on the user's machine.
           export HERDR_APP_HOME="$RUNNER_TEMP/herdr-smoke"
           mise -C "$project" exec "$tool" -- sdd presentation --instructions |
-            cmp src/cli/formats/presentation/overview.md -
+            cmp src/cli/internal/formats/presentation/overview.md -
           if [[ "$TARGET" == linux-amd64 ]]; then
             # Exercise the embedded JS imports without any installed mod.
             mise install node@26.14.0

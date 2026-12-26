@@ -7,7 +7,7 @@ import (
 
 type moduleDependency struct {
 	at             location
-	source, target jvmClass
+	source, target codeElement
 	evidence       string
 }
 

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/AndrMoiseev/ai-sdlc/src/cli/formats"
+	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/formats"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/modules"
 )
 
@@ -69,25 +69,29 @@ func TestInterviewInstructions(t *testing.T) {
 }
 
 func TestModuleInstructionsExamples(t *testing.T) {
-	var out, diagnostics bytes.Buffer
-	if code := run([]string{"lint", "kotlin-modules", "--instructions"}, &out, &diagnostics); code != 0 || diagnostics.Len() != 0 {
-		t.Fatalf("module instructions: %d, %s", code, &diagnostics)
-	}
-	if out.String() != formats.ModuleDeclaration {
-		t.Fatal("expected the full module declaration reference on stdout")
-	}
-	blocks := strings.Split(out.String(), "```yaml\n")
-	if len(blocks) < 2 {
-		t.Fatal("module instructions are missing a modules.yaml example")
-	}
-	for _, block := range blocks[1:] {
-		example, _, closed := strings.Cut(block, "\n```")
-		if !closed {
-			t.Fatal("unterminated modules.yaml example")
-		}
-		if _, err := modules.ParseDeclaration([]byte(example)); err != nil {
-			t.Fatalf("invalid modules.yaml example: %v", err)
-		}
+	for command, reference := range map[string]string{"kotlin-modules": formats.ModuleDeclaration, "go-modules": formats.GoModuleDeclaration} {
+		t.Run(command, func(t *testing.T) {
+			var out, diagnostics bytes.Buffer
+			if code := run([]string{"lint", command, "--instructions"}, &out, &diagnostics); code != 0 || diagnostics.Len() != 0 {
+				t.Fatalf("module instructions: %d, %s", code, &diagnostics)
+			}
+			if out.String() != reference || !strings.Contains(reference, "### Флейвор модуля") || !strings.Contains(reference, "### Виды модулей") {
+				t.Fatal("expected the full module declaration reference on stdout")
+			}
+			blocks := strings.Split(out.String(), "```yaml\n")
+			if len(blocks) < 2 {
+				t.Fatal("module instructions are missing a modules.yaml example")
+			}
+			for _, block := range blocks[1:] {
+				example, _, closed := strings.Cut(block, "\n```")
+				if !closed {
+					t.Fatal("unterminated modules.yaml example")
+				}
+				if _, err := modules.ParseDeclaration([]byte(example)); err != nil {
+					t.Fatalf("invalid modules.yaml example: %v", err)
+				}
+			}
+		})
 	}
 }
 

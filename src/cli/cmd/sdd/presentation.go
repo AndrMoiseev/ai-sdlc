@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/AndrMoiseev/ai-sdlc/src/cli/formats"
+	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/formats"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/herdr"
 )
 

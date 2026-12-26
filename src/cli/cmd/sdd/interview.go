@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/AndrMoiseev/ai-sdlc/src/cli/formats"
+	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/formats"
 )
 
 func runInterview(_ string, args []string, stdout, stderr io.Writer) int {

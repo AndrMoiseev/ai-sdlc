@@ -43,7 +43,7 @@ func TestModuleAccess(t *testing.T) {
 	if len(issues) > 0 {
 		t.Fatal(issues)
 	}
-	class := func(pkg string) jvmClass {
+	class := func(pkg string) codeElement {
 		if pkg != "" {
 			pkg = "." + pkg
 		}

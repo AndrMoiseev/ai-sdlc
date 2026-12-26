@@ -1,7 +1,7 @@
 import {View} from 'gpui-kit';
 import {Input, InputState} from 'gpui-base';
 import {appHome, checking, exec, nextCommand, pickFiles, props, readTextFile, settings, theme} from 'herdr';
-import {basename, join} from 'path';
+import {basename, dirname, join} from 'path';
 import {ModuleDiagram, MOD_NAME, moduleExports, permissionLabel} from './diagram.js';
 import {diagramQuestion} from './agent.js';
 import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
@@ -33,19 +33,13 @@ async function read(file) {
 export default class Modules extends View {
   init(_, cx) {
     this.focus = cx.focus_handle();
-    this.query = InputState.new({placeholder: 'Имя, алиас, JVM-пакет, kind или flavor'});
-    this.query.on('change', (_, cx) => cx.notify());
-    this.query.on('submit', (_, cx) => {
-      const node = this.diagram?.find(this.query.value())[0];
-      if (node) this.jump(node);
-      cx.notify();
-    });
+    this.initQuery(false);
     this.canvas = new Canvas();
     this.size = {width: 1050, height: 720};
     if (checking()) return;
     const {file, agent} = props() ?? {};
     if (file) this.open(file, cx, agent);
-    // Poll just the declaration. Watching the repository root recursively
+    // Poll only the declaration and its Go module path. Watching the root recursively
     // would also watch every build output and dependency directory.
     this.poll = cx.timer.every(2000, cx => this.refresh(cx));
     cx.spawn(async cx => {
@@ -57,6 +51,18 @@ export default class Modules extends View {
         else if (action === 'refresh') this.refresh(cx, true);
         cx.notify();
       }
+    });
+  }
+
+  initQuery(go) {
+    this.goQuery = go;
+    const placeholder = go ? 'Имя, алиас, путь импорта Go, kind или flavor' : 'Имя, алиас, JVM-пакет, kind или flavor';
+    this.query = InputState.new({placeholder});
+    this.query.on('change', (_, cx) => cx.notify());
+    this.query.on('submit', (_, cx) => {
+      const node = this.diagram?.find(this.query.value())[0];
+      if (node) this.jump(node);
+      cx.notify();
     });
   }
 
@@ -102,13 +108,21 @@ export default class Modules extends View {
       try {
         const raw = await readTextFile(file);
         if (raw === null) throw Error('Жду появления файла ' + file);
-        if (request !== this.reading || (!force && raw === this.previous)) return;
+        if (request !== this.reading) return;
+        const goMod = () => readTextFile(join(dirname(file), 'go.mod'));
+        const previousGo = this.diagram?.stack === 'go';
+        const moduleText = previousGo ? await goMod() : null;
+        if (!force && raw === this.previous && moduleText === this.previousModule) return;
         const declaration = await read(file);
+        const nextModule = declaration.stack === 'go' ? (previousGo ? moduleText : await goMod()) : null;
         if (request !== this.reading) return;
         const diagram = new ModuleDiagram(declaration, this.diagram);
         if (diagram.parent?.id !== this.diagram?.parent?.id) this.canvas.reset();
+        const go = diagram.stack === 'go';
+        if (go !== this.goQuery) this.initQuery(go);
         this.diagram = diagram;
         this.previous = raw;
+        this.previousModule = nextModule;
         this.error = '';
         cx.notify();
       } catch (err) {
@@ -307,7 +321,7 @@ export default class Modules extends View {
     } else if (node.children.length) {
       body.child(button(t, 'inside', 'Открыть подмодули  ›', () => this.inside(node)));
     }
-    field('JVM-пакет', node.package);
+    field(diagram.stack === 'go' ? 'Путь импорта Go' : 'JVM-пакет', node.package);
     if (node.implementationRoot) field('Корневой пакет реализации', node.implementationRoot);
     field('Экспорт', moduleExports(node.exports).full);
     if (node.inheritParentDependencies) field('Наследование разрешений', 'Включено');

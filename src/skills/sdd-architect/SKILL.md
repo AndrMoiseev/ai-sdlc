@@ -1,6 +1,6 @@
 ---
 name: sdd-architect
-description: Use when explicitly invoked for a Kotlin/JVM project on Gradle. The default task is mapping current modules in modules.yaml. On request, show the existing module diagram in Herdr or audit the architecture for module boundaries worth reconsidering and opportunities to extract modules from dependencies and co-change. Do NOT use for implementing refactorings.
+description: Use when explicitly invoked to map current modules in modules.yaml or view the module diagram in Herdr for Go or Kotlin/JVM on Gradle. Architecture audits of dependencies and co-change are available for Kotlin/JVM on Gradle. Do NOT use for implementing refactorings.
 disable-model-invocation: true
 ---
 
@@ -24,8 +24,8 @@ of this skill. Follow-up messages continue the selected workflow without another
 
 For module declaration, agree on the current boundaries with the user. Write
 `modules.yaml` only after the user confirms the complete YAML. The declaration
-is complete when the full `sdd lint kotlin-modules` check passes against the
-application's JVM classes. End this workflow by reporting the result or blocker.
+is complete when the full stack-specific check passes against production code
+(`sdd lint kotlin-modules` for JVM classes or `sdd lint go-modules` for Go imports). End this workflow by reporting the result or blocker.
 Do not collect audit metrics or write to `memory/tech-debt/` during module declaration.
 
 ## Audits by explicit request
@@ -34,6 +34,9 @@ Start or resume an audit only when the user explicitly requests it. A general
 request for refactoring ideas, an existing report or a successful module check
 does not authorize an audit. If the requested scope is unclear, clarify it
 before starting audit work.
+
+Full metric collection requires Kotlin/JVM on Gradle. For Go, explain this
+limit and offer module mapping or the diagram. Do not start Gradle on a Go declaration.
 
 Use the root `modules.yaml` for ownership, responsibilities, public contracts and
 permitted dependencies. Gradle projects determine build scope. When the declaration

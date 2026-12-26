@@ -78,7 +78,7 @@ var root = group("sdd", commands{
 		"read-session-result": session.Run,
 		"close-session":       session.Run,
 	}),
-	"lint": group("sdd lint", commands{"kotlin-modules": modules.Run}),
+	"lint": group("sdd lint", commands{"kotlin-modules": modules.Run, "go-modules": modules.Run}),
 	"skill": group("sdd skill", commands{
 		"setup": group("sdd skill setup", commands{
 			"audit-project":    setup.Run,

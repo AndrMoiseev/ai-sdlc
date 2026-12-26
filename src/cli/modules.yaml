@@ -1,0 +1,46 @@
+stack: go
+
+modules:
+  agent:
+    purpose: Выбирает профиль запуска агента по его роли.
+  apply:
+    purpose: Управляет выполнением задач плана и приёмкой изменений.
+    allowedDependencies: [agent, childprocess, explorer, spec]
+  architect:
+    purpose: Собирает метрики для аудита архитектуры.
+    allowedDependencies: [childprocess, explorer, gradle, mise, modules]
+  check:
+    purpose: Проверяет документы изменения и результаты ревью.
+    allowedDependencies: [checkpoint]
+  checkpoint:
+    purpose: Создаёт и проверяет контрольные точки в Git.
+  childprocess:
+    purpose: При отмене команды завершает группу процессов.
+    kind: service
+  explorer:
+    purpose: Сверяет поручение исследователю с возможностями среды.
+  formats:
+    purpose: Хранит встроенные справочники и инструкции CLI.
+  gradle:
+    purpose: Готовит команды Gradle и сохраняет конец журнала сборки.
+    kind: service
+    allowedDependencies: [childprocess]
+  herdr:
+    purpose: Управляет модами и вкладками Herdr, собирает отзывы.
+    allowedDependencies: [childprocess]
+  mise:
+    purpose: Определяет пути и версии инструментов через mise.
+    kind: service
+  modules:
+    purpose: Строит схему модулей и проверяет их границы по коду.
+    allowedDependencies: [formats, gradle]
+  release:
+    purpose: Проверяет и обновляет версии CLI и пакета скиллов в проекте.
+  session:
+    purpose: Ведёт сессии агентов в Herdr и передаёт им поручения.
+    allowedDependencies: [agent, childprocess]
+  setup:
+    purpose: Проверяет окружение проекта и настраивает профили агентов.
+    allowedDependencies: [agent, childprocess, mise]
+  spec:
+    purpose: Проверяет спецификацию и ведёт журнал решений.

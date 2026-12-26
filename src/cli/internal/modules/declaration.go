@@ -1,4 +1,4 @@
-// Package modules checks architectural module declarations and direct JVM dependencies.
+// Package modules checks architectural module declarations and direct code dependencies.
 package modules
 
 import (
@@ -66,6 +66,7 @@ type module struct {
 	kind               moduleKind
 	external           bool
 	composition        bool
+	hasComposition     bool
 	inherit            bool
 	exports            []nameRef // nil means all directly owned packages; [] means none.
 	exportsAt          location
@@ -79,6 +80,7 @@ type grant struct {
 }
 
 type Declaration struct {
+	layout   packageLayout
 	base     string
 	baseAt   location
 	root     *module
@@ -102,6 +104,9 @@ func ReadDeclaration(root string) (*Declaration, []byte, error) {
 		return nil, nil, err
 	}
 	model, err := ParseDeclaration(raw)
+	if err == nil && model.IsGo() {
+		err = model.loadGoModule(root)
+	}
 	return model, raw, err
 }
 
@@ -129,17 +134,34 @@ func (d *Declaration) ModulePaths() [][]string {
 
 // PackagePath returns the declared ancestors and direct owner, or nil for unowned code.
 func (d *Declaration) PackagePath(pkg string) []string {
-	if m := packageOwner(d.packages, pkg); m != nil {
+	if m := d.layout.owner(d.packages, pkg); m != nil {
 		return m.path
 	}
 	return nil
 }
 
-func containsPackage(parent, pkg string) bool {
-	return parent == pkg || strings.HasPrefix(pkg, parent+".")
+// Module names always use dots. Package paths follow the target stack.
+type packageLayout string
+
+const (
+	jvmLayout packageLayout = "."
+	goLayout  packageLayout = "/"
+)
+
+func (d *Declaration) IsGo() bool { return d.layout == goLayout }
+
+func (l packageLayout) join(parent, name string) string {
+	if parent == "" && l == goLayout {
+		return name
+	}
+	return parent + string(l) + name
 }
 
-func overlaps(a, b string) bool { return containsPackage(a, b) || containsPackage(b, a) }
+func (l packageLayout) contains(parent, pkg string) bool {
+	return parent == pkg || strings.HasPrefix(pkg, parent+string(l))
+}
+
+func (l packageLayout) overlaps(a, b string) bool { return l.contains(a, b) || l.contains(b, a) }
 
 func validName(name string) bool {
 	for _, part := range strings.Split(name, ".") {
@@ -159,6 +181,7 @@ func yamlLocation(n *yaml.Node, path string) location {
 }
 
 type reader struct {
+	layout   packageLayout
 	issues   []diagnostic
 	active   map[*yaml.Node]bool
 	declared dependencyGraph
@@ -216,7 +239,12 @@ func (r *reader) stringValue(n *yaml.Node, path string, packageName bool) (strin
 		r.issue("EXPECTED_STRING", "Ожидается строка YAML.", at)
 		return "", false
 	}
-	if packageName && !validName(v.Value) {
+	if packageName && r.layout == goLayout {
+		if !validGoPath(v.Value) {
+			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректный путь пакета Go %q.", v.Value), at)
+			return "", false
+		}
+	} else if packageName && !validName(v.Value) {
 		r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Имя %q должно состоять из непустых сегментов JVM-пакета через точку.", v.Value), at)
 		return "", false
 	}
@@ -241,7 +269,15 @@ func (r *reader) names(f field) []nameRef {
 		if f.key == "allowedDependencies" {
 			key = strings.TrimPrefix(name, ".")
 		}
-		if !validName(key) {
+		valid := validName(key)
+		if r.layout == goLayout {
+			if f.key == "exports" {
+				valid = key == "." || validGoPath(key)
+			} else {
+				valid = validGoPath(key)
+			}
+		}
+		if !valid {
 			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное имя %q в %s.", name, f.key), at)
 			continue
 		}
@@ -281,9 +317,9 @@ func parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
 		return nil, r.issues
 	}
 	root := &module{nameRef: nameRef{at: yamlLocation(doc.Content[0], "")}, kind: regular}
-	d := &Declaration{root: root, packages: make(map[string]*module), external: make(map[string]*module)}
+	d := &Declaration{layout: jvmLayout, root: root, packages: make(map[string]*module), external: make(map[string]*module)}
 	r.readModule(d, root, doc.Content[0])
-	if d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
+	if !d.IsGo() && d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
 		r.issue("MISSING_BASE_PACKAGE", "Укажите базовый JVM-пакет приложения в basePackage.", root.at)
 	}
 	if len(r.issues) == 0 {
@@ -314,9 +350,23 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 	var composition *nameRef
 	var hasKind bool
 	isRoot := m.parent == nil
-	for _, f := range r.mapping(n, m.at.Pointer) {
+	fields := r.mapping(n, m.at.Pointer)
+	if isRoot {
+		// Determine the layout before interpreting any paths, including external.
+		for _, f := range fields {
+			if f.key == "stack" && value(f.node).ShortTag() == "!!str" && value(f.node).Value == "go" {
+				d.layout = goLayout
+				d.baseAt = f.at
+				m.implementationRoot = "internal"
+			}
+		}
+		r.layout = d.layout
+	}
+	for _, f := range fields {
 		switch {
-		case f.key == "basePackage" && isRoot:
+		case f.key == "stack" && isRoot && d.IsGo():
+			continue
+		case f.key == "basePackage" && isRoot && !d.IsGo():
 			d.base, _ = r.stringValue(f.node, f.at.Pointer, true)
 			d.baseAt = f.at
 		case f.key == "external" && isRoot:
@@ -334,7 +384,11 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 			m.alias = nameRef{alias, at}
 		case f.key == "modules" && !m.external:
 			submodules = &f
-		case f.key == "implementationRoot" && !isRoot && !m.external:
+		case f.key == "implementationRoot" && (!isRoot || d.IsGo()) && !m.external:
+			if d.IsGo() && value(f.node).ShortTag() == "!!str" && value(f.node).Value == "." {
+				m.implementationRoot = ""
+				continue
+			}
 			m.implementationRoot, _ = r.stringValue(f.node, f.at.Pointer, true)
 		case f.key == "compositionRoot" && !m.external:
 			if name, ok := r.stringValue(f.node, f.at.Pointer, true); ok {
@@ -382,14 +436,14 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 	if isRoot {
 		m.pkg = d.base
 	}
-	// The implementation root changes the JVM package of children only.
+	// An implementation root only affects physical paths at this level.
 	childBase := m.pkg
 	if m.implementationRoot != "" {
-		childBase += "." + m.implementationRoot
+		childBase = d.layout.join(childBase, m.implementationRoot)
 	}
 	if submodules != nil {
 		for _, child := range r.mapping(submodules.node, submodules.at.Pointer) {
-			if !validName(child.key) {
+			if !validName(child.key) || (d.IsGo() && !validGoPath(child.key)) {
 				r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное локальное имя модуля %q.", child.key), child.at)
 				continue
 			}
@@ -398,6 +452,7 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 		}
 	}
 	if composition != nil {
+		m.hasComposition = true
 		r.addChild(d, m, childBase, *composition, true)
 	}
 }
@@ -405,12 +460,16 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 func (r *reader) readExternal(d *Declaration, f field) {
 	var entries []*module
 	for _, entry := range r.mapping(f.node, f.at.Pointer) {
-		if !validName(entry.key) {
+		if d.IsGo() && !validGoPath(entry.key) {
+			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректный путь внешнего пакета Go %q.", entry.key), entry.at)
+			continue
+		}
+		if !d.IsGo() && !validName(entry.key) {
 			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное имя внешнего JVM-пакета %q.", entry.key), entry.at)
 			continue
 		}
 		for _, other := range entries {
-			if overlaps(other.pkg, entry.key) {
+			if d.layout.overlaps(other.pkg, entry.key) {
 				r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Внешние пакеты %q и %q пересекаются.", entry.key, other.pkg), entry.at, other.at)
 			}
 		}
@@ -438,8 +497,13 @@ func (r *reader) readExternal(d *Declaration, f field) {
 }
 
 func (r *reader) addChild(d *Declaration, parent *module, childBase string, ref nameRef, composition bool) *module {
+	local := ref.name
+	if d.IsGo() && !composition {
+		local = strings.ReplaceAll(local, ".", "/")
+	}
+	pkg := d.layout.join(childBase, local)
 	for _, other := range parent.children {
-		if overlaps(other.name, ref.name) {
+		if jvmLayout.overlaps(other.name, ref.name) || d.layout.overlaps(other.pkg, pkg) {
 			r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Имена соседей %q и %q совпадают или одно включает другое.", ref.name, other.name), ref.at, other.at)
 		}
 	}
@@ -447,7 +511,7 @@ func (r *reader) addChild(d *Declaration, parent *module, childBase string, ref 
 	if parent != d.root {
 		name = parent.fullName + "." + name
 	}
-	m := &module{nameRef: ref, parent: parent, fullName: name, pkg: childBase + "." + ref.name,
+	m := &module{nameRef: ref, parent: parent, fullName: name, pkg: pkg,
 		path: append(slices.Clone(parent.path), name), composition: composition, kind: parent.kind}
 	parent.children = append(parent.children, m)
 	d.packages[m.pkg] = m
@@ -498,10 +562,13 @@ func (r *reader) resolve(d *Declaration, m *module) {
 	for _, c := range m.children {
 		m.childrenByName[c.name] = c
 		for _, export := range m.exports {
-			pkg := m.pkg + "." + export.name
-			if overlaps(pkg, c.pkg) {
+			if d.IsGo() && export.name == "." {
+				continue
+			}
+			pkg := d.layout.join(m.pkg, export.name)
+			if d.layout.overlaps(pkg, c.pkg) {
 				r.issue("EXPORT_OVERLAPS_CHILD", fmt.Sprintf("Экспорт %s пересекается с пакетом %s. Экспортировать можно только собственные пакеты модуля.",
-					strings.TrimPrefix(pkg, d.base+"."), strings.TrimPrefix(c.pkg, d.base+".")), export.at, c.at)
+					strings.TrimPrefix(pkg, d.base+string(d.layout)), strings.TrimPrefix(c.pkg, d.base+string(d.layout))), export.at, c.at)
 			}
 		}
 	}

@@ -22,7 +22,7 @@ const graph = {kind:'graph', nodes:[card, {...card, id:'b', dependsOn:['a']}]};
 test('агент может загрузить примеры из общей инструкции и каждого раздела body.kind', async () => {
   // Читаем сами поставляемые тексты. Копии JSON в тестах не обнаружат,
   // что в справке остались устаревшие примеры или пропущен новый раздел.
-  const topic = name => readFileSync(new URL('../cli/formats/presentation/' + name + '.md', import.meta.url),'utf8');
+  const topic = name => readFileSync(new URL('../cli/internal/formats/presentation/' + name + '.md', import.meta.url),'utf8');
   const blocks = md => [...md.matchAll(/^```json\n([\s\S]*?)^```$/gm)].map(match => JSON.parse(match[1]));
   const read = files => readPresentation(schema, name => JSON.stringify(files[name]));
   const overview = topic('overview');

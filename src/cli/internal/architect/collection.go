@@ -60,6 +60,9 @@ func collectCommand(root string, args options, stdout io.Writer) error {
 	if err != nil {
 		return err
 	}
+	if declaration.IsGo() {
+		return fmt.Errorf("Архитектурный аудит поддерживает только Kotlin/JVM. Для проверки границ Go используйте sdd lint go-modules")
+	}
 	doc, err := readDocument(filepath.Clean(args.get("config")), "")
 	if err != nil {
 		return err

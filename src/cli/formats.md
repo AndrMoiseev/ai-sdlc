@@ -6,7 +6,8 @@
 
 ## Модули приложения
 
-- [Декларация модулей — `modules.yaml`](formats/modules/declaration.md)
+- [Декларация модулей Kotlin/JVM](internal/formats/modules/declaration.md)
+- [Декларация модулей Go](internal/formats/modules/go.md)
 - [Отчёт проверки границ модулей](formats/modules/report.md)
 
 ## Настройка проекта
