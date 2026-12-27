@@ -149,6 +149,21 @@ test('nested shared APIs and service grants only appear inside their declaring p
   assert.deepEqual([...diagram.cards.keys()], ['search']);
 });
 
+test('shared children see inherited grants and automatic APIs above the shared chain', () => {
+  const diagram = new ModuleDiagram({modules: [
+    {id: 'sales', parent: '', kind: 'regular'},
+    {id: 'currency', parent: '', kind: 'shared', external: true},
+    {id: 'money', parent: '', kind: 'shared'},
+    {id: 'pricing', parent: 'sales', kind: 'shared', dependencies: [grant('tax', 'pricing')]},
+    {id: 'tax', parent: 'sales', kind: 'shared'},
+    {id: 'limits', parent: 'sales', kind: 'shared'},
+    {id: 'rates', parent: 'pricing', kind: 'shared', dependencies: [grant('tax', 'pricing')]}
+  ]});
+  diagram.show('pricing');
+  assert.deepEqual([...diagram.cards.keys()], ['rates', 'tax', 'currency', 'money']);
+  assert.deepEqual(edges(diagram), [['rates', 'tax', 'inherited']]);
+});
+
 test('composition roots never create a search result, extra level or navigation target', () => {
   const root = {id: 'start', parent: '', compositionRoot: true};
   const leaf = {id: 'a', name: 'app', fullName: 'app', package: 'shop.app', parent: '', kind: 'regular'};

@@ -2,8 +2,53 @@ package modules
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
+
+func TestSharedDependencies(t *testing.T) {
+	const source = `basePackage: shop
+modules:
+  identifiers: {kind: shared}
+  money: {kind: shared}
+  pricing:
+    kind: shared
+    allowedDependencies: [money]
+    modules:
+      money: {}
+      taxes:
+        kind: shared
+        allowedDependencies: [money]
+        modules:
+          rates: {}
+      adapter: {inheritParentDependencies: true, kind: service}
+`
+	d, err := ParseDeclaration([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	nodes := make(map[string]diagramModule)
+	for _, node := range d.Diagram().Modules {
+		nodes[node.FullName] = node
+	}
+	const pricing = "/modules/pricing"
+	want := []diagramDependency{{"/modules/money", pricing}, {pricing + "/modules/money", pricing + "/modules/taxes"}}
+	for _, name := range []string{"pricing.taxes", "pricing.taxes.rates"} {
+		node := nodes[name]
+		if !node.InheritParentDependencies || !slices.Equal(node.Dependencies, want) {
+			t.Errorf("unexpected grants for %s: %+v", name, node)
+		}
+	}
+	if node := nodes["pricing.adapter"]; node.Kind != service || !node.InheritParentDependencies {
+		t.Errorf("explicit kind override: %+v", node)
+	}
+	from := d.classify("Rate", "shop.pricing.taxes.rates")
+	issue := d.boundary(from, d.classify("ID", "shop.identifiers"))
+	if issue == nil || issue.RuleID != "MISSING_DEPENDENCY" || len(issue.Related) != 2 || issue.Related[0].Pointer != pricing ||
+		!strings.Contains(issue.Message, "allowedDependencies у pricing.") {
+		t.Fatalf("expected a suggestion at the level of the shared siblings: %+v", issue)
+	}
+}
 
 func TestDiagramUsesResolvedGrantsAndDeclarationParents(t *testing.T) {
 	const source = `basePackage: com.shop

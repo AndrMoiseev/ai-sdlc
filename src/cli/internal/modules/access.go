@@ -108,6 +108,10 @@ func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 	if source == nil || target == nil {
 		return nil // Gradual adoption, after the two startup checks.
 	}
+	// Neither assembly rights nor an ancestor's exports override kind restrictions.
+	if rule, message := source.dependencyRestriction(target); rule != "" {
+		return deny(rule, message, source.at, target.at)
+	}
 	// In Go only the exact module package can assemble its own subtree.
 	// It retains normal permissions for siblings and external dependencies.
 	if d.IsGo() && !source.composition && !source.hasComposition && from.pkg == source.pkg && target.within(source) {
@@ -136,14 +140,7 @@ func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 	if !consumer.within(target.parent) {
 		return deny("MODULE_NOT_VISIBLE", fmt.Sprintf("Подмодуль %s виден только в поддереве %s. Используйте публичный контракт доступного предка.", target.fullName, target.parent.fullName), target.at)
 	}
-	ancestor := consumer.within(target)
-	if !ancestor {
-		if rule, message := consumer.dependencyRestriction(target); rule != "" {
-			return deny(rule, message, consumer.at, target.at)
-		}
-	}
 	grant, explicit := consumer.grants[target]
-	sharedAPI := consumer.kind != shared && target.kind == shared
 	externalAPI := source.composition && target.external
 	if !to.exported {
 		message := fmt.Sprintf("Пакет %s находится вне экспорта %s. Используйте публичный контракт этого модуля.", to.pkg, target.fullName)
@@ -154,18 +151,40 @@ func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 		}
 		return deny("TARGET_NOT_EXPORTED", message, related...)
 	}
-	if explicit || ancestor || sharedAPI || externalAPI {
+	if explicit || consumer.within(target) || externalAPI {
 		return nil
 	}
+	declarer := consumer
+	if target.kind == shared {
+		declarer = consumer.sharedDependencyDeclarer(target)
+		if declarer == nil {
+			return nil
+		}
+	}
 	message := fmt.Sprintf("У %s нет разрешения обращаться к %s.", source.fullName, target.fullName)
-	if name := d.dependencyName(consumer, target); name != "" {
-		message += fmt.Sprintf(" Если связь нужна и не замкнёт цикл, объявите %q в allowedDependencies у %s.", name, consumer.fullName)
-	} else if _, parentGrant := consumer.parent.grants[target]; parentGrant {
+	if name := d.dependencyName(declarer, target); name != "" {
+		message += fmt.Sprintf(" Если связь нужна и не замкнёт цикл, объявите %q в allowedDependencies у %s.", name, declarer.fullName)
+	} else if _, parentGrant := consumer.parent.grants[target]; consumer.kind != shared && parentGrant {
 		message += fmt.Sprintf(" Разрешение есть у %s. Проверьте inheritParentDependencies у %s.", consumer.parent.fullName, consumer.fullName)
 	} else {
 		message += " Проверьте связи между соседями, наследование разрешений и расположение вызывающего кода."
 	}
-	return deny("MISSING_DEPENDENCY", message, consumer.at, target.at)
+	return deny("MISSING_DEPENDENCY", message, declarer.at, target.at)
+}
+
+// For a visible shared API, nil means automatic access. A shared chain
+// needs a grant where it meets the target as a sibling. A parent cannot
+// declare a dependency on its own child or gain access by looking higher.
+func (m *module) sharedDependencyDeclarer(target *module) *module {
+	if target.external {
+		return nil
+	}
+	for branch := m; branch.kind == shared; branch = branch.parent {
+		if branch.parent == target.parent || branch == target.parent {
+			return branch
+		}
+	}
+	return nil
 }
 
 func (d *Declaration) dependencyName(consumer, target *module) string {

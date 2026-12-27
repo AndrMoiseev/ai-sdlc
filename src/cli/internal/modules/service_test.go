@@ -80,7 +80,7 @@ modules:
                 modules:
                   retry: {inheritParentDependencies: true}
               preview: {}
-              discounts: {kind: shared, allowedDependencies: [money]}
+              discounts: {kind: shared, modules: {rules: {}}}
           bank:
             kind: service
             exports: [api]
@@ -108,12 +108,20 @@ modules:
 		{checkout + "orders.submit", "bank.http", "MODULE_NOT_VISIBLE"},
 		{checkout + "orders.submit", "money.api", ""},
 		{checkout + "orders.discounts", "money.api", ""},
+		{checkout + "orders.discounts.rules", "money.api", ""},
+		{checkout + "orders.discounts", "money.hidden", "TARGET_NOT_EXPORTED"},
+		{checkout + "orders.discounts", "bank.api", "SHARED_TO_SERVICE"},
+		{checkout + "bank.cache", "money.api", ""},
+		{checkout + "money.codec", "units", "MISSING_DEPENDENCY"},
 		{checkout + "orders.preview", "money.hidden", "TARGET_NOT_EXPORTED"},
 		{checkout + "api", "money.api", "EXPORT_TO_INTERNAL"},
 		{checkout + "bank.http", "money.api", ""},
-		{checkout + "bank.http", "api", ""},
-		{checkout + "money.codec", "api", ""},
-		{checkout + "money.codec", "hidden", "TARGET_NOT_EXPORTED"},
+		{checkout + "bank.http", "bank.api", ""},
+		{checkout + "bank.http", "api", "SERVICE_TO_REGULAR"},
+		{checkout + "bank.cache", "bank.api", "SHARED_TO_SERVICE"},
+		{checkout + "money.codec", "api", "SHARED_TO_REGULAR"},
+		{checkout + "money.codec", "money.api", ""},
+		{checkout + "money.codec", "money.hidden", "TARGET_NOT_EXPORTED"},
 		{checkout + "bank.client", "bank.cache", ""},
 		{checkout + "bank.http", "orders", "SERVICE_TO_REGULAR"},
 		{checkout + "bank.client", "orders", "MISSING_DEPENDENCY"},
@@ -242,7 +250,7 @@ end,4,10
 	}
 }
 
-func TestCompositionRootsCanUseAllExternalExports(t *testing.T) {
+func TestExternalExportsRespectModuleKind(t *testing.T) {
 	d, err := ParseDeclaration([]byte(banking))
 	if err != nil {
 		t.Fatal(err)
@@ -253,16 +261,17 @@ class,Wiring,shop.common.wiring
 class,Common,shop.common
 class,Main,shop
 external,Bootstrap,org.transport.Connection,Bootstrap.kt,1,construct
-external,Wiring,com.vendor.sdk.api.Config,Wiring.kt,2,construct
+external,Common,org.money.types.Amount,Common.kt,2,construct
 external,Wiring,org.money.types.Amount,Wiring.kt,3,construct
 external,Bootstrap,com.vendor.sdk.internal.Token,Bootstrap.kt,4,hidden
 external,Wiring,org.money.private.Helper,Wiring.kt,5,hidden
-external,Common,com.vendor.sdk.api.Config,Common.kt,6,missing grant
-external,Main,org.transport.Connection,Main.kt,7,startup
-end,4,7
+external,Common,com.vendor.sdk.api.Config,Common.kt,6,service
+external,Wiring,com.vendor.sdk.api.Config,Wiring.kt,7,service
+external,Main,org.transport.Connection,Main.kt,8,startup
+end,4,8
 `
 	issues, _, err := d.checkFacts(strings.NewReader(input))
-	want := []string{"TARGET_NOT_EXPORTED", "TARGET_NOT_EXPORTED", "MISSING_DEPENDENCY", "STARTUP_TARGET"}
+	want := []string{"TARGET_NOT_EXPORTED", "TARGET_NOT_EXPORTED", "SHARED_TO_SERVICE", "SHARED_TO_SERVICE", "STARTUP_TARGET"}
 	if err != nil || len(issues) != len(want) {
 		t.Fatalf("issues=%+v err=%v", issues, err)
 	}

@@ -17,6 +17,8 @@ modules:
       parser: {exports: []}
       validation: {compositionRoot: wiring}
   caller: {allowedDependencies: [modules, sdk]}
+  common: {kind: shared, modules: {adapter: {kind: service}}}
+  bank: {kind: service, modules: {client: {kind: regular}}}
   other: {}
 stack: go
 `
@@ -39,6 +41,8 @@ stack: go
 		{"caller", "modules/internal/parser", "MODULE_NOT_VISIBLE"},
 		{"caller", "github.com/acme/sdk/v2/public", ""},
 		{"caller", "github.com/acme/sdk/v2/private", "TARGET_NOT_EXPORTED"},
+		{"common", "common/adapter", "SHARED_TO_SERVICE"},
+		{"bank", "bank/client", "SERVICE_TO_REGULAR"},
 		{"modules/internal/validation", "modules/internal/parser", "TARGET_NOT_EXPORTED"},
 		{"modules/internal/validation/wiring", "github.com/acme/sdk/v2/public", ""},
 		{"modules/internal/validation/wiring", "github.com/acme/sdk/v2/private", "TARGET_NOT_EXPORTED"},

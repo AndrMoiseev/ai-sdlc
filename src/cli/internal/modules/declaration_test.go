@@ -19,7 +19,7 @@ modules:
     allowedDependencies: [identifiers]
     compositionRoot: wiring
     modules:
-      codec: {exports: [api], inheritParentDependencies: true}
+      codec: {exports: [api]}
   catalog: {exports: [api]}
   sales:
     flavor: domainComponent
@@ -212,6 +212,13 @@ func TestInvalidDeclarations(t *testing.T) {
 		{"modules: {a: {allowedDependencies: [..b]}}", "INVALID_PACKAGE_NAME", "/modules/a/allowedDependencies/0"},
 		{"modules: {a: {exports: [.api]}}", "INVALID_PACKAGE_NAME", "/modules/a/exports/0"},
 		{"modules: {a: {inheritParentDependencies: false}}", "INVALID_FIELD", "/modules/a/inheritParentDependencies"},
+		{"modules: {a: {kind: shared, modules: {b: {inheritParentDependencies: false}}}}", "INVALID_FIELD", "/modules/a/modules/b/inheritParentDependencies"},
+		{"modules: {a: {modules: {b: {inheritParentDependencies: true, kind: shared}}}}", "INVALID_FIELD", "/modules/a/modules/b/inheritParentDependencies"},
+		{"modules: {a: {kind: shared, modules: {b: {allowedDependencies: [money]}}}, money: {kind: shared}}", "INVALID_DEPENDENCY", "/modules/a/modules/b/allowedDependencies/0"},
+		{"modules: {a: {modules: {b: {kind: shared, allowedDependencies: [.money]}}}, money: {kind: shared}}", "INVALID_DEPENDENCY", "/modules/a/modules/b/allowedDependencies/0"},
+		{"modules: {a: {kind: shared, allowedDependencies: [log]}, log: {kind: service}}", "SHARED_TO_SERVICE", "/modules/a/allowedDependencies/0"},
+		{"modules: {a: {kind: shared, allowedDependencies: [sdk]}}\nexternal: {vendor.bank: {kind: service, alias: sdk}}", "SHARED_TO_SERVICE", "/modules/a/allowedDependencies/0"},
+		{"modules: {a: {kind: shared, allowedDependencies: [money]}}\nexternal: {vendor.money: {kind: shared, alias: money}}", "INVALID_DEPENDENCY", "/modules/a/allowedDependencies/0"},
 		{"modules: {a: {modules: {b: {kind: other}}}}", "INVALID_KIND", "/modules/a/modules/b/kind"},
 		{"modules: {a: {modules: {b: {kind: shared, allowedDependencies: [c]}, c: {}}}}", "SHARED_TO_REGULAR", "/modules/a/modules/b/allowedDependencies/0"},
 		{"modules: {a: {modules: {b: {kind: service, allowedDependencies: [c]}, c: {}}}}", "SERVICE_TO_REGULAR", "/modules/a/modules/b/allowedDependencies/0"},

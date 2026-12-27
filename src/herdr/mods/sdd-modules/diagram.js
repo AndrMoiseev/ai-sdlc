@@ -164,13 +164,15 @@ export class ModuleDiagram {
       };
       visit(branch);
     }
-    // Shared APIs are available without a grant. Show those targets without
-    // manufacturing a fan of arrows for all regular and service consumers.
-    if (local.some(node => node.kind !== 'shared')) {
-      for (const branch of path) {
-        const siblings = branch.parent ? this.nodes.get(branch.parent).children : this.top;
-        for (const node of siblings) {
-          if (node !== branch && node.kind === 'shared') cards.set(node.id, node);
+    // An all-shared level inherits grants along its shared chain. Automatic
+    // access starts at the first regular or service branch above it.
+    const allShared = local.every(node => node.kind === 'shared');
+    const lastAutomatic = allShared ? path.findLastIndex(node => node.kind !== 'shared') : path.length - 1;
+    for (const [index, branch] of path.entries()) {
+      const siblings = branch.parent ? this.nodes.get(branch.parent).children : this.top;
+      for (const node of siblings) {
+        if (node !== branch && node.kind === 'shared' && (node.external || index <= lastAutomatic)) {
+          cards.set(node.id, node);
         }
       }
     }

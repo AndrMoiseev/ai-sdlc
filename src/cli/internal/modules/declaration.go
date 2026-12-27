@@ -346,7 +346,7 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 	}
 	r.active[v] = true
 	defer delete(r.active, v)
-	var submodules *field
+	var submodules, inheritance *field
 	var composition *nameRef
 	var hasKind bool
 	isRoot := m.parent == nil
@@ -419,10 +419,7 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 		case f.key == "allowedDependencies" && !isRoot && !m.external:
 			m.dependencies = r.names(f)
 		case f.key == "inheritParentDependencies" && !isRoot && m.parent != d.root:
-			b := value(f.node)
-			if b.Kind != yaml.ScalarNode || b.ShortTag() != "!!bool" || b.Decode(&m.inherit) != nil {
-				r.issue("EXPECTED_BOOLEAN", "Для inheritParentDependencies укажите true или false.", f.at)
-			}
+			inheritance = &f
 		default:
 			r.issue("INVALID_FIELD", fmt.Sprintf("Поле %q недопустимо на этом уровне декларации.", f.key), f.at)
 		}
@@ -432,6 +429,18 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 			r.issue("MISSING_KIND", "Для внешнего модуля укажите kind: service или kind: shared.", m.at)
 		}
 		return
+	}
+	// The effective kind can be inherited or declared after the flag.
+	if m.kind == shared {
+		m.inherit = m.parent.kind == shared
+		if inheritance != nil {
+			r.issue("INVALID_FIELD", "Уберите inheritParentDependencies. Общий модуль наследует разрешения только от общего родителя и делает это автоматически.", inheritance.at)
+		}
+	} else if inheritance != nil {
+		b := value(inheritance.node)
+		if b.Kind != yaml.ScalarNode || b.ShortTag() != "!!bool" || b.Decode(&m.inherit) != nil {
+			r.issue("EXPECTED_BOOLEAN", "Для inheritParentDependencies укажите true или false.", inheritance.at)
+		}
 	}
 	if isRoot {
 		m.pkg = d.base
@@ -543,6 +552,9 @@ func (d *Declaration) dependency(consumer *module, name string) *module {
 }
 
 func (m *module) dependencyRestriction(target *module) (rule, message string) {
+	if m.kind == shared && target.kind == service {
+		return "SHARED_TO_SERVICE", fmt.Sprintf("Общий модуль %s не может зависеть от служебного %s.", m.fullName, target.fullName)
+	}
 	if target.kind == regular {
 		switch m.kind {
 		case shared:
@@ -583,12 +595,18 @@ func (r *reader) resolve(d *Declaration, m *module) {
 		}
 		for _, dep := range c.dependencies {
 			target := d.dependency(c, dep.name)
-			if target == nil {
-				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("У %s нет доступной зависимости %q. Укажите соседа, видимый общий или служебный модуль. Для библиотеки укажите пакет или алиас из external. Имя от корня начинается с точки.", c.fullName, dep.name), dep.at, c.at)
+			if target != nil {
+				if rule, message := c.dependencyRestriction(target); rule != "" {
+					r.issue(rule, message, dep.at, target.at)
+					continue
+				}
+			}
+			if c.kind == shared && (target == nil || target.external || target.parent != m) {
+				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("Уберите %q из allowedDependencies у %s. Общий модуль может объявить зависимость только от общего соседа из того же словаря modules.", dep.name, c.fullName), dep.at, c.at)
 				continue
 			}
-			if rule, message := c.dependencyRestriction(target); rule != "" {
-				r.issue(rule, message, dep.at, target.at)
+			if target == nil {
+				r.issue("INVALID_DEPENDENCY", fmt.Sprintf("У %s нет доступной зависимости %q. Укажите соседа, видимый общий или служебный модуль. Для библиотеки укажите пакет или алиас из external. Имя от корня начинается с точки.", c.fullName, dep.name), dep.at, c.at)
 				continue
 			}
 			c.grants[target] = grant{c, dep.at}

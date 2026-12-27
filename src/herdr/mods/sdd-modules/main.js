@@ -324,14 +324,19 @@ export default class Modules extends View {
     field(diagram.stack === 'go' ? 'Путь импорта Go' : 'JVM-пакет', node.package);
     if (node.implementationRoot) field('Корневой пакет реализации', node.implementationRoot);
     field('Экспорт', moduleExports(node.exports).full);
-    if (node.inheritParentDependencies) field('Наследование разрешений', 'Включено');
+    if (node.inheritParentDependencies) field('Наследование разрешений', node.kind === 'shared' ? 'Автоматическое' : 'Включено');
     if (node.kind === 'shared' && node.exports?.length !== 0) {
       const scope = node.parent ? 'Внутри ' + diagram.nodes.get(node.parent).fullName : 'Во всём приложении';
-      field('Кому доступен экспорт', scope + ' обычным и служебным модулям автоматически, общим по разрешению.');
+      field('Кому доступен экспорт', node.external ? 'Всем модулям приложения' :
+        scope + ' обычным и служебным модулям автоматически. Между соседними общими модулями нужно разрешение.');
     }
-    if (!node.external && (node.parent || node.kind !== 'shared')) {
-      const access = [node.parent && 'предков', node.kind !== 'shared' && 'видимых общих модулей'];
-      field('Автоматический доступ', 'Экспорт ' + access.filter(Boolean).join(' и '));
+    if (!node.external) {
+      if (node.kind === 'shared') {
+        field('Автоматический доступ', 'Экспорт общих предков, общих библиотек и общих модулей на уровне ближайшего обычного или служебного предка и выше.');
+      } else {
+        const ancestors = node.kind === 'service' ? 'служебных предков' : 'предков';
+        field('Автоматический доступ', 'Экспорт ' + (node.parent ? ancestors + ' и ' : '') + 'видимых общих модулей');
+      }
     }
     for (const outgoing of [true, false]) {
       const links = diagram.links.filter(link => link !== selectedLink && (outgoing ? link.from : link.to) === node);

@@ -34,8 +34,10 @@ out of the declaration and the discussion.
    with the user. Ask which modules are shared, where implementations are wired,
    whether each module exposes all directly owned packages (omit `exports`),
    none (`exports: []`), or selected package trees (for example, `exports: [api]`),
-   who can use each export and which permissions children should inherit in the
-   current architecture. Build layout and package nesting are clues.
+   and who can use each export. Ask about inheritance only for nested `regular`
+   and `service` modules. For `shared`, explain the automatic permissions from
+   the CLI reference and confirm the direction of dependencies between shared
+   siblings. Build layout and package nesting are clues.
    An observed import might be a boundary violation. Ask whether the dependency is permitted.
 3. **Resolve the hypotheses in conversation.** Track the exact claims the user has
    confirmed, rejected or left open. A reply about one module settles only the

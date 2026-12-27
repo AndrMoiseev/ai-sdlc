@@ -3,6 +3,12 @@
 В режиме `--model-only` оба линтера возвращают `check: declaration` без статистики.
 Статусы `passed`, `violations` и `incomplete` соответствуют кодам выхода 0, 1 и 2.
 
+Правила `SHARED_TO_REGULAR`, `SHARED_TO_SERVICE` и `SERVICE_TO_REGULAR`
+указывают на запрещённое сочетание видов модулей. Добавление разрешения
+в `allowedDependencies` такую связь не откроет. Для общих модулей
+`INVALID_FIELD` указывает в том числе на явный `inheritParentDependencies`,
+а `INVALID_DEPENDENCY` — на попытку объявить связь с общим модулем другого уровня.
+
 ## Go
 
 Команда [`sdd lint go-modules --format json`](../../commands.md#lint-go-modules)
