@@ -51,17 +51,20 @@ mise exec -- sdd herdr install
 из CLI стек передаёт команда. Вкладка сохраняет выбор при перечитывании файла.
 Чтобы сменить стек, нажмите на его название рядом с путём по схеме.
 
-Из корня приложения выполните `mise exec -- sdd modules python open`,
-`mise exec -- sdd modules go open` или `mise exec -- sdd modules kotlin open`.
+Из корня приложения выполните `mise exec -- sdd modules <стек> open`.
+Выберите `java`, `kotlin`, `python` или `go`.
 Примеры ниже запускаются из корня этого репозитория.
 
 ```sh
+mise exec -- sdd modules java open --file docs/examples/modules/shop/modules.yaml
 mise exec -- sdd modules kotlin open --file docs/examples/modules/shop/modules.yaml
 mise exec -- sdd modules python open --file docs/examples/modules/python-shop/modules.yaml
 mise exec -- sdd modules go open --file src/cli/modules.yaml
 ```
 
-Первый пример показывает [магазин с вложенными модулями](../../docs/examples/modules/shop/modules.yaml).
+Первые две команды открывают одну [схему магазина с вложенными модулями](../../docs/examples/modules/shop/modules.yaml).
+В обеих вкладках видны JVM-пакеты. Название стека в панели и в контексте вопроса
+агенту зависит от команды, которой вы открыли вкладку.
 В [магазине на Python](../../docs/examples/modules/python-shop/modules.yaml)
 у каталога два пути экспорта. `.` открывает `__init__.py`, а `api` открывает
 `api.py`. В подробностях видны имя импорта и корень исходников.
@@ -121,7 +124,7 @@ mise exec -- sdd modules kotlin open --file docs/examples/modules/tickets/module
 2. Проследите сплошную стрелку от `confirm` к `log`. Короткое имя указывает на ближайший журнал `sales.orders.log`. Откройте его, чтобы увидеть, как `append` и `history` наследуют вид `service`. Подмодули `limits` так же наследуют `shared`.
 3. Вернитесь на верхний уровень и откройте `payments`. Здесь виден общий модуль `money`. Внутренние модули продаж, в том числе `sales.pricing` и `sales.log`, остались в ветви `sales`.
 
-Стрелки показывают [разрешения из декларации](../cli/internal/formats/modules/declaration.md). Они направлены от потребителя к цели. Фактические связи проверяют линтеры [Python](../cli/commands.md#modules-python-lint), [Go](../cli/commands.md#modules-go-lint) и [Kotlin/JVM](../cli/commands.md#modules-kotlin-lint).
+Стрелки показывают [разрешения из декларации](../cli/internal/formats/modules/declaration.md). Они направлены от потребителя к цели. Фактические связи проверяют линтеры [Python](../cli/commands.md#modules-python-lint), [Go](../cli/commands.md#modules-go-lint), [Java](../cli/commands.md#modules-java-lint) и [Kotlin/JVM](../cli/commands.md#modules-kotlin-lint).
 
 Оранжевая полоса **Наследует** показывает число унаследованных зависимостей. Наведите указатель на полосу, чтобы подсветить цели. Нажмите на неё, чтобы увидеть, кто объявил каждое разрешение. В списке можно выбрать отдельную связь.
 

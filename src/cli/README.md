@@ -44,7 +44,7 @@ mise exec -- go -C src/cli test -mod=readonly -tags=integration -count=1 -run '^
 mise exec -- sdd modules python lint --file docs/examples/modules/python-shop/modules.yaml
 ```
 
-Адаптер ArchUnit для `modules kotlin lint` входит в бинарник через `go:embed`. Чтобы пересобрать его после изменения Java-исходников, из каталога `src/cli/internal/modules/collector` запустите `sh gradlew jar`. Сборка сверяет SHA-256 библиотек. CI пересобирает JAR из исходников, проверяет его на двух Kotlin/JVM-сборках и включает проверенный JAR во все платформенные архивы.
+Команды `modules java lint` и `modules kotlin lint` используют общий адаптер ArchUnit. Он входит в бинарник через `go:embed`. Чтобы пересобрать его после изменения Java-исходников, из каталога `src/cli/internal/modules/collector` запустите `sh gradlew jar`. Сборка сверяет SHA-256 библиотек. CI пересобирает JAR из исходников, проверяет его на проекте Java и смешанной сборке Kotlin/JVM с Java и включает проверенный JAR во все платформенные архивы.
 
 Локальный [Go-модуль Herdr](../herdr/assets.go) встраивает [исходники модов](../herdr/mods/) и загрузчик презентаций в бинарник через `go:embed`. За состав комплекта, версии и установку отвечает [CLI](internal/herdr/). Перед сборкой CI проверяет [обратную совместимость с последним стабильным релизом](../herdr/README.md#обратная-совместимость).
 

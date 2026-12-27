@@ -88,7 +88,7 @@ func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 		}
 		return v
 	}
-	if from.startup || (d.stack == Kotlin && from.pkg == d.base) {
+	if from.startup || (d.stack.isJVM() && from.pkg == d.base) {
 		if d.stack == Python && to.startup {
 			return nil
 		}
@@ -112,7 +112,7 @@ func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 		}
 		return deny("STARTUP_TARGET", "Код запуска может обращаться только к точкам сборки приложения.", d.baseAt)
 	}
-	if to.startup || (d.stack == Kotlin && to.pkg == d.base && d.stack.contains(d.base, from.pkg)) {
+	if to.startup || (d.stack.isJVM() && to.pkg == d.base && d.stack.contains(d.base, from.pkg)) {
 		if d.stack == Python {
 			return deny("STARTUP_INBOUND", "Только код запуска может импортировать другой файл запуска.", d.baseAt)
 		}

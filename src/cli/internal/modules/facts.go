@@ -31,7 +31,7 @@ func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, jvmStatistics, 
 	}, func(edge dependencyFact) error {
 		source, target := classes[edge.from], classes[edge.to]
 		if pkg := edge.externalPackage; pkg != "" {
-			target = Kotlin.element(d.external, edge.to, pkg)
+			target = d.stack.element(d.external, edge.to, pkg)
 			if target.owner == nil {
 				return fmt.Errorf("необъявленная внешняя цель в отчёте ArchUnit: %s", edge.to)
 			}

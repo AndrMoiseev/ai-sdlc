@@ -13,7 +13,7 @@ var common string
 var dependencies string
 
 //go:embed modules/declaration.md
-var kotlin string
+var jvm string
 
 //go:embed modules/go.md
 var golang string
@@ -32,6 +32,11 @@ func moduleInstructions(text string) string {
 	).Replace(text)
 }
 
-var ModuleDeclaration = moduleInstructions(kotlin)
+func jvmModuleInstructions(stack string) string {
+	return moduleInstructions(strings.ReplaceAll(jvm, "sdd modules <стек>", "sdd modules "+stack))
+}
+
+var JavaModuleDeclaration = jvmModuleInstructions("java")
+var KotlinModuleDeclaration = jvmModuleInstructions("kotlin")
 var GoModuleDeclaration = moduleInstructions(golang)
 var PythonModuleDeclaration = moduleInstructions(python)

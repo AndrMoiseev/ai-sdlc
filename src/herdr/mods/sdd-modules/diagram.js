@@ -1,6 +1,8 @@
 export const MOD_NAME = 'sdd-modules';
+const jvm = {packageLabel: 'JVM-пакет', search: 'JVM-пакет'};
 export const moduleStacks = {
-  kotlin: {title: 'Kotlin/JVM', packageLabel: 'JVM-пакет', search: 'JVM-пакет'},
+  java: {title: 'Java', ...jvm},
+  kotlin: {title: 'Kotlin/JVM', ...jvm},
   go: {title: 'Go', packageLabel: 'Путь импорта Go', search: 'путь импорта Go'},
   python: {title: 'Python', packageLabel: 'Имя импорта Python', search: 'имя импорта Python'}
 };

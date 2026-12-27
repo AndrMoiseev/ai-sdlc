@@ -5,8 +5,9 @@ and any ongoing work unchanged. Viewing requires no Gradle build, lint, module
 declaration discussion, audit or additional agent session.
 
 Use the selected application and stack from the chat or project. If they are
-ambiguous, ask which one to display. A declaration can be valid for more than
-one stack. Use the same application root for both checks. For Go this is the
+ambiguous, ask which one to display. Keep the selected stack even when
+the same declaration works for both Java and Kotlin/JVM.
+Use the same application root for both checks. For Go this is the
 directory containing the selected `go.mod`. For Python use the directory with
 `modules.yaml`, even when `sourceRoot` points to a subdirectory.
 
@@ -29,6 +30,7 @@ Run the matching command once.
 | --- | --- |
 | Python | `mise exec -- sdd modules python open` |
 | Go | `mise exec -- sdd modules go open` |
+| Java | `mise exec -- sdd modules java open` |
 | Kotlin/JVM | `mise exec -- sdd modules kotlin open` |
 
 Remember the returned `tab` ID for this file, stack and chat and confirm the tab

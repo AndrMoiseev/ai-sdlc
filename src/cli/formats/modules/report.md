@@ -55,13 +55,16 @@
 цикла. Ошибка чтения пути модуля (`GO_MODULE`), сбора (`GO_COLLECTION`) или
 обработки импортов (`GO_FACTS`) прерывает проверку со статусом `incomplete`.
 
-## Kotlin/JVM
+## Java и Kotlin/JVM
 
-Команда `sdd modules kotlin lint --format json` выводит результаты проверки [декларации модулей](../../internal/formats/modules/declaration.md).
+Команды [`sdd modules java lint --format json`](../../commands.md#modules-java-lint)
+и [`sdd modules kotlin lint --format json`](../../commands.md#modules-kotlin-lint)
+возвращают `check: jvm-dependencies`. Для них действует общая
+[декларация модулей](../../internal/formats/modules/declaration.md).
 
 В JSON поле `status` принимает `passed`, `violations` или `incomplete`. В `statistics` поля `classes` и `uncoveredClasses` учитывают только классы приложения. Первое показывает общее число проверенных классов, второе — число классов вне объявленных модулей и пакета запуска. В `dependencies` входят прямые ссылки между классами приложения и обращения из приложения к объявленным внешним пакетам.
 
-В `diagnostics` у каждой записи есть `ruleId` и объяснение. Нарушение правила доступа также содержит исходный и целевой JVM-классы, место обращения и связанные позиции в YAML (`relatedLocations` с номерами строк и JSON Pointer). Для внешней цели `targetModule` содержит полный ключ из `external`. [Флаги и коды выхода](../../commands.md#modules-kotlin-lint)
+В `diagnostics` у каждой записи есть `ruleId` и объяснение. Нарушение правила доступа также содержит исходный и целевой JVM-классы, место обращения и связанные позиции в YAML (`relatedLocations` с номерами строк и JSON Pointer). Для внешней цели `targetModule` содержит полный ключ из `external`. [Параметры проверки JVM-классов](../../commands.md#проверка-jvm-классов)
 
 При повторном использовании алиаса в `external` линтер выдаёт `DUPLICATE_ALIAS`. Поле `location` указывает на повторное объявление, а `relatedLocations` — на первое.
 

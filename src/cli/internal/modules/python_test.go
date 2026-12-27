@@ -48,7 +48,7 @@ func TestPythonDeclaration(t *testing.T) {
 			t.Errorf("%s: want %s, got %+v", tc.yaml, tc.rule, issues)
 		}
 	}
-	for _, stack := range []Stack{Kotlin, Go} {
+	for _, stack := range []Stack{Java, Kotlin, Go} {
 		if _, err := stack.ParseDeclaration([]byte("sourceRoot: src\nexclude: []")); err == nil || !strings.Contains(err.Error(), "INVALID_FIELD") {
 			t.Errorf("%s accepted Python scope: %v", stack, err)
 		}

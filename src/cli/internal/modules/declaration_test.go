@@ -39,7 +39,13 @@ modules:
 `
 
 func TestModuleAccess(t *testing.T) {
-	d, issues := Kotlin.parseDeclaration([]byte(shop))
+	for _, stack := range []Stack{Java, Kotlin} {
+		t.Run(string(stack), func(t *testing.T) { testJVMAccess(t, stack) })
+	}
+}
+
+func testJVMAccess(t *testing.T, stack Stack) {
+	d, issues := stack.parseDeclaration([]byte(shop))
 	if len(issues) > 0 {
 		t.Fatal(issues)
 	}
@@ -170,7 +176,7 @@ func TestExternalAliasConflicts(t *testing.T) {
 }
 
 func TestUnknownFieldsWarnWithoutChangingTheRules(t *testing.T) {
-	for stack, header := range map[Stack]string{Go: "", Python: "", Kotlin: "basePackage: shop"} {
+	for stack, header := range map[Stack]string{Go: "", Python: "", Java: "basePackage: shop", Kotlin: "basePackage: shop"} {
 		input := header + `
 owner: team
 modules:
@@ -222,8 +228,15 @@ modules:
 }
 
 func TestInvalidDeclarations(t *testing.T) {
+	for _, stack := range []Stack{Java, Kotlin} {
+		t.Run(string(stack), func(t *testing.T) { testInvalidJVMDeclarations(t, stack) })
+	}
+}
+
+func testInvalidJVMDeclarations(t *testing.T, stack Stack) {
 	for _, tc := range []struct{ yaml, rule, pointer string }{
 		{"{}", "MISSING_BASE_PACKAGE", ""},
+		{"modules: {a: {exports: ['.']}}", "INVALID_PACKAGE_NAME", "/modules/a/exports/0"},
 		{"basePackage: false", "EXPECTED_STRING", "/basePackage"},
 		{"basePackage: !!str {}", "EXPECTED_STRING", "/basePackage"},
 		{"modules: []", "EXPECTED_MAPPING", "/modules"},
@@ -302,7 +315,7 @@ func TestInvalidDeclarations(t *testing.T) {
 			if !strings.HasPrefix(input, "basePackage") && input != "{}" {
 				input = "basePackage: com.shop\n" + input
 			}
-			_, issues := Kotlin.parseDeclaration([]byte(input))
+			_, issues := stack.parseDeclaration([]byte(input))
 			for _, v := range issues {
 				if v.RuleID == tc.rule && v.Location.Pointer == tc.pointer && v.Location.File == "modules.yaml" {
 					return

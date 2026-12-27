@@ -40,7 +40,7 @@ function questionDiagram(data = example()) {
 
 test('the selected stack controls the reader, search and question context with no base package', () => {
   const file = '/shop/modules.yaml';
-  for (const stack of ['kotlin', 'go', 'python']) {
+  for (const stack of ['java', 'kotlin', 'go', 'python']) {
     assert.deepEqual(moduleReadArgs(stack, file), ['modules', stack, 'read', '--file', file]);
   }
   assert.throws(() => moduleReadArgs(undefined, file), /стек/);
@@ -58,6 +58,17 @@ test('the selected stack controls the reader, search and question context with n
   assert.match(question.prompt('Почему?'), /Стек · python/);
   assert.equal(new ModuleDiagram({...data, sourceRoot: '.'}).rootLabel, 'Корень проекта');
   assert.equal(new ModuleDiagram({...data, basePackage: 'shop'}).rootLabel, 'shop');
+});
+
+test('Java and Kotlin use JVM packages and keep their own stack in the question', () => {
+  for (const [stack, title] of [['java', 'Java'], ['kotlin', 'Kotlin/JVM']]) {
+    const diagram = questionDiagram({...example(), stack});
+    assert.equal(moduleStacks[stack].title, title);
+    assert.equal(moduleStacks[stack].packageLabel, 'JVM-пакет');
+    assert.equal(diagram.find('shop.sales.orders')[0].id, 'orders');
+    const question = diagramQuestion('/shop/modules.yaml', diagram);
+    assert.ok(question.prompt('Почему?').includes('Стек · ' + stack));
+  }
 });
 
 test('a question about a level distinguishes its cards from outside targets and excludes hidden branches', () => {

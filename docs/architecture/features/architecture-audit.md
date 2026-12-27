@@ -11,9 +11,12 @@ CLI находит такие пары в истории Git и сопостав
 по явному запросу. Для полного аудита Kotlin/JVM-проекта на Gradle нужны
 [декларация модулей](modules.md), зависимости рабочих JVM-классов и история Git.
 При обычной разметке работа заканчивается проверкой границ по коду.
-Сбор метрик читает декларацию по правилам Kotlin/JVM. Для Python и Go скилл
-ограничивается разметкой, схемой и проверкой импортов соответствующим линтером
-[Python](../../../src/cli/commands.md#modules-python-lint) или [Go](../../../src/cli/commands.md#modules-go-lint).
+Сбор метрик читает декларацию по правилам Kotlin/JVM и
+[проверяет наличие исходников Kotlin](../../../src/cli/internal/architect/collect_reports.go).
+Для проектов на [Java](../../../src/cli/commands.md#modules-java-lint),
+[Python](../../../src/cli/commands.md#modules-python-lint) и
+[Go](../../../src/cli/commands.md#modules-go-lint) доступны разметка, схема
+и проверка границ. Аудит и сбор метрик доступны только для Kotlin/JVM.
 
 ```mermaid
 flowchart TD

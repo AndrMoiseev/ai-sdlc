@@ -31,14 +31,14 @@ func TestHerdrCommands(t *testing.T) {
 }
 
 func TestModulesUsage(t *testing.T) {
-	for _, stack := range []string{"kotlin", "go", "python"} {
+	for _, stack := range []string{"java", "kotlin", "go", "python"} {
 		for _, command := range []string{"read", "open", "lint"} {
 			var out, diagnostics bytes.Buffer
 			if code := run([]string{"modules", stack, command, "--help"}, &out, &diagnostics); code != 0 ||
 				!strings.Contains(out.String(), "sdd modules "+stack+" "+command) || !strings.Contains(out.String(), "modules.yaml") {
 				t.Fatalf("%s: %d %s %s", command, code, &out, &diagnostics)
 			}
-			if strings.Contains(out.String(), "gradle-project") != (stack == "kotlin" && command == "lint") {
+			if strings.Contains(out.String(), "gradle-project") != ((stack == "java" || stack == "kotlin") && command == "lint") {
 				t.Errorf("unexpected Gradle option for %s %s: %s", stack, command, &out)
 			}
 			if code := run([]string{"modules", stack, command, "--file", "other.yaml"}, &out, &diagnostics); code != 2 {
@@ -75,7 +75,8 @@ func TestInterviewInstructions(t *testing.T) {
 
 func TestModuleInstructionsExamples(t *testing.T) {
 	for stack, reference := range map[modules.Stack]string{
-		modules.Kotlin: formats.ModuleDeclaration,
+		modules.Java:   formats.JavaModuleDeclaration,
+		modules.Kotlin: formats.KotlinModuleDeclaration,
 		modules.Go:     formats.GoModuleDeclaration,
 		modules.Python: formats.PythonModuleDeclaration,
 	} {
@@ -86,6 +87,9 @@ func TestModuleInstructionsExamples(t *testing.T) {
 			}
 			if out.String() != reference || !strings.Contains(reference, "### Флейвор модуля") || !strings.Contains(reference, "### Виды модулей") {
 				t.Fatal("expected the full module declaration reference on stdout")
+			}
+			if !strings.Contains(reference, "sdd modules "+string(stack)+" --instructions") || strings.Contains(reference, "sdd modules <стек>") {
+				t.Fatalf("expected commands for %s in the reference", stack)
 			}
 			blocks := strings.Split(out.String(), "```yaml\n")
 			if len(blocks) < 2 {
@@ -102,6 +106,9 @@ func TestModuleInstructionsExamples(t *testing.T) {
 				}
 				if len(declaration.Warnings) != 0 {
 					t.Fatalf("unknown fields in modules.yaml example: %+v", declaration.Warnings)
+				}
+				if actual := declaration.Diagram().Stack; actual != stack {
+					t.Errorf("diagram stack: got %s, want %s", actual, stack)
 				}
 			}
 		})

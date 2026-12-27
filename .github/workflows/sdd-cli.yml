@@ -75,7 +75,7 @@ jobs:
           version: '2026.11.8'
           install: false
           cache: false
-      - name: Rebuild the collector and test the CLI on single and multi-project Kotlin builds
+      - name: Rebuild the collector and test the CLI on Java and mixed Kotlin/JVM builds
         run: |
           export JAVA_HOME="$(/usr/libexec/java_home -v 17)"
           collector=src/cli/internal/modules/collector

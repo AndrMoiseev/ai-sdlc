@@ -159,10 +159,17 @@ func (d *Declaration) PackagePath(pkg string) []string {
 type Stack string
 
 const (
+	Java   Stack = "java"
 	Kotlin Stack = "kotlin"
 	Go     Stack = "go"
 	Python Stack = "python"
 )
+
+// Java and Kotlin share JVM package rules and bytecode collection.
+// Keep the selected stack on the declaration and in the diagram.
+func (s Stack) isJVM() bool {
+	return s == Java || s == Kotlin
+}
 
 func (s Stack) separator() string {
 	if s == Go {
@@ -301,7 +308,7 @@ func (r *reader) names(f field) []nameRef {
 	for _, ref := range names {
 		var valid bool
 		if f.key == "exports" {
-			valid = (r.stack != Kotlin && ref.name == ".") || r.stack.validPackage(ref.name)
+			valid = (!r.stack.isJVM() && ref.name == ".") || r.stack.validPackage(ref.name)
 		} else {
 			// Dependencies use logical names or aliases. Go also allows import paths.
 			key := strings.TrimPrefix(ref.name, ".")
@@ -371,7 +378,7 @@ func (stack Stack) parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
 	}
 	r.readModule(d, root, doc.Content[0])
 	slices.SortStableFunc(d.Warnings, compareDiagnostics)
-	if stack == Kotlin && d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
+	if stack.isJVM() && d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
 		r.issue("MISSING_BASE_PACKAGE", "Укажите базовый JVM-пакет приложения в basePackage.", root.at)
 	}
 	if len(r.issues) == 0 {

@@ -21,6 +21,7 @@ mise exec -- sdd skill spec check --change add-export --stage plan
 | Правила модулей и формат `modules.yaml` | [`modules <стек> --instructions`](#modules) |
 | Проверка границ модулей Python | [modules python lint](#modules-python-lint) |
 | Проверка границ модулей Go | [modules go lint](#modules-go-lint) |
+| Проверка границ модулей Java | [modules java lint](#modules-java-lint) |
 | Проверка границ модулей Kotlin/JVM | [modules kotlin lint](#modules-kotlin-lint) |
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
 | Управление агентскими сессиями | [agent](#agent) |
@@ -80,7 +81,7 @@ mise exec -- sdd version
 
 ## modules
 
-Выберите стек приложения в команде. Значения `python`, `go` и `kotlin` определяют
+Выберите стек приложения в команде. Значения `python`, `go`, `java` и `kotlin` определяют
 правила разбора `modules.yaml`, проверки кода и чтения схемы. Поля `stack` в YAML нет.
 
 ```text
@@ -92,7 +93,7 @@ sdd modules <стек> open [--file <путь>/modules.yaml]
 
 Встроенная справка `--instructions` доступна без проекта и сети. Остальные команды
 по умолчанию используют `./modules.yaml`. При `--file` корнем приложения становится
-каталог указанного файла. Для `kotlin lint` есть дополнительный флаг `--gradle-project`.
+каталог указанного файла. Команды `java lint` и `kotlin lint` принимают также `--gradle-project`.
 
 `lint --model-only` проверяет декларацию и циклы в разрешениях. Полный `lint`
 проверяет ещё и зависимости в коде. По умолчанию вывод текстовый.
@@ -121,7 +122,10 @@ mise exec -- sdd modules kotlin open --file docs/examples/modules/shop/modules.y
 В Go команда `read` берёт `basePackage` из директивы `module` соседнего `go.mod`,
 а `package` указывает полный путь импорта. В Python схема содержит `sourceRoot`
 и полные имена импорта в `package`. При отсутствии базового пакета `basePackage`
-равен пустой строке. В Kotlin поле `basePackage` обязательно.
+равен пустой строке. Для Java и Kotlin/JVM поле `basePackage` обязательно.
+Обе команды читают одну и ту же декларацию JVM. В поле `stack` команда
+`modules java read` возвращает `java`, а `modules kotlin read` возвращает `kotlin`.
+Команда `open` передаёт выбранный стек во вкладку Herdr.
 
 Для просмотра и проверки модели не нужны Gradle, Go или Python.
 При ошибке чтения или проверки `read` пишет диагностику в stderr и завершается с кодом 1.
@@ -167,15 +171,30 @@ mise exec -- sdd modules go lint --format json
 Учитываются файлы для текущей конфигурации сборки. Для зависимостей может
 потребоваться доступ к сети. После проверки границ отдельно запускайте тесты проекта.
 
-### modules kotlin lint
+### modules java lint
 
-Чтобы прочитать правила модулей и примеры `modules.yaml`, выполните `mise exec -- sdd modules kotlin --instructions`. Справочник встроен в бинарник и доступен без проекта и сети.
-
-Для проверки добавьте `modules.yaml` в корень приложения и запускайте из него одну команду локально и в CI.
+В проекте Java с Gradle прочитайте правила и проверьте [зависимости JVM-классов](#проверка-jvm-классов).
 
 ```sh
+mise exec -- sdd modules java --instructions
+mise exec -- sdd modules java lint
+```
+
+### modules kotlin lint
+
+В проекте Kotlin/JVM с Gradle используйте те же [правила проверки JVM-классов](#проверка-jvm-классов).
+
+```sh
+mise exec -- sdd modules kotlin --instructions
 mise exec -- sdd modules kotlin lint
 ```
+
+### Проверка JVM-классов
+
+Для Java и Kotlin/JVM добавьте [`modules.yaml`](internal/formats/modules/declaration.md)
+в корень приложения. Обе команды проверяют все классы из выбранных наборов `main`.
+Если в проекте есть и Java, и Kotlin, достаточно одной проверки.
+В обоих случаях [отчёт](formats/modules/report.md#java-и-kotlinjvm) содержит `check: jvm-dependencies`.
 
 CLI сначала проверяет декларацию. При корректном YAML он запускает Gradle Wrapper проекта со встроенным init-скриптом, собирает production-классы и проверяет их прямые JVM-зависимости. Адаптер с ArchUnit 1.5.1 входит в бинарник SDD CLI и использует JVM сборки (Java 11 или новее). Обычный Gradle-проект использует свои исходные файлы сборки и архитектурные тесты без дополнительных настроек.
 
@@ -185,7 +204,7 @@ CLI сначала проверяет декларацию. При коррек�
 | `--gradle-project :path` | Включить `main` указанного подпроекта. Повторите флаг для всех частей приложения. По умолчанию в область входят все проекты этой сборки с JVM source set `main`. |
 | `--format json` | Выдать структурированный отчёт в stdout. Вывод Gradle идёт в stderr. Формат по умолчанию — `text`. |
 
-Для сборки с несколькими самостоятельными приложениями задайте полный список частей проверяемого приложения, например `sdd modules kotlin lint --gradle-project :shop --gradle-project :catalog`. Чтобы проверять обращения к сторонним библиотекам, перечислите их пакеты в [разделе `external`](internal/formats/modules/declaration.md#внешние-модули).
+Для сборки с несколькими самостоятельными приложениями задайте полный список частей проверяемого приложения, например `sdd modules java lint --gradle-project :shop --gradle-project :catalog`. Чтобы проверять обращения к сторонним библиотекам, перечислите их пакеты в [разделе `external`](internal/formats/modules/declaration.md#внешние-модули).
 
 Файл с результатом импорта Gradle хранит в `.gradle/sdd/modules/`. При изменении разрешений линтер повторно использует данные о классах. Изменение байткода, списка внешних пакетов, области анализа или коллектора актуализирует их. Импорт ArchUnit в JVM архитектурных тестах выполняется отдельно.
 

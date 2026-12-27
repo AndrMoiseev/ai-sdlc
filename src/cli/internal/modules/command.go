@@ -50,7 +50,7 @@ func (stack Stack) RunLint(_ string, args []string, stdout, stderr io.Writer) in
 	only := flags.Bool("model-only", false, "validate modules.yaml without collecting code dependencies")
 	format := flags.String("format", "text", "text or json")
 	projects := []string{}
-	if stack == Kotlin {
+	if stack.isJVM() {
 		flags.Func("gradle-project", "select a JVM Gradle project by its full path (repeatable)", func(s string) error {
 			if !strings.HasPrefix(s, ":") {
 				return fmt.Errorf("ожидается полный путь Gradle, например :sales")
@@ -80,9 +80,11 @@ func (stack Stack) RunLint(_ string, args []string, stdout, stderr io.Writer) in
 }
 
 func (stack Stack) lint(ctx context.Context, root string, modelOnly bool, projects []string, logs io.Writer) (report, int) {
-	check := map[Stack]string{Kotlin: "jvm-dependencies", Go: "go-imports", Python: "python-imports"}[stack]
+	check := string(stack) + "-imports"
 	if modelOnly {
 		check = "declaration"
+	} else if stack.isJVM() {
+		check = "jvm-dependencies"
 	}
 	result := report{Status: "passed", Check: check, Diagnostics: []diagnostic{}}
 	incomplete := func(id string, err error) (report, int) {
@@ -126,7 +128,7 @@ func (stack Stack) lint(ctx context.Context, root string, modelOnly bool, projec
 				return incomplete("PYTHON_COLLECTION", err)
 			}
 			result.Warnings = append(result.Warnings, warnings...)
-		case Kotlin:
+		case Java, Kotlin:
 			facts, err := collect(ctx, abs, projects, sortedModuleNames(d.external), logs)
 			if err != nil {
 				return incomplete("JVM_COLLECTION", err)

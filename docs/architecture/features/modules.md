@@ -12,7 +12,7 @@
 Линтер, аудит и команда чтения для Herdr разбирают его одним и тем же кодом
 в SDD CLI. Так все три потребителя одинаково определяют вложенность модулей
 и принадлежность пакетов. В `sdd modules <стек>` стек задаётся явно как
-`python`, `go` или `kotlin`. Один и тот же YAML может подходить нескольким стекам.
+`python`, `go`, `java` или `kotlin`. Один и тот же YAML может подходить нескольким стекам.
 
 ```mermaid
 flowchart TD
@@ -24,7 +24,7 @@ flowchart TD
     model --> lint["Общие правила границ"]
     python["Статические импорты Python"] --> lint
     imports["Импорты пакетов Go"] --> lint
-    classes["Зависимости JVM-классов"] --> lint
+    classes["Java и Kotlin · зависимости JVM-классов"] --> lint
     model --> audit["Архитектурный аудит Kotlin/JVM"]
     measurements["Измерения проекта"] --> audit
     model --> read["Чтение схемы выбранного стека"]
@@ -38,7 +38,7 @@ flowchart TD
    [CLI](../../../src/cli/internal/formats/modules.go) вставляет общие правила
    в справочник [Python](../../../src/cli/internal/formats/modules/python.md),
    [Go](../../../src/cli/internal/formats/modules/go.md)
-   или [Kotlin/JVM](../../../src/cli/internal/formats/modules/declaration.md).
+   или [Java и Kotlin/JVM](../../../src/cli/internal/formats/modules/declaration.md).
    Агент исследует проект, согласует границы с пользователем и записывает декларацию.
    В [`purpose`](../../../src/cli/internal/formats/modules/common.md#назначение-модуля-и-вопросы-к-реализации)
    он описывает, за что модуль отвечает по замыслу команды. Если код допускает
@@ -90,7 +90,23 @@ mise exec -- sdd modules go lint --format json
 Внутри архитектурного модуля такое право есть только у его корневого пакета
 и только в собственном поддереве. Для соседей и библиотек действуют обычные
 правила. Явный `compositionRoot` заменяет неявную точку на этом уровне.
-В Kotlin/JVM и Python отсутствие `compositionRoot` дополнительных прав не даёт.
+В Java, Kotlin/JVM и Python отсутствие `compositionRoot` дополнительных прав не даёт.
+
+### Команды Java и Kotlin/JVM
+
+Стек выбирают для приложения. Команды `sdd modules java` и `sdd modules kotlin`
+требуют `basePackage` и применяют одни правила к пакетам JVM. Справочник
+`--instructions` подставляет имя выбранного стека в примеры команд.
+В JSON схемы и во вкладке Herdr стек сохраняется, даже если у двух приложений
+одинаковая декларация.
+
+При полной проверке [задача Gradle](../../../src/cli/internal/modules/assets/modules.init.gradle)
+передаёт ArchUnit каталоги скомпилированных классов из `main`. В смешанном
+приложении проверяются и Java, и Kotlin, включая связи между языками.
+Отдельного фильтра по расширению файла нет. Оба линтера возвращают
+[`jvm-dependencies`](../../../src/cli/formats/modules/report.md#java-и-kotlinjvm)
+и используют один кэш данных о классах в Gradle.
+Для проверки Java плагин Kotlin не требуется.
 
 ### Пример Python с явной сборкой
 
@@ -242,6 +258,7 @@ mise exec -- sdd modules kotlin read --file docs/examples/modules/shop/modules.y
 |---|---|
 | Поле или правило `modules.yaml` | Сверьте справочник, вопросы агента и [тесты разбора](../../../src/cli/internal/modules/declaration_test.go). Текст инструкции поддерживается отдельно от парсера. |
 | Вложенность или принадлежность пакетов | Проверьте [пакеты и файлы Python](../../../src/cli/internal/modules/python_test.go), [пакеты Go](../../../src/cli/internal/modules/go_test.go), выбор владельца JVM-класса и [группировку в аудите](../../../src/cli/internal/architect/module_collection_test.go). |
+| Выбор Java или Kotlin/JVM | Сравните поле `stack` команды `read` для одной декларации и [проверку на Java и смешанном проекте](../../../src/cli/internal/modules/gradle_integration_test.go). |
 | Область анализа и импорты Python | Сверьте [разбор AST и координаты](../../../src/cli/internal/modules/python_integration_test.go), [отчёт](../../../src/cli/formats/modules/report.md#python) и пример магазина. |
 | Экспорт, наследование или алиас | Сопоставьте решение линтера с [данными для схемы](../../../src/cli/internal/modules/diagram_test.go) и [отображением в Herdr](../../../src/herdr/modules.test.mjs). |
 | Данные на карточке, метке или стрелке | Сначала посмотрите вывод `modules <стек> read`. Если данных достаточно, изменение можно ограничить просмотрщиком. Иначе согласуйте поля JSON в CLI и моде. |

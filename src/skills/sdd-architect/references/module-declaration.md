@@ -12,9 +12,13 @@ violate that intent. Keep future designs out of the declaration.
    the stack. Never write a `stack` field. Obtain the installed CLI's
    shared rules and stack conventions before proposing any boundaries.
 
-   - **Kotlin/JVM on Gradle.** Read `mise exec -- sdd modules kotlin --instructions`.
+   - **Java or Kotlin/JVM on Gradle.** Read `mise exec -- sdd modules java --instructions`
+     for Java or `mise exec -- sdd modules kotlin --instructions` for Kotlin/JVM.
      Inspect Gradle settings, production source sets, JVM packages, the candidate
-     base package, entry points and wiring.
+     base package, entry points and wiring. Both linters check all classes in
+     the selected `main` source sets, including mixed Java and Kotlin builds.
+     Keep the application's chosen stack for all module commands. If a mixed
+     project's stack is unclear, ask the user which one to use.
    - **Go.** Read `mise exec -- sdd modules go --instructions`. Select one
      directory containing `go.mod`. Inspect the module path, production imports,
      `internal` directories and every `package main`. Check whether
@@ -103,6 +107,7 @@ violate that intent. Keep future designs out of the declaration.
 
    | Stack | Command | Required check | Counts in `statistics` |
    | --- | --- | --- | --- |
+   | Java | `mise exec -- sdd modules java lint --format json` | `jvm-dependencies` | `classes`, `uncoveredClasses`, `dependencies` |
    | Kotlin/JVM | `mise exec -- sdd modules kotlin lint --format json` | `jvm-dependencies` | `classes`, `uncoveredClasses`, `dependencies` |
    | Go | `mise exec -- sdd modules go lint --format json` | `go-imports` | `packages`, `uncoveredPackages`, `dependencies` |
    | Python | `mise exec -- sdd modules python lint --format json` | `python-imports` | `files`, `uncoveredFiles`, `excludedFiles`, `dependencies` |

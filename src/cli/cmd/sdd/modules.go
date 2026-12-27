@@ -15,7 +15,8 @@ import (
 func moduleCommands() handler {
 	stacks := commands{}
 	for stack, instructions := range map[modules.Stack]string{
-		modules.Kotlin: formats.ModuleDeclaration,
+		modules.Java:   formats.JavaModuleDeclaration,
+		modules.Kotlin: formats.KotlinModuleDeclaration,
 		modules.Go:     formats.GoModuleDeclaration,
 		modules.Python: formats.PythonModuleDeclaration,
 	} {
