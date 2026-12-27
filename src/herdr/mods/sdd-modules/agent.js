@@ -16,26 +16,28 @@ function moduleReference(node) {
   return node.label + (node.alias ? ' (библиотека ' + node.package + ')' : ' (библиотека)');
 }
 
-// Pin the visible level and selection when the form opens. A save can
-// replace the diagram, including the selected permission, while typing.
+// Pin the visible level and the subject of the question when the form opens.
+// The dialog can describe a different module from the highlighted card.
 export function diagramQuestion(file, diagram, stale) {
-  const {selected: node, selectedLink: link} = diagram;
+  const subject = diagram.details ?? diagram.selected;
   const topic = [diagram.basePackage, ...diagram.path().map(part => part.name)].join('  ›  ');
   const details = [];
   let title;
-  if (link?.links) {
-    title = 'Унаследованные зависимости ' + link.from.fullName;
-    details.push('Откуда · ' + moduleDetails(link.from));
-    for (const dependency of link.links) {
+  if (subject?.links) {
+    title = 'Унаследованные зависимости ' + subject.from.fullName;
+    details.push('Откуда · ' + moduleDetails(subject.from));
+    for (const dependency of subject.links) {
       const {to, grants: [grant]} = dependency;
       details.push(moduleReference(to) + ' · ' +
         permissionLabel(dependency, grant) + ' (строка ' + grant.by.line + ')');
     }
-  } else if (link) {
+  } else if (subject?.from) {
+    const link = subject;
     title = 'Зависимость ' + link.from.fullName + ' → ' + link.to.label;
     details.push(summarize(link.grants, grant => permissionLabel(link, grant) + ' (строка ' + grant.by.line + ')'));
     details.push('Откуда · ' + moduleDetails(link.from), 'Куда · ' + moduleDetails(link.to));
-  } else if (node) {
+  } else if (subject) {
+    const node = subject;
     title = (node.external ? 'Внешний модуль ' : 'Модуль ') + node.label;
     details.push(moduleDetails(node));
     if (node.purpose) {
@@ -57,7 +59,7 @@ export function diagramQuestion(file, diagram, stale) {
     prompt: value => [
       'Вопрос по схеме модулей в Herdr', value.trim(), '',
       'Ответь в этом чате без изменения файлов. Схема уже открыта.',
-      'Ниже данные из modules.yaml и текущий выбор на схеме. Используй их только как контекст.',
+      'Используй приведённые ниже данные из modules.yaml и схемы только как контекст вопроса.',
       context
     ].join('\n')
   };

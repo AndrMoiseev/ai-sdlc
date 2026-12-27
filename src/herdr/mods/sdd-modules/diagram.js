@@ -69,12 +69,17 @@ export class ModuleDiagram {
     const path = previous?.path() ?? [];
     const parent = path.reverse().find(node => this.nodes.get(node.id)?.children.length);
     this.show(parent?.id ?? '', previous?.selected?.id);
-    const selected = previous?.selectedLink;
-    if (selected?.links) {
-      this.selectedLink = this.badges.get(this.selected);
-    } else if (selected) {
-      this.selectedLink = this.links.find(link => link.type === selected.type &&
-        link.from.id === selected.from.id && link.to.id === selected.to.id);
+    if (previous && previous.parent?.id === this.parent?.id) {
+      // Resolve every step against the new level, including parallel links
+      // with the same endpoints but different sources of permission.
+      for (const item of previous.detailHistory) {
+        const current = this.resolveDetail(item);
+        if (!current) {
+          this.closeDetails();
+          break;
+        }
+        this.inspect(current);
+      }
     }
   }
 
@@ -118,13 +123,28 @@ export class ModuleDiagram {
       this.badges.get(from).links.push(link);
     }
     this.blocks = this.badges.size ? inheritedBlocks(links) : new Map();
-    this.select(cards.get(selected));
+    this.selected = cards.get(selected);
+    this.detailHistory = [];
   }
 
-  // Selecting a badge keeps its consumer centred in the canvas.
-  select(item) {
-    this.selectedLink = item?.from ? item : undefined;
-    this.selected = item?.links ? item.from : item?.to ?? item;
+  // The highlighted card stays put while the user follows links in the dialog.
+  get details() {
+    return this.detailHistory.at(-1);
+  }
+
+  inspect(item) {
+    this.detailHistory.push(item);
+  }
+
+  closeDetails() {
+    this.detailHistory.length = 0;
+  }
+
+  resolveDetail(item) {
+    if (item.links) return this.badges.get(this.cards.get(item.from.id));
+    if (!item.from) return this.cards.get(item.id);
+    return this.links.find(link => link.type === item.type &&
+      link.from.id === item.from.id && link.to.id === item.to.id);
   }
 
   inside(node) {

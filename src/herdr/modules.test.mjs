@@ -73,16 +73,55 @@ test('the preview and prompt keep the module and level from before a save or nav
   assert.match(library.prompt('Зачем?'), /последняя успешно прочитанная версия/);
 });
 
+test('the detail window follows links independently of the highlighted card and the question follows the window', () => {
+  const diagram = questionDiagram(), file = '/shop/modules.yaml';
+  diagram.show('', 'money');
+  const selected = diagram.selected;
+  assert.equal(diagram.details, undefined);
+  assert.equal(diagramQuestion(file, diagram).title, 'Модуль money');
+  const sales = diagram.cards.get('sales');
+  diagram.inspect(sales);
+  assert.equal(diagramQuestion(file, diagram).title, 'Модуль sales');
+  const link = diagram.links.find(l => l.from === sales && l.to.id === 'catalog');
+  diagram.inspect(link);
+  diagram.inspect(link.to);
+  assert.equal(diagramQuestion(file, diagram).title, 'Модуль catalog');
+  assert.equal(diagram.selected, selected);
+  diagram.detailHistory.pop();
+  assert.equal(diagramQuestion(file, diagram).title, 'Зависимость sales → catalog');
+  diagram.closeDetails();
+  assert.equal(diagram.details, undefined);
+  assert.equal(diagram.selected, selected);
+  assert.equal(diagramQuestion(file, diagram).title, 'Модуль money');
+});
+
+test('reload updates the open module and history without selecting it or keeping removed cards', () => {
+  const data = example(), diagram = questionDiagram(data);
+  const sales = diagram.cards.get('sales');
+  diagram.inspect(sales);
+  diagram.inspect(diagram.cards.get('unused'));
+  data.modules.find(node => node.id === 'unused').purpose = 'Новое описание';
+  const refreshed = new ModuleDiagram(data, diagram);
+  assert.equal(refreshed.selected, undefined);
+  assert.equal(refreshed.details.purpose, 'Новое описание');
+  assert.equal(refreshed.detailHistory[0], refreshed.cards.get('sales'));
+  assert.notEqual(refreshed.detailHistory[0], sales);
+  data.modules = data.modules.filter(node => node.id !== 'unused');
+  assert.equal(new ModuleDiagram(data, refreshed).details, undefined);
+  assert.ok(refreshed.inside(refreshed.cards.get('sales')));
+  assert.equal(refreshed.details, undefined);
+});
+
 test('a dependency question identifies both endpoints, inherited grants and individual nested consumers', () => {
   const diagram = questionDiagram(), file = '/shop/modules.yaml';
   diagram.show('sales');
-  diagram.select(diagram.links[0]);
+  diagram.inspect(diagram.links[0]);
   const inherited = diagramQuestion(file, diagram);
   assert.equal(inherited.title, 'Зависимость sales.orders → catalog');
   assert.match(inherited.prompt('Почему?'), /Унаследовано от sales \(строка 5\)/);
   diagram.nodes.get('sales').dependencies.push(grant('bank', 'sales'));
   diagram.show('');
-  diagram.select(diagram.links.find(link => link.to.id === 'bank'));
+  diagram.inspect(diagram.links.find(link => link.to.id === 'bank'));
   const projected = diagramQuestion(file, diagram);
   assert.equal(projected.title, 'Зависимость sales → bank');
   assert.match(projected.prompt('Почему?'), /Прямое разрешение .*Из подмодуля sales.pay/);
@@ -210,15 +249,15 @@ test('an external alias labels one library across search, arrows, inherited rows
     assert.deepEqual(diagram.find(term), [node]);
   }
   const file = '/shop/modules.yaml';
-  diagram.select(diagram.links.find(link => link.to === node));
+  diagram.inspect(diagram.links.find(link => link.to === node));
   const question = diagramQuestion(file, diagram);
   assert.equal(question.title, 'Зависимость orders → bankSdk');
   assert.match(question.prompt('Зачем?'), /vendor\.sdk/);
   diagram.show('orders');
   assert.ok(diagram.blocks.get(node).members.includes(node));
-  diagram.select(diagram.badges.get(diagram.nodes.get('place')));
+  diagram.inspect(diagram.badges.get(diagram.nodes.get('place')));
   assert.match(diagramQuestion(file, diagram).details.join(' '), /bankSdk \(библиотека vendor\.sdk\)/);
-  diagram.select(node);
+  diagram.show('orders', node.id);
   library.alias = 'paymentSdk';
   const reloaded = new ModuleDiagram(data, diagram);
   assert.equal(reloaded.selected.id, library.id);
@@ -248,9 +287,10 @@ test('three consumers share one block of four inherited targets with separate cl
       assert.ok(row.y >= bottom && row.x > block.x && row.x + row.w < block.x + block.w);
       bottom = row.y + row.h;
       assert.ok(bottom < block.y + block.h);
-      diagram.select(node);
-      assert.equal(diagram.selected, node);
-      assert.equal(diagram.selectedLink, undefined);
+      diagram.inspect(node);
+      assert.equal(diagram.details, node);
+      assert.equal(diagram.selected, undefined);
+      diagram.closeDetails();
     }
     assert.equal(graph.routes.length, 0);
     for (const [from, badge] of diagram.badges) {
@@ -284,36 +324,37 @@ test('unequal inheritance, direct grants and nested uses never create extra perm
   assert.deepEqual(nested.grants.map(g => g.source.id), ['submit']);
   const inherited = mixed.badges.get(place).links.find(link => link.to === nested.to);
   assert.deepEqual(inherited.grants.map(g => g.by.id), ['orders']);
-  mixed.select(inherited);
-  assert.equal(new ModuleDiagram(data, mixed).selectedLink.type, 'inherited');
-  mixed.select(nested);
-  assert.equal(new ModuleDiagram(data, mixed).selectedLink.type, 'nested');
+  mixed.inspect(inherited);
+  assert.equal(new ModuleDiagram(data, mixed).details.type, 'inherited');
+  mixed.inspect(nested);
+  assert.equal(new ModuleDiagram(data, mixed).details.type, 'nested');
 });
 
-test('an inheritance badge retains each grant, its question and its selection after reload', () => {
+test('an inheritance badge retains each grant and its question independently of the selection after reload', () => {
   const data = example();
   const diagram = questionDiagram(data);
-  diagram.show('orders');
-  diagram.select(diagram.badges.get(diagram.nodes.get('db.sql')));
-  assert.equal(diagram.selected.id, 'db.sql');
+  diagram.show('orders', 'money');
+  diagram.inspect(diagram.badges.get(diagram.nodes.get('db.sql')));
+  assert.equal(diagram.selected.id, 'money');
   const question = diagramQuestion('/shop/modules.yaml', diagram);
   assert.equal(question.title, 'Унаследованные зависимости sales.orders.db.sql');
   assert.match(question.details.join(' '), /catalog · Унаследовано от sales \(строка 5\)/);
   assert.match(question.details.join(' '), /sales.pay · Унаследовано от sales.orders \(строка 6\)/);
   assert.doesNotMatch(question.details.join(' '), /\blog\b|money/);
   const reloaded = new ModuleDiagram(data, diagram);
-  assert.equal(reloaded.badges.get(reloaded.selected), reloaded.selectedLink);
-  reloaded.select(reloaded.selectedLink.links[0]);
-  assert.equal(reloaded.selected.id, 'catalog');
-  assert.equal(reloaded.selectedLink.grants[0].by.id, 'sales');
+  assert.equal(reloaded.badges.get(reloaded.cards.get('db.sql')), reloaded.details);
+  reloaded.inspect(reloaded.details.links[0]);
+  assert.equal(reloaded.selected.id, 'money');
+  assert.equal(reloaded.details.to.id, 'catalog');
+  assert.equal(reloaded.details.grants[0].by.id, 'sales');
   data.modules.find(node => node.id === 'db.sql').dependencies.shift();
   const changed = new ModuleDiagram(data, diagram);
-  assert.equal(changed.selected.id, 'db.sql');
-  assert.deepEqual(changed.selectedLink.links.map(link => link.to.id), ['pay']);
+  assert.equal(changed.selected.id, 'money');
+  assert.deepEqual(changed.details.links.map(link => link.to.id), ['pay']);
   data.modules.find(node => node.id === 'db.sql').dependencies.shift();
   const removed = new ModuleDiagram(data, changed);
-  assert.equal(removed.selectedLink, undefined);
-  assert.equal(removed.selected.id, 'db.sql');
+  assert.equal(removed.details, undefined);
+  assert.equal(removed.selected.id, 'money');
 });
 
 test('search across levels prefers exact local names and includes flavor and JVM package', () => {
@@ -347,29 +388,26 @@ test('reload preserves level and selection and retreats to a surviving ancestor'
   assert.equal(empty.cards.size, 0);
 });
 
-test('an arrow opens its target and keeps the exact consumer while the grant exists', () => {
+test('an arrow shows both endpoints and the exact consumer while the grant exists', () => {
   const data = example();
   const catalog = data.modules.find(m => m.id === 'catalog');
   catalog.dependencies = [grant('log', 'catalog')];
   const diagram = new ModuleDiagram(data);
   const nested = diagram.links.find(l => l.from.id === 'sales' && l.to.id === 'log');
-  diagram.select(nested);
-  assert.equal(diagram.selected.id, 'log');
-  assert.equal(diagram.selectedLink.grants[0].source.id, 'db.sql');
+  diagram.inspect(nested);
+  assert.equal(diagram.selected, undefined);
+  assert.equal(diagram.details.grants[0].source.id, 'db.sql');
   const reloaded = new ModuleDiagram(data, diagram);
-  assert.ok(reloaded.links.includes(reloaded.selectedLink));
-  assert.equal(reloaded.selectedLink.from.id, 'sales');
-  assert.equal(reloaded.selectedLink.to, reloaded.selected);
+  assert.ok(reloaded.links.includes(reloaded.details));
+  assert.equal(reloaded.details.from.id, 'sales');
+  assert.equal(reloaded.details.to, reloaded.cards.get('log'));
   data.modules.find(m => m.id === 'db.sql').dependencies = [];
   const removed = new ModuleDiagram(data, reloaded);
-  assert.equal(removed.selected.id, 'log');
-  assert.equal(removed.selectedLink, undefined);
-  removed.select(removed.links[0]);
-  removed.select(removed.selected);
-  assert.equal(removed.selectedLink, undefined);
-  removed.select(removed.links[0]);
+  assert.equal(removed.selected, undefined);
+  assert.equal(removed.details, undefined);
+  removed.inspect(removed.links[0]);
   removed.show('sales');
-  assert.equal(removed.selectedLink, undefined);
+  assert.equal(removed.details, undefined);
   assert.equal(removed.selected, undefined);
 });
 
@@ -431,8 +469,8 @@ test('hit testing follows curves, arrowheads and dashed lanes but excludes cards
     }
     const nested = graph.routes.find(r => r.link.type === 'nested');
     assert.ok(nested.path.length > 2);
-    diagram.select(nested.link);
-    assert.equal(diagram.selectedLink.grants[0].by.id, 'db.sql');
+    diagram.inspect(nested.link);
+    assert.equal(diagram.details.grants[0].by.id, 'db.sql');
   }
 });
 

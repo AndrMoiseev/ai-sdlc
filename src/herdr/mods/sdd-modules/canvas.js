@@ -50,7 +50,7 @@ function inheritanceBadge(view, t, badge, scale) {
     .child(text('Наследует · ' + badge.links.length, px(16), t.surface, 750).flex_1())
     .child(text('›', px(20), t.surface, 700));
   return click(el, 'inherit-' + badge.from.id, () => {
-    if (!view.canvas.moved) view.select(badge);
+    if (!view.canvas.moved) view.inspect(badge);
   }).tooltip(description).accessibility_label('Унаследованные зависимости ' + badge.from.fullName + ' · ' + description)
     .on_hover((over, cx) => {
       view.canvas.badge = over ? badge : undefined;
@@ -87,6 +87,17 @@ function exportBadge(t, {mode, label, extra}, scale, compact = false) {
   return badge;
 }
 
+function infoButton(view, node, ink, scale) {
+  const size = Math.min(35 * scale, Math.max(12, 20 * scale));
+  const button = row().flex_none().justify_center().rounded(5 * scale)
+    .w(Math.max(28 * scale, size + 4)).h(24 * scale)
+    .hover(el => el.bg(ink.slice(0, 7) + '30'))
+    .child(svg('mods/' + MOD_NAME + '/info.svg').size(size).flex_none().text_color(ink));
+  return click(button, 'info-' + node.id, () => {
+    if (!view.canvas.moved) view.inspect(node);
+  }).tooltip('Подробнее о модуле ' + node.label).accessibility_label('Подробнее о модуле ' + node.label);
+}
+
 function memberRow(view, t, {node, x, y, w, h}, scale, adjacent, exports) {
   const selected = view.diagram.selected === node;
   const ink = color(t, node), px = value => value * scale;
@@ -98,7 +109,8 @@ function memberRow(view, t, {node, x, y, w, h}, scale, adjacent, exports) {
   return tile.child(col(0).flex_1().justify_center()
     .child(row(px(4)).child(text(node.label, px(14), t.foreground, 600).truncate().flex_1())
       .child(exportBadge(t, exports, scale, true)))
-    .child(text([node.kind, node.flavor].filter(Boolean).join(' · '), px(12), ink, 550).truncate()));
+    .child(text([node.kind, node.flavor].filter(Boolean).join(' · '), px(12), ink, 550).truncate()))
+    .child(infoButton(view, node, ink, scale));
 }
 
 function moduleCard(view, t, box, scale, adjacent, exports) {
@@ -122,23 +134,26 @@ function moduleCard(view, t, box, scale, adjacent, exports) {
     .border_color(selected || adjacent ? ink : ink + '70')
     .hover(el => el.border_color(ink).bg(t.raised)).overflow_hidden()
     .child(div().absolute().inset_0().bg(ink + (selected ? '1f' : '09')));
-  const header = row(px(6)).justify_between();
-  const kind = text(node.kind, px(13), ink, 650).rounded(px(5)).px(px(7)).py(px(2));
+  const header = row(px(3)).justify_between().flex_none();
+  const kind = text(node.kind, px(12), ink, 650).flex_none().rounded(px(5)).px(px(5)).py(px(2));
   if (node.external) {
-    header.h(px(35)).flex_none().px(px(10)).bg(ink)
+    header.h(px(35)).px(px(8)).bg(ink)
       .child(kind.bg(t.surface))
-      .child(row(px(5)).child(packageIcon(px(17), t.surface))
-        .child(text('Библиотека', px(13), t.surface, 600)));
+      .child(row(px(4)).flex_none().child(packageIcon(px(16), t.surface))
+        .child(text('Библиотека', px(12), t.surface, 600)))
+      .child(infoButton(view, node, t.surface, scale));
     tile.child(header).child(body.px(px(14)).pb(px(3)));
   } else {
     header.child(kind.bg(ink + '19'));
+    const actions = row(px(4)).flex_none();
     if (!outside && node.children.length) {
-      const open = row(px(6)).px(px(7)).py(px(3)).rounded(px(6))
+      const open = row().flex_none().px(px(5)).py(px(3)).rounded(px(6))
         .bg(ink + '18').hover(el => el.bg(ink + '36'))
-        .child(text('Внутри ' + node.children.length + '  ›', px(13), ink, 650));
-      header.child(click(open, 'inside-' + node.id, () => view.inside(node))
+        .child(text('Внутри ' + node.children.length + ' ›', px(12), ink, 650));
+      actions.child(click(open, 'inside-' + node.id, () => view.inside(node))
         .accessibility_label('Открыть ' + node.fullName).tooltip('Перейти к подмодулям'));
     }
+    header.child(actions.child(infoButton(view, node, ink, scale)));
     tile.child(div().absolute().left(0).top(0).bottom(0).w(px(4)).bg(ink))
       .child(col(px(4)).flex_1().pl(px(16)).pr(px(12)).py(px(9)).child(header).child(body));
   }
@@ -199,9 +214,14 @@ export class Canvas {
 
   reset() {
     this.center = null;
-    this.badge = this.hovered = this.pressed = undefined;
+    this.clearPointer();
     this.zoom = null;
     this.x = this.y = 0;
+  }
+
+  clearPointer() {
+    this.badge = this.hovered = this.pressed = undefined;
+    this.drag = null;
   }
 
   zoomBy(factor) {
@@ -215,7 +235,7 @@ export class Canvas {
     const {diagram} = view;
     const width = this.size.width / zoom, height = this.size.height / zoom;
     if (this.cards !== diagram.cards || this.width !== width) {
-      this.badge = this.hovered = this.pressed = undefined;
+      this.clearPointer();
       this.graph = layout(diagram, width);
       this.cards = diagram.cards;
       this.width = width;
@@ -248,7 +268,7 @@ export class Canvas {
       }
     }
     const adjacent = new Set();
-    const focused = this.badge ?? this.hovered ?? diagram.selectedLink;
+    const focused = this.badge ?? this.hovered;
     const activeLinks = new Set(focused ? focused.links ?? [focused] :
       diagram.links.filter(link => link.from === diagram.selected || link.to === diagram.selected));
     for (const {from, to} of activeLinks) {
@@ -280,7 +300,7 @@ export class Canvas {
         this.center = diagram.selected;
         cx.notify();
       })
-      .on_mouse_move((event, cx) => { if (!this.drag) hover(hit(event), cx); })
+      .on_mouse_move((event, cx) => { if (!this.drag && !diagram.details) hover(hit(event), cx); })
       .on_hover((inside, cx) => { if (!inside) hover(undefined, cx); })
       .on_mouse_down('left', (event) => {
         view.focus.focus();
@@ -301,8 +321,9 @@ export class Canvas {
       .on_window_mouse_up('left', () => { this.drag = null; })
       .on_click((_, cx) => {
         if (this.moved) return;
-        view.select(this.pressed);
-        this.badge = this.hovered = this.pressed = undefined;
+        if (this.pressed) view.inspect(this.pressed);
+        else view.select(null);
+        this.clearPointer();
         cx.notify();
       })
       .on_scroll_wheel((event, cx) => {
