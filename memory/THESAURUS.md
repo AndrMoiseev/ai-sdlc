@@ -433,7 +433,7 @@ baseline проверок. Совпадение имён само по себе 
 ### Агентская роль
 
 - **Definition**: Ответственность агента в конкретном процессе SDD. Для каждой роли SDD CLI фиксирует один профиль запуска.
-- **Example**: Роли `sdd-spec.explorer` и `sdd-apply.explorer` используют общий профиль `sdd-explorer`.
+- **Example**: Роли `sdd-spec.explorer` и `sdd-apply-legacy.explorer` используют общий профиль `sdd-explorer`.
 
 ### Агентская сессия
 
@@ -535,9 +535,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Выполнение
 
-- **Definition**: Управляемый запуск реализации согласованного плана в `sdd-apply`, который хранит задачи, роли, проверки, свидетельства и переходы состояния под собственным `run_id`.
+- **Definition**: Управляемый запуск реализации согласованного плана в `sdd-apply-legacy`, который хранит задачи, роли, проверки, свидетельства и переходы состояния под собственным `run_id`.
 - **Example**: Состояние запуска имеет статус `active`, `blocked` или `completed` и хранится в каталоге `execution` выбранной работы.
-- **Source**: [состояние исполнения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/state.py), [контракт событий](../src/skills/sdd-apply/schemas/event.schema.json).
+- **Source**: [состояние исполнения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/state.py), [контракт событий](../src/skills/sdd-apply-legacy/schemas/event.schema.json).
 
 ### Граф документов
 
@@ -583,7 +583,7 @@ baseline проверок. Совпадение имён само по себе 
 ### Журнал процесса
 
 - **Definition**: Локальная последовательность событий процесса в JSONL, пополняемая без изменения уже записанных строк; сегменты относятся к сессии процесса.
-- **NOT**: Авторитетное состояние выполнения `sdd-apply`: журнал служит источником процессных измерений и допускает обнаруживаемые пропуски и повторы доставки.
+- **NOT**: Авторитетное состояние выполнения `sdd-apply-legacy`: журнал служит источником процессных измерений и допускает обнаруживаемые пропуски и повторы доставки.
 - **Source**: [план пилота процессных событий](../docs/decisions/research/0019-sdd-apply-process-metrics/pilot-plan.md).
 
 ### Задача
@@ -625,7 +625,7 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Исполнитель
 
-- **Definition**: Роль `sdd-apply.executor`, которая реализует порученную задачу в выделенной области и исправляет её результат по возвращённым замечаниям.
+- **Definition**: Роль `sdd-apply-legacy.executor`, которая реализует порученную задачу в выделенной области и исправляет её результат по возвращённым замечаниям.
 - **NOT**: Независимый рецензент собственного результата.
 - **Source**: [реестр ролей](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/subagents.py), [операции start и repair](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/api_help.py), [независимость заключения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/verification_results.py).
 
@@ -855,9 +855,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Разрешение на выполнение
 
-- **Definition**: Явное поручение пользователя реализовать план, переданное в `sdd-apply` как `instruction` с фактическим текстом и источником.
+- **Definition**: Явное поручение пользователя реализовать план, переданное в `sdd-apply-legacy` как `instruction` с фактическим текстом и источником.
 - **NOT**: Утверждение комплекта или принятие контрольной точки.
-- **Source**: [проверка execution_instruction](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/inputs.py), [разрешение на реализацию](../src/skills/sdd-shared/references/document-format-review.md).
+- **Source**: [поручение пользователя](../src/skills/sdd-spec/references/handoff.md), [поля instruction](../src/skills/sdd-apply-legacy/references/api-start.md#common-inputs).
 
 ### Ревью
 
@@ -899,7 +899,7 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Сессия процесса
 
-- **Definition**: Один явно открытый интервал работы оркестратора со сбором событий `sdd-apply`, объединяющий несколько вызовов его команд под одним идентификатором.
+- **Definition**: Один явно открытый интервал работы оркестратора со сбором событий `sdd-apply-legacy`, объединяющий несколько вызовов его команд под одним идентификатором.
 - **NOT**: Отдельный процесс CLI, роль агента или выполнение плана: одно выполнение может продолжаться в нескольких сессиях процесса.
 - **Source**: [границы сессии в плане пилота](../docs/decisions/research/0019-sdd-apply-process-metrics/pilot-plan.md).
 
@@ -1051,8 +1051,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ## Legacy
 
-Подтверждённых замен устаревших доменных имён не зафиксировано. Исторические
-каталоги и сторонние названия не объявлены совместимыми псевдонимами.
+- `sdd-apply` → `sdd-apply-legacy` — замороженный [скилл выполнения плана](../src/skills/sdd-apply-legacy/SKILL.md).
+  Прежнее имя встречается в истории. [Роли исполнения](../src/skills/sdd-shared/legacy/apply.md#execution-roles)
+  получили тот же суффикс в имени скилла. Имена профилей запуска сохранились.
 
 ## Unresolved
 

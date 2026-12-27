@@ -1,9 +1,6 @@
 modules:
   agent:
     purpose: Выбирает профиль запуска агента по его роли.
-  apply:
-    purpose: Управляет выполнением задач плана и приёмкой изменений.
-    allowedDependencies: [agent, childprocess, explorer, spec]
   architect:
     purpose: Собирает метрики для аудита архитектуры.
     allowedDependencies: [childprocess, explorer, gradle, mise, modules]
@@ -26,6 +23,9 @@ modules:
   herdr:
     purpose: Управляет модами и вкладками Herdr, собирает отзывы.
     allowedDependencies: [childprocess]
+  legacy.apply:
+    purpose: Выполняет план и принимает задачи для замороженного скилла sdd-apply-legacy.
+    allowedDependencies: [agent, childprocess, explorer, spec]
   mise:
     purpose: Определяет пути и версии инструментов через mise.
     kind: service

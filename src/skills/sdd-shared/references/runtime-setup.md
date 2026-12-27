@@ -15,7 +15,7 @@
    из поля `resolved_ref` этой записи.
    В каталоге проекта для текущего агента (`.agents/skills` или `.claude/skills`)
    проверь наличие `SKILL.md` у `sdd-shared`, `sdd-setup`, `sdd-architect`,
-   `sdd-spec`, `sdd-apply` и `sdd-code-design`.
+   `sdd-spec`, `sdd-apply-legacy` и `sdd-code-design`.
 3. **Совпадение версий.** Убери из тега только префикс `sdd-v` и сравни
    результат с версией CLI в проектной mise. При совпадении выполни
    `mise exec -- sdd version`. Ожидай код 0 и одну строку с той же версией,
@@ -38,6 +38,10 @@
 
 - Для сохранённого поручения исследователю выполни `mise exec -- sdd skill shared validate-explorer-assignment --help`.
   При прямом исследовании в `sdd-spec` агент в сессии пользователя использует операции сессии из [контракта профилей](subagents.md).
-- Для apply выполни `mise exec -- sdd skill apply help --operation read-explorer-basis`.
 
 Передавай абсолютные пути и храни временные файлы вне проекта и коллекций скиллов.
+
+## Legacy
+
+Только для [sdd-apply-legacy](../legacy/apply.md) проверь доступность
+`mise exec -- sdd legacy apply help --operation read-explorer-basis`.

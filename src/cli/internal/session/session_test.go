@@ -49,7 +49,7 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	}
 	t.Setenv("PATH", project)
 	t.Setenv("HC_TERMINAL_ID", "t1")
-	const role = "sdd-apply.reviewer"
+	const role = "sdd-apply-legacy.reviewer"
 	opts := map[string]any{"parent_model": "parent", "parent_effort": "low"}
 	selection, err := agent.Resolve(project, role, opts)
 	if err != nil {

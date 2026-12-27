@@ -118,7 +118,7 @@ func TestReadPreservesLinkCaptionsAndResolvesReferences(t *testing.T) {
 }
 
 func TestReadSeparatesPlainLinkCaptionsFromDestinations(t *testing.T) {
-	const file = "../../../src/cli/internal/apply/inputs.go#L129-L158"
+	const file = "../../../src/cli/internal/legacy/apply/inputs.go#L129-L158"
 	const site = "https://example.org/docs?q=1&lang=ru#result"
 	const raw = "См. [запуск](" + file + ") и [результат](" + site + ")."
 	markdown, blocks := displayMarkdown(raw, nil, nil)

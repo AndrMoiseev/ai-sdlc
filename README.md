@@ -30,7 +30,7 @@ installer=$(mktemp) &&
 | [Архитектурный аудит](docs/architecture/features/architecture-audit.md) | Как из зависимостей JVM и истории Git получают идеи изменения границ? |
 | [Подготовка и просмотр спецификации](docs/architecture/features/specification.md) | Как ответ пользователя попадает в документы, журнал и вкладку Herdr? |
 | [Интерактивные презентации](docs/architecture/features/presentations.md) | Кто проверяет слайды и где сохраняются вопросы к ним? |
-| [Выполнение плана](docs/architecture/features/execution.md) | Когда задача готова к запуску и что требуется для её приёмки? |
+| [Выполнение плана в sdd-apply-legacy](docs/architecture/features/execution.md) | Когда задача готова к запуску и что требуется для её приёмки? |
 | [Агентские сессии и профили запуска](docs/architecture/features/agent-sessions.md) | Как роль получает профиль и как продолжить прерванное поручение? |
 | [Обратная связь из Herdr](docs/architecture/features/feedback.md) | Что попадает в публичное обращение на GitHub и что остаётся на компьютере? |
 | [Установка и обновление SDD](docs/architecture/features/installation.md) | Почему после обновления проекта моды могут использовать другую версию CLI? |

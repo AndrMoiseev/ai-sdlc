@@ -40,6 +40,10 @@ separately. Exit 0 means structural success, 1 indicates validation errors,
 and 2 indicates an invocation error or unsupported or inaccessible input.
 Structural success grants no permission to execute the plan.
 
+In shared verification records, a command defaults to `deterministic`.
+For a procedure, set `execution_kind` to `deterministic`, `behavioral` or
+`manual` alongside the single-key `run` object.
+
 ## Roles and Explorer assignments
 
 ```text
@@ -52,64 +56,6 @@ described in [role profiles and settings](subagents.md). For a saved
 [Explorer assignment](explorer.md), supply the assignment and recorded host
 capabilities. Check `ready`, `required` and `unavailable` before dispatch.
 A missing capability blocks the dependent work.
-
-## Check evidence and summaries
-
-sdd-apply owns check registration, execution and evidence storage. Use
-`mise exec -- sdd skill apply event --request FILE` for the `checks_register`
-and `check_run` events. Inspect the payload for each event with
-`mise exec -- sdd skill apply help --event TYPE`.
-
-In shared verification records, a command defaults to `deterministic`.
-For a procedure, set `execution_kind` to `deterministic`, `behavioral` or
-`manual` alongside the single-key `run` object. sdd-apply accepts only
-deterministic checks. Explorer executes the assigned checks. Reviewers
-assess the saved evidence without running checks.
-
-The CLI runs the registered argument array directly, captures exit code, start
-time and duration, and reports timeout or launch failure as `unavailable`.
-It preserves stdout and stderr bytes in the execution's artifact store.
-Declare structured reports in the check's `configuration` object.
-
-```json
-{"structured_reports": [{"format": "pytest-junit", "path": "reports/results.xml", "required": true}]}
-```
-
-Each entry requires a format, a path and a boolean `required` flag. The CLI
-reads only the registered paths. Relative paths resolve against the command's
-working directory. Absolute external paths are supported. The CLI also treats
-`--junitxml` and `--junit-xml` arguments in the command as required reports,
-whether the path follows a space or `=`. It captures each report or read
-failure before the next check can overwrite the file. Other report formats
-remain primary artifacts with unknown test counts.
-
-Schema version 1 summaries bind work, run, assignment, check, role/launch trace,
-stage, before/after basis, registry revision, configuration and actual execution
-metadata to immutable artifact references. The aggregate names requested,
-completed and missing checks, per-check outcomes, source_unchanged and
-evidence_complete. Missing or malformed required reports make evidence incomplete
-while preserving the actual exit code and command outcome. A failed command
-with intact output remains failed even if an agent diagnosis claims success.
-
-Counts use `null` and `unknown_fields` for unobservable values. Generic commands
-have no known counts. Pytest JUnit supplies passed, failed (including errors),
-skipped and explicitly marked xfailed counts. Xfailed cases are separate from skips.
-Collected and xpassed remain null because JUnit cannot establish collection
-before selection and non-strict XPASS can appear as an ordinary passing testcase.
-Skips describe observed execution, without deciding coverage of required AC.
-
-Each diagnostic excerpt contains at most 4096 characters, the stream reference,
-character offset, one-based starting line and truncation flag. It is a tail of
-stderr when present, otherwise stdout. Complete streams and structured reports
-remain in primary objects. The generated aggregate initializes `diagnosis` to
-`null` so agent interpretations stay separate from machine observations.
-
-Use `mise exec -- sdd skill apply read-object --request FILE` with the
-execution `directory` and the saved object `reference` to inspect a summary
-or raw output without running the check again. Raw envelopes carry identity
-and encoding. Report envelopes also retain format and registered path.
-Evidence gates verify object digests, identity, current basis and completeness.
-Missing, altered or foreign raw objects cannot establish acceptance.
 
 ## Git checkpoint operations
 
@@ -166,3 +112,8 @@ No blind retry, reset or automatic acceptance repairs a race.
 Changed historical review evidence is diagnostic. Ordinary continuation
 checks the accepted point and the next transition. State acceptance never
 substitutes for a planning or implementation instruction.
+
+## Legacy
+
+Use the [frozen execution contract](../legacy/apply.md) only for
+`sdd-apply-legacy`. It covers execution roles, check events and stored evidence.

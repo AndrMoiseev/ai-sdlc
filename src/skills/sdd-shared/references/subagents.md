@@ -1,6 +1,6 @@
 # Role profiles and Herdr sessions
 
-In `sdd-architect`, `sdd-spec` and `sdd-apply`, open a fresh session for each independent worker. Run the commands below through `mise exec -- sdd` from the original project in the orchestrator's Herdr terminal. SDD opens the configured profile. A failed launch blocks the dependent assignment.
+Open a fresh session for each independent worker. Run the commands below through `mise exec -- sdd` from the original project in the orchestrator's Herdr terminal. SDD opens the configured profile. A failed launch blocks the dependent assignment.
 
 ## Fixed role profiles
 
@@ -22,15 +22,16 @@ writes a file. Use `sdd-setup` to review any invalid level.
 | Role | Profile |
 | --- | --- |
 | `sdd-architect.architect` | `sdd-architect` |
-| `sdd-spec.explorer`, `sdd-apply.explorer` | `sdd-explorer` |
+| `sdd-spec.explorer` | `sdd-explorer` |
 | `sdd-spec.reviewer` | `sdd-spec-reviewer` |
 | `sdd-spec.judge` | `sdd-judge` |
-| `sdd-apply.executor` | `sdd-executor` |
-| `sdd-apply.reviewer` | `sdd-reviewer` |
 
 The `sdd-architect` skill uses the architect role for audits. In `sdd-spec`, the agent in the user's session writes the specification and maintains its state and decision journal.
 The two `sdd-spec` review lenses use separate sessions of the same reviewer role.
 The judge has a separate profile and session.
+
+For `sdd-apply-legacy`, use the [legacy role bindings and resolver](../legacy/apply.md#execution-roles).
+The same profile precedence and session rules apply.
 
 ## Resolve the profile
 

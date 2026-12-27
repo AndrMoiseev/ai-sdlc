@@ -32,8 +32,8 @@
    вопросы. Для завершения обсуждения список **всех открытых** должен быть пуст.
 4. [Расчёт готовности](../../../src/cli/internal/check/review.go#L354) требует одновременно
    утверждения, наличия плана, завершённого обсуждения и отсутствия ошибок.
-   [Приём плана](../../../src/cli/internal/apply/inputs.go#L125) проверяет этот признак
-   даже при наличии [явного поручения](../../../src/cli/internal/apply/inputs.go#L80).
+   [Приём плана](../../../src/cli/internal/legacy/apply/inputs.go#L125) проверяет этот признак
+   даже при наличии [явного поручения](../../../src/cli/internal/legacy/apply/inputs.go#L80).
 
 В [новом процессе](design.md#как-начать-реализацию) условие о закрытии всех
 вопросов сохраняется. Для `sdd-spec2` источником открытых вопросов служит
@@ -42,11 +42,11 @@
 
 ## Какие данные нужны исполнителю
 
-На входе `sdd-apply` [запускает проверку плана](../../../src/cli/internal/apply/inputs.go#L104).
+На входе `sdd-apply` [запускает проверку плана](../../../src/cli/internal/legacy/apply/inputs.go#L104).
 Для обычного изменения она охватывает весь комплект. Помимо `tasks.md`,
 [проверяющий код](../../../src/cli/internal/check/documents.go#L104) читает
 `proposal.md`, `design.md` и `specs/**/spec.md`. При передаче материалов
-ролям [используется тот же перечень](../../../src/cli/internal/apply/roles.go#L13).
+ролям [используется тот же перечень](../../../src/cli/internal/legacy/apply/roles.go#L15).
 В `sdd-spec2` план и дизайн могут находиться внутри корневого `spec.md`.
 
 В [примере задачи об исследователях](tasks.md#task-explorers-передать-исследования-архитектору)
@@ -69,25 +69,25 @@
 | `run` | Команда, ссылка на процедуру или описание подготовки проверки | Не задан |
 
 Точный момент, когда эти данные нужны, различается. При
-[регистрации проверок](../../../src/cli/internal/apply/check_registry.go#L235)
+[регистрации проверок](../../../src/cli/internal/legacy/apply/check_registry.go#L235)
 исполнитель берёт из плана `criteria`, `location` и `run`. Если проверку
 предстоит создать, `run.setup_required` позволяет [отложить её первый
-запуск](../../../src/cli/internal/apply/check_run.go#L270). Путь требуется уже
+запуск](../../../src/cli/internal/legacy/apply/check_run.go#L270). Путь требуется уже
 при проверке плана, но может указывать на будущий файл. Точную команду
-можно [зарегистрировать в ходе задачи](../../../src/cli/internal/apply/check_registry.go#L298)
-до [фиксации результата](../../../src/cli/internal/apply/commits.go#L109).
-В штатный процесс входят [детерминированные проверки](../../../src/cli/internal/apply/check_registry.go#L116).
+можно [зарегистрировать в ходе задачи](../../../src/cli/internal/legacy/apply/check_registry.go#L298)
+до [фиксации результата](../../../src/cli/internal/legacy/apply/commits.go#L109).
+В штатный процесс входят [детерминированные проверки](../../../src/cli/internal/legacy/apply/check_registry.go#L116).
 
-Отдельно [принимается поручение](../../../src/cli/internal/apply/inputs.go#L78)
+Отдельно [принимается поручение](../../../src/cli/internal/legacy/apply/inputs.go#L78)
 с текстом и источником. Для нового комплекта эти сведения доступны в журнале.
 
 ## Как зарегистрировать проверки нового плана
 
-При [регистрации проверок из `verification`](../../../src/cli/internal/apply/check_registry.go#L242)
+При [регистрации проверок из `verification`](../../../src/cli/internal/legacy/apply/check_registry.go#L242)
 CLI уже ожидает способ запуска и проставляет источник `tasks.md`. У компактного
 комплекта такого файла нет. Передача неполной записи приведёт к ошибке.
 
-В той же операции [`checks_register.additional`](../../../src/cli/internal/apply/help.json#L414)
+В той же операции [`checks_register.additional`](../../../src/cli/internal/legacy/apply/help.json#L414)
 можно указать фактический источник, критерии и способ запуска. В рабочем
 варианте сохраняем полные ссылки на критерии в `covers` задачи и передаём
 описания проверок из плана вместе с исходными документами. При подготовке
@@ -95,49 +95,49 @@ CLI уже ожидает способ запуска и проставляет 
 которые нужны самому проекту. В план второй комплект записей не добавляем.
 
 При реализации проверить полноту этой передачи.
-[Проверка покрытия при регистрации](../../../src/cli/internal/apply/check_registry.go#L159)
+[Проверка покрытия при регистрации](../../../src/cli/internal/legacy/apply/check_registry.go#L159)
 относится к рефакторингу. Для обычного изменения список критериев берётся из
-[`covers`](../../../src/cli/internal/apply/dashboard.go#L161), а
-[проверка заключения рецензента](../../../src/cli/internal/apply/results.go#L486) требует результата
+[`covers`](../../../src/cli/internal/legacy/apply/dashboard.go#L161), а
+[проверка заключения рецензента](../../../src/cli/internal/legacy/apply/results.go#L486) требует результата
 для каждого из них. Важно проверить случай, когда команда выполнилась успешно,
 но часть критериев осталась без подтверждения.
 
 ## Как запускается исполнение
 
-Сейчас [точка входа скилла](../../../src/skills/sdd-apply/SKILL.md#L9) и
-[инструкции запуска](../../../src/skills/sdd-apply/flows/start.md#L5) предполагают
+Сейчас [точка входа скилла](../../../src/skills/sdd-apply-legacy/SKILL.md#L9) и
+[инструкции запуска](../../../src/skills/sdd-apply-legacy/flows/start.md#L5) предполагают
 утверждённый план `sdd-spec`. Для передачи из `sdd-spec2` нужно изменить и
 инструкции, и приём данных в CLI.
 
 При поиске изменения с заданным видом работы без явного идентификатора
-[действующий CLI](../../../src/cli/internal/apply/inputs.go#L54) пропускает
+[действующий CLI](../../../src/cli/internal/legacy/apply/inputs.go#L54) пропускает
 каталоги без `tasks.md`. Так можно пропустить компактный комплект
 `sdd-spec2` ещё до [определения формата](design.md#dec-handoff-что-получает-sdd-apply).
 
-[Диспетчер CLI](../../../src/cli/internal/apply/command.go#L111) отдельно вызывает
-`validate` и `initialize`. При этом [внутри `initialize`](../../../src/cli/internal/apply/inputs.go#L192)
+[Диспетчер CLI](../../../src/cli/internal/legacy/apply/command.go#L111) отдельно вызывает
+`validate` и `initialize`. При этом [внутри `initialize`](../../../src/cli/internal/legacy/apply/inputs.go#L192)
 снова вызывается `validate`, который требует `tasks.md` и `approval_status.ready`.
 Даже после успешной проверки через новую команду прежний запуск отклонит
 комплект `sdd-spec2`. Для отдельного входа можно разделить чтение комплекта
-и [создание состояния из полученных задач](../../../src/cli/internal/apply/inputs.go#L218).
+и [создание состояния из полученных задач](../../../src/cli/internal/legacy/apply/inputs.go#L218).
 
 Один список путей к документам используют и при
-[подготовке поручения исследователю](../../../src/cli/internal/apply/roles.go#L73), и при
-[передаче документов ролям](../../../src/cli/internal/apply/roles.go#L270). Для нового
+[подготовке поручения исследователю](../../../src/cli/internal/legacy/apply/roles.go#L75), и при
+[передаче документов ролям](../../../src/cli/internal/legacy/apply/roles.go#L272). Для нового
 комплекта достаточно определить фактические пути в общем месте.
 
 ## Возобновление исполнения и замена плана
 
-При потере сессии [инструкции скилла](../../../src/skills/sdd-apply/SKILL.md#L16)
-и [шаг возобновления](../../../src/skills/sdd-apply/flows/resume.md#L9) предполагают
-утверждённый план. Сама [операция `resume`](../../../src/cli/internal/apply/recovery.go#L228)
+При потере сессии [инструкции скилла](../../../src/skills/sdd-apply-legacy/SKILL.md#L16)
+и [шаг возобновления](../../../src/skills/sdd-apply-legacy/flows/resume.md#L9) предполагают
+утверждённый план. Сама [операция `resume`](../../../src/cli/internal/legacy/apply/recovery.go#L228)
 работает с сохранённым состоянием. Она не вызывает `validate` и не читает
 `approval_status`. Для неизменного плана достаточно учесть в инструкциях
 поручение на исполнение `sdd-spec2` и последующие ограничения пользователя.
 
 При замене плана обработчик `revised_plan`
-всегда вызывает старый `validate`. Он [требует `tasks.md`](../../../src/cli/internal/apply/inputs.go#L104)
-и [проверяет утверждение](../../../src/cli/internal/apply/inputs.go#L125).
+всегда вызывает старый `validate`. Он [требует `tasks.md`](../../../src/cli/internal/legacy/apply/inputs.go#L104)
+и [проверяет утверждение](../../../src/cli/internal/legacy/apply/inputs.go#L125).
 Поэтому компактный комплект получит `missing_plan`, а отдельного `tasks.md`
 в развёрнутом комплекте недостаточно для прохождения старой проверки.
 Новая операция первого запуска эту зависимость не устраняет.

@@ -65,7 +65,7 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 	project, home := resolve(t.TempDir()), resolve(t.TempDir())
 	t.Setenv("HOME", home)
 	const shared = "sdd-explorer"
-	const role = "sdd-apply.explorer"
+	const role = "sdd-apply-legacy.explorer"
 	inspect := func() object {
 		t.Helper()
 		files, err := readProfileFiles(project)

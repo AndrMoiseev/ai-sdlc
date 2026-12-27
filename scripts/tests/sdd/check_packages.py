@@ -22,7 +22,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "src/skills"
-PACKAGES = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect", "sdd-shared")
+PACKAGES = ("sdd-setup", "sdd-spec", "sdd-apply-legacy", "sdd-architect", "sdd-shared")
 MARKDOWN = MarkdownIt()
 
 
@@ -58,7 +58,7 @@ def check_package(root):
     meta = frontmatter(entry)
     assert meta["name"] == root.name and 0 < len(meta["description"]) <= 1024, entry
     assert list(root.rglob("SKILL.md")) == [entry], entry
-    if root.name in {"sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect"}:
+    if root.name in {"sdd-setup", "sdd-spec", "sdd-apply-legacy", "sdd-architect"}:
         assert meta["disable-model-invocation"] is True, entry
         policy = yaml.safe_load(read(root / "agents/openai.yaml"))["policy"]
         assert policy["allow_implicit_invocation"] is False, root
@@ -165,7 +165,10 @@ def local_skills(deps):
             if isinstance(dep, dict) and dep.get("path", "").startswith("../../src/skills/")}
 
 
-def check_apply(root):
+def check_apply_legacy(root):
+    assert json.loads(read(root / "evals/evals.json"))["skill_name"] == root.name
+    interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
+    assert f"${root.name}" in interface["default_prompt"].split()
     assert json.loads(read(root / "schemas/event.schema.json"))["type"] == "object"
     runner = runpy.run_path(str(root / "evals/run_refactoring_tests.py"))
     core = yaml.safe_load(read(ROOT / "packages/aisdlc-core/apm.yml"))
@@ -228,6 +231,12 @@ def check_shared(root):
     assert set(example["subagents"]) == {"profiles"}
     assert set(example["subagents"]["profiles"]) <= set(profiles)
 
+    legacy_roles = {(role, name) for name, preset in presets.items()
+                    for role in preset["roles"] if role.startswith("sdd-apply-legacy.")}
+    documented = set(re.findall(r"`(sdd-apply-legacy\.[\w-]+)`\s*\|\s*`([\w-]+)`",
+                                read(root / "legacy/apply.md")))
+    assert legacy_roles and documented == legacy_roles, documented ^ legacy_roles
+
 
 def check_architect(root):
     # A published status and its guide must match what the skill tells agents to read.
@@ -240,11 +249,11 @@ def check_architect(root):
 def check_resources(name):
     root = SKILLS / name
     check_package(root)
-    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply": check_apply,
+    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply-legacy": check_apply_legacy,
               "sdd-shared": check_shared, "sdd-architect": check_architect}
     if name in checks:
         checks[name](root)
-    suites = {"sdd-apply": "test_package.py",
+    suites = {"sdd-apply-legacy": "test_package.py",
               "sdd-shared": "test_contract.py"}
     if name in suites:
         for label, test in runpy.run_path(str(root / "tests" / suites[name])).items():

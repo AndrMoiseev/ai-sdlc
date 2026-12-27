@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/agent"
-	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/apply"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/architect"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/check"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/checkpoint"
@@ -65,6 +64,7 @@ var root = group("sdd", commands{
 	"interview":    runInterview,
 	"presentation": runPresentation,
 	"modules":      moduleCommands(),
+	"legacy":       legacyCommands(),
 	"herdr":        group("sdd herdr", commands{"feedback": herdr.Feedback, "install": runHerdr, "status": runHerdr, "uninstall": runHerdr}),
 	"release":      group("sdd release", commands{"check": runRelease, "update": runRelease}),
 	"version":      runVersion,
@@ -106,22 +106,6 @@ var root = group("sdd", commands{
 			"check":        spec.Run,
 			"read":         runSpecViewer,
 			"open":         runSpecViewer,
-		}),
-		"apply": group("sdd skill apply", commands{
-			"validate":             apply.Run,
-			"initialize":           apply.Run,
-			"read":                 apply.Run,
-			"audit":                apply.Run,
-			"read-object":          apply.Run,
-			"list-available-tasks": apply.Run,
-			"resolve-agent":        apply.Run,
-			"read-explorer-basis":  apply.Run,
-			"event":                apply.Run,
-			"recover-lock":         apply.Run,
-			"render-dashboard":     apply.Run,
-			"serve-dashboard":      apply.Run,
-			"stop-dashboard":       apply.Run,
-			"help":                 apply.Run,
 		}),
 		"shared": group("sdd skill shared", commands{
 			"check-documents":              runCheck,

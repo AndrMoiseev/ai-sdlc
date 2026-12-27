@@ -44,7 +44,7 @@
 
 **Польза и цена:** небольшое изменение инструкций может уменьшить замечания на основании вкуса и потери реальных проблем из-за слабого первого описания. Эффект нужно проверять отдельно от числа комментариев.
 
-Основания: [Qwen, проверка находок](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L703-L745); [apply: review-policy](../../../src/skills/sdd-apply/references/review-policy.md), строки 30–58; [проверка формы proof](../../../skills/sdd-apply/scripts/lib/review_policy.py), строки 46–53; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 118–174; [review-code](../../../src/skills/sdd-code-design/workflows/review-code.md), строки 145–152 и 184–189.
+Основания: [Qwen, проверка находок](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L703-L745); [apply: review-policy](../../../src/skills/sdd-apply-legacy/references/review-policy.md), строки 30–58; [проверка формы proof](../../../skills/sdd-apply/scripts/lib/review_policy.py), строки 46–53; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 118–174; [review-code](../../../src/skills/sdd-code-design/workflows/review-code.md), строки 145–152 и 184–189.
 
 ## 2. Охват: дополнить требование свидетельством его выполнения
 
@@ -58,7 +58,7 @@ Qwen различает назначенную область и фактиче�
 
 **Польза и цена:** это наиболее явное дополнение к существующему процессу для предотвращения пропусков. Цена средняя: необходимо проверить возможности адаптеров и определить достаточное свидетельство, прежде чем обещать механическую гарантию.
 
-Основания: [Qwen, получение diff](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L234-L250), [проверка охвата](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L489-L525); [apply: code-lens](../../../src/skills/sdd-apply/references/code-lens.md), строки 8–17; [roles.py](../../../skills/sdd-apply/scripts/lib/roles.py), строки 159–198; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 43–57 и 147–149; [review-code](../../../src/skills/sdd-code-design/workflows/review-code.md), строки 31–35.
+Основания: [Qwen, получение diff](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L234-L250), [проверка охвата](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L489-L525); [apply: code-lens](../../../src/skills/sdd-apply-legacy/references/code-lens.md), строки 8–17; [roles.py](../../../skills/sdd-apply/scripts/lib/roles.py), строки 159–198; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 43–57 и 147–149; [review-code](../../../src/skills/sdd-code-design/workflows/review-code.md), строки 31–35.
 
 ## 3. Поиск пропусков: дополнительный вопрос, а не обязательная новая команда
 
@@ -70,7 +70,7 @@ Qwen различает назначенную область и фактиче�
 
 **Польза и цена:** возможен выигрыш на взаимодействиях нескольких файлов. Возможны также дубликаты, ложные находки и лишнее чтение. Это кандидат на ограниченное сравнение, а не обязательные многократные запуски по умолчанию.
 
-Основания: [Qwen, поиск пропусков](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L777-L811); [apply: линзы](../../../src/skills/sdd-apply/references/review-policy.md), строки 3–28; [repair](../../../src/skills/sdd-apply/flows/repair.md), строки 21–40; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 83–116; [STRIDE](../../../src/skills/sdd-code-design/references/security/checklist.md), строки 3–57 и 73–81.
+Основания: [Qwen, поиск пропусков](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L777-L811); [apply: линзы](../../../src/skills/sdd-apply-legacy/references/review-policy.md), строки 3–28; [repair](../../../src/skills/sdd-apply-legacy/flows/repair.md), строки 21–40; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 83–116; [STRIDE](../../../src/skills/sdd-code-design/references/security/checklist.md), строки 3–57 и 73–81.
 
 ## 4. Исправления: точнее передавать ожидаемый результат
 
@@ -84,7 +84,7 @@ Qwen различает назначенную область и фактиче�
 
 **Польза и цена:** небольшое уточнение задания может сократить дефекты от исправлений. Дополнительное исполнение проверок оплачивается отдельно и подчиняется правилам проекта. Для скиллов это не разрешает запуск агента без согласия; сохранение старых форматов также не предполагается без отдельного поручения.
 
-Основания: [Qwen, состав находки](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L874-L883); [apply: reviewer](../../../src/skills/sdd-apply/agents/reviewer.md), строки 18–22; [repair](../../../src/skills/sdd-apply/flows/repair.md), строки 5–17; [refactor-code](../../../src/skills/sdd-code-design/workflows/refactor-code.md), строки 26–54 и 68–89; [verification-loops](../../../src/skills/sdd-code-design/references/agent-native/verification-loops.md), строки 34–56.
+Основания: [Qwen, состав находки](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L874-L883); [apply: reviewer](../../../src/skills/sdd-apply-legacy/agents/reviewer.md), строки 18–22; [repair](../../../src/skills/sdd-apply-legacy/flows/repair.md), строки 5–17; [refactor-code](../../../src/skills/sdd-code-design/workflows/refactor-code.md), строки 26–54 и 68–89; [verification-loops](../../../src/skills/sdd-code-design/references/agent-native/verification-loops.md), строки 34–56.
 
 ## 5. Повторное ревью: связывать проблемы, сохраняя их смысл
 
@@ -98,7 +98,7 @@ Code-design в повторной диагностике проверяет ме
 
 **Польза и цена:** меньше повторного обсуждения, видна причинная связь переделок. Цена средняя: затрагиваются идентичность и переходы, поэтому одного изменения текста инструкции недостаточно.
 
-Основания: [Qwen, прежние находки](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L901-L917); [apply: technical_debt](../../../skills/sdd-apply/scripts/lib/review_policy.py), строки 56–64; [пакет роли](../../../skills/sdd-apply/scripts/lib/roles.py), строка 97; [независимость reviewer](../../../src/skills/sdd-apply/agents/reviewer.md), строки 7–16; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 168–174.
+Основания: [Qwen, прежние находки](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L901-L917); [apply: technical_debt](../../../skills/sdd-apply/scripts/lib/review_policy.py), строки 56–64; [пакет роли](../../../skills/sdd-apply/scripts/lib/roles.py), строка 97; [независимость reviewer](../../../src/skills/sdd-apply-legacy/agents/reviewer.md), строки 7–16; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 168–174.
 
 ## 6. Исходная проблема: усилить полный маршрут, сохранить полномочия SDD
 
@@ -110,7 +110,7 @@ Qwen обращается к исходному issue и проверяет пр
 
 **Польза и цена:** небольшой дополнительный шаг помогает обнаружить исправление симптома или работу на неверной границе ответственности. При уже указанном источнике цена мала; бесконечный поиск истории проекта не нужен.
 
-Основания: [Qwen, исходная проблема](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L27-L28); [apply: review-policy](../../../src/skills/sdd-apply/references/review-policy.md), строки 30–58; [review-code](../../../src/skills/sdd-code-design/workflows/review-code.md), строки 43–54; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 23–41.
+Основания: [Qwen, исходная проблема](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L27-L28); [apply: review-policy](../../../src/skills/sdd-apply-legacy/references/review-policy.md), строки 30–58; [review-code](../../../src/skills/sdd-code-design/workflows/review-code.md), строки 43–54; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 23–41.
 
 ## 7. Шум: ограничивать повторы и сводку, сохраняя существенные находки
 
@@ -120,7 +120,7 @@ Qwen обращается к исходному issue и проверяет пр
 
 **Рекомендация:** ограничивать краткую сводку и число повторений одной причины. Все подтверждённые существенные находки сохранять в полном результате. При отсутствии проблем оставлять нулевой результат без нормы на число замечаний.
 
-Основания: [Qwen, группировка](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L749-L775); [apply: обработка рекомендаций](../../../src/skills/sdd-apply/references/review-policy.md), строки 89–114; [review-code](../../../src/skills/sdd-code-design/workflows/review-code.md), строка 152; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 168–174.
+Основания: [Qwen, группировка](https://github.com/QwenLM/qwen-code/blob/8646b0a70552af5297b433fbbdb4c2b73b63bc32/packages/core/src/skills/bundled/review/SKILL.md#L749-L775); [apply: обработка рекомендаций](../../../src/skills/sdd-apply-legacy/references/review-policy.md), строки 89–114; [review-code](../../../src/skills/sdd-code-design/workflows/review-code.md), строка 152; [diagnose-code](../../../src/skills/sdd-code-design/workflows/diagnose-code.md), строки 168–174.
 
 ## Где перенос не даст самостоятельной пользы
 
@@ -134,7 +134,7 @@ Qwen обращается к исходному issue и проверяет пр
 | Собственный реестр в code-design | Дублирует состояние вызывающего процесса | Общая история в apply, содержательный ответ из code-design |
 | Инфраструктура публикации PR и весь CLI Qwen | Для текущей задачи не установлен потребитель | Заимствовать механизм, затем реализовать его в подходящем существующем компоненте |
 
-Основания существующих возможностей: [reviewability](../../../src/skills/sdd-code-design/references/agent-native/reviewability.md), строки 20–46; [teamwork-git](../../../src/skills/sdd-code-design/references/teamwork-git/rules.md), строки 43–66; [verification-loops](../../../src/skills/sdd-code-design/references/agent-native/verification-loops.md), строки 34–56; [hallucination-debugging](../../../src/skills/sdd-code-design/references/agent-native/hallucination-debugging.md), строки 45–64; [распределение ролей apply](../../../src/skills/sdd-apply/SKILL.md), раздел Execution and assessment.
+Основания существующих возможностей: [reviewability](../../../src/skills/sdd-code-design/references/agent-native/reviewability.md), строки 20–46; [teamwork-git](../../../src/skills/sdd-code-design/references/teamwork-git/rules.md), строки 43–66; [verification-loops](../../../src/skills/sdd-code-design/references/agent-native/verification-loops.md), строки 34–56; [hallucination-debugging](../../../src/skills/sdd-code-design/references/agent-native/hallucination-debugging.md), строки 45–64; [распределение ролей apply](../../../src/skills/sdd-apply-legacy/SKILL.md), раздел Execution and assessment.
 
 Новые агентские правила следует размещать как собственные дополнения, сохраняя обозначенную в [agent-native/knowledge.md](../../../src/skills/sdd-code-design/references/agent-native/knowledge.md) границу авторства книги.
 
@@ -164,7 +164,7 @@ Qwen обращается к исходному issue и проверяет пр
 
 ## Открытые вопросы
 
-1. **Реальный дефект вне явно согласованного контракта.** Если дефект или серьёзная слабость подтверждены, но нет прямого основания в утверждённых требованиях и применимых правилах, следует ли обсуждать изменение контракта до приёмки, завершать план с рекомендацией или разрешать исправление в пределах задачи? Пользователь попросил оставить вопрос открытым. Текущая политика не меняется. Уже действующее правило [repair.md](../../../src/skills/sdd-apply/flows/repair.md), строка 5, отдельно блокирует продолжение при доказанном дефекте вне одобренной области или неизвестном владельце.
+1. **Реальный дефект вне явно согласованного контракта.** Если дефект или серьёзная слабость подтверждены, но нет прямого основания в утверждённых требованиях и применимых правилах, следует ли обсуждать изменение контракта до приёмки, завершать план с рекомендацией или разрешать исправление в пределах задачи? Пользователь попросил оставить вопрос открытым. Текущая политика не меняется. Уже действующее правило [repair.md](../../../src/skills/sdd-apply-legacy/flows/repair.md), строка 5, отдельно блокирует продолжение при доказанном дефекте вне одобренной области или неизвестном владельце.
 2. **Подтверждение охвата средой.** Какие адаптеры дают проверяемые сведения о полученных диапазонах? Это предстоит установить до проектирования механизма.
 3. **Добавочная польза поиска пропусков.** Достаточен ли проход внутри двух нынешних линз или нужна отдельная независимая роль? Ответ требует сравнения, а не предположения о пользе большего числа агентов.
 

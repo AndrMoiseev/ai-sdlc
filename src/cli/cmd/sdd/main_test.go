@@ -143,20 +143,30 @@ func TestSpecOperations(t *testing.T) {
 	}
 }
 
-func TestApplyHelpMatchesDispatch(t *testing.T) {
+func TestLegacyApplyHelpMatchesDispatch(t *testing.T) {
 	var out, diagnostics bytes.Buffer
-	if code := run([]string{"skill", "apply", "help"}, &out, &diagnostics); code != 0 {
+	if code := run([]string{"skill", "apply", "help"}, &out, &diagnostics); code != 2 || out.Len() != 0 {
+		t.Fatalf("unexpected legacy route under skill: %d, %s", code, &out)
+	}
+	diagnostics.Reset()
+	if code := run([]string{"legacy", "apply", "help"}, &out, &diagnostics); code != 0 {
 		t.Fatalf("help: %d, %s", code, &diagnostics)
 	}
-	var catalogue struct{ Result struct{ Operations []string } }
-	if err := json.Unmarshal(out.Bytes(), &catalogue); err != nil || len(catalogue.Result.Operations) == 0 {
+	var catalogue struct {
+		Result struct {
+			Operations []string
+			Usage      string
+		}
+	}
+	if err := json.Unmarshal(out.Bytes(), &catalogue); err != nil || len(catalogue.Result.Operations) == 0 ||
+		!strings.HasPrefix(catalogue.Result.Usage, "sdd legacy apply help ") {
 		t.Fatalf("invalid catalogue: %s", &out)
 	}
 	for _, name := range catalogue.Result.Operations {
 		out.Reset()
 		diagnostics.Reset()
-		code := run([]string{"skill", "apply", name, "--help"}, &out, &diagnostics)
-		if code != 0 || !strings.Contains(out.String(), "sdd skill apply "+name) {
+		code := run([]string{"legacy", "apply", name, "--help"}, &out, &diagnostics)
+		if code != 0 || !strings.Contains(out.String(), "sdd legacy apply "+name) {
 			t.Errorf("%s: %d, stdout %s, stderr %s", name, code, &out, &diagnostics)
 		}
 	}

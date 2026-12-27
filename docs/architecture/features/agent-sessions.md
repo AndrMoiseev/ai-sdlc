@@ -30,8 +30,9 @@ flowchart TD
 1. [SDD CLI](../../../src/cli/internal/agent/defaults.json) закрепляет роли
    за профилями. В [аудите](architecture-audit.md) исследователь использует
    роль `sdd-spec.explorer`. Она же участвует в [подготовке спецификации](specification.md).
-   При [выполнении плана](execution.md) роль `sdd-apply.explorer` использует
-   тот же профиль `sdd-explorer`.
+   При [выполнении плана](execution.md) роль `sdd-apply-legacy.explorer` использует
+   тот же профиль `sdd-explorer`. В [legacy](../../../src/skills/sdd-shared/legacy/apply.md#execution-roles)
+   вынесены роли исполнения. Профили запуска независимы от скиллов.
 2. Для каждого профиля [CLI](../../../src/cli/internal/agent/session.go) ищет первую явную запись в `subagents.profiles`
    сначала в `~/.sdd/settings.json`, затем в `.sdd/settings.json` проекта
    оркестратора, затем берёт встроенное значение. Поля разных уровней

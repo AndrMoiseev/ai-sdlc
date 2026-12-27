@@ -80,7 +80,7 @@ mise exec -- sdd skill spec read --file src/skills/sdd-spec/templates/split/spec
 
 | Изменение | Где проверить последствия |
 |---|---|
-| Формат документов, этапы и связи | [Правила автора](../../../src/skills/sdd-spec/references/workflow.md), [проверка комплекта](../../../src/cli/internal/spec/check_test.go) и приём плана в `sdd-apply` |
+| Формат документов, этапы и связи | [Правила автора](../../../src/skills/sdd-spec/references/workflow.md), [проверка комплекта](../../../src/cli/internal/spec/check_test.go) и приём плана в `sdd-apply-legacy` |
 | Журнал или JSON для вкладки | [Чтение событий](../../../src/cli/internal/spec/journal_test.go), [представление разделов](../../../src/cli/internal/spec/read_test.go) и [тесты просмотра](../../../src/herdr/spec.test.mjs) |
 | Обновление и вопросы | [Наблюдение за файлами](../../../src/herdr/mods/sdd-spec/watch.js), [контекст вопроса](../../../src/herdr/mods/sdd-spec/agent.js) и [открытие вкладки](../../../src/cli/internal/herdr/tab_test.go) |
 

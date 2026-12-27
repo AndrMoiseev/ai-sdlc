@@ -1,5 +1,11 @@
 # Выполнение плана
 
+Пока разрабатывается и отлаживается замена, план можно выполнить через
+[`sdd-apply-legacy`](../../../src/skills/sdd-apply-legacy/README.md).
+Скилл, его [команды CLI](../../../src/cli/commands.md#legacy-apply) и
+[контракт исполнения в sdd-shared](../../../src/skills/sdd-shared/legacy/apply.md)
+[заморожены до удаления](../../../AGENTS.md#legacy).
+
 Можно ли начать независимую задачу, если в другой части плана остался открытый
 вопрос? До начала исполнения проверяется весь комплект. Даже один открытый
 вопрос блокирует запуск. После приёма плана готовность определяется отдельно
@@ -8,14 +14,14 @@
 ## Как план становится исполнением
 
 Автор [спецификации](specification.md) сохраняет решения и поручение пользователя.
-[Оркестратор sdd-apply](../../../src/skills/sdd-apply/flows/start.md)
+[Оркестратор sdd-apply-legacy](../../../src/skills/sdd-apply-legacy/flows/start.md)
 проверяет, что поручение действует для этого плана. Согласие с содержанием
-плана само по себе не разрешает работу. При прямом вызове `sdd-apply` действуют
+плана само по себе не разрешает работу. При прямом вызове `sdd-apply-legacy` действуют
 те же [условия передачи](../../../src/skills/sdd-spec/references/handoff.md).
 
 ```mermaid
 flowchart TD
-    plan["План, состояние и поручение"] --> init["CLI · initialize"]
+    plan["План, состояние и поручение"] --> init["sdd legacy apply initialize"]
     init --> state["execution/state.json"]
     state --> available["Задачи с принятыми предшественниками"]
     available --> worker["Исполнитель в рабочем дереве задачи"]
@@ -29,12 +35,12 @@ flowchart TD
     accepted -->|"всё принято"| finish["finalize · сводка"]
 ```
 
-[CLI](../../../src/cli/internal/apply/inputs.go) повторно сверяет этап `plan`,
+[CLI](../../../src/cli/internal/legacy/apply/inputs.go) повторно сверяет этап `plan`,
 включая задачи в `spec.md` или `tasks.md`, связи и `state/state.yaml`.
 Нужны зафиксированные документы, чистая именованная ветка и возможность
-изолировать рабочие деревья. [Инициализация](../../../src/cli/formats/apply/operations/initialize.md)
+изолировать рабочие деревья. [Инициализация](../../../src/cli/formats/legacy/apply/operations/initialize.md)
 создаёт `execution/` в каталоге изменения. Если исполнение уже существует,
-оркестратор [возобновляет его](../../../src/skills/sdd-apply/flows/resume.md).
+оркестратор [возобновляет его](../../../src/skills/sdd-apply-legacy/flows/resume.md).
 
 ## Где принимают результат
 
@@ -49,17 +55,17 @@ flowchart TD
    Изменение кандидата требует повторных проверок и ревью.
 3. Оркестратор переносит прошедшие проверку задачи в ветку исполнения по одной.
    Событие `transfer` сохраняет патч проверенного коммита, `integrate` переносит его.
-   [CLI](../../../src/cli/internal/apply/transfer.go) предварительно проверяет
+   [CLI](../../../src/cli/internal/legacy/apply/transfer.go) предварительно проверяет
    применимость патча. При конфликте исполнитель разрешает его в рабочем дереве
    задачи на новой базе. Изменённый результат снова проходит проверку.
 4. После интеграции оркестратор проводит события `candidate`, `commit` и `accept`.
-   Только приёмка открывает зависимые задачи. [Завершение](../../../src/skills/sdd-apply/flows/finalize.md)
+   Только приёмка открывает зависимые задачи. [Завершение](../../../src/skills/sdd-apply-legacy/flows/finalize.md)
    сводит сохранённые результаты. Оно не запускает повторный набор тестов и
    не публикует коммиты.
 
-[Состояние](../../../src/skills/sdd-apply/references/state-storage.md) хранится
+[Состояние](../../../src/skills/sdd-apply-legacy/references/state-storage.md) хранится
 в `execution/state.json` и связанных объектах. Панель строится из них заново.
-При конфликте ревизий сначала перечитайте состояние через [`sdd skill apply read`](../../../src/cli/formats/apply/operations/read.md).
+При конфликте ревизий сначала перечитайте состояние через [`sdd legacy apply read`](../../../src/cli/formats/legacy/apply/operations/read.md).
 При противоречии в требованиях вернитесь к автору плана.
 
 ## Пример проверки перед запуском
@@ -67,11 +73,11 @@ flowchart TD
 Узнать условия допуска можно без создания веток и запуска исполнителей.
 
 ```sh
-mise exec -- sdd skill apply help --operation initialize
+mise exec -- sdd legacy apply help --operation initialize
 ```
 
 В `result.required` указаны `instruction` и `isolation`. В
-[примере запроса](../../../src/cli/formats/apply/operations/initialize.md)
+[примере запроса](../../../src/cli/formats/legacy/apply/operations/initialize.md)
 задача экспорта связана с поручением через `instruction.source`.
 Если пользователь лишь попросил показать план, подставлять текст примера
 в запрос нельзя. Работа остаётся на этапе подготовки.
@@ -80,8 +86,8 @@ mise exec -- sdd skill apply help --operation initialize
 
 | Изменение | Где проверить последствия |
 |---|---|
-| Формат плана и условия допуска | [Приём спецификации и жизненный цикл задачи](../../../src/cli/internal/apply/spec_test.go), правила передачи и справка `initialize` |
-| Проверки, роли и повторное ревью | [Порядок работы](../../../src/skills/sdd-apply/flows/execute-parallel.md), [политика ревью](../../../src/skills/sdd-apply/references/review-policy.md) и [события](../../../src/cli/internal/apply/event.go) |
-| Перенос и восстановление | [Обработка конфликтов](../../../src/skills/sdd-apply/references/worktree-recovery.md), [приёмка](../../../src/cli/formats/apply/events/accept.md) и [панель](../../../src/cli/internal/apply/dashboard_test.go) |
+| Формат плана и условия допуска | [Приём спецификации и жизненный цикл задачи](../../../src/cli/internal/legacy/apply/spec_test.go), правила передачи и справка `initialize` |
+| Проверки, роли и повторное ревью | [Порядок работы](../../../src/skills/sdd-apply-legacy/flows/execute-parallel.md), [политика ревью](../../../src/skills/sdd-apply-legacy/references/review-policy.md) и [события](../../../src/cli/internal/legacy/apply/event.go) |
+| Перенос и восстановление | [Обработка конфликтов](../../../src/skills/sdd-apply-legacy/references/worktree-recovery.md), [приёмка](../../../src/cli/formats/legacy/apply/events/accept.md) и [панель](../../../src/cli/internal/legacy/apply/dashboard_test.go) |
 
 [Карточка функции](../../../memory/FEATURE-MAP.md#выполнение-плана)

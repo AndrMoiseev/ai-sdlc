@@ -33,7 +33,7 @@
         "components": [
           {
             "id": "apply",
-            "label": "sdd-apply",
+            "label": "sdd-apply-legacy",
             "hint": "Приём плана",
             "before": "Перед запуском требовалась запись об утверждении комплекта.",
             "after": "Использует исходный план из spec.md или tasks.md. Для запуска нужны закрытые вопросы и поручение пользователя.",
@@ -43,17 +43,17 @@
             ],
             "inside": {
               "kind": "map",
-              "title": "Как sdd-apply принимает план?",
+              "title": "Как sdd-apply-legacy принимает план?",
               "selected": "plan",
               "groups": [
                 {
-                  "label": "Вход в sdd-apply",
+                  "label": "Вход в sdd-apply-legacy",
                   "components": [
                     {
                       "id": "format",
                       "label": "Проверка состояния",
                       "hint": "Файл состояния",
-                      "before": "sdd-apply ищет state.yaml в корне изменения.",
+                      "before": "sdd-apply-legacy ищет state.yaml в корне изменения.",
                       "after": "Нужен state/state.yaml. Если в корне есть state.yaml или вложенного файла нет, запуск останавливается.",
                       "refs": [
                         "DEC-handoff",
@@ -171,7 +171,7 @@
         "from": "spec",
         "to": "apply",
         "label": "План",
-        "after": "sdd-apply получает исходные документы, план и поручение. Вопросы должны быть закрыты. План может оставаться внутри spec.md.",
+        "after": "sdd-apply-legacy получает исходные документы, план и поручение. Вопросы должны быть закрыты. План может оставаться внутри spec.md.",
         "refs": [
           "REQ-handoff",
           "DEC-handoff"
@@ -196,7 +196,7 @@
         "to": "cli",
         "label": "Запуск",
         "before": "Для запуска требовалась запись об утверждении.",
-        "after": "При получении плана sdd-apply запускает sdd skill apply initialize. Команда ещё раз проверяет готовность плана.",
+        "after": "При получении плана sdd-apply-legacy запускает sdd legacy apply initialize. Команда ещё раз проверяет готовность плана.",
         "refs": [
           "DEC-handoff",
           "REQ-handoff"
