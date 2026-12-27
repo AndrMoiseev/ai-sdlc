@@ -22,7 +22,7 @@ modules:
   logging: {kind: service}
   report: {allowedDependencies: [sales, common]}
 `
-	_, issues := parseDeclaration([]byte(yaml))
+	_, issues := Kotlin.parseDeclaration([]byte(yaml))
 	want := map[string][]string{
 		"common → identifiers → common": {
 			"/modules/common/allowedDependencies/0",
@@ -63,7 +63,7 @@ modules:
 }
 
 func TestJVMDependencyCycles(t *testing.T) {
-	d, err := ParseDeclaration([]byte(shop))
+	d, err := Kotlin.ParseDeclaration([]byte(shop))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -91,7 +91,7 @@ dependency,Legacy,Sale,Legacy.kt,1,uses sales
 	// Different classes on each side close a module cycle through the sales subtree.
 	const reverse = "dependency,Product,Sale,Catalog.kt,11,uses sales directly\n"
 	issues, stats, err := d.checkFacts(strings.NewReader(facts + reverse + "end,6,9\n"))
-	if err != nil || stats != (statistics{Classes: 6, UncoveredClasses: 1, Dependencies: 9}) {
+	if err != nil || stats != (jvmStatistics{Classes: 6, UncoveredClasses: 1, Dependencies: 9}) {
 		t.Fatalf("unexpected statistics %+v, %v", stats, err)
 	}
 	i := slices.IndexFunc(issues, func(d diagnostic) bool { return d.RuleID == "CYCLIC_DEPENDENCY" })

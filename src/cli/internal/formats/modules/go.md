@@ -1,11 +1,11 @@
 # Архитектурные модули Go
 
 Поместите один документ YAML в файл `modules.yaml` рядом с `go.mod`.
-Укажите `stack: go`. Базовый путь берётся из директивы `module`.
-Декларация описывает один Go-модуль и все его команды.
+Базовый путь берётся из директивы `module`.
+Декларация описывает один Go-модуль и все его команды. Справочник доступен
+через `sdd modules go --instructions`.
 
 ```yaml
-stack: go
 modules:
   formats: {}
   modules:
@@ -26,7 +26,7 @@ Go закрывает эти два пакета от `architect`. Прямой 
 
 ## Поля и пути
 
-- Корень принимает `stack`, `modules`, `implementationRoot`, `compositionRoot`
+- Корень принимает `modules`, `implementationRoot`, `compositionRoot`
   и `external`. У модуля приложения можно указать `purpose`, `questions`, `flavor`, `kind`,
   `exports`, `allowedDependencies`, `modules`, `implementationRoot`,
   `compositionRoot`. Флаг `inheritParentDependencies` доступен только
@@ -72,7 +72,6 @@ Go закрывает эти два пакета от `architect`. Прямой 
 разрешения родителя. Корневой пакет теряет привилегии сборки.
 
 ```yaml
-stack: go
 compositionRoot: app
 external:
   example.org/bank/v2: {kind: service, alias: bank}
@@ -91,8 +90,8 @@ modules:
 
 ## Проверка
 
-Запустите `sdd lint go-modules --model-only` для проверки декларации и пути
-модуля. Полная проверка `sdd lint go-modules --format json` использует
+Запустите `sdd modules go lint --model-only` для проверки декларации и пути
+модуля. Полная проверка `sdd modules go lint --format json` использует
 `go list` в текущей конфигурации сборки без тестовых файлов и без `go.work`.
 Циклы запрещены и в разрешениях, и в связях между ветвями дерева по
 прямым импортам. При изменении конфигурации сборки повторите проверку.

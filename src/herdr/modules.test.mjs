@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {diagramQuestion} from './mods/sdd-modules/agent.js';
-import {ModuleDiagram, MOD_NAME, moduleExports} from './mods/sdd-modules/diagram.js';
+import {ModuleDiagram, MOD_NAME, moduleExports, moduleReadArgs, moduleStacks} from './mods/sdd-modules/diagram.js';
 import {layout, linkAt} from './mods/sdd-modules/layout.js';
 import mod from './mods/sdd-modules/mod.json' with {type: 'json'};
 
 const grant = (target, declaredBy) => ({target, declaredBy});
 function example() {
-  return {basePackage: 'shop', modules: [
+  return {stack: 'kotlin', basePackage: 'shop', modules: [
     {id: 'sales', parent: '', kind: 'regular', flavor: 'domainComponent', dependencies: [grant('catalog', 'sales')]},
     {id: 'orders', parent: 'sales', kind: 'regular', dependencies: [grant('catalog', 'sales'), grant('pay', 'orders')]},
     {id: 'db.sql', parent: 'orders', kind: 'regular', flavor: 'persistence',
@@ -37,6 +37,28 @@ function questionDiagram(data = example()) {
   });
   return new ModuleDiagram(data);
 }
+
+test('the selected stack controls the reader, search and question context with no base package', () => {
+  const file = '/shop/modules.yaml';
+  for (const stack of ['kotlin', 'go', 'python']) {
+    assert.deepEqual(moduleReadArgs(stack, file), ['modules', stack, 'read', '--file', file]);
+  }
+  assert.throws(() => moduleReadArgs(undefined, file), /стек/);
+  assert.throws(() => moduleReadArgs('toString', file), /стек/);
+  assert.equal(moduleStacks.python.packageLabel, 'Имя импорта Python');
+  const data = {stack: 'python', sourceRoot: 'src', basePackage: '', modules: [
+    {id: 'a', kind: 'regular', parent: '', name: 'orders', fullName: 'orders', package: 'orders'},
+    {id: 'b', kind: 'regular', parent: 'a', name: 'pay', fullName: 'orders.pay', package: 'orders.internal.pay'}
+  ]};
+  const diagram = new ModuleDiagram(data);
+  assert.equal(diagram.find('orders.internal.pay')[0].id, 'b');
+  diagram.show('a');
+  const question = diagramQuestion(file, diagram);
+  assert.equal(question.topic, 'src  ›  orders');
+  assert.match(question.prompt('Почему?'), /Стек · python/);
+  assert.equal(new ModuleDiagram({...data, sourceRoot: '.'}).rootLabel, 'Корень проекта');
+  assert.equal(new ModuleDiagram({...data, basePackage: 'shop'}).rootLabel, 'shop');
+});
 
 test('a question about a level distinguishes its cards from outside targets and excludes hidden branches', () => {
   const diagram = questionDiagram(), file = '/shop/modules.yaml';
@@ -242,7 +264,7 @@ test('a single arrow keeps the distinct consumers that share a target', () => {
 
 function inheritedExample() {
   const dependencies = ['inventory', 'payments', 'log', 'vendor.sdk'].map(id => grant(id, 'orders'));
-  return {basePackage: 'shop', modules: [
+  return {stack: 'kotlin', basePackage: 'shop', modules: [
     {id: 'orders', parent: '', kind: 'regular', dependencies},
     ...['place', 'cancel', 'confirm'].map(id => ({id, parent: 'orders', kind: 'regular',
       inheritParentDependencies: true, dependencies: [...dependencies]})),
@@ -381,7 +403,7 @@ test('an inheritance badge retains each grant and its question independently of 
 });
 
 test('search across levels prefers exact local names and includes flavor and JVM package', () => {
-  const diagram = new ModuleDiagram({basePackage: 'shop', modules: [
+  const diagram = new ModuleDiagram({stack: 'kotlin', basePackage: 'shop', modules: [
     {id: 'a', parent: '', name: 'orders', fullName: 'orders', package: 'shop.orders', purpose: 'Счёт'},
     {id: 'b', parent: 'a', name: 'order', fullName: 'orders.order', package: 'shop.orders.internal.order',
       flavor: 'domainModel', kind: 'regular'}
@@ -406,7 +428,7 @@ test('reload preserves level and selection and retreats to a surviving ancestor'
   const removed = new ModuleDiagram(data, changed);
   assert.equal(removed.selected, undefined);
   assert.equal(removed.parent.id, 'sales');
-  const empty = new ModuleDiagram({basePackage: 'shop', modules: []}, removed);
+  const empty = new ModuleDiagram({stack: 'kotlin', basePackage: 'shop', modules: []}, removed);
   assert.equal(empty.parent, undefined);
   assert.equal(empty.cards.size, 0);
 });
@@ -435,8 +457,8 @@ test('an arrow shows both endpoints and the exact consumer while the grant exist
 });
 
 test('export badges distinguish all owned packages, no exports and an explicit API', () => {
-  assert.deepEqual(moduleExports(null), {mode: 'all', label: 'Всё', full: 'Все собственные пакеты'});
-  assert.deepEqual(moduleExports([]), {mode: 'none', label: 'Нет', full: 'Нет экспортируемых пакетов'});
+  assert.deepEqual(moduleExports(null), {mode: 'all', label: 'Всё', full: 'Весь собственный код'});
+  assert.deepEqual(moduleExports([]), {mode: 'none', label: 'Нет', full: 'Экспорт закрыт'});
   assert.deepEqual(moduleExports(['api', 'events'], 11),
     {mode: 'some', label: 'api, events', extra: 0, full: 'api, events'});
 });

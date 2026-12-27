@@ -129,7 +129,7 @@ func TestCollectRequiresProjectDeclaration(t *testing.T) {
 
 func shopSources(t *testing.T) (*modules.Declaration, map[string]record) {
 	t.Helper()
-	declaration, err := modules.ParseDeclaration([]byte(shopDeclaration))
+	declaration, err := modules.Kotlin.ParseDeclaration([]byte(shopDeclaration))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -1,6 +1,6 @@
 ---
 name: sdd-architect
-description: Use when explicitly invoked to map current modules in modules.yaml or view the module diagram in Herdr for Go or Kotlin/JVM on Gradle. Architecture audits of dependencies and co-change are available for Kotlin/JVM on Gradle. Do NOT use for implementing refactorings.
+description: Use when explicitly invoked to map current modules in modules.yaml or view the module diagram in Herdr for Python, Go or Kotlin/JVM on Gradle. Architecture audits of dependencies and co-change are available for Kotlin/JVM on Gradle. Do NOT use for implementing refactorings.
 disable-model-invocation: true
 ---
 
@@ -24,8 +24,9 @@ of this skill. Follow-up messages continue the selected workflow without another
 
 For module declaration, agree on the current boundaries with the user. Write
 `modules.yaml` only after the user confirms the complete YAML. The declaration
-is complete when the full stack-specific check passes against production code
-(`sdd lint kotlin-modules` for JVM classes or `sdd lint go-modules` for Go imports). End this workflow by reporting the result or blocker.
+is complete when `mise exec -- sdd modules <stack> lint --format json` passes
+against the agreed code scope. Use `python`, `go` or `kotlin` in the command.
+Keep the stack out of the YAML. Report the result or blocker.
 Do not collect audit metrics or write to `memory/tech-debt/` during module declaration.
 
 ## Audits by explicit request
@@ -35,8 +36,9 @@ request for refactoring ideas, an existing report or a successful module check
 does not authorize an audit. If the requested scope is unclear, clarify it
 before starting audit work.
 
-Full metric collection requires Kotlin/JVM on Gradle. For Go, explain this
-limit and offer module mapping or the diagram. Do not start Gradle on a Go declaration.
+Architecture audits and metric collection require Kotlin/JVM on Gradle. For
+Python or Go, explain the limit and offer module mapping or the diagram.
+Do not start audit work or run Gradle for those applications.
 
 Use the root `modules.yaml` for ownership, responsibilities, public contracts and
 permitted dependencies. Gradle projects determine build scope. When the declaration

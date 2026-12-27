@@ -28,14 +28,23 @@ mise use 'github:AndrMoiseev/ai-sdlc[version_prefix=sdd-v,prerelease=true]@0.5.0
 
 ## Границы модулей CLI
 
-Из каталога `src/cli` выполните `mise exec -- sdd lint go-modules`.
+Из каталога `src/cli` выполните `mise exec -- sdd modules go lint`.
 Команда сверит прямые импорты с [разрешениями CLI](modules.yaml).
-Для просмотра схемы выполните `mise exec -- sdd modules open`.
-[Правила и параметры проверки](commands.md#lint-go-modules).
+Для просмотра схемы выполните `mise exec -- sdd modules go open`.
+[Правила и параметры проверки](commands.md#modules-go-lint).
 
 ## CI и релизы
 
-Адаптер ArchUnit для `lint kotlin-modules` входит в бинарник через `go:embed`. Чтобы пересобрать его после изменения Java-исходников, из каталога `src/cli/internal/modules/collector` запустите `sh gradlew jar`. Сборка сверяет SHA-256 библиотек. CI пересобирает JAR из исходников, проверяет его на двух Kotlin/JVM-сборках и включает проверенный JAR во все платформенные архивы.
+Сборщик [импортов Python](internal/modules/python_imports.py) встроен в CLI.
+Для его проверки из корня репозитория нужны uv и системный Python 3.10 или новее.
+CI запускает этот тест на Linux.
+
+```sh
+mise exec -- go -C src/cli test -mod=readonly -tags=integration -count=1 -run '^TestPythonModuleLint$' ./internal/modules
+mise exec -- sdd modules python lint --file docs/examples/modules/python-shop/modules.yaml
+```
+
+Адаптер ArchUnit для `modules kotlin lint` входит в бинарник через `go:embed`. Чтобы пересобрать его после изменения Java-исходников, из каталога `src/cli/internal/modules/collector` запустите `sh gradlew jar`. Сборка сверяет SHA-256 библиотек. CI пересобирает JAR из исходников, проверяет его на двух Kotlin/JVM-сборках и включает проверенный JAR во все платформенные архивы.
 
 Локальный [Go-модуль Herdr](../herdr/assets.go) встраивает [исходники модов](../herdr/mods/) и загрузчик презентаций в бинарник через `go:embed`. За состав комплекта, версии и установку отвечает [CLI](internal/herdr/). Перед сборкой CI проверяет [обратную совместимость с последним стабильным релизом](../herdr/README.md#обратная-совместимость).
 

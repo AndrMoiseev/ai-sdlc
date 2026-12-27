@@ -92,39 +92,41 @@ type grant struct {
 }
 
 type Declaration struct {
-	Warnings []diagnostic
-	layout   packageLayout
-	base     string
-	baseAt   location
-	root     *module
-	packages map[string]*module
-	external map[string]*module // Absolute package names, outside the application tree.
-	aliases  map[string]*module // Dependency names only. Never used to match JVM packages.
+	Warnings   []diagnostic
+	stack      Stack
+	sourceRoot string
+	exclude    []string
+	base       string
+	baseAt     location
+	root       *module
+	packages   map[string]*module
+	external   map[string]*module // Absolute package names, outside the application tree.
+	aliases    map[string]*module // Dependency names only. Never used to match code paths.
 }
 
 func readDeclarationFile(root string) ([]byte, error) {
 	raw, err := os.ReadFile(filepath.Join(root, "modules.yaml"))
 	if errors.Is(err, os.ErrNotExist) {
-		return nil, fmt.Errorf("Создайте файл modules.yaml в корне проекта %s и укажите в нём basePackage и дерево модулей", root)
+		return nil, fmt.Errorf("Создайте файл modules.yaml в корне проекта %s и укажите в нём дерево модулей", root)
 	}
 	return raw, err
 }
 
 // ReadDeclaration returns the validated model and the exact input used to build it.
-func ReadDeclaration(root string) (*Declaration, []byte, error) {
+func (stack Stack) ReadDeclaration(root string) (*Declaration, []byte, error) {
 	raw, err := readDeclarationFile(root)
 	if err != nil {
 		return nil, nil, err
 	}
-	model, err := ParseDeclaration(raw)
-	if err == nil && model.IsGo() {
+	model, err := stack.ParseDeclaration(raw)
+	if err == nil && stack == Go {
 		err = model.loadGoModule(root)
 	}
 	return model, raw, err
 }
 
-func ParseDeclaration(raw []byte) (*Declaration, error) {
-	model, issues := parseDeclaration(raw)
+func (stack Stack) ParseDeclaration(raw []byte) (*Declaration, error) {
+	model, issues := stack.parseDeclaration(raw)
 	if len(issues) > 0 {
 		var errs []error
 		for _, issue := range issues {
@@ -147,34 +149,53 @@ func (d *Declaration) ModulePaths() [][]string {
 
 // PackagePath returns the declared ancestors and direct owner, or nil for unowned code.
 func (d *Declaration) PackagePath(pkg string) []string {
-	if m := d.layout.owner(d.packages, pkg); m != nil {
+	if m := d.stack.owner(d.packages, pkg); m != nil {
 		return m.path
 	}
 	return nil
 }
 
-// Module names always use dots. Package paths follow the target stack.
-type packageLayout string
+// Stack selects the declaration rules and code collector for one command.
+type Stack string
 
 const (
-	jvmLayout packageLayout = "."
-	goLayout  packageLayout = "/"
+	Kotlin Stack = "kotlin"
+	Go     Stack = "go"
+	Python Stack = "python"
 )
 
-func (d *Declaration) IsGo() bool { return d.layout == goLayout }
+func (s Stack) separator() string {
+	if s == Go {
+		return "/"
+	}
+	return "."
+}
 
-func (l packageLayout) join(parent, name string) string {
-	if parent == "" && l == goLayout {
+func (s Stack) join(parent, name string) string {
+	if parent == "" {
 		return name
 	}
-	return parent + string(l) + name
+	return parent + s.separator() + name
 }
 
-func (l packageLayout) contains(parent, pkg string) bool {
-	return parent == pkg || strings.HasPrefix(pkg, parent+string(l))
+func (s Stack) contains(parent, pkg string) bool {
+	return parent == pkg || strings.HasPrefix(pkg, parent+s.separator())
 }
 
-func (l packageLayout) overlaps(a, b string) bool { return l.contains(a, b) || l.contains(b, a) }
+func overlaps(a, b, sep string) bool {
+	return a == b || strings.HasPrefix(a, b+sep) || strings.HasPrefix(b, a+sep)
+}
+
+func (s Stack) validPackage(name string) bool {
+	switch s {
+	case Go:
+		return validGoPath(name)
+	case Python:
+		return validPythonName(name)
+	default:
+		return validName(name)
+	}
+}
 
 func validName(name string) bool {
 	for _, part := range strings.Split(name, ".") {
@@ -194,7 +215,7 @@ func yamlLocation(n *yaml.Node, path string) location {
 }
 
 type reader struct {
-	layout   packageLayout
+	stack    Stack
 	issues   []diagnostic
 	active   map[*yaml.Node]bool
 	declared dependencyGraph
@@ -252,71 +273,58 @@ func (r *reader) stringValue(n *yaml.Node, path string, packageName bool) (strin
 		r.issue("EXPECTED_STRING", "Ожидается строка YAML.", at)
 		return "", false
 	}
-	if packageName && r.layout == goLayout {
-		if !validGoPath(v.Value) {
-			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректный путь пакета Go %q.", v.Value), at)
-			return "", false
-		}
-	} else if packageName && !validName(v.Value) {
-		r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Имя %q должно состоять из непустых сегментов JVM-пакета через точку.", v.Value), at)
+	if packageName && !r.stack.validPackage(v.Value) {
+		r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное имя пакета %q для %s.", v.Value, r.stack), at)
 		return "", false
 	}
 	return v.Value, true
 }
 
-func (r *reader) names(f field) []nameRef {
+func (r *reader) stringList(f field) []nameRef {
 	v := value(f.node)
 	if v.Kind != yaml.SequenceNode || v.ShortTag() != "!!seq" {
-		r.issue("EXPECTED_LIST", fmt.Sprintf("Поле %s должно содержать список имён.", f.key), f.at)
+		r.issue("EXPECTED_LIST", fmt.Sprintf("Поле %s должно содержать список строк.", f.key), f.at)
 		return nil
 	}
 	out := make([]nameRef, 0, len(v.Content))
 	for i, n := range v.Content {
 		path := childPointer(f.at.Pointer, strconv.Itoa(i))
-		name, ok := r.stringValue(n, path, false)
-		if !ok {
-			continue
+		if name, ok := r.stringValue(n, path, false); ok {
+			out = append(out, nameRef{name, yamlLocation(n, path)})
 		}
-		at := yamlLocation(n, path)
-		key := name
-		if f.key == "allowedDependencies" {
-			key = strings.TrimPrefix(name, ".")
-		}
-		valid := validName(key)
-		if r.layout == goLayout {
-			if f.key == "exports" {
-				valid = key == "." || validGoPath(key)
-			} else {
-				valid = validGoPath(key)
-			}
-		}
-		if !valid {
-			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное имя %q в %s.", name, f.key), at)
-			continue
-		}
-		out = append(out, nameRef{name, at})
 	}
 	return out
 }
 
-func (r *reader) questions(f field) []string {
-	v := value(f.node)
-	if v.Kind != yaml.SequenceNode || v.ShortTag() != "!!seq" {
-		r.issue("EXPECTED_LIST", "Поле questions должно содержать список вопросов.", f.at)
-		return nil
+func (r *reader) names(f field) []nameRef {
+	names := r.stringList(f)
+	for _, ref := range names {
+		var valid bool
+		if f.key == "exports" {
+			valid = (r.stack != Kotlin && ref.name == ".") || r.stack.validPackage(ref.name)
+		} else {
+			// Dependencies use logical names or aliases. Go also allows import paths.
+			key := strings.TrimPrefix(ref.name, ".")
+			valid = validName(key)
+			if r.stack == Go {
+				valid = validGoPath(key)
+			}
+		}
+		if !valid {
+			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное имя %q в %s.", ref.name, f.key), ref.at)
+		}
 	}
+	return names
+}
+
+func (r *reader) questions(f field) []string {
 	var questions []string
-	for i, n := range v.Content {
-		path := childPointer(f.at.Pointer, strconv.Itoa(i))
-		question, ok := r.stringValue(n, path, false)
-		if !ok {
+	for _, question := range r.stringList(f) {
+		if strings.TrimSpace(question.name) == "" {
+			r.issue("EMPTY_QUESTION", "Укажите текст вопроса.", question.at)
 			continue
 		}
-		if strings.TrimSpace(question) == "" {
-			r.issue("EMPTY_QUESTION", "Укажите текст вопроса.", yamlLocation(n, path))
-			continue
-		}
-		questions = append(questions, question)
+		questions = append(questions, question.name)
 	}
 	return questions
 }
@@ -324,7 +332,7 @@ func (r *reader) questions(f field) []string {
 func (r *reader) invalidYAML(err error) {
 	at := location{File: "modules.yaml"}
 	if errors.Is(err, io.EOF) {
-		r.issue("INVALID_YAML", "Файл modules.yaml пуст. Укажите basePackage приложения.", at)
+		r.issue("INVALID_YAML", "Файл modules.yaml пуст. Укажите дерево модулей.", at)
 		return
 	}
 	message := strings.TrimPrefix(err.Error(), "yaml: ")
@@ -336,10 +344,10 @@ func (r *reader) invalidYAML(err error) {
 	r.issue("INVALID_YAML", "Не удалось прочитать YAML: "+message, at)
 }
 
-func parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
+func (stack Stack) parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
 	dec := yaml.NewDecoder(bytes.NewReader(raw))
 	var doc, extra yaml.Node
-	r := reader{active: make(map[*yaml.Node]bool)}
+	r := reader{stack: stack, active: make(map[*yaml.Node]bool)}
 	if err := dec.Decode(&doc); err != nil {
 		r.invalidYAML(err)
 		return nil, r.issues
@@ -352,10 +360,18 @@ func parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
 		return nil, r.issues
 	}
 	root := &module{nameRef: nameRef{at: yamlLocation(doc.Content[0], "")}, kind: regular}
-	d := &Declaration{layout: jvmLayout, root: root, packages: make(map[string]*module), external: make(map[string]*module)}
+	d := &Declaration{stack: stack, root: root, packages: make(map[string]*module), external: make(map[string]*module)}
+	switch stack {
+	case Go:
+		root.implementationRoot = "internal"
+		d.baseAt = root.at
+	case Python:
+		d.sourceRoot = "."
+		d.baseAt = root.at
+	}
 	r.readModule(d, root, doc.Content[0])
 	slices.SortStableFunc(d.Warnings, compareDiagnostics)
-	if !d.IsGo() && d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
+	if stack == Kotlin && d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
 		r.issue("MISSING_BASE_PACKAGE", "Укажите базовый JVM-пакет приложения в basePackage.", root.at)
 	}
 	if len(r.issues) == 0 {
@@ -387,22 +403,30 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 	var hasKind bool
 	isRoot := m.parent == nil
 	fields := r.mapping(n, m.at.Pointer)
-	if isRoot {
-		// Determine the layout before interpreting any paths, including external.
-		for _, f := range fields {
-			if f.key == "stack" && value(f.node).ShortTag() == "!!str" && value(f.node).Value == "go" {
-				d.layout = goLayout
-				d.baseAt = f.at
-				m.implementationRoot = "internal"
-			}
-		}
-		r.layout = d.layout
-	}
 	for _, f := range fields {
 		switch {
-		case f.key == "stack" && isRoot && d.IsGo():
-			continue
-		case f.key == "basePackage" && isRoot && !d.IsGo():
+		case f.key == "stack":
+			r.issue("INVALID_FIELD", "Уберите поле stack из YAML. Стек задаёт команда sdd modules <стек>.", f.at)
+		case f.key == "sourceRoot" && isRoot && d.stack == Python:
+			if path, ok := r.stringValue(f.node, f.at.Pointer, false); ok {
+				if !validSourceRoot(path) {
+					r.issue("INVALID_SOURCE_ROOT", "Укажите в sourceRoot путь к каталогу относительно modules.yaml.", yamlLocation(f.node, f.at.Pointer))
+					continue
+				}
+				d.sourceRoot = filepath.Clean(path)
+				if d.baseAt.Pointer == "" {
+					d.baseAt = f.at
+				}
+			}
+		case f.key == "exclude" && isRoot && d.stack == Python:
+			for _, pattern := range r.stringList(f) {
+				if !validExclude(pattern.name) {
+					r.issue("INVALID_EXCLUDE", fmt.Sprintf("Некорректный шаблон %q. Укажите путь от sourceRoot.", pattern.name), pattern.at)
+					continue
+				}
+				d.exclude = append(d.exclude, pattern.name)
+			}
+		case f.key == "basePackage" && isRoot && d.stack != Go:
 			d.base, _ = r.stringValue(f.node, f.at.Pointer, true)
 			d.baseAt = f.at
 		case f.key == "external" && isRoot:
@@ -420,8 +444,8 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 			m.alias = nameRef{alias, at}
 		case f.key == "modules" && !m.external:
 			submodules = &f
-		case f.key == "implementationRoot" && (!isRoot || d.IsGo()) && !m.external:
-			if d.IsGo() && value(f.node).ShortTag() == "!!str" && value(f.node).Value == "." {
+		case f.key == "implementationRoot" && (!isRoot || d.stack == Go) && !m.external:
+			if d.stack == Go && value(f.node).ShortTag() == "!!str" && value(f.node).Value == "." {
 				m.implementationRoot = ""
 				continue
 			}
@@ -461,7 +485,7 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 		default:
 			// Known fields still enforce their scope, including stack-specific rules.
 			switch f.key {
-			case "stack", "basePackage", "external", "alias", "modules", "implementationRoot", "compositionRoot",
+			case "sourceRoot", "exclude", "basePackage", "external", "alias", "modules", "implementationRoot", "compositionRoot",
 				"purpose", "questions", "flavor", "kind", "exports", "allowedDependencies", "inheritParentDependencies":
 				r.issue("INVALID_FIELD", fmt.Sprintf("Поле %q недопустимо на этом уровне декларации.", f.key), f.at)
 			default:
@@ -494,11 +518,11 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 	// An implementation root only affects physical paths at this level.
 	childBase := m.pkg
 	if m.implementationRoot != "" {
-		childBase = d.layout.join(childBase, m.implementationRoot)
+		childBase = d.stack.join(childBase, m.implementationRoot)
 	}
 	if submodules != nil {
 		for _, child := range r.mapping(submodules.node, submodules.at.Pointer) {
-			if !validName(child.key) || (d.IsGo() && !validGoPath(child.key)) {
+			if !validName(child.key) || !d.stack.validPackage(child.key) {
 				r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное локальное имя модуля %q.", child.key), child.at)
 				continue
 			}
@@ -515,16 +539,12 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 func (r *reader) readExternal(d *Declaration, f field) {
 	var entries []*module
 	for _, entry := range r.mapping(f.node, f.at.Pointer) {
-		if d.IsGo() && !validGoPath(entry.key) {
-			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректный путь внешнего пакета Go %q.", entry.key), entry.at)
-			continue
-		}
-		if !d.IsGo() && !validName(entry.key) {
-			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное имя внешнего JVM-пакета %q.", entry.key), entry.at)
+		if !d.stack.validPackage(entry.key) {
+			r.issue("INVALID_PACKAGE_NAME", fmt.Sprintf("Некорректное имя внешнего пакета %q для %s.", entry.key, d.stack), entry.at)
 			continue
 		}
 		for _, other := range entries {
-			if d.layout.overlaps(other.pkg, entry.key) {
+			if overlaps(other.pkg, entry.key, d.stack.separator()) {
 				r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Внешние пакеты %q и %q пересекаются.", entry.key, other.pkg), entry.at, other.at)
 			}
 		}
@@ -553,12 +573,12 @@ func (r *reader) readExternal(d *Declaration, f field) {
 
 func (r *reader) addChild(d *Declaration, parent *module, childBase string, ref nameRef, composition bool) *module {
 	local := ref.name
-	if d.IsGo() && !composition {
+	if d.stack == Go && !composition {
 		local = strings.ReplaceAll(local, ".", "/")
 	}
-	pkg := d.layout.join(childBase, local)
+	pkg := d.stack.join(childBase, local)
 	for _, other := range parent.children {
-		if jvmLayout.overlaps(other.name, ref.name) || d.layout.overlaps(other.pkg, pkg) {
+		if overlaps(other.name, ref.name, ".") || overlaps(other.pkg, pkg, d.stack.separator()) {
 			r.issue("OVERLAPPING_MODULES", fmt.Sprintf("Имена соседей %q и %q совпадают или одно включает другое.", ref.name, other.name), ref.at, other.at)
 		}
 	}
@@ -620,13 +640,13 @@ func (r *reader) resolve(d *Declaration, m *module) {
 	for _, c := range m.children {
 		m.childrenByName[c.name] = c
 		for _, export := range m.exports {
-			if d.IsGo() && export.name == "." {
+			if export.name == "." {
 				continue
 			}
-			pkg := d.layout.join(m.pkg, export.name)
-			if d.layout.overlaps(pkg, c.pkg) {
+			pkg := d.stack.join(m.pkg, export.name)
+			if overlaps(pkg, c.pkg, d.stack.separator()) {
 				r.issue("EXPORT_OVERLAPS_CHILD", fmt.Sprintf("Экспорт %s пересекается с пакетом %s. Экспортировать можно только собственные пакеты модуля.",
-					strings.TrimPrefix(pkg, d.base+string(d.layout)), strings.TrimPrefix(c.pkg, d.base+string(d.layout))), export.at, c.at)
+					strings.TrimPrefix(pkg, d.base+d.stack.separator()), strings.TrimPrefix(c.pkg, d.base+d.stack.separator())), export.at, c.at)
 			}
 		}
 	}

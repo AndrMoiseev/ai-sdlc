@@ -20,7 +20,7 @@ function moduleReference(node) {
 // The dialog can describe a different module from the highlighted card.
 export function diagramQuestion(file, diagram, stale) {
   const subject = diagram.details ?? diagram.selected;
-  const topic = [diagram.basePackage, ...diagram.path().map(part => part.name)].join('  ›  ');
+  const topic = [diagram.rootLabel, ...diagram.path().map(part => part.name)].join('  ›  ');
   const details = [];
   let title;
   if (subject?.links) {
@@ -54,7 +54,7 @@ export function diagramQuestion(file, diagram, stale) {
     if (!diagram.cards.size) details.push('На схеме нет модулей.');
   }
   if (stale) details.push('На схеме последняя успешно прочитанная версия файла.');
-  const context = [file, topic, title, ...details].map(line => JSON.stringify(line)).join('\n');
+  const context = [file, 'Стек · ' + diagram.stack, topic, title, ...details].map(line => JSON.stringify(line)).join('\n');
   return {
     file, topic, title, details,
     prompt: value => [

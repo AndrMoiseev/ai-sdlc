@@ -20,9 +20,8 @@ modules:
   common: {kind: shared, modules: {adapter: {kind: service}}}
   bank: {kind: service, modules: {client: {kind: regular}}}
   other: {}
-stack: go
 `
-	d, err := ParseDeclaration([]byte(source))
+	d, err := Go.ParseDeclaration([]byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,11 +66,11 @@ stack: go
 
 func TestGoStartupAndExplicitAssembly(t *testing.T) {
 	for _, explicit := range []bool{false, true} {
-		source := "stack: go\nimplementationRoot: .\nmodules:\n  sales:\n    modules: {payment: {exports: []}}\n"
+		source := "implementationRoot: .\nmodules:\n  sales:\n    modules: {payment: {exports: []}}\n"
 		if explicit {
 			source += "    compositionRoot: wire\ncompositionRoot: app\n"
 		}
-		d, err := ParseDeclaration([]byte(source))
+		d, err := Go.ParseDeclaration([]byte(source))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -93,8 +92,7 @@ func TestGoStartupAndExplicitAssembly(t *testing.T) {
 }
 
 func TestGoPathsAndCycles(t *testing.T) {
-	d, err := ParseDeclaration([]byte(`stack: go
-modules:
+	d, err := Go.ParseDeclaration([]byte(`modules:
   sales:
     allowedDependencies: [catalog]
     implementationRoot: internal
@@ -137,7 +135,7 @@ func TestGoInvalidInput(t *testing.T) {
 		"modules: {a: {modules: {b: {}}, exports: [b]}}",
 		"modules: {a: {allowedDependencies: [b]}, b: {allowedDependencies: [a]}}",
 	} {
-		if _, err := ParseDeclaration([]byte("stack: go\n" + bad)); err == nil {
+		if _, err := Go.ParseDeclaration([]byte(bad)); err == nil {
 			t.Error(bad)
 		}
 	}
@@ -157,8 +155,7 @@ func TestGoInvalidInput(t *testing.T) {
 }
 
 func TestGoMainExternalVisibility(t *testing.T) {
-	d, err := ParseDeclaration([]byte(`stack: go
-external:
+	d, err := Go.ParseDeclaration([]byte(`external:
   example.net/common: {kind: shared, exports: [api]}
   example.net/service: {kind: service}
 `))

@@ -39,7 +39,7 @@ modules:
 `
 
 func TestModuleAccess(t *testing.T) {
-	d, issues := parseDeclaration([]byte(shop))
+	d, issues := Kotlin.parseDeclaration([]byte(shop))
 	if len(issues) > 0 {
 		t.Fatal(issues)
 	}
@@ -94,7 +94,7 @@ modules:
       pricing.rules: {exports: [api]}
     implementationRoot: internal
 `
-	d, err := ParseDeclaration([]byte(input))
+	d, err := Kotlin.ParseDeclaration([]byte(input))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -144,7 +144,7 @@ func TestModuleFlavorValues(t *testing.T) {
 		"client", "adapter", "persistence", "port", "presentation",
 	} {
 		input := "basePackage: shop\nmodules: {sales: {flavor: " + flavor + "}}"
-		if _, issues := parseDeclaration([]byte(input)); len(issues) != 0 {
+		if _, issues := Kotlin.parseDeclaration([]byte(input)); len(issues) != 0 {
 			t.Errorf("flavor %q: %+v", flavor, issues)
 		}
 	}
@@ -161,7 +161,7 @@ func TestExternalAliasConflicts(t *testing.T) {
 		{"external: {com.pay: {kind: service, alias: sdk}}\nmodules: {sdk: {}}",
 			"OVERLAPPING_MODULES", "/external/com.pay/alias", "/modules/sdk"},
 	} {
-		_, issues := parseDeclaration([]byte("basePackage: shop\n" + tc.yaml))
+		_, issues := Kotlin.parseDeclaration([]byte("basePackage: shop\n" + tc.yaml))
 		if len(issues) != 1 || issues[0].RuleID != tc.rule || issues[0].Location.Pointer != tc.pointer ||
 			len(issues[0].Related) != 1 || issues[0].Related[0].Pointer != tc.related {
 			t.Errorf("expected %s at %s with %s, got %+v", tc.rule, tc.pointer, tc.related, issues)
@@ -170,8 +170,8 @@ func TestExternalAliasConflicts(t *testing.T) {
 }
 
 func TestUnknownFieldsWarnWithoutChangingTheRules(t *testing.T) {
-	for _, stack := range []string{"stack: go", "basePackage: shop"} {
-		input := stack + `
+	for stack, header := range map[Stack]string{Go: "", Python: "", Kotlin: "basePackage: shop"} {
+		input := header + `
 owner: team
 modules:
   orders:
@@ -183,7 +183,7 @@ modules:
 external:
   vendor: {kind: service, tag: 42}
 `
-		d, err := ParseDeclaration([]byte(input))
+		d, err := stack.ParseDeclaration([]byte(input))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -209,7 +209,7 @@ external:
 }
 
 func TestWarningsAndQuestionsDoNotExcuseInvalidDependencies(t *testing.T) {
-	d, issues := parseDeclaration([]byte(`basePackage: shop
+	d, issues := Kotlin.parseDeclaration([]byte(`basePackage: shop
 modules:
   sales:
     questions: ["Почему здесь рассчитывается налог?"]
@@ -302,7 +302,7 @@ func TestInvalidDeclarations(t *testing.T) {
 			if !strings.HasPrefix(input, "basePackage") && input != "{}" {
 				input = "basePackage: com.shop\n" + input
 			}
-			_, issues := parseDeclaration([]byte(input))
+			_, issues := Kotlin.parseDeclaration([]byte(input))
 			for _, v := range issues {
 				if v.RuleID == tc.rule && v.Location.Pointer == tc.pointer && v.Location.File == "modules.yaml" {
 					return
@@ -314,14 +314,14 @@ func TestInvalidDeclarations(t *testing.T) {
 }
 
 func TestYAMLErrorLocation(t *testing.T) {
-	_, issues := parseDeclaration([]byte("basePackage: shop\nmodules: [broken,"))
+	_, issues := Kotlin.parseDeclaration([]byte("basePackage: shop\nmodules: [broken,"))
 	if len(issues) != 1 || issues[0].RuleID != "INVALID_YAML" || issues[0].Location.Line != 2 {
 		t.Fatalf("missing parser error location: %+v", issues)
 	}
 }
 
 func TestFactsVerifyCompletenessAndReason(t *testing.T) {
-	d, _ := parseDeclaration([]byte(shop))
+	d, _ := Kotlin.parseDeclaration([]byte(shop))
 	facts := "sdd-archunit,1\nclass,A,com.shop.sales.orders\nclass,B,com.shop.catalog.hidden\ndependency,A,B,Order.kt,17,constructor call\n"
 	for _, footer := range []string{"", "end,1,1\n", "end,2,0\n", "end,2,1\nclass,C,extra\n"} {
 		if _, _, err := d.checkFacts(strings.NewReader(facts + footer)); err == nil {
@@ -329,7 +329,7 @@ func TestFactsVerifyCompletenessAndReason(t *testing.T) {
 		}
 	}
 	issues, stats, err := d.checkFacts(strings.NewReader(facts + "end,2,1\n"))
-	if err != nil || stats != (statistics{Classes: 2, Dependencies: 1}) || len(issues) != 1 {
+	if err != nil || stats != (jvmStatistics{Classes: 2, Dependencies: 1}) || len(issues) != 1 {
 		t.Fatalf("issues=%+v stats=%v err=%v", issues, stats, err)
 	}
 	v := issues[0]
@@ -340,7 +340,7 @@ func TestFactsVerifyCompletenessAndReason(t *testing.T) {
 }
 
 func TestGradualAdoption(t *testing.T) {
-	d, _ := parseDeclaration([]byte(shop))
+	d, _ := Kotlin.parseDeclaration([]byte(shop))
 	facts := "sdd-archunit,1\nclass,A,other\nclass,B,com.shop\nclass,C,com.shop.legacy\n" +
 		"dependency,A,B,Other.kt,1,call\ndependency,C,B,Legacy.kt,1,call\nend,3,2\n"
 	issues, stats, err := d.checkFacts(strings.NewReader(facts))

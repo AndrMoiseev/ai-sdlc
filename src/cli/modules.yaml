@@ -1,5 +1,3 @@
-stack: go
-
 modules:
   agent:
     purpose: Выбирает профиль запуска агента по его роли.
@@ -33,7 +31,7 @@ modules:
     kind: service
   modules:
     purpose: Строит схему модулей и проверяет их границы по коду.
-    allowedDependencies: [formats, gradle]
+    allowedDependencies: [childprocess, gradle]
   release:
     purpose: Проверяет и обновляет версии CLI и пакета скиллов в проекте.
   session:

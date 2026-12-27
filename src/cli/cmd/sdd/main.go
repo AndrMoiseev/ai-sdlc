@@ -17,7 +17,6 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/checkpoint"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/explorer"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/herdr"
-	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/modules"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/release"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/session"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/setup"
@@ -65,7 +64,7 @@ func runHerdr(command string, args []string, stdout, stderr io.Writer) int {
 var root = group("sdd", commands{
 	"interview":    runInterview,
 	"presentation": runPresentation,
-	"modules":      group("sdd modules", commands{"read": runModules, "open": runModules}),
+	"modules":      moduleCommands(),
 	"herdr":        group("sdd herdr", commands{"feedback": herdr.Feedback, "install": runHerdr, "status": runHerdr, "uninstall": runHerdr}),
 	"release":      group("sdd release", commands{"check": runRelease, "update": runRelease}),
 	"version":      runVersion,
@@ -78,7 +77,6 @@ var root = group("sdd", commands{
 		"read-session-result": session.Run,
 		"close-session":       session.Run,
 	}),
-	"lint": group("sdd lint", commands{"kotlin-modules": modules.Run, "go-modules": modules.Run}),
 	"skill": group("sdd skill", commands{
 		"setup": group("sdd skill setup", commands{
 			"audit-project":    setup.Run,

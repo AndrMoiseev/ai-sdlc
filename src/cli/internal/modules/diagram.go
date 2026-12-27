@@ -7,7 +7,8 @@ import (
 
 // ModuleDiagram describes permissions in the declaration, independent of build facts.
 type ModuleDiagram struct {
-	Stack       string          `json:"stack,omitempty"`
+	Stack       Stack           `json:"stack"`
+	SourceRoot  string          `json:"sourceRoot,omitempty"`
 	BasePackage string          `json:"basePackage"`
 	Modules     []diagramModule `json:"modules"`
 	Warnings    []diagnostic    `json:"warnings,omitempty"`
@@ -41,9 +42,9 @@ type diagramDependency struct {
 }
 
 func (d *Declaration) Diagram() ModuleDiagram {
-	result := ModuleDiagram{BasePackage: d.base, Warnings: d.Warnings, Modules: make([]diagramModule, 0, len(d.packages)+len(d.external))}
-	if d.IsGo() {
-		result.Stack = "go"
+	result := ModuleDiagram{
+		Stack: d.stack, SourceRoot: d.sourceRoot, BasePackage: d.base, Warnings: d.Warnings,
+		Modules: make([]diagramModule, 0, len(d.packages)+len(d.external)),
 	}
 	var visit func(*module)
 	visit = func(m *module) {

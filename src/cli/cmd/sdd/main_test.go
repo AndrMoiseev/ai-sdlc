@@ -31,14 +31,19 @@ func TestHerdrCommands(t *testing.T) {
 }
 
 func TestModulesUsage(t *testing.T) {
-	for _, command := range []string{"read", "open"} {
-		var out, diagnostics bytes.Buffer
-		if code := run([]string{"modules", command, "--help"}, &out, &diagnostics); code != 0 ||
-			!strings.Contains(out.String(), "sdd modules "+command) || !strings.Contains(out.String(), "modules.yaml") {
-			t.Fatalf("%s: %d %s %s", command, code, &out, &diagnostics)
-		}
-		if code := run([]string{"modules", command, "--file", "other.yaml"}, &out, &diagnostics); code != 2 {
-			t.Fatalf("%s accepted a different file: %d", command, code)
+	for _, stack := range []string{"kotlin", "go", "python"} {
+		for _, command := range []string{"read", "open", "lint"} {
+			var out, diagnostics bytes.Buffer
+			if code := run([]string{"modules", stack, command, "--help"}, &out, &diagnostics); code != 0 ||
+				!strings.Contains(out.String(), "sdd modules "+stack+" "+command) || !strings.Contains(out.String(), "modules.yaml") {
+				t.Fatalf("%s: %d %s %s", command, code, &out, &diagnostics)
+			}
+			if strings.Contains(out.String(), "gradle-project") != (stack == "kotlin" && command == "lint") {
+				t.Errorf("unexpected Gradle option for %s %s: %s", stack, command, &out)
+			}
+			if code := run([]string{"modules", stack, command, "--file", "other.yaml"}, &out, &diagnostics); code != 2 {
+				t.Fatalf("%s accepted a different file: %d", command, code)
+			}
 		}
 	}
 }
@@ -69,10 +74,14 @@ func TestInterviewInstructions(t *testing.T) {
 }
 
 func TestModuleInstructionsExamples(t *testing.T) {
-	for command, reference := range map[string]string{"kotlin-modules": formats.ModuleDeclaration, "go-modules": formats.GoModuleDeclaration} {
-		t.Run(command, func(t *testing.T) {
+	for stack, reference := range map[modules.Stack]string{
+		modules.Kotlin: formats.ModuleDeclaration,
+		modules.Go:     formats.GoModuleDeclaration,
+		modules.Python: formats.PythonModuleDeclaration,
+	} {
+		t.Run(string(stack), func(t *testing.T) {
 			var out, diagnostics bytes.Buffer
-			if code := run([]string{"lint", command, "--instructions"}, &out, &diagnostics); code != 0 || diagnostics.Len() != 0 {
+			if code := run([]string{"modules", string(stack), "--instructions"}, &out, &diagnostics); code != 0 || diagnostics.Len() != 0 {
 				t.Fatalf("module instructions: %d, %s", code, &diagnostics)
 			}
 			if out.String() != reference || !strings.Contains(reference, "### Флейвор модуля") || !strings.Contains(reference, "### Виды модулей") {
@@ -87,7 +96,7 @@ func TestModuleInstructionsExamples(t *testing.T) {
 				if !closed {
 					t.Fatal("unterminated modules.yaml example")
 				}
-				declaration, err := modules.ParseDeclaration([]byte(example))
+				declaration, err := stack.ParseDeclaration([]byte(example))
 				if err != nil {
 					t.Fatalf("invalid modules.yaml example: %v", err)
 				}

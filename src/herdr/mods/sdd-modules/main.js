@@ -2,20 +2,20 @@ import {div, View} from 'gpui-kit';
 import {Input, InputState} from 'gpui-base';
 import {appHome, checking, exec, nextCommand, pickFiles, props, readTextFile, settings, theme} from 'herdr';
 import {basename, dirname, join} from 'path';
-import {ModuleDiagram, MOD_NAME} from './diagram.js';
+import {ModuleDiagram, MOD_NAME, moduleReadArgs, moduleStacks} from './diagram.js';
 import {diagramQuestion} from './agent.js';
 import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
 import {feedbackButton} from './shared/feedback-form.js';
 import {button, Canvas, click, col, inheritanceInk, row, text} from './canvas.js';
 import {inspector, moduleInfo} from './details.js';
 
-async function read(file) {
+async function read(stack, file) {
   const receipt = await readTextFile(join(appHome(), 'mods', MOD_NAME, '.sdd-herdr.json'));
   const reader = JSON.parse(receipt)?.reader;
   if (!reader?.startsWith('/')) throw Error('Установите мод командой sdd herdr install.');
   let result;
   try {
-    result = await exec(reader, ['modules', 'read', '--file', file]);
+    result = await exec(reader, moduleReadArgs(stack, file));
   } catch (err) {
     throw Error('Не удалось запустить SDD CLI. Если он перемещён, повторите sdd herdr install. ' + err);
   }
@@ -26,12 +26,11 @@ async function read(file) {
 export default class Modules extends View {
   init(_, cx) {
     this.focus = cx.focus_handle();
-    this.initQuery(false);
     this.canvas = new Canvas();
     this.size = {width: 1050, height: 720};
     if (checking()) return;
-    const {file, agent} = props() ?? {};
-    if (file) this.open(file, cx, agent);
+    const {file, stack, agent} = props() ?? {};
+    if (file) this.open(file, cx, agent, stack);
     // Poll only the declaration and its Go module path. Watching the root recursively
     // would also watch every build output and dependency directory.
     this.poll = cx.timer.every(2000, cx => this.refresh(cx));
@@ -47,9 +46,8 @@ export default class Modules extends View {
     });
   }
 
-  initQuery(go) {
-    this.goQuery = go;
-    const placeholder = go ? 'Имя, алиас, путь импорта Go, kind или flavor' : 'Имя, алиас, JVM-пакет, kind или flavor';
+  initQuery(stack) {
+    const placeholder = 'Имя, алиас, ' + moduleStacks[stack].search + ', kind или flavor';
     this.query = InputState.new({placeholder});
     this.query.on('change', (_, cx) => cx.notify());
     this.query.on('submit', (_, cx) => {
@@ -75,18 +73,21 @@ export default class Modules extends View {
     });
   }
 
-  open(file, cx, agent) {
+  open(file, cx, agent, stack) {
     if (this.form || this.sending) return;
     if (typeof file !== 'string' || !file.startsWith('/') || basename(file) !== 'modules.yaml') {
       this.error = 'Выберите файл modules.yaml.';
       return;
     }
-    if (file !== this.file) {
+    if (!Object.hasOwn(moduleStacks, stack)) stack = undefined;
+    if (file !== this.file || stack !== this.stack) {
+      if (file !== this.file) this.origin = agent;
       this.file = file;
-      this.origin = agent;
+      this.stack = stack;
+      if (stack) this.initQuery(stack);
       this.notice = null;
       this.finding = false;
-      this.diagram = this.previous = this.reading = null;
+      this.diagram = this.previous = this.previousModule = this.reading = null;
       this.canvas.reset();
     }
     this.error = '';
@@ -94,28 +95,23 @@ export default class Modules extends View {
   }
 
   refresh(cx, force = false) {
-    if (!this.file || this.reading) return;
-    const file = this.file, request = {};
+    if (!this.file || !this.stack || this.reading) return;
+    const {file, stack} = this, request = {};
     this.reading = request;
     cx.spawn(async cx => {
       try {
         const raw = await readTextFile(file);
         if (raw === null) throw Error('Жду появления файла ' + file);
         if (request !== this.reading) return;
-        const goMod = () => readTextFile(join(dirname(file), 'go.mod'));
-        const previousGo = this.diagram?.stack === 'go';
-        const moduleText = previousGo ? await goMod() : null;
-        if (!force && raw === this.previous && moduleText === this.previousModule) return;
-        const declaration = await read(file);
-        const nextModule = declaration.stack === 'go' ? (previousGo ? moduleText : await goMod()) : null;
+        const moduleText = stack === 'go' ? await readTextFile(join(dirname(file), 'go.mod')) : null;
+        if (request !== this.reading || (!force && raw === this.previous && moduleText === this.previousModule)) return;
+        const declaration = await read(stack, file);
         if (request !== this.reading) return;
         const diagram = new ModuleDiagram(declaration, this.diagram);
         if (diagram.parent?.id !== this.diagram?.parent?.id) this.canvas.reset();
-        const go = diagram.stack === 'go';
-        if (go !== this.goQuery) this.initQuery(go);
         this.diagram = diagram;
         this.previous = raw;
-        this.previousModule = nextModule;
+        this.previousModule = moduleText;
         this.error = '';
         cx.notify();
       } catch (err) {
@@ -241,7 +237,9 @@ export default class Modules extends View {
     };
     if (diagram.parent) bar.child(button(t, 'up', '↑', () => this.show(diagram.parent.parent, diagram.parent))
       .tooltip('На уровень выше'));
-    crumb(diagram.basePackage, '', path[0]);
+    bar.child(button(t, 'stack', moduleStacks[this.stack].title, cx => this.open(this.file, cx))
+      .tooltip('Выбрать стек приложения'));
+    crumb(diagram.rootLabel, '', path[0]);
     path.forEach((node, i) => crumb(node.name, node.id, path[i + 1]));
     bar.child(crumbs);
     const action = questionAction(this, t, 'ask');
@@ -285,14 +283,21 @@ export default class Modules extends View {
       .on_mouse_down('back', (_, cx) => { if (this.back()) { cx.stop_propagation(); cx.notify(); } })
       .on_drop((event, cx) => { if (event.paths?.length) this.open(event.paths[0], cx); cx.notify(); });
     if (!this.diagram) {
-      const empty = col(15).id('start').flex_1().min_h(0).overflow_y_scrollbar().p(24)
-        .child(col(14).flex_none().items_center().py(46)
-          .child(text('Схема модулей', 25, t.foreground, 650))
-          .child(text(this.file || 'Перетащите сюда modules.yaml из корня проекта', 15, t.muted))
-          .child(button(t, 'choose', 'Выбрать modules.yaml', cx => this.pick(cx)))
-          .child(feedbackButton(this, MOD_NAME, t)));
+      const prompt = col(14).flex_none().items_center().py(46)
+        .child(text('Схема модулей', 25, t.foreground, 650))
+        .child(text(this.file || 'Перетащите сюда modules.yaml из корня проекта', 15, t.muted));
+      if (this.file && (!this.stack || this.error)) {
+        const choices = row(8).flex_wrap();
+        for (const [stack, {title}] of Object.entries(moduleStacks)) {
+          choices.child(button(t, 'stack-' + stack, title, cx => this.open(this.file, cx, this.origin, stack)));
+        }
+        prompt.child(text('Выберите стек приложения', 15, t.foreground, 550)).child(choices);
+      }
+      prompt.child(button(t, 'choose', 'Выбрать modules.yaml', cx => this.pick(cx)))
+        .child(feedbackButton(this, MOD_NAME, t));
+      const empty = col(15).id('start').flex_1().min_h(0).overflow_y_scrollbar().p(24).child(prompt);
       if (this.error) empty.child(text(this.error, 14, t.blocked).flex_none());
-      else if (this.file) empty.child(text('Читаю декларацию…', 14, t.muted));
+      else if (this.stack) empty.child(text('Читаю декларацию…', 14, t.muted));
       return questionOverlays(this, root.child(empty), t, width, this.size.height / zoom);
     }
     if (this.finding) root.child(this.search(t));

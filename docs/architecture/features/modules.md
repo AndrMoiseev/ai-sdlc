@@ -11,30 +11,33 @@
 в корне проекта. Скилл `sdd-architect` помогает подготовить этот файл.
 Линтер, аудит и команда чтения для Herdr разбирают его одним и тем же кодом
 в SDD CLI. Так все три потребителя одинаково определяют вложенность модулей
-и принадлежность пакетов.
+и принадлежность пакетов. В `sdd modules <стек>` стек задаётся явно как
+`python`, `go` или `kotlin`. Один и тот же YAML может подходить нескольким стекам.
 
 ```mermaid
 flowchart TD
     rules["Справочник CLI"] -->|"--instructions"| skill["sdd-architect"]
     skill -->|"после согласования"| file["modules.yaml"]
+    stack["Стек из команды CLI"] --> parser
     file --> parser["CLI · разбор и проверка декларации"]
     parser --> model["Declaration"]
     model --> lint["Общие правила границ"]
+    python["Статические импорты Python"] --> lint
     imports["Импорты пакетов Go"] --> lint
     classes["Зависимости JVM-классов"] --> lint
     model --> audit["Архитектурный аудит Kotlin/JVM"]
     measurements["Измерения проекта"] --> audit
-    model --> read["sdd modules read"]
+    model --> read["Чтение схемы выбранного стека"]
     read -->|"ModuleDiagram в JSON"| viewer["Herdr · sdd-modules"]
 ```
 
 ### Разметка и проверка
 
 1. [Скилл sdd-architect](../../../src/skills/sdd-architect/references/module-declaration.md)
-   выбирает корень приложения и запрашивает `mise exec -- sdd lint go-modules --instructions`
-   или `mise exec -- sdd lint kotlin-modules --instructions`.
+   выбирает приложение и запрашивает `mise exec -- sdd modules <стек> --instructions`.
    [CLI](../../../src/cli/internal/formats/modules.go) вставляет общие правила
-   в справочник [Go](../../../src/cli/internal/formats/modules/go.md)
+   в справочник [Python](../../../src/cli/internal/formats/modules/python.md),
+   [Go](../../../src/cli/internal/formats/modules/go.md)
    или [Kotlin/JVM](../../../src/cli/internal/formats/modules/declaration.md).
    Агент исследует проект, согласует границы с пользователем и записывает декларацию.
    В [`purpose`](../../../src/cli/internal/formats/modules/common.md#назначение-модуля-и-вопросы-к-реализации)
@@ -42,12 +45,14 @@ flowchart TD
    разные трактовки, агент разбирает с пользователем конкретное решение.
 2. [Парсер](../../../src/cli/internal/modules/declaration.go) проверяет структуру
    файла, разрешает имена и алиасы, вычисляет унаследованные разрешения и ищет
-   циклы в объявленных зависимостях. Для `stack: go` CLI также читает путь из
+   циклы в объявленных зависимостях. Для Go CLI также читает путь из
    соседнего `go.mod`. Здесь заканчивается проверка `--model-only`.
 3. При [полной проверке](../../../src/cli/internal/modules/command.go)
    Gradle и ArchUnit дают прямые обращения между JVM-классами, а
    [адаптер Go](../../../src/cli/internal/modules/go.go) получает прямые импорты
-   из `go list`. Оба линтера определяют владельца по самому длинному совпадению
+   из `go list`. [Сборщик Python](../../../src/cli/internal/modules/python_imports.py)
+   читает импорты из синтаксического дерева каждого файла в области проверки.
+   Все линтеры определяют владельца по самому длинному совпадению
    пути пакета и применяют [общие правила доступа](../../../src/cli/internal/modules/access.go).
    Циклы между ветвями архитектурных модулей возможны даже при отсутствии циклов между пакетами.
 
@@ -58,7 +63,7 @@ flowchart TD
 При аудите агент проверяет такое наблюдение по коду. Вопрос не разрешает
 зависимость и сам по себе не доказывает нарушения.
 
-Неизвестные поля парсер пропускает. Линтеры, `sdd modules read` и
+Неизвестные поля парсер пропускает. Линтеры, `sdd modules <стек> read` и
 `collect-metrics` возвращают их позиции в `warnings`. Например, опечатка
 `export` вместо `exports` оставит в силе экспорт по умолчанию. Поэтому
 агент показывает предупреждение даже после успешной проверки. Ошибки
@@ -70,8 +75,8 @@ flowchart TD
 
 ```sh
 cd src/cli
-mise exec -- sdd modules read
-mise exec -- sdd lint go-modules --format json
+mise exec -- sdd modules go read
+mise exec -- sdd modules go lint --format json
 ```
 
 В [декларации CLI](../../../src/cli/modules.yaml) `architect` имеет разрешение
@@ -85,7 +90,37 @@ mise exec -- sdd lint go-modules --format json
 Внутри архитектурного модуля такое право есть только у его корневого пакета
 и только в собственном поддереве. Для соседей и библиотек действуют обычные
 правила. Явный `compositionRoot` заменяет неявную точку на этом уровне.
-В Kotlin/JVM отсутствие `compositionRoot` дополнительных прав не даёт.
+В Kotlin/JVM и Python отсутствие `compositionRoot` дополнительных прав не даёт.
+
+### Пример Python с явной сборкой
+
+Из корня репозитория можно проверить [магазин на Python](../../examples/modules/python-shop/modules.yaml).
+
+```sh
+mise exec -- sdd modules python lint --file docs/examples/modules/python-shop/modules.yaml --format json
+```
+
+[Код запуска](../../examples/modules/python-shop/src/shop/__main__.py) передаёт
+управление в `bootstrap.py`. Эта точка сборки приложения обращается к
+[точке сборки заказов](../../examples/modules/python-shop/src/shop/orders/wiring.py).
+Ей виден закрытый `orders.service`. Для подключения цены из `shop.catalog`
+точка сборки пользуется разрешением родителя. Пакет каталога публикует
+[инициализатор](../../examples/modules/python-shop/src/shop/catalog/__init__.py)
+и `api.py`. Если оставить в `exports` только `"."`, реэкспорт цены даст
+`EXPORT_TO_INTERNAL`.
+
+[Адаптер Python](../../../src/cli/internal/modules/python.go) сначала строит
+индекс пакетов и файлов под `sourceRoot` с учётом `basePackage`. В обычный
+модуль можно выделить пакет. Для явной точки сборки подходят и пакет, и файл.
+Файлы запуска лежат прямо в базовом каталоге, кроме `__init__.py` и явной
+точки сборки. Они могут импортировать друг друга и точки сборки любой глубины.
+
+Пути из `exclude` остаются в индексе. Сборщик получает только остальные файлы,
+один раз запускает изолированный интерпретатор через uv и возвращает выражения
+импорта с координатами. Для `from p import x` адаптер проверяет известный путь
+`p.x` или сам `p`, если `x` обозначает атрибут. Импорты для типов участвуют
+в проверке циклов. Вычисляемое имя даёт `DYNAMIC_IMPORT` без связи в графе.
+Исходящие импорты исключённых файлов и такие неизвестные связи могут скрыть цикл.
 
 ### Как вид модуля ограничивает доступ
 
@@ -102,14 +137,14 @@ mise exec -- sdd lint go-modules --format json
 Модуль `seats` автоматически наследует вид и разрешение от `limits`.
 Явный `inheritParentDependencies` у общего модуля приведёт к ошибке.
 
-В `modules read` унаследованная связь сохранит `declaredBy` модуля `limits`.
+В `modules kotlin read` унаследованная связь сохранит `declaredBy` модуля `limits`.
 На карточке `seats` появится метка **Наследует · 1**. Автоматический доступ
 к `money` не добавляет ни стрелки, ни разрешения в счётчик.
 Подробнее в [правилах зависимостей](../../../src/cli/internal/formats/modules/dependencies.md#виды-модулей).
 
 ### Архитектурный аудит
 
-Сбор метрик аудита доступен для Kotlin/JVM. Для Go CLI останавливается до запуска Gradle. Перед сбором данных CLI [читает декларацию](../../../src/cli/internal/architect/collection.go)
+Аудит доступен только для Kotlin/JVM. Скилл выбирает эту ветку по приложению и запросу пользователя. Перед сбором данных CLI по правилам Kotlin/JVM [читает декларацию](../../../src/cli/internal/architect/collection.go)
 и останавливает сбор при ошибке в ней. Для [анализа измерений](../../../src/cli/internal/architect/analysis.go)
 CLI получает из модели пути модулей и определяет, какому модулю принадлежит каждый
 пакет. Так при анализе можно различать связи внутри модуля, связи между модулями
@@ -117,16 +152,16 @@ CLI получает из модели пути модулей и определ
 
 ### Просмотр в Herdr
 
-Команда `sdd modules open` передаёт [вкладке Herdr](../../../src/cli/internal/herdr/tab.go)
-путь к файлу. Вкладку также можно открыть из палитры Herdr. Дальше в обоих
-случаях [мод](../../../src/herdr/mods/sdd-modules/main.js) раз в две секунды
+Команда `sdd modules <стек> open` передаёт [вкладке Herdr](../../../src/cli/internal/herdr/tab.go)
+стек и путь к файлу. При выборе файла в палитре или перетаскивании во вкладку
+стек выбирает пользователь. Дальше в обоих случаях [мод](../../../src/herdr/mods/sdd-modules/main.js) раз в две секунды
 сравнивает содержимое файла с последней успешно прочитанной версией.
 Для Go он отслеживает и соседний `go.mod`, поскольку от него зависят пути импорта.
 
 При открытии, изменении файла или ручном обновлении мод запускает
-`sdd modules read --file <путь>`. Отдельная копия схемы YAML моду не нужна.
+`sdd modules <стек> read --file <путь>`. Отдельная копия схемы YAML моду не нужна.
 [Команда чтения](../../../src/cli/cmd/sdd/modules.go) проверяет декларацию
-без запуска Gradle или Go и возвращает [модель схемы в JSON](../../../src/cli/internal/modules/diagram.go).
+без запуска Python, Gradle или Go и возвращает [модель схемы в JSON](../../../src/cli/internal/modules/diagram.go).
 [Просмотрщик](../../../src/herdr/mods/sdd-modules/diagram.js) восстанавливает дерево
 по идентификаторам родителей, скрывает явные точки сборки и определяет связи
 выбранного уровня. При ошибке повторного чтения он показывает диагностику
@@ -181,7 +216,7 @@ CLI сохраняет абсолютный путь к своему бинар�
 какие данные CLI передаёт в Herdr.
 
 ```sh
-mise exec -- sdd modules read --file docs/examples/modules/shop/modules.yaml
+mise exec -- sdd modules kotlin read --file docs/examples/modules/shop/modules.yaml
 ```
 
 В массиве `dependencies` модуля `sales.orders` найдите запись о каталоге.
@@ -206,9 +241,10 @@ mise exec -- sdd modules read --file docs/examples/modules/shop/modules.yaml
 | Изменение | Где проверить последствия |
 |---|---|
 | Поле или правило `modules.yaml` | Сверьте справочник, вопросы агента и [тесты разбора](../../../src/cli/internal/modules/declaration_test.go). Текст инструкции поддерживается отдельно от парсера. |
-| Вложенность или принадлежность пакетов | Проверьте [пакеты Go](../../../src/cli/internal/modules/go_test.go), выбор владельца JVM-класса и [группировку в аудите](../../../src/cli/internal/architect/module_collection_test.go). |
+| Вложенность или принадлежность пакетов | Проверьте [пакеты и файлы Python](../../../src/cli/internal/modules/python_test.go), [пакеты Go](../../../src/cli/internal/modules/go_test.go), выбор владельца JVM-класса и [группировку в аудите](../../../src/cli/internal/architect/module_collection_test.go). |
+| Область анализа и импорты Python | Сверьте [разбор AST и координаты](../../../src/cli/internal/modules/python_integration_test.go), [отчёт](../../../src/cli/formats/modules/report.md#python) и пример магазина. |
 | Экспорт, наследование или алиас | Сопоставьте решение линтера с [данными для схемы](../../../src/cli/internal/modules/diagram_test.go) и [отображением в Herdr](../../../src/herdr/modules.test.mjs). |
-| Данные на карточке, метке или стрелке | Сначала посмотрите вывод `modules read`. Если данных достаточно, изменение можно ограничить просмотрщиком. Иначе согласуйте поля JSON в CLI и моде. |
+| Данные на карточке, метке или стрелке | Сначала посмотрите вывод `modules <стек> read`. Если данных достаточно, изменение можно ограничить просмотрщиком. Иначе согласуйте поля JSON в CLI и моде. |
 | Выделение и подробности | Откройте сведения о соседнем модуле и проверьте предмет вопроса агенту. После закрытия окна сверьте подсветку, положение схемы и масштаб. |
 | Выбор бинарника для чтения | Проверьте [установку](../../../src/cli/internal/herdr/install_test.go), путь `reader` и повторное чтение файла во вкладке. |
 

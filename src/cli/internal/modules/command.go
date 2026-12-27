@@ -12,40 +12,45 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-
-	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/formats"
 )
 
 type report struct {
-	Status      string       `json:"status"`
-	Check       string       `json:"check"`
-	Statistics  *statistics  `json:"statistics,omitempty"`
-	Diagnostics []diagnostic `json:"diagnostics"`
-	Warnings    []diagnostic `json:"warnings,omitempty"`
+	Status      string         `json:"status"`
+	Check       string         `json:"check"`
+	Statistics  lintStatistics `json:"statistics,omitempty"`
+	Diagnostics []diagnostic   `json:"diagnostics"`
+	Warnings    []diagnostic   `json:"warnings,omitempty"`
 }
 
-const kotlinUsage = "Usage: sdd lint kotlin-modules [--instructions] [--model-only] [--gradle-project :path ...] [--format text|json]"
+type lintStatistics interface {
+	summary() string
+}
 
-func Run(command string, args []string, stdout, stderr io.Writer) int {
-	goLint := command == "go-modules"
-	usage, reference := kotlinUsage, formats.ModuleDeclaration
-	if goLint {
-		usage = "Usage: sdd lint go-modules [--instructions] [--model-only] [--format text|json]"
-		reference = formats.GoModuleDeclaration
-	}
-	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
-		fmt.Fprintln(stdout, usage)
-		fmt.Fprintln(stdout, "Use --instructions to read the module rules and modules.yaml format.")
-		return 0
-	}
-	flags := flag.NewFlagSet("sdd lint "+command, flag.ContinueOnError)
+func (s jvmStatistics) summary() string {
+	return fmt.Sprintf("Проверено JVM-классов: %d (вне декларации: %d), прямых ссылок: %d", s.Classes, s.UncoveredClasses, s.Dependencies)
+}
+
+func (s goStatistics) summary() string {
+	return fmt.Sprintf("Проверено пакетов Go: %d (вне декларации: %d), прямых импортов: %d", s.Packages, s.UncoveredPackages, s.Dependencies)
+}
+
+func (s pythonStatistics) summary() string {
+	return fmt.Sprintf("Проверено файлов Python: %d (вне декларации: %d), исключено: %d, прямых импортов: %d", s.Files, s.UncoveredFiles, s.ExcludedFiles, s.Dependencies)
+}
+
+func (stack Stack) RunLint(_ string, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("sdd modules "+string(stack)+" lint", flag.ContinueOnError)
 	flags.SetOutput(stderr)
-	flags.Usage = func() { fmt.Fprintln(flags.Output(), usage); flags.PrintDefaults() }
-	instructions := flags.Bool("instructions", false, "print the module rules and modules.yaml format and exit")
-	only := flags.Bool("model-only", false, "validate modules.yaml without building the application")
+	flags.Usage = func() {
+		fmt.Fprintf(flags.Output(), "Usage: %s [options]\n", flags.Name())
+		flags.PrintDefaults()
+		fmt.Fprintf(flags.Output(), "Use sdd modules %s --instructions for the module rules and modules.yaml format.\n", stack)
+	}
+	file := flags.String("file", "modules.yaml", "path to modules.yaml")
+	only := flags.Bool("model-only", false, "validate modules.yaml without collecting code dependencies")
 	format := flags.String("format", "text", "text or json")
 	projects := []string{}
-	if !goLint {
+	if stack == Kotlin {
 		flags.Func("gradle-project", "select a JVM Gradle project by its full path (repeatable)", func(s string) error {
 			if !strings.HasPrefix(s, ":") {
 				return fmt.Errorf("ожидается полный путь Gradle, например :sales")
@@ -60,20 +65,13 @@ func Run(command string, args []string, stdout, stderr io.Writer) int {
 		}
 		return 2
 	}
-	if flags.NArg() != 0 || (*format != "text" && *format != "json") {
-		fmt.Fprintln(stderr, usage)
+	if flags.NArg() != 0 || filepath.Base(*file) != "modules.yaml" || (*format != "text" && *format != "json") {
+		flags.Usage()
 		return 2
-	}
-	if *instructions {
-		if _, err := io.WriteString(stdout, reference); err != nil {
-			fmt.Fprintln(stderr, err)
-			return 2
-		}
-		return 0
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
-	result, code := lint(ctx, ".", goLint, *only, projects, stderr)
+	result, code := stack.lint(ctx, filepath.Dir(*file), *only, projects, stderr)
 	if err := writeReport(stdout, *format, result); err != nil {
 		fmt.Fprintln(stderr, err)
 		return 2
@@ -81,17 +79,15 @@ func Run(command string, args []string, stdout, stderr io.Writer) int {
 	return code
 }
 
-func lint(ctx context.Context, root string, goLint, modelOnly bool, projects []string, logs io.Writer) (report, int) {
-	check := "jvm-dependencies"
-	if goLint {
-		check = "go-imports"
-	}
+func (stack Stack) lint(ctx context.Context, root string, modelOnly bool, projects []string, logs io.Writer) (report, int) {
+	check := map[Stack]string{Kotlin: "jvm-dependencies", Go: "go-imports", Python: "python-imports"}[stack]
 	if modelOnly {
 		check = "declaration"
 	}
 	result := report{Status: "passed", Check: check, Diagnostics: []diagnostic{}}
 	incomplete := func(id string, err error) (report, int) {
 		result.Status = "incomplete"
+		result.Statistics = nil
 		result.Diagnostics = []diagnostic{{RuleID: id, Message: err.Error()}}
 		return result, 2
 	}
@@ -103,41 +99,44 @@ func lint(ctx context.Context, root string, goLint, modelOnly bool, projects []s
 	if err != nil {
 		return incomplete("DECLARATION_READ", err)
 	}
-	d, issues := parseDeclaration(raw)
+	d, issues := stack.parseDeclaration(raw)
 	if d != nil {
 		result.Warnings = d.Warnings
 	}
-	if d != nil && d.IsGo() != goLint && (len(issues) == 0 || goLint) {
-		issues = []diagnostic{{RuleID: "STACK_MISMATCH", Location: &d.root.at, Message: "Для stack: go используйте sdd lint go-modules, для декларации с basePackage используйте sdd lint kotlin-modules."}}
-	}
-	if len(issues) == 0 && goLint {
+	if len(issues) == 0 && stack == Go {
 		if err := d.loadGoModule(abs); err != nil {
 			return incomplete("GO_MODULE", err)
 		}
-		if !modelOnly {
+	}
+	if len(issues) == 0 && !modelOnly {
+		switch stack {
+		case Go:
 			packages, err := collectGo(ctx, abs, logs)
 			if err != nil {
 				return incomplete("GO_COLLECTION", err)
 			}
-			var stats goStatistics
-			issues, stats, err = d.checkGo(abs, packages)
+			issues, result.Statistics, err = d.checkGo(abs, packages)
 			if err != nil {
 				return incomplete("GO_FACTS", err)
 			}
-			result.Statistics = &statistics{goStats: &stats}
+		case Python:
+			var warnings []diagnostic
+			issues, warnings, result.Statistics, err = d.checkPython(ctx, abs)
+			if err != nil {
+				return incomplete("PYTHON_COLLECTION", err)
+			}
+			result.Warnings = append(result.Warnings, warnings...)
+		case Kotlin:
+			facts, err := collect(ctx, abs, projects, sortedModuleNames(d.external), logs)
+			if err != nil {
+				return incomplete("JVM_COLLECTION", err)
+			}
+			defer facts.Close()
+			issues, result.Statistics, err = d.checkFacts(facts)
+			if err != nil {
+				return incomplete("JVM_FACTS", err)
+			}
 		}
-	} else if len(issues) == 0 && !modelOnly {
-		facts, err := collect(ctx, abs, projects, sortedModuleNames(d.external), logs)
-		if err != nil {
-			return incomplete("JVM_COLLECTION", err)
-		}
-		defer facts.Close()
-		var stats statistics
-		issues, stats, err = d.checkFacts(facts)
-		if err != nil {
-			return incomplete("JVM_FACTS", err)
-		}
-		result.Statistics = &stats
 	}
 	if len(issues) > 0 {
 		result.Status = "violations"
@@ -186,13 +185,8 @@ func writeReport(out io.Writer, format string, result report) error {
 			fmt.Fprintf(&text, "  %s\n", related.String())
 		}
 	}
-	if stats := result.Statistics; stats != nil {
-		if g := stats.goStats; g != nil {
-			fmt.Fprintf(&text, "Проверено пакетов Go: %d (вне декларации: %d), прямых импортов: %d, нарушений: %d.\n", g.Packages, g.UncoveredPackages, g.Dependencies, len(result.Diagnostics))
-		} else {
-			fmt.Fprintf(&text, "Проверено JVM-классов: %d (вне декларации: %d), прямых ссылок: %d, нарушений: %d.\n",
-				stats.Classes, stats.UncoveredClasses, stats.Dependencies, len(result.Diagnostics))
-		}
+	if result.Statistics != nil {
+		fmt.Fprintf(&text, "%s, нарушений: %d.\n", result.Statistics.summary(), len(result.Diagnostics))
 	} else if result.Status == "passed" {
 		fmt.Fprintln(&text, "modules.yaml прошёл проверку.")
 	}

@@ -73,6 +73,12 @@ func (d *Declaration) bindGoModule(base string) {
 	d.packages = packages
 }
 
+type goStatistics struct {
+	Packages          int `json:"packages"`
+	UncoveredPackages int `json:"uncoveredPackages"`
+	Dependencies      int `json:"dependencies"`
+}
+
 type goPackage struct {
 	ImportPath, Name, Dir      string
 	GoFiles, CgoFiles, Imports []string
@@ -156,7 +162,7 @@ func (d *Declaration) checkGo(root string, packages []goPackage) ([]diagnostic, 
 	stats := goStatistics{Packages: len(packages)}
 	elements := map[string]codeElement{}
 	for _, p := range packages {
-		if !goLayout.contains(d.base, p.ImportPath) {
+		if !Go.contains(d.base, p.ImportPath) {
 			return nil, stats, fmt.Errorf("пакет %s вне модуля %s", p.ImportPath, d.base)
 		}
 		el := d.classify(p.ImportPath, p.ImportPath)
@@ -179,11 +185,10 @@ func (d *Declaration) checkGo(root string, packages []goPackage) ([]diagnostic, 
 		for _, name := range p.Imports {
 			to, ok := elements[name]
 			if !ok {
-				owner := goLayout.owner(d.external, name)
-				if owner == nil {
+				to = Go.element(d.external, name, name)
+				if to.owner == nil {
 					continue
 				}
-				to = codeElement{name: name, pkg: name, owner: owner, exported: goLayout.exportsPackage(owner, name)}
 			}
 			stats.Dependencies++
 			at := positions[name]

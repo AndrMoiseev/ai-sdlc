@@ -1,5 +1,5 @@
 import {div} from 'gpui-kit';
-import {moduleExports, permissionLabel} from './diagram.js';
+import {moduleExports, moduleStacks, permissionLabel} from './diagram.js';
 import {questionAction} from './shared/compose.js';
 import {button, click, col, color, inheritanceInk, packageIcon, row, text} from './canvas.js';
 
@@ -59,7 +59,8 @@ function moduleDetails(view, t, body, node, wide) {
   if (split) info.flex_1();
   const field = (name, value) => info.child(col(3).flex_none().child(text(name, 12, t.muted, 550))
     .child(text(value, 14, t.foreground)));
-  field(diagram.stack === 'go' ? 'Путь импорта Go' : 'JVM-пакет', node.package);
+  field(moduleStacks[diagram.stack].packageLabel, node.package);
+  if (diagram.sourceRoot && !node.external) field('Корень исходников', diagram.sourceRoot);
   if (node.implementationRoot) field('Корневой пакет реализации', node.implementationRoot);
   field('Экспорт', moduleExports(node.exports).full);
   if (node.inheritParentDependencies) field('Наследование разрешений', node.kind === 'shared' ? 'Автоматическое' : 'Включено');

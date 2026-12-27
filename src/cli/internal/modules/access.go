@@ -12,12 +12,12 @@ type codeElement struct {
 	startup   bool
 }
 
-func (l packageLayout) owner(packages map[string]*module, pkg string) *module {
+func (s Stack) owner(packages map[string]*module, pkg string) *module {
 	for p := pkg; p != ""; {
 		if m := packages[p]; m != nil {
 			return m
 		}
-		end := strings.LastIndex(p, string(l))
+		end := strings.LastIndex(p, s.separator())
 		if end < 0 {
 			break
 		}
@@ -27,11 +27,15 @@ func (l packageLayout) owner(packages map[string]*module, pkg string) *module {
 }
 
 func (d *Declaration) classify(name, pkg string) codeElement {
-	owner := d.layout.owner(d.packages, pkg)
-	return codeElement{name: name, pkg: pkg, owner: owner, exported: owner != nil && d.layout.exportsPackage(owner, pkg)}
+	return d.stack.element(d.packages, name, pkg)
 }
 
-func (l packageLayout) exportsPackage(m *module, pkg string) bool {
+func (s Stack) element(packages map[string]*module, name, pkg string) codeElement {
+	owner := s.owner(packages, pkg)
+	return codeElement{name: name, pkg: pkg, owner: owner, exported: owner != nil && s.exportsPackage(owner, pkg)}
+}
+
+func (s Stack) exportsPackage(m *module, pkg string) bool {
 	if m.composition {
 		return false
 	}
@@ -39,13 +43,13 @@ func (l packageLayout) exportsPackage(m *module, pkg string) bool {
 		return true
 	}
 	for _, export := range m.exports {
-		if l == goLayout && export.name == "." {
+		if export.name == "." {
 			if pkg == m.pkg {
 				return true
 			}
 			continue
 		}
-		if l.contains(l.join(m.pkg, export.name), pkg) {
+		if s.contains(s.join(m.pkg, export.name), pkg) {
 			return true
 		}
 	}
@@ -61,7 +65,7 @@ func (m *module) within(ancestor *module) bool {
 	return false
 }
 
-// Both collectors use the same evidence for boundary diagnostics and cycles.
+// All collectors use the same evidence for boundary diagnostics and cycles.
 func (d *Declaration) checkDependency(graph dependencyGraph, edge moduleDependency, issues []diagnostic) []diagnostic {
 	graph.addModules(edge.source.owner, edge.target.owner, edge)
 	if v := d.boundary(edge.source, edge.target); v != nil {
@@ -84,8 +88,11 @@ func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 		}
 		return v
 	}
-	if from.startup || (!d.IsGo() && from.pkg == d.base) {
-		if d.IsGo() && !d.root.hasComposition {
+	if from.startup || (d.stack == Kotlin && from.pkg == d.base) {
+		if d.stack == Python && to.startup {
+			return nil
+		}
+		if d.stack == Go && !d.root.hasComposition {
 			if to.startup {
 				return deny("STARTUP_INBOUND", "Пакет запуска нельзя импортировать.", d.baseAt)
 			}
@@ -100,9 +107,15 @@ func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 		if target != nil && target.composition {
 			return nil
 		}
+		if d.stack == Python {
+			return deny("STARTUP_TARGET", "Файл запуска может импортировать только другие файлы запуска и точки сборки.", d.baseAt)
+		}
 		return deny("STARTUP_TARGET", "Код запуска может обращаться только к точкам сборки приложения.", d.baseAt)
 	}
-	if to.startup || (!d.IsGo() && to.pkg == d.base && d.layout.contains(d.base, from.pkg)) {
+	if to.startup || (d.stack == Kotlin && to.pkg == d.base && d.stack.contains(d.base, from.pkg)) {
+		if d.stack == Python {
+			return deny("STARTUP_INBOUND", "Только код запуска может импортировать другой файл запуска.", d.baseAt)
+		}
 		return deny("STARTUP_INBOUND", "Вложенный код приложения обращается к пакету запуска. Перенесите общую зависимость из пакета запуска.", d.baseAt)
 	}
 	if source == nil || target == nil {
@@ -114,7 +127,7 @@ func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 	}
 	// In Go only the exact module package can assemble its own subtree.
 	// It retains normal permissions for siblings and external dependencies.
-	if d.IsGo() && !source.composition && !source.hasComposition && from.pkg == source.pkg && target.within(source) {
+	if d.stack == Go && !source.composition && !source.hasComposition && from.pkg == source.pkg && target.within(source) {
 		return nil
 	}
 	consumer := source
@@ -143,7 +156,7 @@ func (d *Declaration) boundary(from, to codeElement) *diagnostic {
 	grant, explicit := consumer.grants[target]
 	externalAPI := source.composition && target.external
 	if !to.exported {
-		message := fmt.Sprintf("Пакет %s находится вне экспорта %s. Используйте публичный контракт этого модуля.", to.pkg, target.fullName)
+		message := fmt.Sprintf("Модуль %s не экспортирует %s. Используйте его публичный контракт.", target.fullName, to.pkg)
 		related := []location{target.exportsAt}
 		if explicit {
 			message += fmt.Sprintf(" Доступ к модулю %s уже разрешён.", target.fullName)

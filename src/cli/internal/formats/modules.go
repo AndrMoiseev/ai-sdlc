@@ -18,6 +18,9 @@ var kotlin string
 //go:embed modules/go.md
 var golang string
 
+//go:embed modules/python.md
+var python string
+
 // Keep the references navigable in the repository and inline the shared
 // sections for agents that only have access to the installed CLI.
 func moduleInstructions(text string) string {
@@ -31,3 +34,4 @@ func moduleInstructions(text string) string {
 
 var ModuleDeclaration = moduleInstructions(kotlin)
 var GoModuleDeclaration = moduleInstructions(golang)
+var PythonModuleDeclaration = moduleInstructions(python)

@@ -3,29 +3,13 @@ package modules
 import (
 	"bytes"
 	"encoding/csv"
-	"encoding/json"
 	"fmt"
 	"io"
 	"strconv"
 	"strings"
 )
 
-type goStatistics struct {
-	Packages          int `json:"packages"`
-	UncoveredPackages int `json:"uncoveredPackages"`
-	Dependencies      int `json:"dependencies"`
-}
-
-func (s statistics) MarshalJSON() ([]byte, error) {
-	if s.goStats != nil {
-		return json.Marshal(s.goStats)
-	}
-	type jvmStats statistics
-	return json.Marshal(jvmStats(s))
-}
-
-type statistics struct {
-	goStats          *goStatistics
+type jvmStatistics struct {
 	Classes          int `json:"classes"`
 	UncoveredClasses int `json:"uncoveredClasses"`
 	Dependencies     int `json:"dependencies"`
@@ -33,7 +17,7 @@ type statistics struct {
 
 // The inventory contains only application classes. A library can be an edge
 // target, but never owns an application class or contributes a source file.
-func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, error) {
+func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, jvmStatistics, error) {
 	classes := map[string]codeElement{}
 	dependencies := dependencyGraph{}
 	var issues []diagnostic
@@ -47,11 +31,10 @@ func (d *Declaration) checkFacts(input io.Reader) ([]diagnostic, statistics, err
 	}, func(edge dependencyFact) error {
 		source, target := classes[edge.from], classes[edge.to]
 		if pkg := edge.externalPackage; pkg != "" {
-			owner := d.layout.owner(d.external, pkg)
-			if owner == nil {
+			target = Kotlin.element(d.external, edge.to, pkg)
+			if target.owner == nil {
 				return fmt.Errorf("необъявленная внешняя цель в отчёте ArchUnit: %s", edge.to)
 			}
-			target = codeElement{name: edge.to, pkg: pkg, owner: owner, exported: d.layout.exportsPackage(owner, pkg)}
 		}
 		issues = d.checkDependency(dependencies, moduleDependency{at: edge.at, source: source, target: target, evidence: edge.evidence}, issues)
 		return nil
@@ -105,15 +88,15 @@ func parseDependency(row []string, classes map[string]bool) (dependencyFact, err
 	return edge, nil
 }
 
-func readFacts(input io.Reader, onClass func(string, string), onEdge func(dependencyFact) error) (statistics, error) {
+func readFacts(input io.Reader, onClass func(string, string), onEdge func(dependencyFact) error) (jvmStatistics, error) {
 	reader := csv.NewReader(input)
 	reader.FieldsPerRecord = -1
 	header, err := reader.Read()
 	if err != nil || len(header) != 2 || header[0] != "sdd-archunit" || header[1] != "1" {
-		return statistics{}, fmt.Errorf("неизвестный формат результата ArchUnit")
+		return jvmStatistics{}, fmt.Errorf("неизвестный формат результата ArchUnit")
 	}
 	classes := map[string]bool{}
-	var stats statistics
+	var stats jvmStatistics
 	for {
 		row, err := reader.Read()
 		if err != nil {

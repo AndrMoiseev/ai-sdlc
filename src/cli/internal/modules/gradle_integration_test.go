@@ -31,9 +31,13 @@ func TestGradleModuleLint(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	run := func(root string, code int, args ...string) (report, string) {
+	type jvmReport struct {
+		report
+		Statistics *jvmStatistics `json:"statistics"`
+	}
+	run := func(root string, code int, args ...string) (jvmReport, string) {
 		t.Helper()
-		cmd := exec.Command(binary, append([]string{"lint", "kotlin-modules", "--format", "json"}, args...)...)
+		cmd := exec.Command(binary, append([]string{"modules", "kotlin", "lint", "--format", "json"}, args...)...)
 		cmd.Dir = root
 		var logs, out bytes.Buffer
 		cmd.Stderr, cmd.Stdout = &logs, &out
@@ -45,7 +49,7 @@ func TestGradleModuleLint(t *testing.T) {
 		} else if err != nil {
 			t.Fatal(err)
 		}
-		var result report
+		var result jvmReport
 		if json.Unmarshal(out.Bytes(), &result) != nil || actual != code {
 			t.Fatalf("expected exit %d, got %d\n%s\n%s", code, actual, out.String(), logs.String())
 		}

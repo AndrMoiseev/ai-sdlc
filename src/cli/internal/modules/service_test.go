@@ -36,7 +36,7 @@ external:
 `
 
 func TestServiceDependencies(t *testing.T) {
-	d, err := ParseDeclaration([]byte(banking))
+	d, err := Kotlin.ParseDeclaration([]byte(banking))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ modules:
       returns: {}
   catalog: {allowedDependencies: [sales]}
 `
-	d, err := ParseDeclaration([]byte(input))
+	d, err := Kotlin.ParseDeclaration([]byte(input))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -167,7 +167,7 @@ modules:
       report: {allowedDependencies: [log]}
   catalog: {allowedDependencies: [log]}
 `
-	d, err := ParseDeclaration([]byte(input))
+	d, err := Kotlin.ParseDeclaration([]byte(input))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -201,7 +201,7 @@ modules:
 }
 
 func TestExternalDependencies(t *testing.T) {
-	d, err := ParseDeclaration([]byte(banking))
+	d, err := Kotlin.ParseDeclaration([]byte(banking))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -223,7 +223,7 @@ external,Bootstrap,com.vendor.sdk.api.Config,Bootstrap.kt,8,config
 end,4,10
 `
 	issues, stats, err := d.checkFacts(strings.NewReader(input))
-	if err != nil || stats != (statistics{Classes: 4, Dependencies: 10}) || len(issues) != 3 {
+	if err != nil || stats != (jvmStatistics{Classes: 4, Dependencies: 10}) || len(issues) != 3 {
 		t.Fatalf("issues=%+v stats=%v err=%v", issues, stats, err)
 	}
 	for i, rule := range []string{"MISSING_DEPENDENCY", "TARGET_NOT_EXPORTED", "TARGET_NOT_EXPORTED"} {
@@ -251,7 +251,7 @@ end,4,10
 }
 
 func TestExternalExportsRespectModuleKind(t *testing.T) {
-	d, err := ParseDeclaration([]byte(banking))
+	d, err := Kotlin.ParseDeclaration([]byte(banking))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -283,7 +283,7 @@ end,4,8
 }
 
 func TestExternalFactsRequireKnownEndpoints(t *testing.T) {
-	d, err := ParseDeclaration([]byte(banking))
+	d, err := Kotlin.ParseDeclaration([]byte(banking))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -314,7 +314,7 @@ modules:
     modules:
       audit: {allowedDependencies: [bank]}
 `
-	_, issues := parseDeclaration([]byte(input))
+	_, issues := Kotlin.parseDeclaration([]byte(input))
 	if len(issues) != 1 || issues[0].RuleID != "CYCLIC_DEPENDENCY" ||
 		!strings.Contains(issues[0].Message, "bank → logging → bank") ||
 		issues[0].Location.Pointer != "/modules/logging/modules/audit/allowedDependencies/0" ||

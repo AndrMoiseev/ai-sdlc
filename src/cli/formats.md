@@ -8,6 +8,7 @@
 
 - [Декларация модулей Kotlin/JVM](internal/formats/modules/declaration.md)
 - [Декларация модулей Go](internal/formats/modules/go.md)
+- [Декларация модулей Python](internal/formats/modules/python.md)
 - [Отчёт проверки границ модулей](formats/modules/report.md)
 
 ## Настройка проекта

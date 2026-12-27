@@ -23,7 +23,7 @@ modules:
           rates: {}
       adapter: {inheritParentDependencies: true, kind: service}
 `
-	d, err := ParseDeclaration([]byte(source))
+	d, err := Kotlin.ParseDeclaration([]byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ external:
   vendor.pay: {kind: service, flavor: client, questions: ["Кто повторяет запрос?"]}
   sales.orders: {kind: shared}
 `
-	d, err := ParseDeclaration([]byte(source))
+	d, err := Kotlin.ParseDeclaration([]byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -135,7 +135,7 @@ modules:
       client: {allowedDependencies: [bankSdk, .bankSdk]}
       inherited: {inheritParentDependencies: true}
 `
-	d, err := ParseDeclaration([]byte(source))
+	d, err := Kotlin.ParseDeclaration([]byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -182,7 +182,7 @@ modules:
           http: {inheritParentDependencies: true}
       adapter: {allowedDependencies: [.vendor.sdk]}
 `
-	d, err := ParseDeclaration([]byte(source))
+	d, err := Kotlin.ParseDeclaration([]byte(source))
 	if err != nil {
 		t.Fatal(err)
 	}

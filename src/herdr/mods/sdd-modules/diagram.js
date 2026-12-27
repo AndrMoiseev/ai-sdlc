@@ -1,11 +1,22 @@
 export const MOD_NAME = 'sdd-modules';
+export const moduleStacks = {
+  kotlin: {title: 'Kotlin/JVM', packageLabel: 'JVM-пакет', search: 'JVM-пакет'},
+  go: {title: 'Go', packageLabel: 'Путь импорта Go', search: 'путь импорта Go'},
+  python: {title: 'Python', packageLabel: 'Имя импорта Python', search: 'имя импорта Python'}
+};
+
+export function moduleReadArgs(stack, file) {
+  if (!Object.hasOwn(moduleStacks, stack)) throw Error('Выберите стек приложения.');
+  return ['modules', stack, 'read', '--file', file];
+}
+
 export const moduleKinds = ['regular', 'service', 'shared'];
 
 // The CLI encodes omitted exports as null. An explicit [] is a closed API.
 // Leave a long first package to the renderer and keep the count outside it.
 export function moduleExports(packages, limit = Infinity) {
-  if (packages === null) return {mode: 'all', label: 'Всё', full: 'Все собственные пакеты'};
-  if (!packages.length) return {mode: 'none', label: 'Нет', full: 'Нет экспортируемых пакетов'};
+  if (packages === null) return {mode: 'all', label: 'Всё', full: 'Весь собственный код'};
+  if (!packages.length) return {mode: 'none', label: 'Нет', full: 'Экспорт закрыт'};
   const full = packages.join(', ');
   let shown = packages.length;
   if (full.length > limit) {
@@ -50,12 +61,13 @@ function inheritedBlocks(links) {
   return blocks;
 }
 
-// Parents come from the YAML structure. Neither dotted keys nor JVM packages
+// Parents come from the YAML structure. Neither dotted keys nor package paths
 // (which can include an implementationRoot) encode the levels of this diagram.
 export class ModuleDiagram {
-  constructor({stack, basePackage, modules, warnings = []}, previous) {
+  constructor({stack, sourceRoot, basePackage, modules, warnings = []}, previous) {
     this.stack = stack;
-    this.basePackage = basePackage;
+    this.sourceRoot = sourceRoot;
+    this.rootLabel = basePackage || (sourceRoot === '.' ? 'Корень проекта' : sourceRoot);
     this.warnings = warnings.map(({location, message}) =>
       'modules.yaml:' + location.line + ' ' + location.pointer + ' · ' + message);
     // Composition roots are leaves in the declaration, not navigable modules.

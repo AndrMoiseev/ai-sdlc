@@ -1,6 +1,6 @@
 # Отчёт проверки границ модулей
 
-В режиме `--model-only` оба линтера возвращают `check: declaration` без статистики.
+В режиме `--model-only` все линтеры возвращают `check: declaration` без статистики.
 Статусы `passed`, `violations` и `incomplete` соответствуют кодам выхода 0, 1 и 2.
 
 Если CLI пропустил неизвестное поле, в JSON появляется массив `warnings`.
@@ -16,9 +16,34 @@
 `INVALID_FIELD` указывает в том числе на явный `inheritParentDependencies`,
 а `INVALID_DEPENDENCY` — на попытку объявить связь с общим модулем другого уровня.
 
+## Python
+
+Команда [`sdd modules python lint --format json`](../../commands.md#modules-python-lint)
+возвращает `check: python-imports` и счётчики в `statistics`.
+
+| Поле | Что посчитано |
+|---|---|
+| `files` | Разобранные файлы `.py`, включая файлы запуска и инициализаторы пакетов |
+| `uncoveredFiles` | Разобранные файлы вне модулей и кода запуска |
+| `excludedFiles` | Файлы, пропущенные по шаблонам `exclude` |
+| `dependencies` | Прямые импорты кода приложения и объявленных внешних модулей |
+
+Импорт нескольких атрибутов одного пакета в одном `from` даёт одну связь.
+Если среди имён есть известный вложенный модуль, линтер проверяет его отдельно.
+Поле `location` указывает файл от каталога декларации, строку и столбец.
+В `source` и `target` записаны имена импорта, в `evidence` приведено выражение.
+У цикла остальные места импортов перечислены в `relatedLocations`.
+
+Когда цель динамического импорта нельзя определить статически, CLI добавляет
+в `warnings` запись `DYNAMIC_IMPORT` с местом вызова и пропускает связь.
+Если других проблем нет, статус остаётся `passed`. Отсутствие корня исходников,
+отдельный файл вместо пакета модуля, неоднозначный путь импорта,
+ошибка синтаксиса или запуска сборщика дают
+`PYTHON_COLLECTION` и статус `incomplete`.
+
 ## Go
 
-Команда [`sdd lint go-modules --format json`](../../commands.md#lint-go-modules)
+Команда [`sdd modules go lint --format json`](../../commands.md#modules-go-lint)
 возвращает `check: go-imports`. В `statistics` указаны число рабочих пакетов
 `packages`, число пакетов без владельца `uncoveredPackages` и число прямых
 связей `dependencies`. Пакеты запуска входят в число охваченных. Повторные
@@ -32,11 +57,11 @@
 
 ## Kotlin/JVM
 
-Команда `sdd lint kotlin-modules --format json` выводит результаты проверки [декларации модулей](../../internal/formats/modules/declaration.md).
+Команда `sdd modules kotlin lint --format json` выводит результаты проверки [декларации модулей](../../internal/formats/modules/declaration.md).
 
 В JSON поле `status` принимает `passed`, `violations` или `incomplete`. В `statistics` поля `classes` и `uncoveredClasses` учитывают только классы приложения. Первое показывает общее число проверенных классов, второе — число классов вне объявленных модулей и пакета запуска. В `dependencies` входят прямые ссылки между классами приложения и обращения из приложения к объявленным внешним пакетам.
 
-В `diagnostics` у каждой записи есть `ruleId` и объяснение. Нарушение правила доступа также содержит исходный и целевой JVM-классы, место обращения и связанные позиции в YAML (`relatedLocations` с номерами строк и JSON Pointer). Для внешней цели `targetModule` содержит полный ключ из `external`. [Флаги и коды выхода](../../commands.md#lint-kotlin-modules)
+В `diagnostics` у каждой записи есть `ruleId` и объяснение. Нарушение правила доступа также содержит исходный и целевой JVM-классы, место обращения и связанные позиции в YAML (`relatedLocations` с номерами строк и JSON Pointer). Для внешней цели `targetModule` содержит полный ключ из `external`. [Флаги и коды выхода](../../commands.md#modules-kotlin-lint)
 
 При повторном использовании алиаса в `external` линтер выдаёт `DUPLICATE_ALIAS`. Поле `location` указывает на повторное объявление, а `relatedLocations` — на первое.
 

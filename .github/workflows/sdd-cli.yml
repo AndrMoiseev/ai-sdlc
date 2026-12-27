@@ -130,6 +130,11 @@ jobs:
           version: '2026.11.8'
           install: false
           cache: false
+      - name: Check the embedded Python import collector
+        if: matrix.target == 'linux-amd64'
+        run: |
+          mise install uv@0.13.10
+          mise exec uv@0.13.10 -- go -C src/cli test -mod=readonly -tags=integration -count=1 -run '^TestPythonModuleLint$' ./internal/modules
       - name: Build the package and run the CLI through mise
         run: |
           set -euo pipefail
