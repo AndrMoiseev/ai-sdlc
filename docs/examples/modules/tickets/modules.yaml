@@ -1,4 +1,4 @@
-# Продажа билетов. Откройте sales, затем orders и выберите пунктирную стрелку.
+# Продажа билетов. Откройте sales, затем orders и нажмите «Наследует» на карточке confirm.
 basePackage: com.acme.tickets
 modules:
   sales:

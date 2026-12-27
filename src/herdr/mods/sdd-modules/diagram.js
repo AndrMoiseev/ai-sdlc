@@ -25,10 +25,8 @@ export function permissionLabel(link, {source, by}) {
   return source === link.from ? 'Прямое разрешение' : 'Из подмодуля ' + source.fullName;
 }
 
-// An arrow into a block represents access to every target in it. Group targets
-// only when their consumers match and every grant comes from inheritance.
+// Only group targets with the same consumers and no visible arrows.
 function inheritedBlocks(links) {
-  if (!links.some(link => link.type === 'inherited')) return {blocks: new Map(), arrows: links};
   const incoming = new Map();
   for (const link of links) {
     if (!incoming.has(link.to)) incoming.set(link.to, []);
@@ -36,25 +34,21 @@ function inheritedBlocks(links) {
   }
   const byConsumers = new Map();
   for (const column of incoming.values()) {
-    if (column.some(link => link.type !== 'inherited' || link.grants.length !== 1)) continue;
+    if (column.some(link => link.type !== 'inherited')) continue;
     // level() visits each consumer once, in declaration order.
     const key = JSON.stringify(column.map(link => link.from.id));
     if (!byConsumers.has(key)) byConsumers.set(key, []);
     byConsumers.get(key).push(column);
   }
-  const blocks = new Map(), arrows = [];
+  const blocks = new Map();
   for (const columns of byConsumers.values()) {
     if (columns.length < 2) continue;
-    // Keep the rows and the grants shown for an arrow in the same order.
     columns.sort((a, b) => moduleKinds.indexOf(a[0].to.kind) - moduleKinds.indexOf(b[0].to.kind));
     const members = columns.map(column => column[0].to);
-    const block = {members, id: JSON.stringify(members.map(node => node.id).sort())};
+    const block = {members};
     for (const node of members) blocks.set(node, block);
-    columns[0].forEach(({from}, i) => {
-      arrows.push({from, to: block, type: 'inherited', links: columns.map(column => column[i])});
-    });
   }
-  return {blocks, arrows: links.filter(link => !blocks.has(link.to)).concat(arrows)};
+  return blocks;
 }
 
 // Parents come from the YAML structure. Neither dotted keys nor JVM packages
@@ -76,8 +70,10 @@ export class ModuleDiagram {
     const parent = path.reverse().find(node => this.nodes.get(node.id)?.children.length);
     this.show(parent?.id ?? '', previous?.selected?.id);
     const selected = previous?.selectedLink;
-    if (selected) {
-      this.selectedLink = (selected.links ? this.arrows : this.links).find(link =>
+    if (selected?.links) {
+      this.selectedLink = this.badges.get(this.selected);
+    } else if (selected) {
+      this.selectedLink = this.links.find(link => link.type === selected.type &&
         link.from.id === selected.from.id && link.to.id === selected.to.id);
     }
   }
@@ -110,15 +106,24 @@ export class ModuleDiagram {
     const {cards, links} = this.level();
     this.cards = cards;
     this.links = links;
-    const {blocks, arrows} = inheritedBlocks(links);
-    this.blocks = blocks;
-    this.arrows = arrows;
+    this.arrows = [];
+    this.badges = new Map();
+    for (const link of links) {
+      if (link.type !== 'inherited') {
+        this.arrows.push(link);
+        continue;
+      }
+      const from = link.from;
+      if (!this.badges.has(from)) this.badges.set(from, {from, links: []});
+      this.badges.get(from).links.push(link);
+    }
+    this.blocks = this.badges.size ? inheritedBlocks(links) : new Map();
     this.select(cards.get(selected));
   }
 
-  // Keep selection on a real module even when the arrow has several targets.
+  // Selecting a badge keeps its consumer centred in the canvas.
   select(item) {
-    this.selectedLink = item?.to ? item : undefined;
+    this.selectedLink = item?.from ? item : undefined;
     this.selected = item?.links ? item.from : item?.to ?? item;
   }
 
@@ -155,7 +160,9 @@ export class ModuleDiagram {
           if (!link) {
             link = {from: branch, to, grants: [], type: source !== branch ? 'nested'
               : declaredBy === source.id ? 'direct' : 'inherited'};
-            byTarget.set(target, link);
+            // A descendant may also have an explicit grant to this target.
+            // Its arrow must not absorb the parent's inherited permission.
+            if (link.type !== 'inherited') byTarget.set(target, link);
             links.push(link);
           }
           link.grants.push({source, by: this.nodes.get(declaredBy)});

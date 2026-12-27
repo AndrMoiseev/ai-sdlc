@@ -1,7 +1,7 @@
 import {div, PathBuilder, svg} from 'gpui-kit';
 import {h_flex, v_flex} from 'gpui-base';
 import {MOD_NAME, moduleExports} from './diagram.js';
-import {layout, linkAt} from './layout.js';
+import {badgeHeight, layout, linkAt} from './layout.js';
 
 export const row = (gap = 0) => h_flex().min_w(0).items_center().gap(gap);
 export const col = (gap = 0) => v_flex().min_w(0).gap(gap);
@@ -25,29 +25,49 @@ export function color(t, node) {
   return palette[node.kind];
 }
 
-function region(t, parent, {outside, count, x, y, w, h}, graph, scale) {
+function region(t, parent, {outside, count, x, y, w, h, title: areaTitle, footer}, graph, scale) {
   const px = value => value * scale;
   const title = outside
     ? (parent ? 'За пределами уровня' : 'Внешние модули')
     : (parent ? 'Подмодули' : 'Модули приложения');
   const ink = outside ? t.muted : t.foreground;
-  return col().absolute().left(px(x)).top(px(y)).w(px(w)).h(px(h)).rounded(px(17))
+  const frame = col().absolute().left(px(x)).top(px(y)).w(px(w)).h(px(h)).rounded(px(17))
     .border_1().border_color(outside ? t.border : t.accent.slice(0, 7) + '66')
-    .bg(outside ? t.chrome : t.surface)
-    .child(row(px(6)).h(px(graph.header)).px(px(graph.pad)).justify_between()
-      .child(text(title, px(14), ink, 600).truncate())
-      .child(text(String(count), px(13), ink, 600).flex_none()));
+    .bg(outside ? t.chrome : t.surface);
+  if (footer) frame.justify_end();
+  return frame.child(row(px(6)).h(px(graph.header)).px(px(graph.pad)).justify_between()
+    .child(text(areaTitle || title, px(14), ink, 600).truncate())
+    .child(text(String(count), px(13), ink, 600).flex_none()));
+}
+
+export const inheritanceInk = t => darkSurface(t) ? '#ffbf5b' : '#954200';
+
+function inheritanceBadge(view, t, badge, scale) {
+  const px = n => n * scale, ink = inheritanceInk(t);
+  const description = badge.links.map(link => link.to.label + ' · от ' + link.grants[0].by.fullName).join('\n');
+  const el = row(px(8)).flex_none().h(px(badgeHeight)).pl(px(16)).pr(px(12)).bg(ink)
+    .hover(e => e.bg(darkSurface(t) ? '#ffda92' : '#753000'))
+    .child(text('Наследует · ' + badge.links.length, px(16), t.surface, 750).flex_1())
+    .child(text('›', px(20), t.surface, 700));
+  return click(el, 'inherit-' + badge.from.id, () => {
+    if (!view.canvas.moved) view.select(badge);
+  }).tooltip(description).accessibility_label('Унаследованные зависимости ' + badge.from.fullName + ' · ' + description)
+    .on_hover((over, cx) => {
+      view.canvas.badge = over ? badge : undefined;
+      cx.notify();
+    });
 }
 
 function inheritedBlock(t, {node, x, y, w, h}, header, scale, active) {
+  const hue = inheritanceInk(t);
   const px = value => value * scale;
   return col().absolute().left(px(x)).top(px(y)).w(px(w)).h(px(h)).rounded(px(12))
     .bg(t.raised).border(active ? 2 : 1).border_color(active ? t.accent : t.border)
     .child(div().absolute().left(0).top(px(10)).bottom(px(10)).w(px(3)).rounded(px(2))
-      .bg(active ? t.accent : t.muted))
+      .bg(active ? t.accent : hue))
     .child(row(px(5)).h(px(header)).px(px(13)).justify_between()
-      .child(text('Унаследовано', px(14), t.foreground, 600))
-      .child(text(String(node.members.length), px(13), t.muted, 600)));
+      .child(text('Унаследовано', px(14), hue, 650))
+      .child(text(String(node.members.length), px(13), hue, 650)));
 }
 
 function exportBadge(t, {mode, label, extra}, scale, compact = false) {
@@ -122,6 +142,7 @@ function moduleCard(view, t, box, scale, adjacent, exports) {
     tile.child(div().absolute().left(0).top(0).bottom(0).w(px(4)).bg(ink))
       .child(col(px(4)).flex_1().pl(px(16)).pr(px(12)).py(px(9)).child(header).child(body));
   }
+  if (box.badge) tile.child(inheritanceBadge(view, t, box.badge, scale));
   return tile.child(row(px(8)).flex_none().h(px(29)).pl(px(16)).pr(px(12)).justify_between()
     .border_t(1).border_color(t.border)
     .child(text('Экспорт', px(13), t.muted, 500).flex_none())
@@ -143,20 +164,26 @@ function card(view, t, box, scale, adjacent) {
     .tooltip([node.label, node.purpose, node.label !== node.package && node.package, summary].filter(Boolean).join('\n'));
 }
 
-function arrow({bends, link}, graph, scale, ink, active) {
+function arrow({bends, points, link}, graph, scale, ink, active) {
   const at = (x,y) => [100 * x / graph.width + '%', 100 * y / graph.height + '%'];
   const stroke = PathBuilder.stroke((active ? 2.8 : 1.8) * scale);
   if (link.type === 'nested') stroke.dash_array([3 * scale, 5 * scale]);
-  if (link.type === 'inherited') stroke.dash_array([10 * scale, 5 * scale]);
-  stroke.move_to(...at(bends[0].x, bends[0].y));
-  for (const bend of bends) {
-    const {mid, y, tx, ty, end} = bend;
-    stroke.cubic_bezier_to(...at(tx, ty), ...at(mid, y), ...at(mid, ty));
-    if (bend !== bends.at(-1)) stroke.line_to(...at(end, ty));
+  const [x, y] = points.at(-1), [prevX, prevY] = points.at(-2);
+  const dx = Math.sign(x - prevX), dy = Math.sign(y - prevY);
+  stroke.move_to(...at(...points[0]));
+  if (bends) {
+    for (const bend of bends) {
+      const {mid, y, tx, ty, end} = bend;
+      stroke.cubic_bezier_to(...at(tx, ty), ...at(mid, y), ...at(mid, ty));
+      if (bend !== bends.at(-1)) stroke.line_to(...at(end, ty));
+    }
+  } else {
+    for (let i = 1; i < points.length - 1; i++) stroke.line_to(...at(...points[i]));
+    stroke.line_to(...at(x - dx * 5, y - dy * 5));
   }
-  const {end: tip, ty: endY} = bends.at(-1);
-  const head = PathBuilder.fill().move_to(...at(tip, endY))
-    .line_to(...at(tip - 10, endY - 5)).line_to(...at(tip - 10, endY + 5)).close();
+  const head = PathBuilder.fill().move_to(...at(x, y))
+    .line_to(...at(x - 10*dx - 5*dy, y - 10*dy + 5*dx))
+    .line_to(...at(x - 10*dx + 5*dy, y - 10*dy - 5*dx)).close();
   return div().absolute().inset_0()
     .child(window.paint_path(stroke.build(), ink).absolute().inset_0())
     .child(window.paint_path(head.build(), ink).absolute().inset_0());
@@ -172,7 +199,7 @@ export class Canvas {
 
   reset() {
     this.center = null;
-    this.hovered = this.pressed = undefined;
+    this.badge = this.hovered = this.pressed = undefined;
     this.zoom = null;
     this.x = this.y = 0;
   }
@@ -188,7 +215,7 @@ export class Canvas {
     const {diagram} = view;
     const width = this.size.width / zoom, height = this.size.height / zoom;
     if (this.cards !== diagram.cards || this.width !== width) {
-      this.hovered = this.pressed = undefined;
+      this.badge = this.hovered = this.pressed = undefined;
       this.graph = layout(diagram, width);
       this.cards = diagram.cards;
       this.width = width;
@@ -221,17 +248,16 @@ export class Canvas {
       }
     }
     const adjacent = new Set();
-    const focused = this.hovered ?? diagram.selectedLink;
-    const anchor = focused?.links ? focused.from : focused?.to ?? diagram.selected;
+    const focused = this.badge ?? this.hovered ?? diagram.selectedLink;
+    const activeLinks = new Set(focused ? focused.links ?? [focused] :
+      diagram.links.filter(link => link.from === diagram.selected || link.to === diagram.selected));
+    for (const {from, to} of activeLinks) {
+      adjacent.add(from);
+      adjacent.add(to);
+    }
+    const anchor = focused?.to ?? diagram.selected;
     for (const route of graph.routes) {
-      const {from, to, links} = route.link;
-      const targets = to.members ?? [to];
-      const all = focused ? focused === route.link : anchor === from;
-      const active = all || (focused ? links?.includes(focused) : targets.includes(anchor));
-      if (active) {
-        adjacent.add(from);
-        for (const target of all ? targets : [anchor]) adjacent.add(target);
-      }
+      const active = activeLinks.has(route.link);
       const ink = active ? color(t, anchor) : diagram.selected ? t.border : t.muted;
       scene.child(arrow(route, graph, scale, ink, active));
     }
@@ -267,7 +293,7 @@ export class Canvas {
         const x = position.x - this.drag.start.x, y = position.y - this.drag.start.y;
         if (!this.moved && Math.abs(x) + Math.abs(y) < 5) return;
         this.moved = true;
-        this.hovered = this.pressed = undefined;
+        this.badge = this.hovered = this.pressed = undefined;
         this.x = this.drag.x + x / zoom;
         this.y = this.drag.y + y / zoom;
         cx.notify();
@@ -276,7 +302,7 @@ export class Canvas {
       .on_click((_, cx) => {
         if (this.moved) return;
         view.select(this.pressed);
-        this.hovered = this.pressed = undefined;
+        this.badge = this.hovered = this.pressed = undefined;
         cx.notify();
       })
       .on_scroll_wheel((event, cx) => {

@@ -73,7 +73,7 @@ test('the preview and prompt keep the module and level from before a save or nav
   assert.match(library.prompt('Зачем?'), /последняя успешно прочитанная версия/);
 });
 
-test('an arrow question identifies both endpoints, inherited grants and individual nested consumers', () => {
+test('a dependency question identifies both endpoints, inherited grants and individual nested consumers', () => {
   const diagram = questionDiagram(), file = '/shop/modules.yaml';
   diagram.show('sales');
   diagram.select(diagram.links[0]);
@@ -216,7 +216,7 @@ test('an external alias labels one library across search, arrows, inherited rows
   assert.match(question.prompt('Зачем?'), /vendor\.sdk/);
   diagram.show('orders');
   assert.ok(diagram.blocks.get(node).members.includes(node));
-  diagram.select(diagram.arrows[0]);
+  diagram.select(diagram.badges.get(diagram.nodes.get('place')));
   assert.match(diagramQuestion(file, diagram).details.join(' '), /bankSdk \(библиотека vendor\.sdk\)/);
   diagram.select(node);
   library.alias = 'paymentSdk';
@@ -233,13 +233,14 @@ test('three consumers share one block of four inherited targets with separate cl
   assert.equal(diagram.arrows.length, 4); // Direct grants on the parent stay separate.
   diagram.show('orders');
   assert.equal(diagram.links.length, 12);
-  assert.equal(diagram.arrows.length, 3);
+  assert.equal(diagram.arrows.length, 0);
+  assert.equal(diagram.badges.size, 3);
   assert.equal(diagram.blocks.has(diagram.nodes.get('money')), false);
   for (const width of [350, 1000]) {
     const graph = layout(diagram, width);
     assert.equal(graph.blocks.length, 1);
     assert.equal(graph.boxes.size, diagram.cards.size);
-    assert.equal(graph.regions[1].count, 5);
+    assert.equal(graph.regions.filter(r => r.outside).reduce((n, r) => n + r.count, 0), 5);
     const [block] = graph.blocks;
     let bottom = block.y + graph.blockHeader;
     for (const node of block.node.members) {
@@ -251,13 +252,11 @@ test('three consumers share one block of four inherited targets with separate cl
       assert.equal(diagram.selected, node);
       assert.equal(diagram.selectedLink, undefined);
     }
-    assert.equal(graph.routes.length, 3);
-    for (const {link, endY} of graph.routes) {
-      assert.equal(link.to, block.node);
-      assert.equal(link.type, 'inherited');
-      assert.equal(linkAt(graph, block.x - 1, endY, 5), link);
-      assert.equal(linkAt(graph, block.x + 1, endY, 5), undefined);
-      assert.deepEqual(link.links, diagram.links.filter(edge => edge.from === link.from));
+    assert.equal(graph.routes.length, 0);
+    for (const [from, badge] of diagram.badges) {
+      assert.equal(graph.boxes.get(from).badge, badge);
+      assert.deepEqual(badge.links.map(link => link.to), block.node.members);
+      assert.deepEqual(badge.links, diagram.links.filter(edge => edge.from === from));
     }
   }
 });
@@ -269,25 +268,33 @@ test('unequal inheritance, direct grants and nested uses never create extra perm
   confirm.dependencies = confirm.dependencies.slice(2);
   const diagram = questionDiagram(data);
   diagram.show('orders');
-  const targets = from => diagram.arrows.filter(arrow => arrow.from.id === from)
-    .map(arrow => arrow.to.members.map(member => member.id));
-  assert.deepEqual(targets('confirm'), [['log', 'vendor.sdk']]);
-  assert.deepEqual(targets('cancel'), [['inventory', 'payments'], ['log', 'vendor.sdk']]);
+  const targets = from => diagram.badges.get(diagram.nodes.get(from)).links.map(link => link.to.id);
+  assert.deepEqual(targets('confirm'), ['log', 'vendor.sdk']);
+  assert.deepEqual(targets('cancel'), ['inventory', 'payments', 'log', 'vendor.sdk']);
+  assert.equal(layout(diagram, 900).blocks.length, 2);
   confirm.dependencies = [grant('log', 'confirm'), grant('vendor.sdk', 'orders')];
   data.modules.push({id: 'submit', parent: 'place', kind: 'regular', dependencies: [grant('vendor.sdk', 'submit')]});
   const mixed = questionDiagram(data);
   mixed.show('orders');
   assert.deepEqual([...mixed.blocks.keys()].map(node => node.id), ['inventory', 'payments']);
   assert.ok(mixed.arrows.some(link => link.to.id === 'log' && link.type === 'direct'));
-  assert.ok(mixed.arrows.some(link => link.to.id === 'vendor.sdk' && link.grants.length === 2));
+  const place = mixed.nodes.get('place');
+  const nested = mixed.arrows.find(link => link.to.id === 'vendor.sdk');
+  assert.equal(nested.type, 'nested');
+  assert.deepEqual(nested.grants.map(g => g.source.id), ['submit']);
+  const inherited = mixed.badges.get(place).links.find(link => link.to === nested.to);
+  assert.deepEqual(inherited.grants.map(g => g.by.id), ['orders']);
+  mixed.select(inherited);
+  assert.equal(new ModuleDiagram(data, mixed).selectedLink.type, 'inherited');
+  mixed.select(nested);
+  assert.equal(new ModuleDiagram(data, mixed).selectedLink.type, 'nested');
 });
 
-test('a grouped arrow retains each grant, its question and its selection after reload', () => {
+test('an inheritance badge retains each grant, its question and its selection after reload', () => {
   const data = example();
   const diagram = questionDiagram(data);
   diagram.show('orders');
-  const arrow = diagram.arrows.find(link => link.links);
-  diagram.select(arrow);
+  diagram.select(diagram.badges.get(diagram.nodes.get('db.sql')));
   assert.equal(diagram.selected.id, 'db.sql');
   const question = diagramQuestion('/shop/modules.yaml', diagram);
   assert.equal(question.title, 'Унаследованные зависимости sales.orders.db.sql');
@@ -295,14 +302,18 @@ test('a grouped arrow retains each grant, its question and its selection after r
   assert.match(question.details.join(' '), /sales.pay · Унаследовано от sales.orders \(строка 6\)/);
   assert.doesNotMatch(question.details.join(' '), /\blog\b|money/);
   const reloaded = new ModuleDiagram(data, diagram);
-  assert.ok(reloaded.arrows.includes(reloaded.selectedLink));
+  assert.equal(reloaded.badges.get(reloaded.selected), reloaded.selectedLink);
   reloaded.select(reloaded.selectedLink.links[0]);
   assert.equal(reloaded.selected.id, 'catalog');
   assert.equal(reloaded.selectedLink.grants[0].by.id, 'sales');
   data.modules.find(node => node.id === 'db.sql').dependencies.shift();
   const changed = new ModuleDiagram(data, diagram);
   assert.equal(changed.selected.id, 'db.sql');
-  assert.equal(changed.selectedLink, undefined);
+  assert.deepEqual(changed.selectedLink.links.map(link => link.to.id), ['pay']);
+  data.modules.find(node => node.id === 'db.sql').dependencies.shift();
+  const removed = new ModuleDiagram(data, changed);
+  assert.equal(removed.selectedLink, undefined);
+  assert.equal(removed.selected.id, 'db.sql');
 });
 
 test('search across levels prefers exact local names and includes flavor and JVM package', () => {
@@ -400,7 +411,10 @@ test('purpose previews preserve the full description and reserve space in isolat
 });
 
 test('hit testing follows curves, arrowheads and dashed lanes but excludes cards and whitespace', () => {
-  const diagram = new ModuleDiagram(example());
+  const data = example();
+  data.modules.find(n => n.id === 'log').kind = 'shared';
+  data.modules.find(n => n.id === 'bank').kind = 'shared';
+  const diagram = new ModuleDiagram(data);
   diagram.show('sales');
   for (const width of [500, 1000]) {
     const graph = layout(diagram, width);
@@ -415,10 +429,10 @@ test('hit testing follows curves, arrowheads and dashed lanes but excludes cards
         assert.equal(linkAt(graph, lane.x + lane.w / 2, lane.y + 4, 8), link);
       }
     }
-    const inherited = graph.routes.find(r => r.link.type === 'inherited');
-    assert.ok(inherited.path.length > 2);
-    diagram.select(inherited.link);
-    assert.equal(diagram.selectedLink.grants[0].by.id, 'sales');
+    const nested = graph.routes.find(r => r.link.type === 'nested');
+    assert.ok(nested.path.length > 2);
+    diagram.select(nested.link);
+    assert.equal(diagram.selectedLink.grants[0].by.id, 'db.sql');
   }
 });
 
@@ -432,128 +446,134 @@ test('a pointer within reach of two nearby arrows selects the nearer stroke', ()
   assert.equal(linkAt(graph, 40, 39, 8), undefined);
 });
 
-test('only arrows to other levels and libraries cross the right boundary', () => {
-  const diagram = new ModuleDiagram(example());
-  for (const [level, local] of [
-    ['', ['sales', 'catalog', 'log', 'money']],
-    ['sales', ['orders', 'pay']],
-    ['orders', ['db.sql']]
-  ]) {
-    diagram.show(level);
-    for (const width of [300, 1000, 1800]) {
-      const graph = layout(diagram, width);
-      const [inside, outside] = graph.regions;
-      assert.deepEqual(graph.regions.map(r => [r.outside, r.count]),
-        [[false, local.length], [true, diagram.cards.size - local.length]]);
-      assert.ok(inside.x + inside.w < outside.x);
-      for (const [node, box] of graph.boxes) {
-        const area = local.includes(node.id) ? inside : outside;
-        assert.ok(box.x >= area.x && box.x + box.w <= area.x + area.w);
-        assert.ok(box.y >= area.y + graph.header && box.y + box.h <= area.y + area.h);
+function checkLayout(diagram, graph) {
+  const boxes = [...graph.boxes.values()].filter(b => !b.block).concat(graph.blocks);
+  assert.equal(graph.boxes.size, diagram.cards.size);
+  assert.equal(graph.regions.reduce((n, r) => n + r.count, 0), diagram.cards.size);
+  assert.equal(graph.routes.length, diagram.arrows.length);
+  for (const box of boxes) {
+    assert.ok(box.x >= 0 && box.y >= 0 && box.x + box.w <= graph.width && box.y + box.h <= graph.height);
+    assert.ok(!boxes.some(b => b !== box && b.x < box.x + box.w && box.x < b.x + b.w &&
+      b.y < box.y + box.h && box.y < b.y + b.h));
+    assert.ok(graph.regions.some(area => area.outside === box.outside &&
+      area.x <= box.x && box.x + box.w <= area.x + area.w &&
+      area.y + (area.footer ? 0 : graph.header) <= box.y &&
+      box.y + box.h <= area.y + area.h - (area.footer ? graph.header : 0)));
+  }
+  for (const [node, box] of graph.boxes) assert.equal(box.outside, !diagram.isLocal(node));
+  for (const {link, points} of graph.routes) {
+    assert.equal(linkAt(graph, ...points.at(-1), 3), link);
+    assert.ok(diagram.arrows.includes(link));
+    // Check straight spans too: a detour can cross a card between two bends.
+    for (const [i, [x, y]] of points.entries()) {
+      const [px, py] = points[i - 1] ?? [x, y];
+      for (const b of boxes) {
+        if (x === px || y === py) {
+          assert.ok(Math.max(px, x) <= b.x || Math.min(px, x) >= b.x + b.w ||
+            Math.max(py, y) <= b.y || Math.min(py, y) >= b.y + b.h, b.node.id);
+        } else assert.ok(x <= b.x || x >= b.x + b.w || y <= b.y || y >= b.y + b.h, b.node.id);
       }
-      for (const {path, link} of graph.routes) {
-        assert.ok(path.slice(0, -1).every(box => box.x + box.w < inside.x + inside.w));
-        assert.equal(path.at(-1).x > outside.x, !local.includes(link.to.id));
-      }
-    }
-  }
-});
-
-test('isolated modules use the available width without an empty region', () => {
-  for (const external of [false, true]) {
-    const modules = example().modules.filter(m => !m.parent && !!m.external === external)
-      .map(m => ({...m, dependencies: []}));
-    const diagram = new ModuleDiagram({modules});
-    const graph = layout(diagram, 330);
-    assert.equal(graph.boxes.size, diagram.cards.size);
-    assert.deepEqual(graph.regions.map(r => r.outside), [external]);
-    assert.ok(graph.width <= 330);
-  }
-});
-
-function assertKindsSeparate(graph) {
-  const byKind = new Map();
-  for (const {node, x, y, w, h} of graph.boxes.values()) {
-    const area = byKind.get(node.kind) ?? {left: x, right: x + w, top: y, bottom: y + h};
-    area.left = Math.min(area.left, x);
-    area.right = Math.max(area.right, x + w);
-    area.top = Math.min(area.top, y);
-    area.bottom = Math.max(area.bottom, y + h);
-    byKind.set(node.kind, area);
-    assert.ok(graph.bands.some(band => band.kind === node.kind && band.x <= x && band.y <= y &&
-      x + w <= band.x + band.w && y + h <= band.y + band.h), node.id);
-  }
-  for (const [kind, a] of byKind) {
-    for (const [other, b] of byKind) {
-      if (kind === other) continue;
-      assert.ok(a.right < b.left || b.right < a.left || a.bottom < b.top || b.bottom < a.top,
-        kind + ' overlaps ' + other);
     }
   }
 }
 
-test('interleaved kinds stay together across columns, isolated rows and external modules', () => {
-  const diagram = new ModuleDiagram({modules: [
-    {id: 'checkout', parent: '', kind: 'regular', dependencies: [grant('orders', 'checkout'), grant('client', 'checkout')]},
-    {id: 'log', parent: '', kind: 'service', dependencies: [grant('client', 'log')]},
-    {id: 'money', parent: '', kind: 'shared'},
-    {id: 'orders', parent: '', kind: 'regular', dependencies: [grant('bank', 'orders')]},
-    {id: 'dates', parent: '', kind: 'shared', dependencies: [grant('money', 'dates')]},
-    {id: 'bank', parent: '', kind: 'service', dependencies: [grant('client', 'bank')]},
-    {id: 'catalog', parent: '', kind: 'regular'},
-    {id: 'clock', parent: '', kind: 'service'},
-    {id: 'currency', parent: '', kind: 'shared', external: true},
-    {id: 'client', parent: '', kind: 'service', external: true},
-    {id: 'unused', parent: '', kind: 'shared', external: true}
-  ]});
-  for (const width of [320, 1000, 2100]) {
-    const graph = layout(diagram, width);
-    assertKindsSeparate(graph);
-    assert.equal(graph.boxes.size, diagram.cards.size);
-    for (const {points} of graph.routes) {
-      for (const {node, x, y, w, h} of graph.boxes.values()) {
-        assert.ok(!points.some(([px, py]) => x < px && px < x + w && y < py && py < y + h), node.id);
+test('regions keep ownership and separate shared APIs on this level and above', () => {
+  const data = example();
+  data.modules.push({id: 'taxes', parent: 'sales', kind: 'shared'});
+  const diagram = new ModuleDiagram(data);
+  for (const level of ['', 'sales', 'orders']) {
+    diagram.show(level);
+    for (const width of [300, 1000, 1800]) {
+      const graph = layout(diagram, width);
+      checkLayout(diagram, graph);
+      const box = id => graph.boxes.get(diagram.nodes.get(id));
+      const main = box(level === '' ? 'sales' : level === 'sales' ? 'orders' : 'db.sql');
+      assert.ok(box('money').x + box('money').w < main.x);
+      if (level === 'sales') {
+        assert.equal(box('money').x, box('taxes').x);
+        assert.ok(box('taxes').y < box('money').y);
       }
     }
   }
 });
 
-test('kinds with independent columns sit side by side and a single kind keeps one area', () => {
-  const diagram = new ModuleDiagram({modules: [
-    {id: 'orders', parent: '', kind: 'regular', dependencies: [grant('bank', 'orders')]},
-    {id: 'catalog', parent: '', kind: 'regular', dependencies: [grant('log', 'catalog')]},
-    {id: 'log', parent: '', kind: 'service'},
-    {id: 'bank', parent: '', kind: 'service'},
-    {id: 'money', parent: '', kind: 'shared'},
-    {id: 'amount', parent: 'money', kind: 'shared'},
-    {id: 'currency', parent: 'money', kind: 'shared'}
-  ]});
-  const graph = layout(diagram, 1000);
-  assertKindsSeparate(graph);
-  const [regular, service] = graph.bands;
-  assert.equal(regular.y, service.y);
-  assert.ok(regular.x + regular.w < service.x);
-  diagram.show('money');
-  const nested = layout(diagram, 1000);
-  assertKindsSeparate(nested);
-  assert.deepEqual(nested.bands.map(b => b.kind), ['shared']);
-});
-
-test('an isolated card stays clear of the gap used by arrows between kinds', () => {
-  const diagram = new ModuleDiagram({modules: [
-    {id: 'orders', parent: '', kind: 'regular', dependencies: [grant('bank', 'orders'), grant('money', 'orders')]},
-    {id: 'bank', parent: '', kind: 'service'},
-    {id: 'catalog', parent: '', kind: 'regular'},
-    {id: 'money', parent: '', kind: 'shared'}
-  ]});
-  const graph = layout(diagram, 350);
-  const card = graph.boxes.get(diagram.nodes.get('catalog'));
-  for (const {path: [from, to]} of graph.routes) {
-    assert.ok(card.x + card.w <= from.x + from.w || card.x >= to.x);
+test('isolated cards wrap without empty regions when only one kind is shown', () => {
+  for (const kind of ['regular', 'shared']) {
+    const diagram = new ModuleDiagram({modules: ['a', 'b', 'c'].map(id => ({id, parent: '', kind}))});
+    const graph = layout(diagram, 330);
+    checkLayout(diagram, graph);
+    assert.equal(graph.regions.length, 1);
+    assert.ok(graph.width <= 330);
+    assert.deepEqual(graph.bands.map(b => b.kind), [kind]);
   }
 });
 
-test('a mixed inherited block follows the bands with one arrow even across an unrelated service', () => {
+test('internal services share a row, including ancestor services, with libraries below', () => {
+  const diagram = new ModuleDiagram({modules: [
+    {id: 'orders', parent: '', kind: 'regular'},
+    {id: 'http', parent: 'orders', kind: 'regular', dependencies: ['store', 'sdk', 'audit'].map(t => grant(t, 'http'))},
+    {id: 'worker', parent: 'orders', kind: 'regular', dependencies: [grant('store', 'worker')]},
+    {id: 'store', parent: 'orders', kind: 'regular', dependencies: [grant('bank', 'store')]},
+    {id: 'audit', parent: 'orders', kind: 'service', dependencies: [grant('bank', 'audit'), grant('clock', 'audit')]},
+    {id: 'bank', parent: '', kind: 'service'},
+    {id: 'sdk', parent: '', kind: 'service', external: true},
+    {id: 'clock', parent: '', kind: 'service', external: true}
+  ]});
+  diagram.show('orders');
+  for (const width of [340, 920, 2100]) {
+    const graph = layout(diagram, width);
+    checkLayout(diagram, graph);
+    const box = id => graph.boxes.get(diagram.nodes.get(id));
+    assert.equal(box('audit').y, box('bank').y);
+    assert.equal(box('sdk').y, box('clock').y);
+    assert.ok(box('worker').y + box('worker').h < box('audit').y);
+    assert.ok(box('bank').y + box('bank').h < box('sdk').y);
+    const bypass = graph.routes.find(r => r.link.to.id === 'sdk');
+    assert.ok(bypass.points.some(([x]) => x < box('audit').x || x > box('bank').x + box('bank').w));
+    const under = graph.routes.find(r => r.link.from.id === 'audit' && r.link.to.id === 'bank');
+    const [x, y] = under.points.at(-1);
+    assert.ok(y > box('bank').y + box('bank').h);
+    assert.equal(linkAt(graph, x, y - 2, 5), undefined);
+  }
+});
+
+test('libraries follow their service consumers even when declared in reverse order', () => {
+  const diagram = new ModuleDiagram({modules: [
+    {id: 'orders', parent: '', kind: 'regular', dependencies: [grant('a', 'orders'), grant('b', 'orders')]},
+    {id: 'a', parent: '', kind: 'service', dependencies: [grant('first', 'a')]},
+    {id: 'b', parent: '', kind: 'service', dependencies: [grant('second', 'b')]},
+    {id: 'second', parent: '', kind: 'service', external: true},
+    {id: 'first', parent: '', kind: 'service', external: true}
+  ]});
+  const graph = layout(diagram, 920);
+  checkLayout(diagram, graph);
+  const x = id => graph.boxes.get(diagram.nodes.get(id)).x;
+  assert.equal(x('a'), x('first'));
+  assert.equal(x('b'), x('second'));
+});
+
+test('service-only levels keep the two rows and the direction of a grant to a shared target', () => {
+  const data = {modules: [
+    {id: 'gateway', parent: '', kind: 'service', dependencies: [grant('sdk','gateway')]},
+    {id: 'metrics', parent: '', kind: 'service', dependencies: [grant('gateway','metrics')]},
+    {id: 'sdk', parent: '', kind: 'service', external: true}
+  ]};
+  const diagram = new ModuleDiagram(data);
+  const graph = layout(diagram, 320);
+  checkLayout(diagram, graph);
+  assert.equal(graph.regions.length, 2);
+  assert.ok(graph.regions[1].y > graph.regions[0].y + graph.regions[0].h);
+  data.modules.push({id: 'money', parent: '', kind: 'shared'});
+  data.modules[0].dependencies.push(grant('money', 'gateway'));
+  const mixed = new ModuleDiagram(data);
+  const withShared = layout(mixed, 1000);
+  checkLayout(mixed, withShared);
+  const money = withShared.boxes.get(mixed.nodes.get('money'));
+  const arrow = withShared.routes.find(r => r.link.to.id === 'money');
+  assert.equal(arrow.points.at(-1)[1], money.y + money.h + 1);
+});
+
+test('a mixed inherited block keeps its rows together above unrelated services', () => {
   const data = inheritedExample();
   const dependencies = ['money', 'log', 'inventory', 'vendor.sdk', 'payments'].map(id => grant(id, 'orders'));
   data.modules[0].dependencies = dependencies;
@@ -564,17 +584,17 @@ test('a mixed inherited block follows the bands with one arrow even across an un
   diagram.show('orders');
   for (const width of [350, 1400]) {
     const graph = layout(diagram, width);
-    assertKindsSeparate(graph);
+    checkLayout(diagram, graph);
     assert.equal(graph.blocks.length, 1);
     const [block] = graph.blocks;
     const order = ['inventory', 'payments', 'log', 'vendor.sdk', 'money'];
     assert.deepEqual(block.node.members.map(node => node.id), order);
-    const audit = graph.boxes.get(diagram.nodes.get('audit'));
-    assert.ok(audit.x + audit.w < block.x);
-    assert.equal(graph.routes.length, 4);
-    for (const {link, endY} of graph.routes.filter(route => route.link.links)) {
-      assert.deepEqual(link.links.map(edge => edge.to.id), order);
-      assert.equal(linkAt(graph, block.x - 1, endY, 5), link);
+    assert.ok(graph.boxes.get(diagram.nodes.get('audit')).y > block.y + block.h);
+    assert.equal(graph.routes.length, 1);
+    assert.equal(graph.routes[0].link.to.id, 'audit');
+    for (const badge of diagram.badges.values()) {
+      assert.equal(badge.links.length, 5);
+      assert.ok(badge.links.every(link => block.node.members.includes(link.to)));
     }
   }
 });
@@ -582,6 +602,8 @@ test('a mixed inherited block follows the bands with one arrow even across an un
 test('long arrows bypass intermediate cards and every card fits within the diagram', () => {
   const data = example();
   data.modules.find(m => m.id === 'catalog').dependencies = [grant('log', 'catalog')];
+  data.modules.find(m => m.id === 'log').kind = 'shared';
+  data.modules.find(m => m.id === 'bank').kind = 'shared';
   const diagram = new ModuleDiagram(data);
   for (const width of [295, 1000, 1900]) {
     const graph = layout(diagram, width);

@@ -1,9 +1,11 @@
 import {moduleKinds} from './diagram.js';
+import {placeServices} from './service-layout.js';
 
 // Coordinates are in diagram units. Scaling and panning never change ranks.
 const standard = {width: 226, height: 132, gap: 64, space: 20, margin: 16, pad: 18, header: 48, gutter: 48};
 const compact = {width: 194, height: 126, gap: 38, space: 14, margin: 9, pad: 12, header: 40, gutter: 32};
 const blockHeader = 38, memberHeight = 46, inset = 8;
+export const badgeHeight = 32;
 const center = box => box.y + box.h / 2;
 
 // Keep the full purpose on the node. The last line of the preview is
@@ -22,8 +24,7 @@ function purposeLines(purpose, width) {
   return lines;
 }
 
-// A mixed block has one frame and one arrow per consumer, but each run of
-// rows occupies the same horizontal band as other modules of that kind.
+// Keep one frame around inherited targets even when their kinds differ.
 function blockParts(members) {
   const parts = [];
   for (const member of members) {
@@ -57,17 +58,27 @@ function targetColumns(outside) {
 }
 
 function layers(diagram, {width, height}) {
-  const boxes = new Map();
+  const boxes = new Map(), services = [], arrows = [], serviceLinks = [];
   for (const card of diagram.cards.values()) {
     const node = diagram.blocks.get(card) ?? card;
     if (boxes.has(node)) continue;
     const purpose = purposeLines(node.purpose, width);
     const parts = node.members && blockParts(node.members);
-    boxes.set(node, {node, outside: !diagram.isLocal(card), purpose, parts,
-      kind: parts?.[0].kind ?? card.kind ?? 'regular', w: width, h: height + purpose.length * 17,
-      rank: 0, pending: 0, targets: [], incoming: [], outgoing: []});
+    const badge = diagram.badges.get(node);
+    const box = {node, outside: !diagram.isLocal(card), purpose, parts, badge,
+      kind: parts?.[0].kind ?? card.kind ?? 'regular', w: width,
+      h: height + purpose.length * 17 + (badge ? badgeHeight : 0),
+      rank: 0, pending: 0, targets: [], incoming: [], outgoing: []};
+    boxes.set(node, box);
+    if (node.kind === 'service') services.push(box);
   }
-  for (const {from, to} of diagram.arrows) {
+  for (const link of diagram.arrows) {
+    const {from, to} = link;
+    if (from.kind === 'service' || to.kind === 'service') {
+      serviceLinks.push(link);
+      continue;
+    }
+    arrows.push(link);
     boxes.get(from).targets.push(boxes.get(to));
     boxes.get(to).pending++;
   }
@@ -75,7 +86,8 @@ function layers(diagram, {width, height}) {
   // outside it are sinks, regardless of their own grants on another level.
   const columns = [], queue = [], outside = [], separate = [], separateOutside = [];
   for (const box of boxes.values()) {
-    if (box.outside) (box.pending ? outside : separateOutside).push(box);
+    if (box.node.kind === 'service') continue;
+    if (box.outside) (box.pending || box.parts ? outside : separateOutside).push(box);
     else if (!box.pending && !box.targets.length) separate.push(box);
     else if (!box.pending) queue.push(box);
   }
@@ -87,14 +99,14 @@ function layers(diagram, {width, height}) {
       if (--next.pending === 0) queue.push(next);
     }
   }
-  if (queue.length + separate.length + outside.length + separateOutside.length !== boxes.size) {
+  if (queue.length + separate.length + outside.length + separateOutside.length + services.length !== boxes.size) {
     throw Error('Цикл на схеме модулей.');
   }
   const targets = targetColumns(outside);
   targets.forEach((column, i) => {
     for (const box of column) box.rank = columns.length + i;
   });
-  return {boxes, columns, separate, targets, separateOutside};
+  return {boxes, columns, separate, targets, separateOutside, arrows, services, serviceLinks};
 }
 
 function orderColumns(columns) {
@@ -221,14 +233,37 @@ function placeBands(regions, {width, margin, header, pad, space}) {
   return {bands, height: y + pad + margin};
 }
 
+// Shared APIs without arrows occupy the left margin. Keep ownership visible
+// when both this level and its ancestors supply shared modules.
+function placeShared(graph, groups, {width, margin, pad, header, space}) {
+  let y = margin;
+  for (const {title, cards} of groups) {
+    const top = y + header;
+    const area = {title, outside: cards[0].outside, x: margin, y, w: width + 2 * pad, count: cards.length};
+    y = top;
+    for (const box of cards) {
+      box.x = margin + pad;
+      box.y = y;
+      y += box.h + space;
+    }
+    y -= space;
+    graph.bands.push({kind: 'shared', x: margin + pad, y: top, w: width, h: y - top});
+    y += pad;
+    area.h = y - area.y;
+    graph.regions.push(area);
+    graph.height = Math.max(graph.height, y + margin);
+    y += space;
+  }
+}
+
 export function layout(diagram, availableWidth) {
   const sizes = availableWidth < 800 ? compact : standard;
   const {width, margin, pad, header, gutter} = sizes;
-  const {boxes, columns, separate, targets, separateOutside} = layers(diagram, sizes);
+  const {boxes, columns, separate, targets, separateOutside, arrows, services, serviceLinks} = layers(diagram, sizes);
   const ranks = columns.concat(targets);
   // A long arrow gets a narrow free slot in each intermediate column.
   // Every curve then lies entirely in the gap between two columns.
-  const routes = diagram.arrows.map(link => {
+  const routes = arrows.map(link => {
     const start = boxes.get(link.from), end = boxes.get(link.to);
     const path = [start];
     for (let rank = start.rank + 1; rank < end.rank; rank++) {
@@ -247,11 +282,21 @@ export function layout(diagram, availableWidth) {
     return {link, path};
   });
   orderColumns(ranks);
-  const available = availableWidth - margin * 2;
-  const right = region(targets, separateOutside, columns.length || separate.length ? available / 3 : available, sizes);
-  const left = region(columns, separate, available - (right ? right.w + gutter : 0), sizes);
+  const split = [...boxes.values()].some(box => box.kind !== 'shared');
+  const shared = box => split && box.kind === 'shared';
+  const groups = [
+    {title: diagram.parent ? 'Общие подмодули' : 'Общие модули', cards: separate.filter(shared)},
+    {title: 'Общие с других уровней', cards: separateOutside.filter(box => shared(box) && !box.node.external)},
+    {title: 'Общие библиотеки', cards: separateOutside.filter(box => shared(box) && box.node.external)}
+  ].filter(group => group.cards.length);
+  const offset = groups.length ? width + 2 * pad + sizes.space : 0;
+  const available = availableWidth - margin * 2 - offset;
+  const local = separate.filter(box => !shared(box));
+  const right = region(targets, separateOutside.filter(box => !shared(box)),
+    columns.length || local.length ? available / 3 : available, sizes);
+  const left = region(columns, local, available - (right ? right.w + gutter : 0), sizes);
   const regions = [];
-  let x = margin;
+  let x = margin + offset;
   for (const group of [left, right]) {
     if (!group) continue;
     if (regions.length) x += gutter;
@@ -292,7 +337,11 @@ export function layout(diagram, availableWidth) {
       }));
     }
   }
-  return {boxes, blocks, routes, regions, bands, pad, header, blockHeader, width: x + margin, height};
+  const graph = {boxes, blocks, routes, regions, bands, pad, header, blockHeader, width: x + margin,
+    height: regions.length ? height : 2 * margin};
+  placeShared(graph, groups, sizes);
+  if (services.length) placeServices(graph, services, serviceLinks, margin + offset, sizes);
+  return graph;
 }
 
 // Native curves and pointer hit testing share the same control points.
@@ -333,10 +382,11 @@ export function linkAt(graph, x, y, radius) {
   for (const box of graph.boxes.values()) if (inside(box)) return;
   let nearest, distance = radius ** 2;
   for (const {link, points} of graph.routes) {
-    if (x < points[0][0] - radius || x > points.at(-1)[0] + radius) continue;
+    // Service links can run in either direction and around a whole row.
     for (let i = 1; i < points.length; i++) {
       const [ax, ay] = points[i - 1], [bx, by] = points[i];
       const dx = bx - ax, dy = by - ay;
+      if (!dx && !dy) continue;
       const projection = ((x - ax) * dx + (y - ay) * dy) / (dx*dx + dy*dy);
       const t = Math.max(0, Math.min(1, projection));
       const d = (x - ax - t*dx)**2 + (y - ay - t*dy)**2;

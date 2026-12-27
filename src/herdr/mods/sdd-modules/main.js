@@ -1,4 +1,4 @@
-import {View} from 'gpui-kit';
+import {div, View} from 'gpui-kit';
 import {Input, InputState} from 'gpui-base';
 import {appHome, checking, exec, nextCommand, pickFiles, props, readTextFile, settings, theme} from 'herdr';
 import {basename, dirname, join} from 'path';
@@ -6,7 +6,7 @@ import {ModuleDiagram, MOD_NAME, moduleExports, permissionLabel} from './diagram
 import {diagramQuestion} from './agent.js';
 import {currentAgent, questionAction, QuestionForm, questionOverlays} from './shared/compose.js';
 import {feedbackButton} from './shared/feedback-form.js';
-import {button, Canvas, click, col, color, packageIcon, row, text} from './canvas.js';
+import {button, Canvas, click, col, color, inheritanceInk, packageIcon, row, text} from './canvas.js';
 
 function moduleInfo(t, node, size, showPackage = false) {
   const ink = color(t, node);
@@ -246,7 +246,7 @@ export default class Modules extends View {
     const action = questionAction(this, t, 'ask');
     if (width >= (action ? 980 : 810)) {
       const counts = ['Модулей ' + diagram.cards.size, 'Связей ' + diagram.links.length];
-      if (diagram.blocks.size) counts.push('Стрелок ' + diagram.arrows.length);
+      if (diagram.badges.size) counts.push('Стрелок ' + diagram.arrows.length);
       bar.child(text(counts.join('   ·   '), 13, t.muted).flex_none().mr(10));
     }
     bar.child(button(t, 'find', 'Поиск', () => this.find(true)).tooltip('Найти модуль (/)'));
@@ -262,7 +262,8 @@ export default class Modules extends View {
       const types = new Set(diagram.links.map(link => link.type));
       if (types.size && width > 820) legend.child(text('Разрешённые связи', 13, t.foreground, 550));
       if (types.has('direct')) legend.child(text('⟶  Прямая', 13, t.muted));
-      if (types.has('inherited')) legend.child(text('– – →  Унаследована', 13, t.muted));
+      if (types.has('inherited')) legend.child(row(6).child(div().w(15).h(10).rounded(2).bg(inheritanceInk(t)))
+        .child(text('Наследует зависимости', 13, t.muted)));
       if (types.has('nested')) legend.child(text('···→  Из подмодуля', 13, t.muted));
       if (!types.size) legend.child(text('Нет объявленных связей на этом уровне', 13, t.muted));
     }
@@ -281,7 +282,7 @@ export default class Modules extends View {
     const entry = col(4).flex_none().rounded(8).p(10).bg(t.raised).hover(el => el.bg(t.hover))
       .child(target.child(text(other.label, 14, ink, 600)));
     for (const grant of link.grants) entry.child(text(permissionLabel(link, grant), 13, t.muted));
-    return click(entry, 'link-' + other.id, () => this.select(outgoing ? link : other, true));
+    return click(entry, 'link-' + link.type + '-' + other.id, () => this.select(outgoing ? link : other, true));
   }
 
   inspector(t, side) {
@@ -293,8 +294,8 @@ export default class Modules extends View {
     panel.child(row(8).flex_none().px(16).py(10)
       .child(text(title, 17, t.foreground, 650).flex_1().truncate().tooltip(title))
       .child(button(t, 'close', '×', () => this.select(null)).tooltip('Закрыть (Esc)')));
-    const other = selectedLink?.links ? selectedLink.to : selectedLink?.from;
-    const body = col(14).id('details-' + node.id + '-' + (other?.id ?? ''))
+    const detail = selectedLink?.links ? 'inherited' : selectedLink?.from.id ?? '';
+    const body = col(14).id('details-' + node.id + '-' + detail)
       .flex_1().min_h(0).overflow_y_scrollbar().px(16).pb(20);
     const field = (name, value) => body.child(col(3).flex_none().child(text(name, 12, t.muted, 550))
       .child(text(value, 14, t.foreground)));
