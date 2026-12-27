@@ -367,10 +367,17 @@ test('an inheritance badge retains each grant and its question independently of 
   const changed = new ModuleDiagram(data, diagram);
   assert.equal(changed.selected.id, 'money');
   assert.deepEqual(changed.details.links.map(link => link.to.id), ['pay']);
+  const graph = layout(changed, 900);
+  const payment = changed.cards.get('pay');
+  assert.equal(graph.blocks.length, 1);
+  assert.deepEqual(graph.blocks[0].node.members, [payment]);
+  assert.equal(graph.boxes.get(payment).block, graph.blocks[0]);
+  checkLayout(changed, graph);
   data.modules.find(node => node.id === 'db.sql').dependencies.shift();
   const removed = new ModuleDiagram(data, changed);
   assert.equal(removed.details, undefined);
   assert.equal(removed.selected.id, 'money');
+  assert.equal(layout(removed, 900).blocks.length, 0);
 });
 
 test('search across levels prefers exact local names and includes flavor and JVM package', () => {

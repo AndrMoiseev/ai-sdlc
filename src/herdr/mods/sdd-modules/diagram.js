@@ -42,7 +42,6 @@ function inheritedBlocks(links) {
   }
   const blocks = new Map();
   for (const columns of byConsumers.values()) {
-    if (columns.length < 2) continue;
     columns.sort((a, b) => moduleKinds.indexOf(a[0].to.kind) - moduleKinds.indexOf(b[0].to.kind));
     const members = columns.map(column => column[0].to);
     const block = {members};
