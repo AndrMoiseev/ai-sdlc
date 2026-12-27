@@ -54,9 +54,11 @@ function inheritedBlocks(links) {
 // Parents come from the YAML structure. Neither dotted keys nor JVM packages
 // (which can include an implementationRoot) encode the levels of this diagram.
 export class ModuleDiagram {
-  constructor({stack, basePackage, modules}, previous) {
+  constructor({stack, basePackage, modules, warnings = []}, previous) {
     this.stack = stack;
     this.basePackage = basePackage;
+    this.warnings = warnings.map(({location, message}) =>
+      'modules.yaml:' + location.line + ' ' + location.pointer + ' · ' + message);
     // Composition roots are leaves in the declaration, not navigable modules.
     // Exclude them before indexing so search and child counts agree with the canvas.
     this.nodes = new Map(modules.filter(node => !node.compositionRoot)

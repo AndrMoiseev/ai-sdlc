@@ -94,9 +94,13 @@ func collectCommand(root string, args options, stdout io.Writer) error {
 			unavailable++
 		}
 	}
-	return printJSON(stdout, record{"collection": filepath.Join(filepath.Clean(args.get("output")), "collection.json"),
+	result := record{"collection": filepath.Join(filepath.Clean(args.get("output")), "collection.json"),
 		"complete_outputs": complete, "unavailable_outputs": unavailable,
-		"candidate_groups": object(object(description["selections"])["candidate-groups"])["records"], "gaps": len(description["gaps"].([]record))}, false)
+		"candidate_groups": object(object(description["selections"])["candidate-groups"])["records"], "gaps": len(description["gaps"].([]record))}
+	if len(declaration.Warnings) > 0 {
+		result["warnings"] = declaration.Warnings
+	}
+	return printJSON(stdout, result, false)
 }
 
 func validateConfigPaths(config record, root, output string) error {

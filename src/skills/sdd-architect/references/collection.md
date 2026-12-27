@@ -9,6 +9,10 @@ nested modules, isolated modules and packages with no owner. Do not infer module
 ownership from directory names or Gradle project paths. Recheck earlier inputs
 against this scope. Explain exclusions and unresolved mapping in `collection-plan.md`.
 
+For both fresh and imported reports, review any `warnings` in the
+`collect-metrics` output. Report the ignored keys and check whether they
+affect the interpretation of module boundaries. Leave the declaration intact.
+
 An explorer proposes the [configuration](../assets/collection.example.json).
 The orchestrator saves `collection-input.json` with `configure-collection`
 using the [runtime commands](runtime.md#execution-environment). Use project-relative source and class paths with `/`.

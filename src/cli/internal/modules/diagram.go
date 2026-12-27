@@ -10,6 +10,7 @@ type ModuleDiagram struct {
 	Stack       string          `json:"stack,omitempty"`
 	BasePackage string          `json:"basePackage"`
 	Modules     []diagramModule `json:"modules"`
+	Warnings    []diagnostic    `json:"warnings,omitempty"`
 }
 
 // Use declaration pointers as identities. A dotted key need not imply a parent,
@@ -24,6 +25,7 @@ type diagramModule struct {
 	Kind                      moduleKind          `json:"kind"`
 	Flavor                    string              `json:"flavor,omitempty"`
 	Purpose                   string              `json:"purpose,omitempty"`
+	Questions                 []string            `json:"questions,omitempty"`
 	ImplementationRoot        string              `json:"implementationRoot,omitempty"`
 	CompositionRoot           bool                `json:"compositionRoot,omitempty"`
 	External                  bool                `json:"external,omitempty"`
@@ -39,7 +41,7 @@ type diagramDependency struct {
 }
 
 func (d *Declaration) Diagram() ModuleDiagram {
-	result := ModuleDiagram{BasePackage: d.base, Modules: make([]diagramModule, 0, len(d.packages)+len(d.external))}
+	result := ModuleDiagram{BasePackage: d.base, Warnings: d.Warnings, Modules: make([]diagramModule, 0, len(d.packages)+len(d.external))}
 	if d.IsGo() {
 		result.Stack = "go"
 	}
@@ -47,7 +49,7 @@ func (d *Declaration) Diagram() ModuleDiagram {
 	visit = func(m *module) {
 		node := diagramModule{
 			ID: m.at.Pointer, Parent: m.parent.at.Pointer, Name: m.name, FullName: m.fullName,
-			Alias: m.alias.name, Package: m.pkg, Kind: m.kind, Flavor: m.flavor, Purpose: m.purpose,
+			Alias: m.alias.name, Package: m.pkg, Kind: m.kind, Flavor: m.flavor, Purpose: m.purpose, Questions: m.questions,
 			ImplementationRoot: m.implementationRoot, CompositionRoot: m.composition,
 			External: m.external, InheritParentDependencies: m.inherit, Line: m.at.Line,
 		}

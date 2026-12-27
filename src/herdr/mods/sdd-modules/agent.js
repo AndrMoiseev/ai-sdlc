@@ -44,6 +44,7 @@ export function diagramQuestion(file, diagram, stale) {
       const purpose = node.purpose.replace(/\s+/g, ' ').trim();
       details.push(purpose.length > 500 ? purpose.slice(0, 500) + '…' : purpose);
     }
+    for (const question of node.questions ?? []) details.push('Вопрос к реализации · ' + question);
   } else {
     title = diagram.parent ? 'Подмодули ' + diagram.parent.fullName : 'Верхний уровень';
     const local = [], outside = [];

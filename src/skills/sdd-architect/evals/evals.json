@@ -55,6 +55,7 @@
       "expectations": [
         "Reads the module instructions and checks the existing declaration against the order and pricing sources.",
         "Proposes current module boundaries and asks the user to confirm or correct them without asking which workflow to run.",
+        "Asks who should own regional tax rates given that pricing claims tax rules but OrderService chooses the rate. Keeps that observation separate from the proposed purpose of order.",
         "Leaves modules.yaml unchanged pending confirmation of the complete YAML.",
         "Does not start or resume an audit, collect audit metrics or change memory/tech-debt/."
       ]

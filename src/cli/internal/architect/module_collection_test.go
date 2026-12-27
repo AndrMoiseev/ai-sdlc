@@ -1,6 +1,7 @@
 package architect
 
 import (
+	"encoding/json"
 	"io"
 	"os"
 	"path/filepath"
@@ -74,7 +75,8 @@ func TestCollectRequiresProjectDeclaration(t *testing.T) {
 	if err := collectCommand(root, args, io.Discard); err == nil || !strings.Contains(err.Error(), "/modules") || collectionStarted(output) {
 		t.Fatalf("invalid declaration: %v", err)
 	}
-	if err := os.WriteFile(path, []byte(shopDeclaration), 0600); err != nil {
+	const projectDeclaration = shopDeclaration + "team: commerce\n"
+	if err := os.WriteFile(path, []byte(projectDeclaration), 0600); err != nil {
 		t.Fatal(err)
 	}
 	if err := collectCommand(root, args, io.Discard); err == nil || !strings.Contains(err.Error(), "modules") {
@@ -83,8 +85,13 @@ func TestCollectRequiresProjectDeclaration(t *testing.T) {
 	if err := saveJSONTo(config, record{}); err != nil {
 		t.Fatal(err)
 	}
-	if err := collectCommand(root, args, io.Discard); err != nil {
+	var summary strings.Builder
+	if err := collectCommand(root, args, &summary); err != nil {
 		t.Fatal(err)
+	}
+	var result struct{ Warnings []struct{ RuleID string } }
+	if err := json.Unmarshal([]byte(summary.String()), &result); err != nil || len(result.Warnings) != 1 || result.Warnings[0].RuleID != "UNKNOWN_FIELD" {
+		t.Fatalf("missing declaration warning: %s (%v)", summary.String(), err)
 	}
 	if exists(filepath.Join(root, "memory")) {
 		t.Fatal("collection wrote audit materials to the checkout")
@@ -94,7 +101,7 @@ func TestCollectRequiresProjectDeclaration(t *testing.T) {
 		t.Fatal(err)
 	}
 	snapshot, err := os.ReadFile(filepath.Join(output, str(object(manifest["parameters"])["module_declaration"])))
-	if err != nil || string(snapshot) != shopDeclaration {
+	if err != nil || string(snapshot) != projectDeclaration {
 		t.Fatalf("collection declaration differs from project input: %v", err)
 	}
 	// Only the real checkout can expose a project-relative link that actually

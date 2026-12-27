@@ -35,6 +35,17 @@ type diagnostic struct {
 	Evidence     string     `json:"evidence,omitempty"`
 }
 
+func compareDiagnostics(a, b diagnostic) int {
+	return cmp.Or(
+		cmp.Compare(a.Location.File, b.Location.File),
+		cmp.Compare(a.Location.Line, b.Location.Line),
+		cmp.Compare(a.Location.Column, b.Location.Column),
+		cmp.Compare(a.Source, b.Source),
+		cmp.Compare(a.Target, b.Target),
+		cmp.Compare(a.RuleID, b.RuleID),
+	)
+}
+
 type nameRef struct {
 	name string
 	at   location
@@ -58,6 +69,7 @@ type module struct {
 	alias              nameRef
 	fullName, pkg      string
 	purpose, flavor    string
+	questions          []string
 	implementationRoot string
 	path               []string // Declared module names from the top level through this module.
 	parent             *module
@@ -80,6 +92,7 @@ type grant struct {
 }
 
 type Declaration struct {
+	Warnings []diagnostic
 	layout   packageLayout
 	base     string
 	baseAt   location
@@ -286,6 +299,28 @@ func (r *reader) names(f field) []nameRef {
 	return out
 }
 
+func (r *reader) questions(f field) []string {
+	v := value(f.node)
+	if v.Kind != yaml.SequenceNode || v.ShortTag() != "!!seq" {
+		r.issue("EXPECTED_LIST", "Поле questions должно содержать список вопросов.", f.at)
+		return nil
+	}
+	var questions []string
+	for i, n := range v.Content {
+		path := childPointer(f.at.Pointer, strconv.Itoa(i))
+		question, ok := r.stringValue(n, path, false)
+		if !ok {
+			continue
+		}
+		if strings.TrimSpace(question) == "" {
+			r.issue("EMPTY_QUESTION", "Укажите текст вопроса.", yamlLocation(n, path))
+			continue
+		}
+		questions = append(questions, question)
+	}
+	return questions
+}
+
 func (r *reader) invalidYAML(err error) {
 	at := location{File: "modules.yaml"}
 	if errors.Is(err, io.EOF) {
@@ -319,6 +354,7 @@ func parseDeclaration(raw []byte) (*Declaration, []diagnostic) {
 	root := &module{nameRef: nameRef{at: yamlLocation(doc.Content[0], "")}, kind: regular}
 	d := &Declaration{layout: jvmLayout, root: root, packages: make(map[string]*module), external: make(map[string]*module)}
 	r.readModule(d, root, doc.Content[0])
+	slices.SortStableFunc(d.Warnings, compareDiagnostics)
 	if !d.IsGo() && d.baseAt.File == "" && value(doc.Content[0]).Kind == yaml.MappingNode {
 		r.issue("MISSING_BASE_PACKAGE", "Укажите базовый JVM-пакет приложения в basePackage.", root.at)
 	}
@@ -396,6 +432,8 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 			}
 		case f.key == "purpose" && !isRoot:
 			m.purpose, _ = r.stringValue(f.node, f.at.Pointer, false)
+		case f.key == "questions" && !isRoot:
+			m.questions = r.questions(f)
 		case f.key == "flavor" && !isRoot:
 			flavor, ok := r.stringValue(f.node, f.at.Pointer, false)
 			m.flavor = flavor
@@ -421,7 +459,15 @@ func (r *reader) readModule(d *Declaration, m *module, n *yaml.Node) {
 		case f.key == "inheritParentDependencies" && !isRoot && m.parent != d.root:
 			inheritance = &f
 		default:
-			r.issue("INVALID_FIELD", fmt.Sprintf("Поле %q недопустимо на этом уровне декларации.", f.key), f.at)
+			// Known fields still enforce their scope, including stack-specific rules.
+			switch f.key {
+			case "stack", "basePackage", "external", "alias", "modules", "implementationRoot", "compositionRoot",
+				"purpose", "questions", "flavor", "kind", "exports", "allowedDependencies", "inheritParentDependencies":
+				r.issue("INVALID_FIELD", fmt.Sprintf("Поле %q недопустимо на этом уровне декларации.", f.key), f.at)
+			default:
+				d.Warnings = append(d.Warnings, diagnostic{RuleID: "UNKNOWN_FIELD", Location: &f.at,
+					Message: fmt.Sprintf("Неизвестное поле %q пропущено. Проверьте написание.", f.key)})
+			}
 		}
 	}
 	if m.external {

@@ -309,6 +309,12 @@ export default class Modules extends View {
     root.child(this.toolbar(t, width));
     if (this.error) root.child(text('Показана предыдущая версия. ' + this.error, 14, t.blocked)
       .truncate().flex_none().px(16).py(9).tooltip(this.error));
+    const {warnings} = this.diagram;
+    if (!this.error && warnings.length) {
+      const label = warnings.length === 1 ? 'Предупреждение' : 'Предупреждений · ' + warnings.length;
+      root.child(text(label + '   ' + warnings[0], 13, inheritanceInk(t))
+        .truncate().flex_none().px(16).py(8).tooltip(warnings.join('\n')));
+    }
     if (!this.diagram.cards.size) return root.child(text('В modules.yaml пока нет модулей.', 16, t.muted).p(24));
     root.child(this.canvas.render(this, t, zoom)).child(this.footer(t, width));
     if (this.diagram.details) root.child(inspector(this, t, width, this.size.height / zoom));

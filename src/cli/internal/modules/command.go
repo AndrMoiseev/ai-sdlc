@@ -1,7 +1,6 @@
 package modules
 
 import (
-	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -22,6 +21,7 @@ type report struct {
 	Check       string       `json:"check"`
 	Statistics  *statistics  `json:"statistics,omitempty"`
 	Diagnostics []diagnostic `json:"diagnostics"`
+	Warnings    []diagnostic `json:"warnings,omitempty"`
 }
 
 const kotlinUsage = "Usage: sdd lint kotlin-modules [--instructions] [--model-only] [--gradle-project :path ...] [--format text|json]"
@@ -104,6 +104,9 @@ func lint(ctx context.Context, root string, goLint, modelOnly bool, projects []s
 		return incomplete("DECLARATION_READ", err)
 	}
 	d, issues := parseDeclaration(raw)
+	if d != nil {
+		result.Warnings = d.Warnings
+	}
 	if d != nil && d.IsGo() != goLint && (len(issues) == 0 || goLint) {
 		issues = []diagnostic{{RuleID: "STACK_MISMATCH", Location: &d.root.at, Message: "Для stack: go используйте sdd lint go-modules, для декларации с basePackage используйте sdd lint kotlin-modules."}}
 	}
@@ -138,16 +141,7 @@ func lint(ctx context.Context, root string, goLint, modelOnly bool, projects []s
 	}
 	if len(issues) > 0 {
 		result.Status = "violations"
-		slices.SortStableFunc(issues, func(a, b diagnostic) int {
-			return cmp.Or(
-				cmp.Compare(a.Location.File, b.Location.File),
-				cmp.Compare(a.Location.Line, b.Location.Line),
-				cmp.Compare(a.Location.Column, b.Location.Column),
-				cmp.Compare(a.Source, b.Source),
-				cmp.Compare(a.Target, b.Target),
-				cmp.Compare(a.RuleID, b.RuleID),
-			)
-		})
+		slices.SortStableFunc(issues, compareDiagnostics)
 		result.Diagnostics = issues
 		return result, 1
 	}
@@ -176,6 +170,9 @@ func writeReport(out io.Writer, format string, result report) error {
 		return enc.Encode(result)
 	}
 	var text strings.Builder
+	for _, w := range result.Warnings {
+		fmt.Fprintf(&text, "Предупреждение [%s] %s\n%s\n", w.RuleID, w.Location, w.Message)
+	}
 	for _, d := range result.Diagnostics {
 		fmt.Fprintf(&text, "[%s]", d.RuleID)
 		if d.Location != nil {

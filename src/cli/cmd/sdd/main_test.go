@@ -87,8 +87,12 @@ func TestModuleInstructionsExamples(t *testing.T) {
 				if !closed {
 					t.Fatal("unterminated modules.yaml example")
 				}
-				if _, err := modules.ParseDeclaration([]byte(example)); err != nil {
+				declaration, err := modules.ParseDeclaration([]byte(example))
+				if err != nil {
 					t.Fatalf("invalid modules.yaml example: %v", err)
+				}
+				if len(declaration.Warnings) != 0 {
+					t.Fatalf("unknown fields in modules.yaml example: %+v", declaration.Warnings)
 				}
 			}
 		})

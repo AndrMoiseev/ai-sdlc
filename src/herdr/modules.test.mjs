@@ -112,6 +112,22 @@ test('reload updates the open module and history without selecting it or keeping
   assert.equal(refreshed.details, undefined);
 });
 
+test('declaration warnings and implementation questions stay separate from the module purpose', () => {
+  const data = example();
+  data.warnings = [{location: {line: 12, pointer: '/modules/sales/note'}, message: 'Поле пропущено.'}];
+  const sales = data.modules.find(n => n.id === 'sales');
+  sales.purpose = 'Оформляет заказ.';
+  sales.questions = ['Почему ставка налога зависит от региона?'];
+  const diagram = questionDiagram(data);
+  assert.deepEqual(diagram.warnings, ['modules.yaml:12 /modules/sales/note · Поле пропущено.']);
+  diagram.inspect(diagram.cards.get('sales'));
+  const question = diagramQuestion('/shop/modules.yaml', diagram);
+  assert.deepEqual(question.details.slice(1), [sales.purpose, 'Вопрос к реализации · ' + sales.questions[0]]);
+  assert.ok(question.prompt('Где проверить?').includes(sales.questions[0]));
+  diagram.show('sales', 'orders');
+  assert.doesNotMatch(diagramQuestion('/shop/modules.yaml', diagram).prompt('Что здесь?'), /ставка налога/);
+});
+
 test('a dependency question identifies both endpoints, inherited grants and individual nested consumers', () => {
   const diagram = questionDiagram(), file = '/shop/modules.yaml';
   diagram.show('sales');

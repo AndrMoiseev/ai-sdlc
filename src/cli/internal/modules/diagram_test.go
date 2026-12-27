@@ -58,6 +58,7 @@ modules:
     implementationRoot: internal
     flavor: domainComponent
     purpose: Продажи
+    questions: ["Кто определяет ставку?", "Почему здесь округляют цену?"]
     exports: [api]
     allowedDependencies: [catalog, vendor.pay]
     modules:
@@ -73,7 +74,7 @@ modules:
     modules:
       db.sql: {flavor: persistence}
 external:
-  vendor.pay: {kind: service, flavor: client}
+  vendor.pay: {kind: service, flavor: client, questions: ["Кто повторяет запрос?"]}
   sales.orders: {kind: shared}
 `
 	d, err := ParseDeclaration([]byte(source))
@@ -91,6 +92,10 @@ external:
 	const sales = "/modules/sales"
 	const orders = sales + "/modules/orders"
 	parent, leaf := nodes[sales], nodes[orders+"/modules/db.sql"]
+	if !slices.Equal(parent.Questions, []string{"Кто определяет ставку?", "Почему здесь округляют цену?"}) ||
+		len(nodes[orders].Questions) != 0 || !slices.Equal(nodes["/external/vendor.pay"].Questions, []string{"Кто повторяет запрос?"}) {
+		t.Fatalf("questions: %+v", diagram.Modules)
+	}
 	if parent.Flavor != "domainComponent" || parent.Purpose != "Продажи" || parent.ImplementationRoot != "internal" ||
 		parent.Line != 4 || !slices.Equal(parent.Exports, []string{"api"}) {
 		t.Fatalf("description: %+v", parent)

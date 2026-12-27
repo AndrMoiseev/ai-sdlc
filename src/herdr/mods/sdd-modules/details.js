@@ -45,6 +45,12 @@ function dependencies(view, t, caption, links, outgoing) {
 function moduleDetails(view, t, body, node, wide) {
   const {diagram} = view;
   if (node.purpose) body.child(text(node.purpose, 15, t.foreground).flex_none());
+  if (node.questions?.length) {
+    const questions = col(6).flex_none().rounded(8).p(12).bg(t.raised)
+      .child(text('Вопросы к реализации', 14, t.foreground, 600));
+    for (const question of node.questions) questions.child(text('•  ' + question, 14, t.foreground));
+    body.child(questions);
+  }
   const incoming = diagram.links.filter(l => l.to === node);
   const outgoing = diagram.links.filter(l => l.from === node);
   const split = wide && outgoing.length > 0;

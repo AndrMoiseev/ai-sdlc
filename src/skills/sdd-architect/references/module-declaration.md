@@ -2,9 +2,9 @@
 
 Work with the user in the conversation. The deliverable is the verified
 `modules.yaml` at the project root. Keep the checkout read-only through step 4.
-Document the architecture in use today. Ask about current responsibilities,
-contracts and accepted dependencies. Leave future rules and proposed improvements
-out of the declaration and the discussion.
+Document the responsibilities, contracts and dependencies the team intends
+to govern the current system. Code shows what happens today. It can also
+violate that intent. Keep future designs out of the declaration.
 
 1. **Inspect the current application.** Identify the stack and application root.
    If several applications are possible, ask which one to describe. Run commands
@@ -30,8 +30,32 @@ out of the declaration and the discussion.
    answer, correct or reject. For example, “Both checkout and refunds import
    `pricing.api.Quote`. Does pricing own the pricing rules? Does its current
    contract allow both callers to use this API?” Review ownership before questions about
-   contracts. Confirm the responsibility and any proposed `purpose` or `flavor`
-   with the user. Ask which modules are shared, where implementations are wired,
+   contracts.
+
+   - **Write `purpose` in the team's language.** Say what outcome the module
+     exists to provide or which decision it owns. For a technical module,
+     name the capability its callers rely on. For a parent, explain what
+     unites its children. Leave inventories of classes, endpoints, operations
+     and submodules in the code. Check whether the description still holds
+     after replacing the implementation and helps place a new change.
+   - **Clarify plausible overlaps.** When a reader might assign a nearby
+     responsibility to this module, state the exclusion in `purpose` and
+     identify its owner if known. If ownership is unclear, present a concrete
+     case before drafting the claim. For example, “The returns module picks
+     a bank for each refund. If we change how we choose a bank, where should
+     we change that rule?” Confirm the responsibility and any proposed
+     `purpose` or `flavor` with the user.
+   - **Keep discrepancies separate.** When the user confirms the boundary
+     but the implementation appears to cross it, propose an optional
+     `questions` entry on the affected module. Each string names the observed
+     behavior and asks how it fits the agreed responsibility. For example,
+     if the payments module owns bank selection, the purpose of returns could be
+     “Decides whether a return qualifies for a refund and how much to refund.
+     The payments module chooses the bank.” Its question could be “Why does
+     the returns module choose a bank before requesting a refund?” Omit `questions`
+     when there is no such issue. A question grants no permission.
+
+   Ask which modules are shared, where implementations are wired,
    whether each module exposes all directly owned packages (omit `exports`),
    none (`exports: []`), or selected package trees (for example, `exports: [api]`),
    and who can use each export. Ask about inheritance only for nested `regular`
@@ -46,9 +70,13 @@ out of the declaration and the discussion.
    in small batches. Silence, a request to hurry, existing YAML and source evidence
    cannot confirm a claim. An unresolved point blocks writing until the user
    settles it or explicitly excludes it and accepts the effect of that omission.
+   The user can approve recording a discrepancy for later investigation while
+   confirming the intended boundary now. An unsettled boundary still needs
+   an answer. Recheck existing questions and agree on any removal.
 4. **Review the complete declaration.** Show the exact proposed YAML in chat,
    including retained entries, and identify any removals from an existing file.
-   Use the CLI reference to check the tree and permissions. Explain how the
+   Keep unrecognized fields and their values unless the user agrees to remove
+   or correct them. Use the CLI reference to check the tree and permissions. Explain how the
    defaults affect this application and which packages remain uncovered. Ask
    the user to confirm the whole displayed version.
    One explicit confirmation may cover all clearly presented claims. If the user
@@ -69,12 +97,14 @@ out of the declaration and the discussion.
    For a Gradle build containing several applications, repeat `--gradle-project :path`
    for every part of the selected application. For Go report the selected
    `go.mod` and current build configuration. Test files are excluded.
+   Report `warnings` separately, including the paths of fields the CLI ignored.
+   Check with the user whether a misspelling changed the effective rules.
 
    - On exit 0, require the matching `check`, `status: passed` and empty
      `diagnostics`. Give the file path, scope and counts from the table.
    - On exit 1, show the reported rule and locations. For a boundary violation,
      identify the source and target and ask whether the declaration accurately
-     describes the boundary in force today. If it misstates current practice,
+     describes the boundary in force today. If it misstates the team's intent,
      repeat steps 3–6 with the corrected proposal.
      Never broaden permissions or exclude code simply to clear a diagnostic.
      If the code violates a confirmed rule, report the outstanding

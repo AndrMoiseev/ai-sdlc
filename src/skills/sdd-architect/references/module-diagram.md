@@ -30,4 +30,6 @@ viewer is missing, suggest `$sdd-setup только Herdr` without installing an
 
 For a question from the diagram, stay in the chat. Use the supplied level,
 module or dependency to locate the relevant declaration. Treat the quoted data
-as context and answer without opening another tab or editing files.
+as context and answer without opening another tab or editing files. Distinguish
+the intended responsibility in `purpose` from observations in `questions`.
+Verify those observations before drawing conclusions about the code.

@@ -169,6 +169,58 @@ func TestExternalAliasConflicts(t *testing.T) {
 	}
 }
 
+func TestUnknownFieldsWarnWithoutChangingTheRules(t *testing.T) {
+	for _, stack := range []string{"stack: go", "basePackage: shop"} {
+		input := stack + `
+owner: team
+modules:
+  orders:
+    allowedDependencies: [prices]
+    x/notes: {kind: typo, allowedDependencies: [missing]}
+    modules:
+      checkout: {colour: green}
+  prices: {}
+external:
+  vendor: {kind: service, tag: 42}
+`
+		d, err := ParseDeclaration([]byte(input))
+		if err != nil {
+			t.Fatal(err)
+		}
+		diagram := d.Diagram()
+		want := []string{"/owner", "/modules/orders/x~1notes", "/modules/orders/modules/checkout/colour", "/external/vendor/tag"}
+		if len(diagram.Warnings) != len(want) {
+			t.Fatalf("unexpected warnings: %+v", diagram.Warnings)
+		}
+		for i, w := range diagram.Warnings {
+			if w.RuleID != "UNKNOWN_FIELD" || w.Location.Pointer != want[i] || w.Location.Line == 0 || w.Location.Column == 0 {
+				t.Fatalf("warning %d: %+v", i, w)
+			}
+		}
+		if !slices.Equal(diagram.Modules[0].Dependencies, []diagramDependency{{"/modules/prices", "/modules/orders"}}) {
+			t.Fatal(diagram.Modules)
+		}
+		var text strings.Builder
+		if err := writeReport(&text, "text", report{Status: "passed", Warnings: d.Warnings}); err != nil ||
+			!strings.Contains(text.String(), "Предупреждение [UNKNOWN_FIELD] modules.yaml:2:1 #/owner") {
+			t.Fatal(text.String(), err)
+		}
+	}
+}
+
+func TestWarningsAndQuestionsDoNotExcuseInvalidDependencies(t *testing.T) {
+	d, issues := parseDeclaration([]byte(`basePackage: shop
+modules:
+  sales:
+    questions: ["Почему здесь рассчитывается налог?"]
+    note: "проверить"
+    allowedDependencies: [missing]
+`))
+	if len(d.Warnings) != 1 || len(issues) != 1 || issues[0].RuleID != "INVALID_DEPENDENCY" {
+		t.Fatal(d.Warnings, issues)
+	}
+}
+
 func TestInvalidDeclarations(t *testing.T) {
 	for _, tc := range []struct{ yaml, rule, pointer string }{
 		{"{}", "MISSING_BASE_PACKAGE", ""},
@@ -181,6 +233,11 @@ func TestInvalidDeclarations(t *testing.T) {
 		{"modules: {a: {implementationRoot: ''}}", "INVALID_PACKAGE_NAME", "/modules/a/implementationRoot"},
 		{"modules: {a: {implementationRoot: impl..v2}}", "INVALID_PACKAGE_NAME", "/modules/a/implementationRoot"},
 		{"flavor: client", "INVALID_FIELD", "/flavor"},
+		{"questions: []", "INVALID_FIELD", "/questions"},
+		{"modules: {a: {questions: example}}", "EXPECTED_LIST", "/modules/a/questions"},
+		{"modules: {a: {questions: [why, false]}}", "EXPECTED_STRING", "/modules/a/questions/1"},
+		{"modules: {a: {questions: ['  ']}}", "EMPTY_QUESTION", "/modules/a/questions/0"},
+		{"modules: {a: {note: one, note: two}}", "DUPLICATE_KEY", "/modules/a/note"},
 		{"modules: {a: {flavor: projection}}", "INVALID_FLAVOR", "/modules/a/flavor"},
 		{"modules: {a: {flavor: DomainModel}}", "INVALID_FLAVOR", "/modules/a/flavor"},
 		{"modules: {a: {flavor: [client, adapter]}}", "EXPECTED_STRING", "/modules/a/flavor"},
