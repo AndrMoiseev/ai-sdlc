@@ -297,7 +297,9 @@ export class Canvas {
       .on_size_change((size, cx) => {
         this.size = size;
         this.hovered = undefined;
-        this.center = diagram.selected;
+        // Breadcrumbs can change the available height after a level change.
+        // In fit mode, measure again without zooming in on the selected card.
+        if (this.zoom !== null) this.center = diagram.selected;
         cx.notify();
       })
       .on_mouse_move((event, cx) => { if (!this.drag && !diagram.details) hover(hit(event), cx); })

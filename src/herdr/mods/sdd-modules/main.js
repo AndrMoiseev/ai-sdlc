@@ -158,7 +158,6 @@ export default class Modules extends View {
   show(parent, node) {
     this.diagram.show(parent, node?.id);
     this.canvas.reset();
-    this.canvas.center = node;
     this.focus.focus();
   }
 
@@ -167,10 +166,8 @@ export default class Modules extends View {
     else if (this.diagram?.details) this.diagram.closeDetails();
     else if (this.finding) this.find(false);
     else if (this.diagram?.selected) this.select(null);
-    else if (this.diagram?.up()) {
-      this.canvas.reset();
-      this.canvas.center = this.diagram.selected;
-    } else return false;
+    else if (this.diagram?.up()) this.canvas.reset();
+    else return false;
     return true;
   }
 
@@ -206,8 +203,10 @@ export default class Modules extends View {
   }
 
   jump(node) {
+    const sameLevel = node.parent === (this.diagram.parent?.id ?? '');
     this.find(false);
     this.show(node.parent, node);
+    if (sameLevel) this.canvas.center = node;
   }
 
   search(t) {
