@@ -83,7 +83,7 @@ func (status *hookStatus) applyCodex(root, command string, ifPresent bool) error
 	switch {
 	case len(doc) == 0:
 		err = os.Remove(path)
-	case raw == nil:
+	case raw == nil || equal(doc, desired):
 		err = replaceFile(path, codexTemplate)
 	default:
 		err = replaceFile(path, []byte(jsonText(doc, true, order)+"\n"))
@@ -129,17 +129,29 @@ func (status *hookStatus) planCodex(doc, want object, uninstall bool) error {
 					remaining = append(remaining, entry)
 					continue
 				}
-				if len(group) != 1 || len(h) != 2 {
+				// Codex uses statusMessage as the title in /hooks. Other options
+				// may change execution and must not be overwritten.
+				_, titled := h["statusMessage"].(string)
+				if len(group) != 1 || (len(h) != 2 && !(len(h) == 3 && titled)) {
 					return fmt.Errorf("%s has customized SDD options; review the hook manually", event)
 				}
 				seen[event]++
 				if seen[event] > 1 {
 					continue
 				}
-				if _, ok := want[event]; !ok {
+				target, ok := want[event]
+				if !ok {
 					status.Obsolete = append(status.Obsolete, event)
-				} else if !uninstall {
-					remaining = append(remaining, entry)
+					continue
+				}
+				// The bundled template has one group and one command per event.
+				targetGroup := asObject(array(target)[0])
+				desired := asObject(array(targetGroup["hooks"])[0])
+				if h["statusMessage"] != desired["statusMessage"] {
+					status.Renamed = append(status.Renamed, event)
+				}
+				if !uninstall {
+					remaining = append(remaining, desired)
 				}
 			}
 			if len(remaining) > 0 || len(handlers) == 0 {
@@ -174,7 +186,7 @@ func (status *hookStatus) planCodex(doc, want object, uninstall bool) error {
 	switch {
 	case len(seen) == 0:
 		status.State = "missing"
-	case len(status.Missing)+len(status.Obsolete)+len(status.Duplicates) > 0:
+	case len(status.Missing)+len(status.Renamed)+len(status.Obsolete)+len(status.Duplicates) > 0:
 		status.State = "outdated"
 	default:
 		status.State = "installed"

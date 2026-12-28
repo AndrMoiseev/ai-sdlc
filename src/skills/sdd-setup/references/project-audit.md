@@ -153,7 +153,8 @@
 
 - При `installed` оставь файл как есть.
 - При `missing` или `outdated` покажи, что изменится по спискам `missing`,
-  `obsolete` и `duplicates`. Предложи `mise exec -- sdd hook install codex`.
+  `renamed` (обновление подписей в `/hooks`), `obsolete` и `duplicates`.
+  Предложи `mise exec -- sdd hook install codex`.
   После согласованного изменения повтори проверку и ожидай `installed`.
 
 Отказ от хуков не мешает подготовке

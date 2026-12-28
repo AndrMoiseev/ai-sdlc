@@ -15,6 +15,7 @@ type hookStatus struct {
 	Expected   int      `json:"expected"`
 	Installed  int      `json:"installed"`
 	Missing    []string `json:"missing"`
+	Renamed    []string `json:"renamed,omitempty"`
 	Obsolete   []string `json:"obsolete,omitempty"`
 	Duplicates []string `json:"duplicates,omitempty"`
 	Reason     string   `json:"reason,omitempty"`

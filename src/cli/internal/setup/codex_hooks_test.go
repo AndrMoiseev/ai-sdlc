@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -62,6 +63,16 @@ func TestCodexHookPlan(t *testing.T) {
 	if len(want) != 12 {
 		t.Fatal(keys(want))
 	}
+	titles := map[string]bool{}
+	for event, groups := range want {
+		group := asObject(array(groups)[0])
+		handler := asObject(array(group["hooks"])[0])
+		title := asString(handler["statusMessage"])
+		if !strings.HasPrefix(title, "Журнал SDD · ") || titles[title] {
+			t.Fatalf("missing or duplicate title for %s: %q", event, title)
+		}
+		titles[title] = true
+	}
 	plan := func(doc object, uninstall bool, state string) hookStatus {
 		t.Helper()
 		var status hookStatus
@@ -79,6 +90,22 @@ func TestCodexHookPlan(t *testing.T) {
 	if s := plan(doc, false, "installed"); s.Installed != 12 || before != jsonText(doc, false, nil) {
 		t.Fatal(s, doc)
 	}
+	// Keep the entire set of commands, changing only the displayed titles.
+	doc = codexDocument(t, codexTemplate)
+	hooks := asObject(doc["hooks"])
+	for _, event := range []string{"Stop", "SessionStart"} {
+		group := asObject(array(hooks[event])[0])
+		handler := asObject(array(group["hooks"])[0])
+		if event == "Stop" {
+			delete(handler, "statusMessage")
+		} else {
+			handler["statusMessage"] = "SDD"
+		}
+	}
+	if s := plan(doc, false, "outdated"); s.Installed != 12 || len(s.Missing) != 0 ||
+		!reflect.DeepEqual(s.Renamed, []string{"SessionStart", "Stop"}) || !reflect.DeepEqual(doc, template) {
+		t.Fatal(s, doc)
+	}
 	plan(doc, true, "installed")
 	if len(doc) != 0 {
 		t.Fatal(doc)
@@ -93,7 +120,7 @@ func TestCodexHookMerge(t *testing.T) {
 		"hooks": {
 			"Stop": [
 				{"hooks": [
-					{"type":"command","command":"echo before"},
+					{"type":"command","command":"echo before","statusMessage":"Other hook"},
 					{"type":"command","command":"mise exec -- sdd hook codex"},
 					{"type":"command","command":"echo after"}
 				]},
@@ -116,7 +143,7 @@ func TestCodexHookMerge(t *testing.T) {
 	expected := codexDocument(t, []byte(`{
 		"extra": {"number": 9007199254740993},
 		"hooks": {
-			"Stop": [{"hooks":[{"type":"command","command":"echo before"},{"type":"command","command":"echo after"}]}],
+			"Stop": [{"hooks":[{"type":"command","command":"echo before","statusMessage":"Other hook"},{"type":"command","command":"echo after"}]}],
 			"PreToolUse": [{"matcher":"Edit","hooks":[{"type":"command","command":"mise exec -- sdd hook codex-extra"}]}]
 		}
 	}`))
@@ -135,6 +162,7 @@ func TestCodexHookConflicts(t *testing.T) {
 		`{"hooks":{"Stop":[{"hooks":[{"type":"command"}]}]}}`,
 		`{"hooks":{"Stop":[{"matcher":"x","hooks":[{"type":"command","command":"mise exec -- sdd hook codex"}]}]}}`,
 		`{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"mise exec -- sdd hook codex","timeout":4}]}]}}`,
+		`{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"mise exec -- sdd hook codex","statusMessage":false}]}]}}`,
 	} {
 		var status hookStatus
 		if err := status.planCodex(codexDocument(t, []byte(raw)), want, false); err == nil {
