@@ -121,7 +121,7 @@ Herdr собирает унаследованные разрешения под 
 | [sdd-spec](../src/skills/sdd-spec/references/trace.md) и [CLI · spec](../src/cli/internal/spec/process.go) | Автор передаёт решения и ход работы именованными операциями. CLI восстанавливает состояние для автора и Herdr. |
 | [CLI · processlog](../src/cli/internal/processlog/log.go) | Ведёт одну таблицу в `~/.sdd/events.db`. У событий одной операции общий `action_id`. |
 | [sdd-shared](../src/skills/sdd-shared/references/subagents.md) и [CLI · agent](../src/cli/internal/spec/agents.go) | Связывают исполнителя и номер поручения до отправки. Отдельно сохраняют подтверждение доставки и исходный отчёт. |
-| [CLI · hook codex](../src/cli/internal/spec/hook.go) | По активной сессии автора или исполнителя добавляет технические события без содержимого команд и переписки. |
+| [Хуки проекта](../.codex/hooks.json) и [CLI · hook codex](../src/cli/internal/spec/hook.go) | После подтверждения через `/hooks` Codex вызывает CLI. По активной сессии автора или исполнителя CLI добавляет технические события без содержимого команд и переписки. |
 
 **Что остаётся в Git.** Рядом с Markdown хранится `decisions.jsonl` с содержательными
 решениями и дословными ответами. Вопросы, отчёты и статистика остаются в базе.
