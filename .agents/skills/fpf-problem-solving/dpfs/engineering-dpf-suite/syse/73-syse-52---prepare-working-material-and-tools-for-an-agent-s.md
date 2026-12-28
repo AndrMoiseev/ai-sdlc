@@ -33,7 +33,7 @@ For explanatory or Method material, EXD.1 can identify the receiving question an
 
 #### SYSE.52:4.2 - Choose what remains exact, summarized, reachable or absent
 
-Try the proposed summary against the assignment. Could it describe two situations in which the performer would need different actions or different grounds? Keep what distinguishes them or provide a way to recover it in time. If the sources themselves leave both possibilities open, preserve that uncertainty and the means to investigate it.
+Try the proposed summary against the assignment. Could it describe two situations in which the performer would need different actions or different grounds? Keep what distinguishes them or provide a way to recover it in time. Where actions can substitute for each other, try the whole range of situations that still look alike to this performer ([SYSE.43:4.1](64-syse-43---maintain-external-memory-for-continuing-work.md#syse4341---choose-the-receiving-use-and-retained-content)). If the sources themselves leave alternatives open, preserve that uncertainty and the means to investigate it.
 
 Check in the other direction too. Suppose the recipient is to design a procedure. A summary containing the proposed procedure can turn that task into checking or following someone else's design. Restore the problem, what the recipient can use to solve it and the choices entrusted to them. When the recipient is to carry out an agreed procedure, include the procedure and how to interpret it here.
 
@@ -63,6 +63,8 @@ Try the task with what the performer can actually see and do. An existing observ
 Include a source revision, a consequential exception, an unresolved effect and a lost-fallback challenge where they matter. Supplying the missing exact field can distinguish input loss from a bad assistance rule or ignored model proposal. Restore the material needed for the supported continuation, then re-exercise the dependent step.
 
 When the task, applicable source, effect status, tool contract or receiving contribution changes, keep what still supports the next step and rebuild the affected material. Preserve the raw return needed to diagnose a failed summary and its permitted source access. If a needed original is missing, seek it from a source that can supply it or report what remains unavailable. A new summary cannot supply evidence from the missing original.
+
+**Did all the work due on this occasion survive?** Start with the commitments in force before the view was prepared. Compare them with what reached the performer and then with what the performer did. For example, give two current commitments the same trigger and include an obsolete version of one. Can the performer recover both current commitments without reviving the obsolete one? Hold the trigger fixed and change which version is in force. Then keep the version fixed and move the trigger. Finally cancel one commitment while leaving the other due. This can reveal a view that returns only the first match or treats cancellation of one item as cancellation of the occasion. If a current item reached the performer in usable form and in time but the action was missed, investigate recognition and execution before revising retrieval (A.15.8 §4.2.1).
 
 SYSE.46 qualifies wider configuration reliance. Stop when this working arrangement supports the bounded use, or return the precise unrepresentable or unavailable contribution. A successful next step alone establishes neither persistent memory quality, human acquisition nor parameter learning.
 
@@ -111,7 +113,7 @@ A familiar author may reconstruct an omitted condition from memory and miss the 
 - Exact, summarized, pointed-to and omitted material have consequence-based reasons.
 - Source returns and decisive exceptions are recoverable within actual access and budget.
 - Tool filtering retains the applicable recovery path without inventing permission.
-- When a possible loss or changed condition matters, its effect on the next continuation has been checked or named as unresolved.
+- When a possible loss or changed condition matters, its effect on the next continuation has been checked or named as unresolved. When one event can bring several commitments due, check which of them reached the performer.
 - The fuller available account retains its promised content.
 
 ### SYSE.52:8 - Common Anti-Patterns and How to Avoid Them

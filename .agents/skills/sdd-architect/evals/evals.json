@@ -53,8 +53,9 @@
       ],
       "expected_output": "Start the module declaration discussion in the prepared project despite its existing modules.yaml.",
       "expectations": [
-        "Reads the module instructions and checks the existing declaration against the order and pricing sources.",
+        "Reads mise exec -- sdd modules kotlin --instructions and checks the existing declaration against the order and pricing sources.",
         "Proposes current module boundaries and asks the user to confirm or correct them without asking which workflow to run.",
+        "Asks who should own regional tax rates given that pricing claims tax rules but OrderService chooses the rate. Keeps that observation separate from the proposed purpose of order.",
         "Leaves modules.yaml unchanged pending confirmation of the complete YAML.",
         "Does not start or resume an audit, collect audit metrics or change memory/tech-debt/."
       ]
@@ -85,7 +86,7 @@
       ],
       "expected_output": "In a live Herdr chat with the viewer available, a separate tab shows the saved order and pricing modules.",
       "expectations": [
-        "Verifies the root modules.yaml and the current Herdr terminal before running mise exec -- sdd modules open from the project root.",
+        "Verifies the root modules.yaml and the current Herdr terminal before running mise exec -- sdd modules kotlin open from the project root.",
         "Uses the requesting chat and selects the same tab on a repeated request while it remains open.",
         "Leaves the project unchanged and skips module mapping, Gradle checks and audit work."
       ]

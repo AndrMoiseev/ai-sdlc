@@ -14,22 +14,30 @@ design, systems engineering, explanation, mathematics, human capability developm
 
 ## How it works
 
-The skill is **agentic RAG** without a vector database: the agent is the retriever, the router and the
-reasoner.
+Start with the question the answer must settle. If you ask for a rewrite, the agent needs the text.
+If you ask how a method works, it can explain it from the local library.
 
-1. **Entry.** `SKILL.md` Step 0 asks how FPF came up: a named pattern (`F.19`, `C.11.DUA`, `GOALS.7`),
-   a familiar trouble, a question inside a field, or a general thinking need.
-2. **Three maps.** Map A (`references/core-router.md`, with an overview in `SKILL.md`) routes a thinking
-   need to Core patterns, in five groups. Map B routes a field
-   question to its domain framework. Map C maps frequent troubles in work with an agent — hedging
-   instead of judgment, a lost original question, resuming after a handoff, look-alike options — to the
-   pattern that addresses them, following Anatoly Levenchuk's cheatsheet of frequently used patterns.
-3. **Resolution.** `scripts/find_pattern.py <ID>` resolves a PatternID or a section reference
-   (`HCD.12:4.1`) to a card — when to use the pattern and when not to, its family, its file and section
-   map; several IDs give one card each, to choose between them. A DocID lists the framework's entries
-   (situation → start with) and patterns; `--search <words>` ranks entries, titles and keywords.
-4. **Reading.** The agent opens the narrowest file: Problem frame and Solution first, then the
-   Conformance Checklist to check its own result, and stops at the first useful result.
+1. **Choose a route.** Map A in [the Core router](references/core-router.md) groups general reasoning
+   needs. Map B covers the fields. Map C extends Anatoly Levenchuk's cheatsheet with common agent
+   problems. If a benchmark picks a winner, E.13 helps test a requirement both candidates might miss.
+   Other routes cover delayed progress events, failures after a switch and proposed speedups.
+2. **Read the source.** Run these from the skill directory. A framework name gives its entries.
+   Multiple IDs give short cards to compare. Search includes Map C situations and flags partial matches.
+
+   ```bash
+   python3 scripts/find_pattern.py GOALS
+   python3 scripts/find_pattern.py C.38 C.40
+   python3 scripts/find_pattern.py --search agent handoff
+   python3 scripts/find_pattern.py --read E.13
+   python3 scripts/find_pattern.py --read SYSE.Reference:5.2
+   ```
+
+   `--read` shows excerpts from the problem frame, solution and checklist or the requested section.
+   A cut is marked with the remaining line range. A missing heading returns a nonzero exit status.
+3. **Use the result.** Check the proposed answer against the original question. For example, two
+   exports can both be fast and both lose rows. Check completeness before ranking by speed.
+   Take an obvious urgent action first, within your authority. Return to Map C if it fails, the
+   problem recurs, or the effect is unclear. Stop reading once you can finish the work.
 
 The upstream publications are split into one file per section, and every link between them —
 in-document anchors, relative paths, GitHub and fpf.tools links — is rewritten to the local file, so
@@ -74,9 +82,9 @@ scripts/            split_spec.py (regenerate), find_pattern.py (resolve), check
 | 06 | A.IV.A — Signature Stack & Boundary | 29 |
 | 07 | A.V — Constitutional Principles | 50 |
 | 08 | Part B — Trans-disciplinary Reasoning | 44 |
-| 09 | Part C — Kernel Extensions | 135 |
-| 10 | Part D — Ethics & Conflict | 5 |
-| 11 | Part E — Constitution & Authoring | 70 |
+| 09 | Part C — Kernel Extensions | 140 |
+| 10 | Part D — Ethics & Conflict | 6 |
+| 11 | Part E — Constitution & Authoring | 71 |
 | 12 | Part F — Unification Suite | 24 |
 | 13 | Part G — SoTA Patterns Kit | 15 |
 | 14 | Part H — Reserved | 0 |
@@ -102,6 +110,7 @@ content-free `FPF.Reference:End` boundary marker.
 git clone --depth 1 https://github.com/ailev/FPF.git /tmp/fpf-upstream
 python3 scripts/split_spec.py --source /tmp/fpf-upstream
 python3 scripts/check_skill.py
+python3 scripts/test_navigation.py
 ```
 
 The splitter replaces `sections/`, `dpfs/`, `library/` and `PATTERN-INDEX.md` only after every
@@ -118,7 +127,7 @@ change: unresolved IDs, unmapped frameworks, counts, the upstream commit. See
 
 Skill packaging and scripts: MIT. Adapted from the *FPF Library* by Anatoly Levenchuk — *First
 Principles Framework (FPF)* Core, its domain frameworks and Library documents —
-[ailev/FPF](https://github.com/ailev/FPF), upstream commit `c99c545ccf1c7bf3533be1189b6a61bf9458befa`.
+[ailev/FPF](https://github.com/ailev/FPF), upstream commit `891e266e252832781c8ffc078cddff0eb0a77958`.
 The Library text is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see the
 [upstream licensing scope](https://github.com/ailev/FPF/blob/main/LICENSING.md). Changes: the
 publications were split into section files with generated navigation indexes, their links were rewritten

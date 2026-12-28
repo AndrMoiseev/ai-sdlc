@@ -93,7 +93,7 @@ Start with who needs to do what with the answer and which choices belong to them
 
 In a constructed pump inquiry, rated capacity and access to assistance when roads fail pose different questions. A model can establish a pump's rated capacity while leaving open whether affected people can reach help or a mobile pump can be deployed. PSDA.1–PSDA.3 help identify the corresponding formulations, boundaries and model requirements.
 
-Suppose fixed pumps have losses of 2 with normal roads and 3 when road access is lost, at cost 8. Mobile pumps have corresponding losses of 1 and 9, at cost 5. If `p` is the assumed probability of road loss and `λ` the assumed cost weight, lower scores are preferable. The scores are `2 + p + 8λ` and `1 + 8p + 5λ`. Fixed pumps score lower when `7p > 1 + 3λ`. At `λ = 0.5`, mobile pumps score lower for `p = 0.2` and fixed pumps for `p = 0.6`.
+How could road access reverse the advice? Suppose the committee minimises expected loss plus `λ` times cost. In PSDA-CARD-01 fixed pumps reduce losses by 6 when roads fail and increase them by 1 when roads stay open. At road-loss probability `p`, the expected saving is `6p − (1 − p) = 7p − 1`. Fixed pumps lead when this exceeds their extra weighted cost `3λ`.
 
 PSDA.6 distinguishes the assumed trade-off from protected service requirements. PSDA.7 identifies the missing basis for the road-loss probability. PSDA.8 supplies the conditional comparison and PSDA.9 its reversal. These calculations leave both assumptions open for the investment decision. The incumbent and a staged alternative may also matter. Return the conditional result or obtain the further premises needed for whole-investment advice.
 
@@ -103,7 +103,7 @@ Suppose evidence now establishes that mobile deployment is unavailable in the re
 
 The following entries illustrate advice and inquiry with different stopping points. Use the index or search for another question. The [Architectural Reference](01-decision-design-principles-framework-architectural-reference.md) and its [Architectural Rationale](06-psda-reference-5---why-retain-this-connected-language.md) explain how the contributions fit together. If you ask an agent for help with a passage, ask for an explanation of what it lets you do in ordinary language.
 
-If the useful future contribution is unsettled, the [C.40.OCN opportunity construction (FPF C.40.OCN:1)](../../sections/09-part-c---kernel-extension-specifications/113-c-40-ocn---construct-a-bounded-opportunity.md#c40ocn1---problem-frame) can help construct a possibility and identify its next question. The performer can finish that inquiry for its own use. Where a distinct performer is to recommend a direction to a recipient, use the [advising profile](37-development-direction-advising.md) or the second example below.
+If the useful future contribution is unsettled, the [C.40.OCN opportunity construction (FPF C.40.OCN:1)](../../sections/09-part-c---kernel-extension-specifications/115-c-40-ocn---construct-a-bounded-opportunity.md#c40ocn1---problem-frame) can help construct a possibility and identify its next question. The performer can finish that inquiry for its own use. Where a distinct performer is to recommend a direction to a recipient, use the [advising profile](37-development-direction-advising.md) or the second example below.
 
 ### PSDA-CARD-01 — Turn a contested situation into a usable recommendation
 
@@ -124,7 +124,7 @@ The team uses `PSDA.3` to distinguish nominal capacity from access to assistance
 | Fixed pumps | 2 | 3 | 8 |
 | Mobile pumps | 1 | 9 | 5 |
 
-With road-loss probability `p`, cost weight `λ` and lower scores preferred, the table gives `2 + p + 8λ` for fixed and `1 + 8p + 5λ` for mobile pumps. Fixed pumps score lower when `7p > 1 + 3λ`. With `λ = 0.5`, mobile pumps lead at `p = 0.2` and fixed pumps lead at `p = 0.6`. Both inputs are assumed. `PSDA.6` distinguishes a trade-off from a protection. Its §4.5 constructs compatible preferences where a judgement is still needed, with a deterministic example in §5.5. `PSDA.7` records uncertainty about `p`, `PSDA.8` supplies the comparison, and `PSDA.9` identifies the reversal.
+Suppose the committee minimises expected loss plus `λ` times cost. For road-loss probability `p` the scores are `2 + p + 8λ` for fixed and `1 + 8p + 5λ` for mobile pumps. Fixed pumps lead when `7p > 1 + 3λ`. With `λ = 0.5`, mobile pumps lead at `p = 0.2` and fixed pumps at `p = 0.6`. Both inputs are assumed. Decide which losses admit a trade-off (`PSDA.6`) and which protections must hold. Characterise uncertainty about `p` (`PSDA.7`), compare the alternatives (`PSDA.8`) and locate the reversal (`PSDA.9`).
 
 The `PSDA.14` return can give the conditional comparison. Access, assistance and protection remain unresolved, and the two-row calculation leaves the current and staged options unevaluated. These gaps prevent a whole-investment ranking. Request an additional result through `A.15.9` if its attainable contribution warrants the full burden. Establishing road access would still leave the value trade-off to be settled.
 
@@ -140,9 +140,9 @@ Suppose the committee authorizes a study and a qualified source then establishes
 
 In this constructed case the committee has a mandate, and the advisory service meets the competence, confidentiality and conflict conditions. Reliability takes priority over throughput. Security, critical-service continuity and the probe budget are protected. The operating account describes the needed recovery contribution, the interface account describes the arrangement, and the priority statement gives the value at issue. These support construction of the `PSDA.5` alternatives. A comparison of the three whole arrangements is still missing.
 
-The first `PSDA.14` return retains internal development, an external provider and the mixed arrangement. For the recovery result and horizon at issue it identifies the missing whole-arrangement comparison. Use an applicable specialist result if available. Request a further bounded comparison through `A.15.9` when its attainable contribution justifies its full cost. The supplier makes the method choices the agreed commission leaves open. If it specifies a procedure or a new performance, establish that contribution as well. The adviser determines what recommendation the result supports.
+The first `PSDA.14` return retains internal development, an external provider and the mixed arrangement. For the recovery result and horizon at issue it identifies the missing whole-arrangement comparison. Use an applicable specialist result if available. Obtain any comparison already owed, including a prescribed procedure or new performance. The supplier makes the method choices the agreement leaves open. For an optional comparison, use `A.15.9` to weigh the expected gain against the full cost. The adviser determines what recommendation the result supports.
 
-Now suppose qualified arrangement and security results cover all three directions. The specified provider cannot preserve the security boundary, while internal development remains feasible. The committee wants to learn first whether a critical service can be restored by its deadline. The incidence of failures also matters to its ninety-day decision. A qualified proposal identifies the remaining question, observations that can distinguish the effects on timely restoration of the critical service under comparable incident conditions, available resources, exposure and stopping conditions. On comparison with immediate commitment, the expected information warrants the bounded cost. Using the relevant value, uncertainty, consequence and robustness results from `PSDA.6`–`PSDA.9`, the adviser can use `PSDA.14` to recommend considering the probe first while retaining internal development. A throughput effect and permission to perform the probe remain open.
+Now suppose qualified arrangement and security results cover all three directions. The specified provider cannot preserve the security boundary, while internal development remains feasible. Suppose the mixed arrangement uses AI configuration A. The committee wants to learn first whether a critical service can be restored by its deadline. The incidence of failures also matters to its ninety-day decision. A qualified proposal identifies the remaining question, observations that can distinguish the effects on timely restoration of the critical service under comparable incident conditions, available resources, exposure and stopping conditions. On comparison with immediate commitment, the expected information warrants the bounded cost. Using the relevant value, uncertainty, consequence and robustness results from `PSDA.6`–`PSDA.9`, the adviser can use `PSDA.14` to recommend considering the probe first while retaining internal development. A throughput effect and permission to perform the probe remain open.
 
 For later use of advice about probing AI configuration A, a viable `PSDA.15` arrangement identifies who can report a material change, who can interpret it and how the committee can receive its consequence in time. If observations concern configuration B while the evaluation still covers only A, withhold advice to extend or deploy B until the necessary premises are available. Keep the earlier advice about A and the independent internal-development claim. The notice does not decide the operating fallback or revoke a permission.
 
@@ -194,18 +194,18 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [PSDA.5 - Generate Decision Alternatives](22-psda-5---generate-decision-alternatives.md) (177 lines)
 - [PSDA.6 - Represent Values and Trade-Offs](23-psda-6---represent-values-and-trade-offs.md) (331 lines)
 - [PSDA.7 - Represent Decision-Relevant Uncertainty and Evidence Limits](24-psda-7---represent-decision-relevant-uncertainty-and-evidenc.md) (191 lines)
-- [PSDA.8 - Compare Consequences of Decision Alternatives](25-psda-8---compare-consequences-of-decision-alternatives.md) (241 lines)
-- [PSDA.9 - Test Robustness and Sensitivity of Decision Alternatives and Their Comparison](26-psda-9---test-robustness-and-sensitivity-of-decision-alterna.md) (233 lines)
+- [PSDA.8 - Compare Consequences of Decision Alternatives](25-psda-8---compare-consequences-of-decision-alternatives.md) (251 lines)
+- [PSDA.9 - Test Robustness and Sensitivity of Decision Alternatives and Their Comparison](26-psda-9---test-robustness-and-sensitivity-of-decision-alterna.md) (235 lines)
 - [PSDA.11 - Bound the Decision-Support Engagement and Authority Boundary](27-psda-11---bound-the-decision-support-engagement-and-authorit.md) (231 lines)
 - [PSDA.12 - Recover Participants, Concerns, and Affected Systems for a Decision-Support Inquiry](28-psda-12---recover-participants-concerns-and-affected-systems.md) (198 lines)
 - [PSDA.13 - Facilitate Decision-Support Inquiry and Preserve Material Dissent](29-psda-13---facilitate-decision-support-inquiry-and-preserve-m.md) (188 lines)
 - [PSDA.14 - Prepare and Return a Decision-Support Recommendation](30-psda-14---prepare-and-return-a-decision-support-recommendati.md) (228 lines)
-- [PSDA.15 - Arrange Decision Follow-up or Reassess Advice After a Change](31-psda-15---arrange-decision-follow-up-or-reassess-advice-afte.md) (255 lines)
+- [PSDA.15 - Arrange Decision Follow-up or Reassess Advice After a Change](31-psda-15---arrange-decision-follow-up-or-reassess-advice-afte.md) (259 lines)
 - [PSDA.16 - Decide Whether and How to Change Problem-Structuring and Decision-Support Methods](32-psda-16---decide-whether-and-how-to-change-problem-structuri.md) (289 lines)
 - [PSDA.17 - Reconcile Simultaneous Problem-Structuring and Decision-Support Work](33-psda-17---reconcile-simultaneous-problem-structuring-and-dec.md) (242 lines)
 - [PSDA.18 - Deliberately Continue and Change Problem-Structuring and Decision-Support Culture](34-psda-18---deliberately-continue-and-change-problem-structuri.md) (327 lines)
 - [PSDA.19 - Bound the Development-Direction Advising Engagement](35-psda-19---bound-the-development-direction-advising-engagemen.md) (229 lines)
-- [PSDA.20 - Explore a Situation through Goals and Dependencies](36-psda-20---explore-a-situation-through-goals-and-dependencies.md) (233 lines)
+- [PSDA.20 - Explore a Situation through Goals and Dependencies](36-psda-20---explore-a-situation-through-goals-and-dependencies.md) (252 lines)
 
 ### Development-direction advising
 
@@ -229,8 +229,8 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [Cross-pattern applications](51-cross-pattern-applications.md) (6 lines)
 - [PSDA.Application:1 - APP-PSD-01 — A flood-pump calculation is not the whole investment answer](52-psda-application-1---app-psd-01-a-flood-pump-calculation-is.md) (102 lines)
 - [PSDA.Application:2 - APP-PSD-02 — Development-direction advice with unlike holder premises](53-psda-application-2---app-psd-02-development-direction-advice.md) (108 lines)
-- [PSDA.Application:3 - APP-PSD-03 — An on-time report that cannot yet be used](54-psda-application-3---app-psd-03-an-on-time-report-that-canno.md) (143 lines)
-- [PSDA.Application:4 - APP-PSD-04 — Mira's development direction, programme comparison, and Guide](55-psda-application-4---app-psd-04-mira-s-development-direction.md) (88 lines)
+- [PSDA.Application:3 - APP-PSD-03 — An on-time report that cannot yet be used](54-psda-application-3---app-psd-03-an-on-time-report-that-canno.md) (147 lines)
+- [PSDA.Application:4 - APP-PSD-04 — Mira's development direction, programme comparison, and Guide](55-psda-application-4---app-psd-04-mira-s-development-direction.md) (96 lines)
 - [PSDA.Application:5 - APP-PSD-05 — An engineering company's next development opportunities](56-psda-application-5---app-psd-05-an-engineering-company-s-nex.md) (34 lines)
 - [PSDA.Application:6 - APP-PSD-06 — Unlike subjects, exact recipients, and an anti-case](57-psda-application-6---app-psd-06-unlike-subjects-exact-recipi.md) (43 lines)
 - [PSDA.Application:7 - Choose development support without assuming an office](58-psda-application-7---choose-development-support-without-assu.md) (30 lines)

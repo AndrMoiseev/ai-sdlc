@@ -139,9 +139,13 @@ unaffected claims. This work can remain within the existing data-management arra
    configuration applicability; transformation from one expression to another; test-to-claim assessment; or
    another direct relation. If the project lacks a governed relation kind or evidence for that claim, record an unsupported
    correspondence rather than inventing a generic trace edge.
-7. **Check the claims together for the original question.** Align the subject, configuration, interval, scheme and tolerance. For a fixed design, find one configuration that fits all the descriptions and delivers the agreed result throughout the intended operating range. If only one operating condition matters, check that condition. Pairwise agreement can hide a conflict. For example, a calculation admits profiles A or B, the firmware admits B or C and the measurement chain admits A or C. No profile works for all three. For an installed unit, identify its actual configuration and check it, or show why every configuration still possible for that unit supports the use. If an operator can adapt the system, what will the operator know in time to choose, and which actions are authorized? Group the situations the operator cannot tell apart using all the information available at decision time. For each group, find one authorized action that works in every situation in that group. If that fails, can the operator find out more before deciding? Where choices are left independent, check the combinations they can produce. Report the decision this supports or the conflict or gap that prevents it.
+7. **Check the claims together for the original question.** Align the subject, configuration, interval, scheme and tolerance. If the team can choose and fix one configuration, find one that fits all the applicable descriptions and delivers the agreed result throughout the intended operating range. If the configuration is already fixed, check that one. If only one operating condition matters, check that condition. Pairwise agreement can hide a conflict. For example, a calculation admits profiles A or B, the firmware admits B or C and the measurement chain admits A or C. No profile works for all three. For an installed unit establish which configurations fit the evidence. Resolve contradictions before relying on the set. Check the actual configuration or cover all those still possible.
+
+   If the operator can adapt, start from each message and history they can actually have at decision time. Which situations could have produced them? These sets can overlap if the same situation can yield different observations. Choose an authorized action covering the entire set. Before committing, check that the action leaves a way to meet the promise with what the operator can learn and do later (`SYSE.17:4.1`). If no common action works, could more information arrive in time?
+
+   Where choices are left independent, check the combinations they can produce. If the evidence covers only selected combinations, identify the choices for which the evidence still applies and those that call for another check (`SYSE.6:4.1`). Report the decision this supports or the conflict or gap that prevents it.
 8. **Compare the descriptions with the system.** Identify the configuration behind each observation from production, integration, trials or use. Which design claim can it support or challenge? Where only a prototype is available, establish which conclusions carry over to the design under consideration. Distinguish the intended configuration, the assumptions of a calculation and the observed behavior. When two accounts differ, first check whether both could be accurate. A calculation may assume more than a supplier guarantees. Find out what the installed system actually does or repeat the calculation with the bounds the supplier supports. If two sources report incompatible observations, check how the quantities were measured and which units and periods they cover. Establish which decisions depend on the disputed claim. Keep using the conclusions that have independent support. A corrected source can call for a fresh assessment under `SYSE.19`. A change to an installed part can also call for checking its interactions under `SYSE.11`.
-9. **Choose publication forms for their users.** Publish only the forms needed by the receiving Work and its
+9. **Choose publication forms for their users.** Keep required forms and those needed by the receiving Work and its
    users. Reuse or author a viewpoint only when `U.View` membership and conformance matter. Keep the source
    episteme, view, publication occurrence, form, carrier, and audience use separate.
 10. **Arrange maintenance when continued reliance needs it.** For the affected entries, identify the Agent
@@ -210,11 +214,13 @@ This example illustrates how to decide which design comparisons remain useful wh
 | component and wiring records | Sensor variants, controller I/O, update rates, error bounds, cable and connector configurations. | Catalogue claims apply only to component variants and conditions. |
 | bench and commissioning results | Observations from controller-in-the-loop Work and later installed-plant trials. | Engineers use `SYSE.10` to qualify which engineering claims those results support and `SYSE.13` to keep tested configurations explicit. |
 
-The plant model and the controller design assume a fresh supply-water temperature reading every half second with an absolute error of at most 0.1 K. For the cable length and filtering in this installation, the supplier specifies one update every two seconds and an error bound of 0.3 K. All three sources use the name `SupplyTemperatureSensor`. The first two describe what the calculation relies on. The third identifies what the project can count on when it buys that variant.
+The plant model and the controller design assume a fresh supply-water temperature reading every half second with an absolute error of at most 0.1 K. For the cable length and filtering in this installation, the supplier specifies one update every two seconds and an error bound of 0.3 K. All three sources use the name `SupplyTemperatureSensor`. The first two describe what the calculation relies on. The third bounds update frequency and error. Check the age of the measurement at use, including acquisition and delivery delays.
 
-The engineers identify the procured sensor and its installed signal path. Using the supported timing and error bounds, they revise the model inputs and run a controller-in-the-loop trial. Direct modulation meets the trial criteria for the building profile tested. The storage calculation still relies on both original assumptions. An update every half second with the same 0.3 K error bound would settle only the timing question.
+The engineers identify the procured sensor and its installed signal path. Using the supported timing and error bounds, they revise the model inputs and run a controller-in-the-loop trial. Direct modulation meets the trial criteria for the building profile tested. The storage calculation still relies on both original assumptions. Its prediction for this installation remains open. A fresh reading every half second would meet the timing assumption. Repeating an old reading at that rate would leave the controller waiting for fresh measurements. The supplier’s 0.3 K bound leaves open whether the error stays within 0.1 K.
 
 For the storage decision the team can qualify the whole sensing or estimation path, including cable and filtering, against both assumptions. Or it can repeat the analysis with bounds justified for the available path. The board can use the direct modulation result within its tested scope. It needs the new evidence to judge the storage option. Adding storage later calls for its own decision about that configuration.
+
+For example, to test whether the two claims apply together, suppose the supplier reports that one filter setting gives fresh readings every half second and another meets the accuracy limit. Can either setting meet both with the installed cable? Ask for the results by setting. If only one property has been tested at each setting, obtain the other result for the setting the team proposes to use. If the case rests on a particular setting, keep it or recheck the affected claims before changing it.
 
 The team records the editions used, tested configuration, unresolved claim about the estimator and the changes that would call for another comparison, including changes in the requested response to the grid. Engineers working on the controller, procurement, integration, configuration and assurance can use different publication formats while tracing each claim to the source that supports it.
 
@@ -263,7 +269,7 @@ This pattern resists four recurrent source and practice biases.
       identities change reliance.
 - [ ] Every material “trace” is resolved to a relation or marked as an unsupported correspondence.
 - [ ] Cross-description comparison aligns or explicitly distinguishes subject, configuration, interval,
-      reference scheme, scale, and tolerance. For a decision relying on several descriptions, their combined applicability at the required scope is established or its limit identified.
+      reference scheme, scale, and tolerance. Where several descriptions support one decision, the account shows that the claims hold together over the uses and configurations the decision covers, or identifies the limits of that conclusion.
 - [ ] Claims about physical realization, benefit, safety, compliance, and acceptance use their own evidence;
       description consistency supplies only its stated comparison result.
 - [ ] AI-generated, transformed, or summarized descriptions retain source provenance, subjects, check
@@ -285,7 +291,7 @@ This pattern resists four recurrent source and practice biases.
 | Call every publication face a view | Apply `E.17.0` only when `U.View` membership matters; otherwise name the publication form and bounded use plainly. |
 | Let a simulation stand for the plant | State the modeled subject, assumptions, validity boundary, and evidence needed for the physical claim under `SYSE.10`. |
 | Freeze one baseline as lifecycle truth | Keep configuration and effectivity under `SYSE.13`; refresh affected claims and relations when the world or source changes. |
-| Demand one shared ontology | Use a shared scheme only where its benefits exceed lost specialist distinctions; otherwise maintain explicit correspondences and unresolved differences. |
+| Demand one shared ontology | Preserve distinctions specialists need. Share meanings where they coincide and the benefit justifies the work. Map the others explicitly or state the unresolved differences. |
 | Create a digital twin by label | Name the selected subject, description/model set, automation, observations, current use, evidence, and maintenance Work; drop the label if it changes nothing. |
 | Accept generated correspondence by confidence score | Treat it as a candidate episteme; inspect sources, subjects, relation, exceptions, and decision consequence. |
 | Let specialists exchange files without a receiving use | Use `SYSE.9` to state the requested professional contribution, receiving decision, acceptance condition, and result to return. |
@@ -333,9 +339,9 @@ already provide all the content review this decision needs. Retain an applicable
 configuration basis and receiving use remain recoverable.
 
 For a concrete comparison, give both approaches the HP-2 inputs in :5 and engineers able to interpret the sensor
-specifications and control-model assumptions. Either can discover the conflict between the assumed two-hertz,
-0.1-kelvin bound and the selected variant's half-hertz, 0.3-kelvin bound. Controlled exchange alone leaves that
-conflict unresolved. Where the existing review already connects those claims to the selected variant and the
+specifications and control-model assumptions. Either can find the gap between the required fresh two-hertz,
+0.1-kelvin readings and the weaker guarantee of half-hertz updates and 0.3 K. Controlled exchange alone leaves
+compliance open. Where the existing review already connects those claims to the selected variant and the
 architecture choice, :4 and :4.2 reuse it. Where that connection is missing, :4.1 moves 4–8 recover the
 interpretation, test the correspondence and return the unsupported architecture claim. The additional useful
 result is a recoverable reason for limiting the storage branch and reconsidering it after sensor substitution,

@@ -34,7 +34,7 @@ Search the Keywords & Search Queries column for a working difficulty or result. 
 | [STR.Reference:13](13-str-reference-13---relations---obtain-the-professional-resul.md) | Relations - Obtain the professional results the decision needs |
 | [STR.Reference:14](14-str-reference-14---strategic-method-synthesis.md) | Strategic-method synthesis |
 | [STR.Reference:15](15-str-reference-15---framework-guidance-and-professional-resul.md) | Framework guidance and professional results |
-| [STR.Reference:16](16-str-reference-16---refresh-the-smallest-affected-use.md) | Refresh the smallest affected use |
+| [STR.Reference:16](16-str-reference-16---refresh-the-smallest-affected-use.md) | Refresh the affected uses |
 | [STR.Sources:1](40-str-sources-1---source-use-and-currentness.md) | Source use and currentness |
 | [STR.Sources:2](41-str-sources-2---citation-and-reuse.md) | Citation and reuse |
 | [STR.Application - Cross-pattern applications](_index.md#cross-pattern-applications) | Follow SensorCo and two unlike cases through consequential choices, limits and sufficient stops. |
@@ -75,7 +75,7 @@ Search the Keywords & Search Queries column for a working difficulty or result. 
 | 14 | [STR.13 - Choose and Maintain Strategy Methods](31-str-13---choose-and-maintain-strategy-methods.md) | Stable | *Keywords:* methods for strategy work, practical worth, variants, provenance, reuse. *Queries:* "Which search or comparison Method is worth using here?" "Did the Method change or only its description?" Maintain the strategic repertoire; use STR.6 for the subject’s missing obtaining way. | C.11.MV, A.3.1.MV; FPF G.5, G.11 for applicable selection/refresh |
 | 15 | [STR.14 - Reconcile Simultaneous Strategic Work Across Horizons and Scales](32-str-14---reconcile-simultaneous-strategic-work-across-horizo.md) | Stable | *Keywords:* simultaneous work, horizons, shared capacity, moved burden. *Queries:* "Can these commitments coexist?" "What does this local improvement displace?" Reconcile whole configurations while keeping different developing subjects and authorities distinct. | STR.8–STR.11; FPF C.32.MWA, C.11.CRC; realization results |
 | 16 | [STR.15 - Deliberately Continue and Change Strategy Culture](33-str-15---deliberately-continue-and-change-strategy-culture.md) | Stable | *Keywords:* culture, transmission, enactment, recognition, selection, memory. *Queries:* "What strategic practice is actually being continued or lost?" "Would a template change the real relation?" Establish what practice continued or was lost. Where a response is wanted, consider continuation, intervention or stopping. | FPF C.36; STR.13; contributions from OCE and HCD when needed |
-| 17 | [STR.16 - Construct a Feasible Portfolio with Shared or Branch-Specific Support](34-str-16---construct-a-feasible-portfolio-with-shared-or-branc.md) | Stable | portfolio, independent ends, common support, branch provision, joint capacity. How can distinct worthwhile results coexist, and which support can really be shared? | STR.8, STR.11 and STR.14; MA; actual subject and authority contributions; C.40.OD and C.40.NP when development is intended. |
+| 17 | [STR.16 - Construct a Feasible Portfolio with Shared or Branch-Specific Support](34-str-16---construct-a-feasible-portfolio-with-shared-or-branc.md) | Stable | portfolio, independent ends, common support, branch provision, joint capacity, independent decisions. How can distinct worthwhile results coexist, and which support can really be shared? | STR.8, STR.11 and STR.14; MA; actual subject and authority contributions; C.40.OD and C.40.NP when development is intended. |
 | 18 | [STR.17 - Investigate Technological Change for Strategic Possibilities](35-str-17---investigate-technological-change-for-strategic-poss.md) | Stable | *Keywords:* technology intelligence, horizon scanning, technical frontier, layers, complements, observation windows, attention, unknown evidence. *Queries:* "What has technology made attainable for this use?" "Which apparent change warrants a direction or a further question?" Establish what changed during the period examined and what, if anything, that difference makes attainable. | STR.5, STR.7, STR.12; relevant technical and research contributions |
 
 # Strategy Principles Framework Readme
@@ -104,11 +104,11 @@ STR.4 compares futures that could change that choice. A full-horizon purchasing 
 
 STR.7 compares using existing records and cost estimates, including travel and support, with additional inquiry. If the cost evidence rules out every relevant service configuration at the customers' acceptable price, the inquiry can finish. The device-only course remains available without a trial. If the missing information could still change the choice, four internal preparation days can improve the cost and trial-design answer, at the accepted sacrifice of a four-day device improvement. A later trial needs its own worthwhile question, participant conditions and authorization; local use by two customers would not establish general demand.
 
-The proposed service also needs people, platform work and learning support. STR.8 identifies those contributions; STR.14 compares their shared demand with current service. The first-month proposal needs 52 service days + 8 reserve + 16 preparation/use + 8 platform + 6 learning/support = 90 engineer-days against 80 available. A narrower proposal totals 78: 52 + 8 + 8 preparation/use + 6 platform + 4 learning/support. Two of the six platform days preserve the device fallback, postponing a service-diagnostic enhancement. The two fallback days are included in the six platform days, leaving two days unallocated. Skills, critical-day collisions and delivery conditions still need to be established.
+The proposed service also needs people, platform work and learning support. STR.8 identifies those contributions; STR.14 compares their shared demand with current service. The first-month proposal needs 52 service days + 8 reserve + 16 preparation/use + 8 platform + 6 learning/support = 90 engineer-days against 80 available. A narrower proposal totals 78: 52 + 8 + 8 preparation/use + 6 platform + 4 learning/support. Only six days can cover platform work in that window. Two preserve the device fallback, postponing a service-diagnostic enhancement. The two unallocated days cannot cover that work. Skills, critical-day collisions and delivery conditions still need to be established.
 
 STR.9 compares the options and the cost of preserving later choice; STR.10 carries the commitments, affected interests and displaced work into that comparison. STR.11 uses their result to bound the present decision. In the case, the team recommends and the Board separately authorizes four internal preparation days from the eight-day envelope. The eighteen-day development proposal, trial execution and twelve-month service direction remain undecided.
 
-STR.12 connects later observations to the affected decision in time. An overload identified during preparation returns an infeasible allocation; there is no trial yet to suspend. After a trial is separately authorized, an applicable suspension rule can support stopping it within that authority. Sufficient adverse costing can end the inquiry. An unknown cost matters if values still possible for it would change the recommendation. Independent device commitments continue where their basis remains adequate.
+STR.12 connects later observations to the affected decision in time. During preparation a forecast overrun prompts review of the proposal. No trial has yet been authorized. After a trial is separately authorized, an applicable suspension rule can support stopping it within that authority. Sufficient adverse costing can end the inquiry. An unknown cost matters if values still possible for it would change the recommendation. Keep independent commitments. Where their basis fails, seek recovery or an authorized change.
 
 Different purposes change the comparison. In the [personal-practice case](37-str-application-2---app-str-02---a-professional-considering.md), six study hours plus six client-development hours exceed the person's eight available hours. A smaller exploration, substitution or deferral must be compared under that person's livelihood and other purposes. In the [public-service case](38-str-application-3---app-str-03---a-public-service-under-deep.md), a protected access condition excludes an otherwise attractive pilot. Among two eligible options, minimizing worst waiting time favours A while minimizing maximum regret favours B. STR.9 can return both conditional rankings. Choosing between them requires the responsible body's criterion. The protected-access obligation applies under either rule.
 
@@ -138,7 +138,7 @@ A changed target can require another return. When comparable diagnostic cases mu
 
 STR.17's constructed document case separates louder publicity with no detected gain on the relevant task from a quiet extraction improvement, unavailable connector evidence and a previously hidden evidence-storage dependence. These observations support different continuations. The extraction result can support developing a preparation-service direction, while the other gaps still prevent assuming the service is feasible. Revising the map reveals an older dependence; it does not establish a newly emerging technology.
 
-The machining case changes the map and observation pace. A better insert improves tool use under one material condition, yet unresolved material provision and an unchanged inspection bottleneck leave the current outsourced arrangement preferable for the imminent choice. A technical gain can remain a useful conditional possibility without compelling commitment or another experiment.
+The machining case changes the map and observation pace. A better insert improves tool use under one material condition, yet unresolved material provision and an unchanged inspection bottleneck leave outsourcing as the baseline. Check renewal terms and feasible rivals before recommending it. A technical gain can remain a useful conditional possibility without compelling commitment or another experiment.
 
 ## How to use the language
 
@@ -160,7 +160,7 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [STR.Reference:1 - Problem frame - Direction and commitment under changing conditions](01-str-reference-1---problem-frame---direction-and-commitment-u.md) (11 lines)
 - [STR.Reference:2 - Problem - From attractive intentions to responsible choices](02-str-reference-2---problem---from-attractive-intentions-to-re.md) (7 lines)
 - [STR.Reference:3 - Forces - What the comparison must hold together](03-str-reference-3---forces---what-the-comparison-must-hold-tog.md) (7 lines)
-- [STR.Reference:4 - Solution - Connect the results the question needs](04-str-reference-4---solution---connect-the-results-the-questio.md) (29 lines)
+- [STR.Reference:4 - Solution - Connect the results the question needs](04-str-reference-4---solution---connect-the-results-the-questio.md) (31 lines)
 - [STR.Reference:5 - Recognition and assurance - Understand the move, then support the claim](05-str-reference-5---recognition-and-assurance---understand-the.md) (7 lines)
 - [STR.Reference:6 - Archetypal grounding - Three unlike applications](06-str-reference-6---archetypal-grounding---three-unlike-applic.md) (7 lines)
 - [STR.Reference:7 - Bias-Annotation - Whose contribution and whose burden?](07-str-reference-7---bias-annotation---whose-contribution-and-w.md) (7 lines)
@@ -170,9 +170,9 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [STR.Reference:11 - Architectural Rationale - Why a connected repertoire?](11-str-reference-11---architectural-rationale---why-a-connected.md) (13 lines)
 - [STR.Reference:12 - SoTA-Echoing - Current contributions, bounded transfers](12-str-reference-12---sota-echoing---current-contributions-boun.md) (9 lines)
 - [STR.Reference:13 - Relations - Obtain the professional results the decision needs](13-str-reference-13---relations---obtain-the-professional-resul.md) (23 lines)
-- [STR.Reference:14 - Strategic-method synthesis](14-str-reference-14---strategic-method-synthesis.md) (12 lines)
+- [STR.Reference:14 - Strategic-method synthesis](14-str-reference-14---strategic-method-synthesis.md) (14 lines)
 - [STR.Reference:15 - Framework guidance and professional results](15-str-reference-15---framework-guidance-and-professional-resul.md) (20 lines)
-- [STR.Reference:16 - Refresh the smallest affected use](16-str-reference-16---refresh-the-smallest-affected-use.md) (10 lines)
+- [STR.Reference:16 - Refresh the smallest affected use](16-str-reference-16---refresh-the-smallest-affected-use.md) (12 lines)
 - [STR.Reference:End](17-str-reference-end.md) (2 lines)
 
 ### Part I - Locate the Strategic Concern and Uncertainty
@@ -202,7 +202,7 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [STR.13 - Choose and Maintain Strategy Methods](31-str-13---choose-and-maintain-strategy-methods.md) (193 lines)
 - [STR.14 - Reconcile Simultaneous Strategic Work Across Horizons and Scales](32-str-14---reconcile-simultaneous-strategic-work-across-horizo.md) (214 lines)
 - [STR.15 - Deliberately Continue and Change Strategy Culture](33-str-15---deliberately-continue-and-change-strategy-culture.md) (206 lines)
-- [STR.16 - Construct a Feasible Portfolio with Shared or Branch-Specific Support](34-str-16---construct-a-feasible-portfolio-with-shared-or-branc.md) (389 lines)
+- [STR.16 - Construct a Feasible Portfolio with Shared or Branch-Specific Support](34-str-16---construct-a-feasible-portfolio-with-shared-or-branc.md) (444 lines)
 - [STR.17 - Investigate Technological Change for Strategic Possibilities](35-str-17---investigate-technological-change-for-strategic-poss.md) (245 lines)
 
 ### Cross-pattern applications

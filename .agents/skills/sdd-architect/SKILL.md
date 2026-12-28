@@ -1,6 +1,6 @@
 ---
 name: sdd-architect
-description: Use when explicitly invoked for a Kotlin/JVM project on Gradle. The default task is mapping current modules in modules.yaml. On request, show the existing module diagram in Herdr or audit the architecture for module boundaries worth reconsidering and opportunities to extract modules from dependencies and co-change. Do NOT use for implementing refactorings.
+description: Use when explicitly invoked to map current modules in modules.yaml or view the module diagram in Herdr for Python, Go, or Gradle projects using Java or Kotlin/JVM. Architecture audits of dependencies and co-change are available for Kotlin/JVM on Gradle. Do NOT use for implementing refactorings.
 disable-model-invocation: true
 ---
 
@@ -24,8 +24,9 @@ of this skill. Follow-up messages continue the selected workflow without another
 
 For module declaration, agree on the current boundaries with the user. Write
 `modules.yaml` only after the user confirms the complete YAML. The declaration
-is complete when the full `sdd lint kotlin-modules` check passes against the
-application's JVM classes. End this workflow by reporting the result or blocker.
+is complete when `mise exec -- sdd modules <stack> lint --format json` passes
+against the agreed code scope. Use `python`, `go`, `java` or `kotlin` in the command.
+Keep the stack out of the YAML. Report the result or blocker.
 Do not collect audit metrics or write to `memory/tech-debt/` during module declaration.
 
 ## Audits by explicit request
@@ -34,6 +35,11 @@ Start or resume an audit only when the user explicitly requests it. A general
 request for refactoring ideas, an existing report or a successful module check
 does not authorize an audit. If the requested scope is unclear, clarify it
 before starting audit work.
+
+Architecture audits and metric collection require Kotlin/JVM on Gradle. For
+Java, Python or Go, explain this limit and offer module mapping or the diagram.
+Do not start an audit or collect metrics for those stacks. Java uses Gradle
+only for the full module lint check.
 
 Use the root `modules.yaml` for ownership, responsibilities, public contracts and
 permitted dependencies. Gradle projects determine build scope. When the declaration
@@ -63,7 +69,7 @@ may add the final `report.md` to the project. It must stand on its own and
 contain no references to personal files, even in plain text or examples.
 Before assigning work read [assignments and context](references/orchestration.md).
 Use the shared [role keys](../sdd-shared/references/subagents.md)
-`sdd-spec.explorer` and `sdd-spec.architect` with the
+`sdd-spec.explorer` and `sdd-architect.architect` with the
 [audit session contract](references/agent-session.md).
 The orchestrator owns transitions and checks saved results.
 Only a successful full audit publishes [project status](references/quality-indicators.md).

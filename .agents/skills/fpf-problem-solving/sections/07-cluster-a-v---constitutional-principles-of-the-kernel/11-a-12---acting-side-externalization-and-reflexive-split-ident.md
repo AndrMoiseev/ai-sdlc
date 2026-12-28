@@ -26,7 +26,7 @@ Typical moments:
 **Not this pattern when.**
 
 - If the current question is whether a bounded change occurred, use `A.3.4`.
-- If the current question is whether work was performed or succeeded, use `A.15` and `A.15.1`.
+- For performance use `A.15` and `A.15.1`. For success also apply the governing result criterion to the outcome.
 - If the current question is an assignment occurrence, use `A.2.1`; if it is a relation among exact local system-role kinds, use `A.2.7`. For another participation relation, use the pattern that defines that relation.
 - If the current question is evidence independence or source use, use `A.10` and the evidence-use or source-use patterns.
 - If the current question is part-whole admission, use `A.1`, `A.14`, and `C.13`.
@@ -190,7 +190,7 @@ ActingSideExternalization@RobotCalibration:
   actingSystemA13CoreRef: A.13 core for CalibrationController-R17 as precise performer in this action, including CalibrationAssignment-R17 as the same obtaining assignment
   actingSystemRoleAssignmentRef: CalibrationAssignment-R17, one obtaining work-facing U.SystemRoleAssignment held by CalibrationController-R17
   transformationRef: SensorCalibrationTransformation-R17, independently admitted under A.3.4 as a bounded change of SensorSuite-R17
-workOccurrenceRef: CalibrationWork-R17, independently admitted under A.15.1 from its performance history, enacted Method, temporal extent, and containing-System relation; the scheduled sensor-calibration command was issued under CalibrationAssignment-R17 and its execution identifies CalibrationWork-R17, supporting the F.6 attribution
+  workOccurrenceRef: CalibrationWork-R17, independently admitted under A.15.1 from its performance history, enacted Method, temporal extent, and containing-System relation; the scheduled sensor-calibration command was issued under CalibrationAssignment-R17 and its execution identifies CalibrationWork-R17, supporting the F.6 attribution
 ```
 
 Robot-R17 remains the containing holon. CalibrationWork-R17 and SensorCalibrationTransformation-R17 are separate admitted objects. The A.13 core includes CalibrationAssignment-R17; after independent A.15.1 Work admission, this case’s additional F.6 attribution uses that same obtaining assignment. The references name the admissions used by the example; each admission still needs its stated basis.
@@ -199,11 +199,11 @@ Robot-R17 remains the containing holon. CalibrationWork-R17 and SensorCalibratio
 
 Source wording: "the document updates its cross-references."
 
-What must be identified to explain the change: the process that executed it, the file that was modified, or the revised claim expressed to the reader? Follow the executed job to its performer. If the question concerns the file, establish what happened to the original carrier during the job. Here BuildRunner-4 updates the cross-references in PublicationFile-17. BuildScriptEpisteme-9 has the already admitted CrossReferenceUpdateMethod-3 as its exact EntityOfConcern and describes how that Method updates links, satisfying A.3.2. The script is its MethodDescription; BuildRunner-4 is the acting participant. This case follows the publication carrier through the update.
+What changed in the build? Follow the job to its performer. Here BuildRunner-4 updates the cross-references in PublicationFile-17 by following CrossReferenceUpdateMethod-3. BuildScriptEpisteme-9 describes how to make those changes. Its exact EntityOfConcern is that admitted Method, so it qualifies as a MethodDescription under A.3.2. To explain what happened to the original file, follow the carrier through the update. A question about the revised claims calls for a separate comparison.
 
-The bounded case-local continuity rule treats PublicationFile-17 as the same carrier only if the file object opened for the build still exists when the build closes, every write asserted to update PublicationFile-17 targets that same open object, and the build neither deletes and recreates that file, atomically replaces it, nor substitutes another carrier. E.24.PUB states which independently identified expression the carrier's actual state yields; it does not supply this case-local identity rule.
+For this claim count the update as continuing PublicationFile-17 exactly when the file object opened for the build still exists when the build closes, every write asserted to update PublicationFile-17 targets that same open object, and the build neither deletes and recreates that file, atomically replaces it, nor substitutes another carrier. E.24.PUB states which independently identified expression the carrier's actual state yields; it does not supply this case-local identity rule.
 
-If a continuity fact fails, identify the replacement carrier rather than asserting a transformation of one continuing file. If carrier identity is unresolved, stop before asserting that change. A changed C.2.1 episteme discriminator selects the separate episteme-edition reading.
+If the test fails, establish what happened to the original file and to any successor separately. A write elsewhere can leave the original unchanged. If carrier identity is unresolved, stop before asserting that change. A changed C.2.1 episteme discriminator selects the separate episteme-edition reading.
 
 ```text
 ActingSideExternalization@DocumentBuild:
@@ -215,7 +215,7 @@ ActingSideExternalization@DocumentBuild:
   methodDescriptionRef: BuildScriptEpisteme-9, admitted under A.3.2 as a description of CrossReferenceUpdateMethod-3
   actingSystemRoleAssignmentRef: CrossReferenceUpdateAssignment-27, one obtaining work-facing U.SystemRoleAssignment held by BuildRunner-4
   transformationRef: PublicationCarrierChange-27, independently admitted under A.3.4 from the build boundary, the before/during/after carrier-state facts below, and the bounded case-local continuity rule
-workOccurrenceRef: DocumentBuildWork-27, independently admitted under A.15.1 from its performance history, enacted CrossReferenceUpdateMethod-3, temporal extent, and containing-System relation; the build job commissioned by CrossReferenceUpdateAssignment-27 identifies DocumentBuildWork-27 as its execution, supporting the F.6 attribution
+  workOccurrenceRef: DocumentBuildWork-27, independently admitted under A.15.1 from its performance history, enacted CrossReferenceUpdateMethod-3, temporal extent, and containing-System relation; the build job commissioned under CrossReferenceUpdateAssignment-27 identifies DocumentBuildWork-27 as its execution, supporting the F.6 attribution
 
 ```
 
@@ -243,7 +243,7 @@ ActingSideExternalization@Machining:
   actingSystemA13CoreRef: A.13 core for Lathe-3 as precise performer in this action, including MachiningAssignment-8 as the same obtaining assignment
   actingSystemRoleAssignmentRef: MachiningAssignment-8, one obtaining work-facing U.SystemRoleAssignment held by Lathe-3
   transformationRef: MachiningTransformation-8, independently admitted under A.3.4 as a bounded change of Workpiece-8
-workOccurrenceRef: MachiningWork-8, independently admitted under A.15.1 from its performance history, enacted Method, temporal extent, and containing-System relation; the machining order issued under MachiningAssignment-8 and the lathe run record identify MachiningWork-8 as the execution of that order, supporting the F.6 attribution
+  workOccurrenceRef: MachiningWork-8, independently admitted under A.15.1 from its performance history, enacted Method, temporal extent, and containing-System relation; the machining order issued under MachiningAssignment-8 and the lathe run record identify MachiningWork-8 as the execution of that order, supporting the F.6 attribution
 ```
 
 `MachiningWork-8` and `MachiningTransformation-8` are independently identified. To explain their connection, extend this constructed case with the following supplied facts. During the named Work, Lathe-3 performed `TurningApplication-8` with CuttingTool-3 on the continuing Workpiece-8. The operation history identifies the actual engaged cutting pass, its tool and workpiece bindings, and its start/end interval. The supplied material-removal account establishes that this pass removed the outer layer of the selected cylindrical surface, reducing its radius from 10 mm to 9.5 mm. Before/after measurements under the same dimensional reference conditions identify the corresponding diameter change from 20 mm to 19 mm as `MachiningTransformation-8`.
@@ -285,7 +285,7 @@ This explanatory claim does not supply an occurrence identity for `holonBoundary
 | Self-action literalism | "The system fixed itself" is accepted as one undivided claim. | Identify the acting and changed participants. Use `ReflexiveSplit@Context` only when §4.2’s two-entity-part and one-holon conditions hold. |
 | Transformer kind inflation | The acting side is modeled as `U.Transformer`, as a special system kind, or as a provisional phrase placed in a `U.System` slot. | When System recognition is needed, retain the `U.Entity` and A.1 disposition or blocker until `actingSystemRef` can identify that same entity as a System. Add a local `TransformerSystemRole` classification only after A.2/C.3 establishes the system-role kind from its system-candidate domain, work-facing membership distinction, member/non-member boundary and continuity rule. Add participation or assignment only when that relation is claimed. |
 | Boundary as object by word | Boundary or interaction words become durable root objects. | Identify the relation actually claimed: holon delimitation, boundary crossing, transformation, signaling, evidence, source use or publication use. Apply its defining or testing rule; §4.1 gives the condition for recovering an identity-bearing ClaimGraph. |
-| Work success by action | Because a system acted, the work is treated as successful. | Use A.15.1 and evidence-use patterns for performed work and success. |
+| Work success by action | Because a system acted, the work is treated as successful. | Check performed Work under A.15.1 and success under the subject criterion, with evidence for each. |
 | Evidence by producer | The acting system’s own output is accepted as enough evidence. | Use §4.5 to identify which claim the output supports under A.10. |
 | Manufacturing as containment | A tool or teacher changing another holon is treated as its containing whole. | Keep transformation and part-whole claims separate. |
 

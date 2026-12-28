@@ -8,7 +8,7 @@
 
 Use this pattern when a project must decide whether a change occurred and identify that one change. Ask: what continuing subject changed, where the change begins and ends, which facts differ before, during, and after it, and what rule makes this one occurrence rather than unrelated observations.
 
-**First useful move.** Name the continuing subject and where the change begins and ends. Write the subject facts that hold before, during, and after that boundary, then state the boundary conditions and the continuity or reidentification rule that make this one occurrence. A desired state, method, plan or model alone leaves occurrence unresolved. Use records or observations for the facts they support.
+**First useful move.** Name the continuing subject and where the change begins and ends. Write the subject facts that hold before, during, and after that boundary, then state the boundary conditions and the continuity or reidentification rule that make this one occurrence. A desired state, method, plan or model alone leaves occurrence unresolved. Use records or observations for the facts they support. If the same reading could result from a change in the subject or in the instrument, see §4.1.1.
 
 Missing information about a neighboring claim leaves that claim unresolved; it neither disproves nor establishes the transformation.
 
@@ -81,6 +81,26 @@ The rule for separating occurrences settles what to count. To attribute a partic
 
 Treat a possible, desired, planned, predicted, modeled, asserted, or published change as claim content until the occurrence facts above hold. A formal transformation can be actual within an admitted formal substrate, but its formula or proof term remains a `C.29` representation of that independently identified formal change.
 
+##### A.3.4:4.1.1 - What changed when the reading changed?
+
+**Which earlier fact do you need?** A later inspection can show the present condition perfectly and leave the earlier change in doubt. Start with the distinction that matters under §4.1. For example, to count the pressure drops above, you need to know whether the pressure recovered between the two observations. Two histories can end at the same pressure and give different counts.
+
+**Reconstruct the possibilities together.** Which combinations of subject state and instrument condition could account for each report? Include gaps the recording process permits. Apply the constraints on combinations (A.3.3.CC §4.3.1) and the rules for change between observations (A.3.3.TR §4.3.2). Either the subject or the instrument can change, and both can change together.
+
+1. Work forward to the time in question. Retain each possible combination consistent with the record so far. Carry along the facts about earlier events that the question requires, even when their effects have disappeared.
+2. Work back from the later evidence. Which of those combinations could have led to it? Keep a combination only if the two parts of the history can belong to the same run. If you join them by matching states, include everything that restricts how the run can continue, such as a limit on how many readings can still go missing.
+3. If no combination survives, revisit the observations and assumptions. Otherwise, each survivor belongs to at least one complete history that fits the record. If the account covers what could have happened and the evidence warrants its application here, the facts common to all surviving histories can support the identification in §4.1. Establish only the extent and number of changes those facts distinguish.
+
+**Can you still find out?** Take two surviving histories with different answers. What difference between them could you still observe? You may be able to reveal it by changing the system. Choose a test you can perform in every remaining case. Could any two histories with different answers still give the same report by the deadline, including silence? If so, the test might settle this case, but it cannot guarantee an answer. Otherwise each possible report identifies the answer. For a sequence of tests, see A.3.1.WT §4.1.1.
+
+**Example of testing the instrument after a change.** A technician has reconnected the position indicator of a sorting gate. The two leads may be reversed, so the indicator would show A for B and B for A. Assume it works correctly in all other respects. The gate starts in position A. During one cycle it can stay there or move once to B. The indicator reports B at the end of the cycle. With the correct connections the gate moved. With reversed connections it stayed at A.
+
+Leave the leads as they were. For the test, put the same gate at a stop independently known to be A. A reading of A now establishes that the indicator was wired correctly, so the gate moved to B during the earlier cycle. A reading of B establishes that the leads were reversed, so the gate stayed at A during that cycle. The test works even though it can undo the movement under investigation.
+
+Now suppose the technician reconnects the leads correctly before testing, without recording their earlier positions. Both histories give A. To find out whether the gate moved, look for evidence that survived the reconnection. For future cycles, arrange the check before anyone can erase the difference.
+
+In general, ask which part of the arrangement still carries evidence of the past. It may be possible to alter one part to read another. If you also need to establish who issued a command and how it brought about a change, use §4.2.4 and A.3.4.P §4.4.1.
+
 #### A.3.4:4.2 - First-use transformation basis
 
 Use these questions to identify the occurrence and any additional claim the use needs:
@@ -93,7 +113,7 @@ Use these questions to identify the occurrence and any additional claim the use 
 | What delimits one occurrence? | boundary conditions and continuity or reidentification rule | split or leave identity unresolved when the rule does not cover the gap |
 | Which later claim or use, if any, relies on this change? | name that claim and apply its pattern: for example dated `U.Work`, a safety evaluation, a publication assertion, or no neighboring use | write only the relation needed by that branch; if no later use is being claimed, add nothing |
 
-**Worked first use.** For a reactor cooling loop, identify the cooling loop as the continuing changed subject, the thermal-power step and stabilization interval as the boundary, the measured temperature-profile facts before and after it, and the operating conditions that delimit the episode. These facts ground `CoolingLoopTransformation-7 : U.Transformation`. The revised operating method, control-law episteme, measurements, safety evaluation, and release decision remain separate objects. This short case identifies no dated adjustment `U.Work` occurrence.
+**Worked first use.** For a reactor cooling loop, identify the cooling loop as the continuing changed subject, the thermal-power step and stabilization interval as the boundary, the measured temperature-profile facts before, during and after it, and the operating conditions that delimit the episode. These facts ground `CoolingLoopTransformation-7 : U.Transformation`. The revised operating method, control-law episteme, measurements, safety evaluation, and release decision remain separate objects. This short case identifies no dated adjustment `U.Work` occurrence.
 
 Choose only the next claim that the use needs:
 
@@ -137,11 +157,11 @@ Do not infer a work-to-change connection from shared timing, a common affected s
 
 Production is a separate question. For a production claim, test production-work participation, first existence of an entity, and production completion separately. Apply `A.15.PROD` to the work, work part, subject-identity facts, completion criterion, and direct effect facts. A.3.4 contributes only the independently identified transformations.
 
-**Filled positive branch — result:** C.2.1 assertion `BuildWorkPopulatedStore-12` states the local connection between `ReleaseBinary12_BuildWork_2026-07-21T0900_0912 : U.Work` and `ArtifactStorePopulationTransformation_12 : U.Transformation`. The BuildOps predicate `BuildWorkPopulatedStore@BuildOps-v12(work, transformation)` holds only when the `storeWrite` application performed as part of that work changes the same `ArtifactStorePartition_12` across the same boundary. `BuildApplication_12` supplies the performed application and its `builtBinary -> ReleaseBinary_12` binding; the partition's before/after artifact-presence facts ground the transformation. This is an `A.6.RCD` disposition-2 local compound claim, not a universal FPF work-to-change kind or occurrence.
+**When a write establishes the connection.** Use the direct `BuildWorkPopulatedStore@BuildOps-v12(work, transformation)` predicate of `BuildOpsWorkChangeRelations-v12` (A.15.1 §6.7.1, A.6.RCD §4.3 disposition 1). `BuildApplication_12` binds `storeTarget -> ArtifactStorePartition_12` and `builtBinary -> ReleaseBinary_12`. The partition history identifies `ArtifactStorePopulationTransformation_12`. The write record establishes that this `storeWrite` in `ReleaseBinary12_BuildWork_2026-07-21T0900_0912` effected that change. Together these facts support `BuildWorkPopulatedStore-12`. The result binding alone leaves open another writer.
 
 **Pump 14 — current result and earlier no-governor stage:** A.3.4 identifies `T-P14-PRESSURE-RISE : U.Transformation` as the bounded change of continuing `HydraulicLoop_P14`; the loop's discharge-pressure characteristic is `belowBand` at the opening boundary and `inBand` at the closing boundary. The current case record contains relation-declaration episteme `P14-REL-2026`, owned by `Pump14OperationsRelations`, which declares `AdjustmentWorkCausesPressureRise` for participants `W-P14-ADJUST-1010-1020 : U.Work` and `T-P14-PRESSURE-RISE`; a separately stated case fact satisfies its actual-causation predicate. Therefore write: `W-P14-ADJUST-1010-1020 caused T-P14-PRESSURE-RISE`.
 
-In the earlier case record, `P14-REL-2026` is absent; at that epistemic stage, keep the same Work and transformation, return `missing-governor: work-to-change claim for <W-P14-ADJUST-1010-1020, T-P14-PRESSURE-RISE>`, and route the missing declaration to `Pump14OperationsRelations` instead of asserting causation.
+If `P14-REL-2026` is missing from an earlier record, look for an applicable rule or admitted derivation. Suppose neither was available in the earlier case. Retain the two occurrences, return `missing-governor` for the proposed causal connection and refer the question to `Pump14OperationsRelations`.
 
 #### A.3.4:4.3 - Distinguish the change from claims and representations
 
@@ -153,7 +173,7 @@ When the use needs the following contributions, keep their different objects and
 | facts about the changed subject | relation occurrences and characteristic-state facts that hold | each subject pattern defines the participants, obtaining rule, and identity |
 | reusable change semantics | one predicate-definition episteme when repeated use needs the same rule | A.3.4 or the subject pattern states how the listed base facts satisfy that predicate |
 | transformation assertion | one C.2.1 episteme asserting that the transformation or base facts obtain | C.2.1 identifies claim content, EntityOfConcern, and effective reference scheme; scope and viewpoint remain neighboring relations |
-| representation | a representation of the identified change or subject, such as a formula, diagram, or trace | C.29 governs correspondence to independently recovered objects |
+| representation | a representation of the identified change or subject, such as a formula, diagram, or trace | Use C.29 for mathematical correspondence and the relevant subject rule for other representations |
 | evidence or evaluation result | an episteme used to support or evaluate the assertion | the measurement, evaluation, evidence, provenance, or assurance pattern defines or constrains that use |
 
 A verbal predicate does not turn every obtaining relation occurrence into a transformation. Assignment, availability, installation, and temporal order can obtain without change. Conversely, one actual transformation may require several relation facts without being identical to any one of them.
@@ -172,7 +192,7 @@ For each neighboring claim, identify the object it needs and state that object's
 | intended work | `A.15.2` governs `U.WorkPlan` |
 | performed work | `A.15.1` governs dated `U.Work` occurrences; for the named work/transformation pair, apply the routes and stops in `4.2.4` |
 | transformation-flow location or composition | `E.18` governs selected `TransformationFlowStructure` |
-| mathematical expression | `E.18.2` and `C.29` govern representation |
+| mathematical expression | Use `C.29` for mathematical representation and `E.18.2` for a transformation-flow structure or network of such structures. |
 | dynamics model | `A.3.3` governs the episteme |
 | evidence, measurement, evaluation, or assurance | apply the measurement, evaluation, evidence, provenance, or assurance pattern that states the support or judgment relation |
 | description, view, publication, form, or carrier | C.2.1, `E.17`, and `E.24.PUB` keep the episteme, view membership, publication occurrence, publication form, and carrier distinct |
@@ -231,7 +251,7 @@ The proof can support an assertion only through its evidence or derivation use.
 
 #### A.3.4:5.1 - Physical system change
 
-A nuclear-plant team says that a revised operating method stabilized a temperature profile after a thermal-power change. **Result:** `CoolingLoopTransformation-7` is identified from the continuing cooling loop, stabilization interval, operating conditions, and before/during/after temperature facts. The method is `U.Method`; the control-law model is an episteme; measurements and the safety decision use their own patterns. This short case names no dated adjustment `U.Work` occurrence or work-to-change predicate, so it makes no such connection. If that claim is later needed, name both participants and apply `4.2.4`.
+Did revising the operating method stabilise the loop’s temperature profile? Section 4.2 establishes `CoolingLoopTransformation-7`. To attribute the effect to the revision, recover the Work enacting the revised method, connect it to the change (§4.2.4) and justify the comparison with use of the previous method (A.3.4.P §4.4.1, C.28). The observed change alone leaves that question open. A safety decision needs its own grounds.
 
 #### A.3.4:5.2 - Biological editing
 
@@ -243,7 +263,7 @@ At this resolution the case asserts neither finer transformation parts nor partl
 
 #### A.3.4:5.3 - Specification repair
 
-A safety specification is revised so that an emergency-stop boundary no longer permits two incompatible readings. **First result:** `EmergencyStopSpec-E1` and `EmergencyStopSpec-E2` are different C.2.1 epistemes because their claim content differs. `EpistemeEditionRelation(EmergencyStopSpec-E1, EmergencyStopSpec-E2)` may relate them when its historical-continuation predicate holds; neither is one continuing changed episteme.
+If only the wording of an emergency-stop limit is ambiguous, a clearer expression can convey the same claim. Suppose instead that the approved specification changes the response required at the limit. The change in claim content distinguishes `EmergencyStopSpec-E2` from `EmergencyStopSpec-E1` under C.2.1. Relate them by `EpistemeEditionRelation` where its historical-continuation predicate holds.
 
 A.3.4 may instead identify a change of `EmergencyStopSpec-Carrier-17 : U.Entity` if its physical or digital domain identifies the same carrier across the editing interval and the before/during/after expression-bearing facts under `E.24.PUB` plus the carrier-continuity rule are present. If the carrier identity, facts, or rule are missing, no carrier transformation follows.
 
@@ -275,7 +295,7 @@ The mounting transformation changes the frame-to-pump and frame-to-motor attachm
 
 No current FPF relation in this case says that the mounting, wiring, fluid-connection, and configuration changes compose one transformation. Keep all four changes and stop before a part or whole-transformation claim. The result from `4.2.1` is `missing transformation-composition governor`; a proposed local compound claim also lacks an admitted derivation substrate.
 
-A claim that the four changes form one compound transformation still needs the composition rule in §4.2.1. To decide whether PumpSkid 7 now exists as an assembled unit, use the product’s own identity rule. If it requires the specified mounts, terminal connections and sealed flanges to be in place together, inspect those connections on the same assembly. Their condition can settle the unit’s identity even while the composition of the four changes is open. A dated completion, commissioning or acceptance claim uses the conditions for that further result.
+To decide whether PumpSkid 7 now exists as an assembled unit, use the product’s own identity rule. If, with the parts identified, it suffices for the specified mounts, terminal connections and sealed flanges to be in place together, inspect those connections together on that assembly. Their condition can settle the unit’s identity even while the composition of the four changes is open. A dated completion, commissioning or acceptance claim uses the conditions for that further result.
 
 ### A.3.4:6 - Bias-Annotation
 
@@ -336,7 +356,7 @@ This separation also distinguishes change from production. A claim that `U.Work`
 
 ### A.3.4:11 - SoTA-Echoing
 
-Four source contributions address different questions about change.
+The first four sources concern how to identify a change. The last two address what we can learn about an earlier change from observations.
 
 | Source and practice answer | Use in A.3.4 | Contribution and limits |
 | --- | --- | --- |
@@ -344,6 +364,8 @@ Four source contributions address different questions about change.
 | Deutsch and Marletto, ["Constructor theory of time"](https://arxiv.org/abs/2505.08692v3), 2025, arXiv edition `2505.08692v3` revised in 2026, shows within that branch why duration and dynamics need an account distinct from task possibility. | A.3.4:4.1 identifies the occurrence through its extent or formal ordering boundary and actual subject facts; 4.4-4.5 use `C.27.TA` for temporal aspects, `C.27` for temporal-claim adequacy, and `A.3.3` for dynamics; case 5.1 keeps the control-law episteme separate from the cooling-loop change. | Preserve the separation among task, duration, dynamics, and actual occurrence without importing constructor theory as FPF temporal ontology. Duration, a dynamics model, or a task specification alone leaves actual occurrence identity unresolved. |
 | Guizzardi, Benevides, Fonseca, Porello, Almeida, and Sales, ["UFO: Unified Foundational Ontology"](https://doi.org/10.3233/AO-210256), 2022, develops the UFO account through distinct micro-theories that include events, situations, participation, causation, and change. | A.3.4:4.1 and 4.3-4.5 keep actual-change identity, subject facts, participation or work-to-change facts, causation, assertion, and representation as separate questions; case 5.6 applies that split to a system in a flow. | These distinctions help formulate separate participation, causation and change claims. Event mereology requires its own construction basis. Identify one `U.Transformation` at the resolution needed by the use; open participation, causation, work, or representation only through the pattern for that claim. |
 | Borgo and Righetti, ["Towards Applied Constructional Ontology"](https://doi.org/10.3233/FAIA250480), 2025, argues that applied constructional ontology requires explicit choices about mereology, dependence, identity, and application concerns. | A.3.4:4.2 and the PumpSkid case 5.7 independently identify the local changes, reject composition by timing or representation, and return the missing basis for a positive composition claim. | Temporal inclusion, graph adjacency, a shared referent, a construction label, or a selected structure supplies neither transformation composition nor part identity. |
+| In [Estimation and Verification of Partially Observed Discrete-Event Systems](https://doi.org/10.1002/047134608X.W8400) (2019, Proposition 3 and Algorithm 4), Xiang Yin combines estimates from earlier and later observations. | §4.1.1 uses this construction to recover conditions at an earlier boundary. | To count occurrences, retain the relevant history even when different counts lead to the same present state. |
+| In [A Uniform Framework for Diagnosis of Discrete-Event Systems With Unreliable Sensors](https://doi.org/10.1109/TAC.2023.3266021) (2024), Weijie Dong, Xiang Yin and Shaoyuan Li model constraints on sensor behavior over sequences of events. | §4.1.1 asks which instrument histories can accompany a proposed change and what a later test can still distinguish. | In the gate example the wiring persists until reconnection. A different assumption can change the inference. The finite test concerns this occurrence and makes no claim that every fault can eventually be identified. |
 
 ### A.3.4:12 - Relations
 

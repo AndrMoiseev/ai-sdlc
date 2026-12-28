@@ -9,7 +9,7 @@
 
 **Use this when** you need to establish whether a proposed way of conducting an inquiry can produce its intended result with the available participants, expertise, evidence and resources. Also use it when several Methods could contribute and it is unclear how their results would fit together.
 
-Identify the result the inquiry needs. Assess an existing or proposed Method against its conditions. Where a choice remains open, compare the serious alternatives, including a combination if one Method cannot supply the necessary contributions. Return the supported finding, selection or unresolved condition.
+Identify the result the inquiry needs. Assess an existing or proposed Method against its conditions. Where a choice remains open, compare the serious alternatives, including a combination if one Method cannot supply the necessary contributions or combining Methods could improve the choice. Return the supported finding, selection or unresolved condition.
 
 A **Method** (`U.Method`) is a reusable way of doing under stated conditions, with identifiable participants, intended effects and limits. Ask which way fits this inquiry and whether a proposed combination works as a whole. A description sets out the way of working, a plan schedules intended work, and a capable performer enacts it on an occasion that can be evidenced separately.
 
@@ -74,7 +74,7 @@ If an important premise cannot be established in time, identify the supported pr
 
 #### PSDA.4:4.4 - Combine contributions through explicit joins
 
-Use one method when it supplies the required result at acceptable effort. Combine methods when their contributions are needed together or when the commission calls for them. For a proposed combination, identify what each operation or outside provider must supply for the whole result. The method may require a result and permit it to come from earlier work. If the brief requires fresh performance, commission or carry out that work. For an independent opinion, establish who formed it and on what basis. An earlier opinion may qualify when the brief permits reuse and its grounds still apply. Some parts pass an output to another part. Others contribute separately under a rule that combines their results. Establish which relation the whole requires, what makes the results usable together and how a failed contribution affects the answer. Compare the remaining preparation, time and expertise with what is available.
+For one adequate answer, use a sufficient method directly. When choosing the best approach, include combinations that could improve on it. Honour any required combination. For a proposed combination, identify what each operation or outside provider must supply for the whole result. The method may require a result and permit it to come from earlier work. If the brief requires fresh performance, commission or carry out that work. For an independent opinion, establish who formed it and on what basis. An earlier opinion may qualify when the brief permits reuse and its grounds still apply. Some parts pass an output to another part. Others contribute separately under a rule that combines their results. Establish which relation the whole requires, what makes the results usable together and how a failed contribution affects the answer. Compare the remaining preparation, time and expertise with what is available.
 
 An attributed concern map can supply candidate objectives. To turn them into numerical weights, use weights set by the authorized rule or decision where they apply. If the intended weights must express the participants’ preferences, establish the relevant value assumptions and use qualified elicitation evidence. A qualitative scenario supplies an analysis condition. Its probability needs separate grounds. Where a conversion lacks those inputs, keep the results in their original meanings.
 
@@ -86,7 +86,7 @@ If several Methods are coordinated and their joint arrangement answers the quest
 
 #### PSDA.4:4.5 - Assess the fragile premise and retain a stop
 
-Examine a premise that could change the assessment. For example, can a participant challenge an attribution, can the model use the proposed scenario, and do the outputs have compatible meanings? Use sufficient existing evidence. If a rehearsal, check or trial could improve the answer, compare its attainable contribution with its full cost, delay and burden through `C.11.DUA`. Use `A.15.9` if obtaining an outside contribution is worthwhile.
+Examine a premise that could change the assessment. For example, can a participant challenge an attribution, can the model use the proposed scenario, and do the outputs have compatible meanings? Use sufficient existing evidence. If a rehearsal, check or trial could improve the answer, compare its attainable contribution with its full cost, delay and burden through `C.11.DUA`. Use `A.15.9` for any outside contribution, including an agreed independent review.
 
 Qualify a trial by what happened under its conditions. A successful rehearsal can establish that a contribution was produced in that setting. Broader effectiveness or later implementation needs evidence for those claims. If a required participant, expertise, safeguard or input is unavailable, assess another Method, adapt within the allowed variation, narrow the result or identify the blocker.
 

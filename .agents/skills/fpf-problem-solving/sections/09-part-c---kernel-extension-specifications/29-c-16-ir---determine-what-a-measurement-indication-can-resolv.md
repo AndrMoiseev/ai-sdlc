@@ -37,7 +37,7 @@ The problem is to recover the alternatives allowed by the indication and its con
 
 ### C.16.IR:4 - Solution
 
-Construct the cases compatible with the indication and relevant conditions. Obtain the sought values represented by those cases, retaining the distinction between feasible examples and bounds that contain all solutions. Use that result to answer the question.
+Construct the cases compatible with the indication and relevant conditions. Obtain the sought values represented by those cases, retaining the distinction between feasible cases and bounds that contain all solutions. Use that result to answer the question.
 
 #### C.16.IR:4.1 - Fix the sought distinction and available relation
 
@@ -51,7 +51,11 @@ State whether the receiving question needs a point value, an interval, a thresho
 
 #### C.16.IR:4.2 - Construct the jointly compatible cases
 
-Substitute the obtained indication into the relation. Combine that condition with the admitted domains and available information about influences. For repeated or multiple readings, state which subject values and parameters are shared and which may change between them.
+Substitute the indication into the relation. Include the domains, calibration and error conditions. For multiple readings identify what is shared, what can change and what constrains the change.
+
+**Was that the original state?** [Work back](28-c-16-mr---construct-a-measurement-relation.md#c16mr42---follow-the-production-of-the-indication) through the observation and the change to the subject. Which states could have yielded this indication? Which earlier states could have led to those? Carry shared unknowns through both steps. If a calibration already relates this reading to the original state, use it directly.
+
+For example, weighing a dry residue can settle a question about the wet sample. Suppose the only change was loss of water. Then the original mass was at least the dry mass. If the recovered water accounts for the entire loss, add its mass back. If only the residue survives, two initial water contents could leave it in the same state. Even a perfect new weighing of that residue cannot distinguish them. A replacement sample needs its own relation to the original.
 
 With bounded error, include the unknown error in its stated range. If a relation gives an ideal indication f(x,z), x is the sought value, z contains influential unknowns and r is the reported reading, a common model is:
 
@@ -69,68 +73,78 @@ A probability model supplies a different additional contribution. Values inside 
 
 #### C.16.IR:4.3 - Obtain values or bounds without losing alternatives
 
-Choose the lightest adequate computation. Solve a small equation, eliminate an influential variable, enumerate a finite domain, or obtain a bound. A numerical formulation can use C.29.2 when its construction is nontrivial.
+Try elimination, a direct bound or a small finite calculation. Estimate the work before enumerating cases (§5.3). For a harder numerical formulation see C.29.2.
 
 During elimination, preserve the conditions of each operation. Dividing by an unknown expression can discard its zero case. Squaring an equation can admit additional roots. Test the retained cases in the original relation and domains. Finding one root establishes a possible case; uniqueness requires an argument covering the admitted domain or a sufficient justified restriction.
 
-For several unknowns, obtain the sought value from each compatible joint case. The other unknowns can remain unresolved when every compatible case gives the same sought answer. Section :5.1 gives a source voltage determined while its internal resistance remains unknown.
+**Which errors still matter?** After substituting the readings, collect all terms from the same unknown influence before bounding the result. For an affine expression `y = y₀ + Σ cᵢ eᵢ` with `|eᵢ| ≤ Bᵢ`, the deviation from `y₀` is at most `Σ |cᵢ| Bᵢ`. A zero coefficient removes that influence. If all combinations are possible, choosing each error at its limit with the sign of its coefficient reaches the upper endpoint. Reversing all signs reaches the lower. Otherwise these may be outer bounds. A common calibration certificate alone leaves open which errors had the same value.
 
-When a complete solution is costly, distinguish two computational results:
+For example, take the pump in C.2.P §4.1.3. The outlet and inlet gauges read 4 and 2 bar at one operating point. Suppose each shows true pressure plus a stable offset within ±1 bar. In bar, the true rise is `2 − (e_out − e_in)`. A common offset cancels and leaves a rise of 2. With separate offsets and all combinations possible, the rise can be 0 to 4. For a rise below 3 the planner schedules inspection. So the planner needs only to know whether `e_out − e_in > −1`. Apply the same pressure to both gauges while the offsets hold. Subtract the inlet gauge reading from the outlet gauge reading. This gives the offset difference even if you do not know the applied pressure. Later drift could defeat this recovery.
 
-- A **feasible example** is one case that satisfies the original relations and conditions. Two such cases can establish a consequential ambiguity.
-- An **outer bound** contains every compatible sought value but can also contain values that no case realizes. If the whole bound satisfies an inequality, that inequality holds for every compatible value. A bound spanning both sides of a threshold alone does not establish that both outcomes are possible.
+Return to the quantity needed. Other influences may stay unknown when every compatible case gives the same answer. In §5.1 two zero readings settle the voltage while leaving internal resistance open.
 
-For example, let an ideal indication obey r = x² with x ≥ 0, and let r = 9. A computation that has retained only the outer bound 0 ≤ x ≤ 4 leaves values on both sides of the threshold x = 2. The original relation, however, admits only x = 3. Thus x > 2 is resolved, and no feasible witness with x ≤ 2 exists. The coarse bound left the calculation unfinished; it did not establish ambiguity in the indication.
+**If a full solution costs too much**, distinguish a feasible case satisfying all conditions from an outer bound containing every solution. Two feasible cases can prove ambiguity. A bound entirely on one side of a threshold can settle it. A bound straddling it may just leave the calculation unfinished. For example, if x ≥ 0 and x² = 9, the bound 0 ≤ x ≤ 4 straddles 2 but only x = 3 fits.
 
 Use a validated enclosure method when the conclusion depends on retaining every solution through numerical calculation. Ordinary sampling can discover a counterexample but can miss another branch. When computation has not established existence, completeness or a needed bound, retain that limitation in the answer instead of interpreting solver termination as the missing result.
 
 #### C.16.IR:4.4 - Test what is resolved for the receiving question
 
-For a point-value question, test whether all compatible cases agree on that value. For a threshold or other condition, test whether it holds throughout the compatible set or a sufficient outer bound. Establish that the premises admit a case before using such a bound as the interpretation of a measurement; substitution of an available feasible case may suffice.
+For a point value, do all compatible cases agree? For a threshold, test the condition throughout that set or a sufficient outer bound. First establish that a case exists. To show ambiguity exhibit two feasible cases with the same readings and different answers. A bound crossing the threshold alone leaves that open.
 
-To establish that the readings leave two answers possible, find two cases that satisfy all the readings, shared parameters and domain conditions and give different answers. If the calculation has only produced a bound spanning both answers, try to find such cases or sharpen the bound. Report which possibility is still untested when neither calculation succeeds.
+An empty set signals a conflict among readings, model and domain. A failed search can leave consistency open. Check recording, uncertainty and a possible change of subject. After a change of readings, uncertainty, calibration or domain, recover the feasible set. If it is a nonempty subset of the earlier set, the old bounds on the same quantity still hold. Justify them separately for any additional cases. Recalculate when the verdict or requested range needs it. Sensitivity within one branch and ambiguity between branches can require different remedies.
 
-Separate a proved empty compatible set from a search that has not found a case. An empty set shows that the combined readings, model and conditions are inconsistent. Locate a consequential conflict; the cause may be a recording error, a changed subject, an unsuitable error bound or an inadequate measurement relation. A failed search instead limits the computational result.
+**Can we separate a change of rate from a change of mix?** Ask what the new rates would have produced at the old mix, or price the new mix at the old rates. The choice depends on [whose costs, contributions or savings you are trying to explain](../../library/reference/02-library-reference-1---one-connected-language-several-kinds-o.md#libraryreference119---did-the-work-change-or-did-different-work-come-to-count). In either order the quantity to recover is an **intermediate total** `H`. More generally, take totals `A` and `B` and apply just the first change of interest to A on a comparable basis. Then
 
-A point result under ideal data can broaden when input uncertainty is restored. After a reading, calibration coefficient or domain changes, compare the revised compatible cases with the grounds for the earlier answer. If the revised cases form a nonempty subset of the earlier admissible cases, the earlier bound still holds throughout that subset and may settle the same threshold question. If additional cases are admitted, establish the required conclusion for those cases too. Recalculate when the change affects the needed conclusion or the commission requires the revised range itself. Numerical sensitivity and branch ambiguity can require different remedies.
+`B − A = (H − A) + (B − H)`.
+
+With both totals fixed, shifting H adds exactly as much to one part as it takes from the other. So the split is identifiable exactly when H is. In a longer chain recover each intermediate total from the start and the preceding differences. If a stage has no defensible meaning, combine stages or leave that split open. A causal interpretation requires separate evidence.
+
+**Which records would suffice?** For a weighted sum H try moving an amount `d` within a reported group from weight `a` to weight `b`. H changes by `d(b − a)`. Equal weights let you use just the group total. If this transfer can occur by itself, unequal weights require a distinction for exact recovery. With restrictions compare feasible reallocations.
+
+##### C.16.IR:4.4.1 - Which counts can we pool and still compare rates?
+
+What would the success rate be at a different mix? Each observation succeeds or fails once, the kinds partition them and their sizes `nᵢ > 0` are known. Check the reported total against those sizes. With target shares `wᵢ ≥ 0` summing to one and counts of successes `sᵢ`, the rate is `Σ wᵢ sᵢ/nᵢ`. Thus each success has weight `wᵢ/nᵢ` in §4.4.
+
+**With just a total**, fill the lowest weights first for a lower bound, highest first for an upper bound. Any move to a cheaper open place lowers the sum. With unrestricted outcomes both extremes are attainable, so opposite verdicts leave a threshold open. One lower bound above the other's upper bound establishes a higher rate. This is necessary too if those extremes can coexist. Restrictions may exclude an extreme (§4.2).
+
+**Which counters should we keep?** Before observing outcomes, allow all binary assignments and count each observation once in one group. Imagine a borderline pass. Could exchanging one success and one failure tip the verdict? That is how [voting theory distinguishes the influence of two voters](https://arxiv.org/pdf/1411.0944#page=3). Apply the exchange to the comparisons you promise. Pool two observations exactly when no assignment of the remaining outcomes lets a swap change any required answer.
+
+* If swaps AB and BC are harmless, so is AB, BC, AB, which swaps A and C. Swaps within each resulting group connect all allocations with its count. To recover the answers, place its successes anywhere inside it. A harmful swap within a counter would be invisible. So these are the coarsest groups.
+* For exact rates compare the [weights](../../dpfs/foundational-thinking-dpf-suite/math/24-math-11---construct-an-invariant-from-transformation-rules.md#math1143---derive-and-solve-the-preservation-equations) at every required mix. If all mixes matter, count each kind separately.
+* For a threshold verdict of at least `T`, separate weights `a < b` exactly when the other successes can contribute `T − b ≤ s < T − a`. Adding `b` reaches the threshold where `a` falls short.
+
+**Which pairs need testing?** For one threshold, sort contributions. Only test neighbours. With all other outcomes fixed, put one success among three ordered contributions. If exchanging the extremes never matters, the middle placement gives the same verdict. So too for one failure among the three. Thus interchangeable observations form consecutive groups. For several thresholds or mixes sort separately for each comparison. Keep observations together only if they are interchangeable in all of them.
+
+**Can we afford the calculation?** Constant verdicts require no count. For positive integer threshold `T` and nonnegative integer contributions in exact common units, keep a row of `T` bits, initially marking only zero. For each observation outside the pair, shift a copy by its contribution and merge the marks, discarding sums at least `T`. A mark means that some subset so far gives that sum. Is any mark in the interval above? The work per pair is at most the number of observations times `T` bit positions. Scaling fractions exactly can make `T` enormous. If so, use the grouping for exact rates. It can keep extra counters.
+
+**Two populations, both rates at both mixes.** Let `pᵢ` and `qᵢ` be the observed fractions of each kind in the respective populations, all positive. Then a success in the first population of size `N` has weight `(qᵢ/pᵢ)/N` at the second mix. The reverse uses reciprocal ratios. Thus pool equal ratios and keep one count per pool per population. The same counts serve every mixture of these mixes.
+
+With [overlapping counters](59-c-29-1---mathematical-result-transfer.md#c291441---which-groups-should-we-count-to-test-a-later-threshold), unchanged totals can require several exchanges together. For a missing kind with positive target share seek other evidence or bound the missing contribution. To predict a rate at a new load or with other people, justify the transfer separately.
 
 #### C.16.IR:4.5 - Choose the useful return
 
 Return the value, range or comparison with the conditions that support it. Stop when it is sufficient for the intended use. A lower bound can be more useful than an unnecessarily precise estimate.
 
-When two compatible cases give different answers, choose a further observation or relation by what it could distinguish. In :5.3 another counter with a different modulus distinguishes possibilities that repeating the same remainder preserves. When the remaining obstacle is an unfinished calculation, first see whether solving the existing relations or tightening a bound will settle the decision.
-
-Use C.11.DUA when the value and effort of reducing the ambiguity need comparison. It can be reasonable to act with the remaining uncertainty or leave the question unresolved. B.5.MPC.R coordinates a needed revision across the physical, mathematical and computational contributions.
+[What could disappear while we calculate](30-c-16-rm---repair-a-measurement-model-or-arrangement.md#c16rm43---compare-changes-by-their-predicted-contribution)? In §4.2 we might need to retain the water now. If a bound is inconclusive, try tightening it. If two answers fit, that may settle the question of identifiability. For a more definite answer, look for an observation that would separate them. In §5.3 both counters had to cover the same events. Use C.11.DUA to weigh the gain against the work. Consider acting under uncertainty or leaving the question open. B.5.MPC.R connects physical, mathematical and computational revisions.
 
 ### C.16.IR:5 - Archetypal Grounding
 
 #### C.16.IR:5.1 - One source, two loads and an unidentified influence
 
-Suppose a source has unknown open-circuit voltage E ≥ 0 and finite internal resistance Rs ≥ 0. An ideal meter of known input resistance Rm > 0 reads the connected voltage:
+Was the open-circuit voltage E at most 8 V? For E ≥ 0, finite internal resistance Rs ≥ 0 and meter resistance Rm > 0 the [ideal model](28-c-16-mr---construct-a-measurement-relation.md#c16mr51---recover-an-open-circuit-voltage-from-a-loaded-indication) gives V = E·Rm/(Rs + Rm). A reading of 5 V at 1 MΩ gives E = 5 V·(1 + Rs/(1 MΩ)). Thus E ≥ 5 V. Both 5 V at Rs = 0 and 10 V at Rs = 1 MΩ fit.
 
-`V = E*Rm/(Rs + Rm).`
+**Change the load.** Repeating an ideal reading adds nothing if conditions stay fixed. Increasing meter resistance raises a positive reading when Rs > 0 and leaves it unchanged when Rs = 0. At 3 MΩ suppose we read 7.5 V. If E and Rs stayed fixed,
 
-The relation and passive-source assumptions are supplied. The question is whether E is at most 8 V.
+    V1*(1 + Rs/R1) = V2*(1 + Rs/R2)
+    Rs = (V2 - V1)/(V1/R1 - V2/R2)   for a nonzero denominator.
 
-A reading of 5 V with Rm = 1 MΩ gives:
+This gives Rs = 1 MΩ and E = 10 V, ruling out E ≤ 8 V. Substitution returns both readings. If the denominator vanishes, return to the original equations. For two zero readings E = 0 and any allowed Rs fits.
 
-`E = 5 V*(1 + Rs/(1 MΩ)).`
+**Can we still answer about the first moment if E changed?** Keep only Rs fixed. Write r for Rs in MΩ. In volts the two equations give E₁ = 5 + 5r and E₂ = 7.5 + 2.5r. Subtract. The drop d = E₁ − E₂, in volts, is −2.5 + 2.5r. Eliminating r gives
 
-Rs = 0 and E = 5 V fit the reading; Rs = 1 MΩ and E = 10 V also fit it. The threshold question is unresolved. The reading does establish E ≥ 5 V under the stated domain.
+    E₁ = 10 V + 2d.
 
-What else could distinguish the 5 V and 10 V sources? Under this ideal model another reading with the same meter leaves exactly the same possibilities. Its input resistance is something we can vary: changing the load changes the voltage drop when the source has internal resistance. Choose a second known load and work out what the two readings can establish together. Here a meter with Rm = 3 MΩ reads 7.5 V. Assume E and Rs stayed unchanged between the readings and both meters obey the given model. The equations then share those two unknowns. Express E from each equation and equate:
-
-`V1*(1 + Rs/R1) = V2*(1 + Rs/R2).`
-
-Hence, when the denominator is nonzero,
-
-`Rs = (V2 - V1)/(V1/R1 - V2/R2).`
-
-The supplied readings give Rs = 1 MΩ and E = 10 V. Substitution recovers both 5 V and 7.5 V. The answer to E ≤ 8 V is now no.
-
-The inference depends on the shared-source condition. If E changes between readings, replacing it with E1 and E2 leaves the original inference unsupported. A second number is useful through the relation connecting its measurement to the first.
-
-For two zero readings under the same model, E = 0 follows while Rs can be any finite nonnegative value. A zero denominator in the derived formula is a reason to return to the original equations. Full recovery of Rs is unnecessary for this voltage result.
+If the voltage could only fall or stay level, E₁ ≥ 10 V still settles the question. If it could rise by 1 V, r = 0.6 gives 8 and 9 V. With no change, r = 1 gives 10 V twice. Both fit the indications but give opposite answers. With changing Rs the elimination itself needs revision.
 
 #### C.16.IR:5.2 - A saturated reading can settle one threshold
 
@@ -144,15 +158,9 @@ The reading still settles y ≥ 8. It no longer settles y ≥ 10, since y = 9.8 
 
 #### C.16.IR:5.3 - Combining counter remainders
 
-A device starts at zero, increments once per event and stores N modulo 16. No reset or missed event occurs. A supplied count bound is 0 ≤ N < 100. The stored value 5 permits:
+A counter starting at zero advances once per event, without misses or resets. It records N modulo 16. A reading of 5 with 0 ≤ N < 100 gives N = 5 + 16k for integers k from 0 to 5. Thus N < 90, but 21 and 37 give different answers to N < 30.
 
-`N in {5,21,37,53,69,85}.`
-
-These six values come from `N = 5 + 16*k` with an integer k in the range allowed by the bound. They all satisfy the original operation. The reading settles N < 90, while N < 30 remains unresolved; 21 and 37 are witnesses.
-
-Suppose a second counter starts at the same event boundary, counts the same events, and stores N modulo 17. It reports 4. Test the six candidates against this second relation: only N = 21 remains. The physical event correspondence and initialization make the mathematical intersection appropriate.
-
-If the supplied bound is relaxed to N < 300, both 21 and 293 satisfy the two remainders. The earlier uniqueness conclusion therefore depended on the bound. If the counters cover different event intervals, use separate counts and recover the relation between them before combining their readings.
+A second counter starting at zero over **the same events** reports 4 modulo 17. Since 16 is one less than 17, we need 5 − k to leave remainder 4. Hence k = 1 + 17j and N = 21 + 272j for integral j. Only 21 fits. With N < 300, 293 fits too. A counter installed later needs a relation between its own interval and the earlier one.
 
 ### C.16.IR:6 - Bias-Annotation
 
@@ -168,7 +176,7 @@ The set-based branch treats uncertainty as admitted possibilities. Statistical i
 - **CC-C16.IR-4 - Result strength.** Feasible cases, outer bounds, proved emptiness and incomplete computation have distinct interpretations.
 - **CC-C16.IR-5 - Supported answer.** Uniqueness or a threshold answer follows across the compatible cases; claimed ambiguity has feasible witnesses with different answers.
 - **CC-C16.IR-6 - Uncertainty meaning.** A range, confidence statement or probability distribution keeps the assumptions that justify that form.
-- **CC-C16.IR-7 - Useful return.** Work stops with a sufficient result or identifies a contribution capable of changing the unresolved answer.
+- **CC-C16.IR-7 - Useful return.** Give the supported result. If the reading leaves the requested answer open, identify the unresolved distinction, what could separate the alternatives if known and any limit on obtaining it.
 
 ### C.16.IR:8 - Common Anti-Patterns and How to Avoid Them
 
@@ -199,13 +207,15 @@ The same reasoning connects physical measurement, mathematical inverse relations
 
 **Practice question.** What does an indication determine when an available relation has influential unknowns, lost distinctions or consequential input uncertainty?
 
-**Selected answer and alternative.** Adopt a question-relative compatible-set calculation or sufficient bound when those features can change the answer. The alternative is direct use of a suitable calibrated analysis function, or a justified estimate with its uncertainty. Keep that cheaper route when it settles the same question. In :5.1, using one loaded reading as E returns the wrong target; two elementary compatible cases expose the loss at comparable effort. In :5.2, a threshold result needs less work than a point estimate. The selected method trades a convenient single output for the alternatives needed by the decision.
+Prefer an adequate calibration or estimate with uncertainty. Otherwise use compatible cases or bounds. In §5.1 a 5 V reading gives the open-circuit voltage for one source and hides 10 V for the other. Even for changing voltage a bound on the change can suffice. In §5.2 a measurement settles a threshold question while the exact value remains open.
 
 **Measurement-model contribution.** [JCGM GUM-6:2020, §11.4 and §§13.5–13.6](https://www.bipm.org/documents/20126/2071204/JCGM_GUM_6_2020.pdf) distinguishes calibration and analysis functions, permits directly estimating an analysis function, and retains implicit measurement models under a stated local-uniqueness assumption. **Adapt** that direction distinction in :4.1–4.3. When uniqueness is unavailable, :4.4 returns the alternatives needed by the question. The document supplies quantitative measurement-model practice.
 
-**Computational contribution.** [IBEX 2.9, Contractors, Introduction and Forward-Backward](https://ibex-team.github.io/ibex-lib/contractor.html) describes filtering a domain while preserving its feasible solutions. **Adopt** that preservation requirement for the bounded numerical branch in :4.3. A surviving outer domain can still contain infeasible points, which motivates the feasible-witness distinction. Symbolic elimination and finite enumeration suffice for the worked cases.
+**Computational contribution.** [Affine arithmetic](https://www.ic.unicamp.br/~stolfi/EXPORT/projects/affine-arith/Welcome.html) keeps one variable per source of uncertainty through linear operations. **Adopt** that representation in §4.3 for bounded errors. [JCGM 100:2008 §5.2.4](https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf/cb0ef43f-baa5-11cf-3f85-4dcd86f77bd6?version=1.7#page=34) identifies common influences in uncertainty propagation. The endpoint argument here needs bounds on possible values. Standard uncertainties alone supply no such bounds.
 
-Connecting the common question, target projection and sufficient-result return is a methodological synthesis. The cases are constructed under their stated conditions. Specialized inverse, statistical and decision methods contribute where the question needs their further operations or guarantees. Reopen the comparison when a cheaper analysis settles the same use with equivalent uncertainty, when a proposed bound misses a compatible branch, or when a changed measurement relation invalidates the result.
+**Adopt** the solution-preserving filters described in [IBEX 2.9, Contractors, Introduction and Forward-Backward](https://ibex-team.github.io/ibex-lib/contractor.html), for the bounded numerical branch. Surviving domains may include infeasible points. The examples need only elimination or finite enumeration.
+
+Recover states that jointly fit the indications and ask which give different answers. Keep shared influences together in the calculation. A bound may settle a threshold even where the calibration cannot be inverted uniquely. Use a simpler analysis where adequate. Reopen for missed branches or changed relations. The cases use stipulated conditions. Specialist methods supply any further statistical or decision guarantees.
 
 ### C.16.IR:12 - Relations
 

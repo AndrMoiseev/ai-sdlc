@@ -6,15 +6,15 @@
 
 ### C.2.P:0 - Use this when
 
-Use C.2.P only when one unresolved distinction prevents the reader from selecting or safely using the direct pattern. The unresolved point must concern a source expression, claim-bearing episteme, publication, publication unit, view, carrier relation, source-to-use relation, or use disposition.
+A colleague writes “Checked against the original.” Was it the number copied into the table, the meaning of the reading or the inference drawn from it? Which check would let the next team use the result?
 
-**Recognizable situation.** A sentence is readable, but it leaves the reader unable to tell whether it refers to claim content, a publication or bounded unit, a carrier or display, a source-bearing relation, or a project-side use of one of those objects.
+Use C.2.P when an unresolved distinction keeps the reader from selecting or safely using the direct pattern. It may concern a source expression, claim-bearing episteme, publication or bounded unit, view, carrier or display, the relation from a source to its use, or which uses remain open.
 
 **First useful move.**
 
 1. Say what the sentence is doing: defining, claiming, instructing, comparing, locating a source, describing a publication, or supporting a project use.
-2. Recover the one unresolved episteme, publication, source-to-use, carrier, or use-disposition distinction.
-3. Rewrite the sentence, or hand the remaining claim to the pattern that defines, constrains, or tests it. Then stop.
+2. Recover whichever distinctions still affect that use. Resolve dependent ambiguities together.
+3. Rewrite directly or take the remaining claim to the pattern that governs it. Check completion under §4.6.
 
 **Not this pattern when.** If the receiving pattern and its field at issue are already recoverable, apply that pattern directly. A clear ordinary phrase needs no C.2.P record. Use A.6.P for a relation problem whose publication or source-expression side is already clear, F.18 for a stable reusable name, A.7 for EntityOfConcern-description-carrier separation, E.17 for reader-facing publication of an accepted account, and E.24.PUB for publication-occurrence, form, or carrier distinctions.
 
@@ -29,11 +29,9 @@ Changing an FPF pattern is not by itself a reason to use the full check. Use the
 
 **Source-expression boundary.** External or ordinary prose may be clarified without forcing all of its vocabulary into FPF. If no FPF-governed use is recoverable, keep the phrase as source-local wording, a source-finding cue, or a blocked claim-bearing use.
 
-**Source-to-use continuity.** Do not close a repair merely by replacing the word `source`. Name the source expression or selected source episteme, the publication occurrence only when availability matters, the relation or path that carries it into the current use, the permitted use, and the condition that requires return to the source. Keep physical raw material with its constituent, resource-use, supply, transfer, or transformation relation.
+**Follow the source into use.** Trace the expression or source episteme to its use. Establish what it warrants, how the recipient may use it and when to return to the source (§4.1.3). Establish the publication occurrence when availability matters. For physical raw material, name the constituent, resource-use, supply, transfer or transformation relation.
 
-**Ordinary-language survival.** Words such as `source`, `view`, `support`, `route`, and `display` may stay ordinary when they make no FPF kind, relation, authority, evidence, gate, work, decision, or reliance claim. Repair by sentence function and consequence, not by trigger word.
-
-**What this buys.** The practitioner recovers the one distinction that matters without building a second ontology or a second review procedure. The final wording still tells a cold reader what to do and where to stop.
+Ordinary words such as `source`, `view`, `support`, `route` and `display` can stay when they leave the claim and next action clear. Look for the distinction on which the reader’s use turns.
 
 #### C.2.P:0.1 - What goes wrong if missed
 Episteme-publication-heavy text starts to build a parallel ontology. A generic publication face becomes a `U.View`, a file becomes an episteme, a dashboard tile becomes evidence, a pattern name becomes a procedure, or a slash list becomes a group kind. A broad word such as `source` can hide several different recovery fields: an FPF pattern or `DRR`; a publication field; a document named for source, evidence, architecture, or review use; a reviewed publication, review packet, review record, or review state; a project-side FPF kind and reference named by value; or a relation.
@@ -42,19 +40,13 @@ The immediate cost is that engineers and FPF authors start making action, eviden
 
 #### C.2.P:0.2 - What this buys
 
-`C.2.P` gives one small epistemic precision-restoration move: recover the FPF kind and relation set first, then write wording that preserves the needed distinction without adding another claim. It prevents string-replacement cleanup, keeps FPF-side and project-side episteme and publication work separate, and blocks unclear wording from having FPF-governed use by guesswork.
+An author, reviewer or engineer-manager can repair one expression in a pattern or project text while keeping its meaning and the work the reader needs to do. Recover the kind and relations before choosing the words. A statement about applying an FPF pattern may leave the project's facts to be established.
 
-**Successful repair condition.** Type-correct wording is not enough. A repair must satisfy the `E.2` Pillars, especially `P-2 Didactic Primacy`, together with `E.12` and the register rule in `E.10:6.2`. It closes when the repaired passage, together with sources the reader can use, supports the intended action, judgement or explanation. When the passage supplies a premise for a larger conclusion, show how the reader can use it and which other grounds the full conclusion needs.
+**When is the repair enough?** Read the passage with the sources its recipient can use. Can the reader recognize the working situation, see why it matters and make the first useful move? Can they use this premise in the argument and tell which other grounds they need? Judge an example by the step it helps the reader follow (`E.7 §4.1`).
 
-When Tech and Plain registers are both current, the Tech interpretation remains recoverable and the Plain or didactic line maps back to it. An ordinary or metaphorical Plain line may stay light when it carries no FPF-governed use; if it carries an ontological, evidence, causal, assurance, bridge, gate, work, decision, or use-boundary claim, that claim must be recoverable through the Tech fields, named FPF kind, recovered relation, project-side reference, or disposition.
+Where both registers apply, recover the Tech interpretation of each claim in the Plain account (`E.10:6.2`). Ordinary metaphors can stay light. Recover every consequential claim through the named kind, relation, pattern, project reference or use decision (§4).
 
-A repair to a Problem frame, recognition text, example, or worked slice is incomplete if it improves typing but hides the working situation, why it matters, or the first useful action; name the applicable FPF pattern when that pattern carries the claim. Preserve the remaining action guidance as well as the recovered meaning.
-
-**Recovery focus in plain terms.** The use being made is one episteme-publication-heavy wording use inside conformant text: the word or phrase, the sentence function it carries, the FPF kind or relation it must recover, and the remaining declared use boundary after recovery.
-
-**Primary working user.** The first user is a practitioner maintaining conformant FPF-style or project text: an author, reviewer, or engineer-manager who must repair wording without losing ontology. The downstream user is the practitioner who will rely on the repaired pattern or project text in a working situation.
-
-**Practical payoff.** State what the repair lets the reader distinguish or do, and any remaining question that requires another named FPF pattern. Explain a rejected reading only when F.19 establishes an independent ground, a plausible intended-reader interpretation, and a consequence for truth or use. If the repair blocks a false claim, retain the useful remaining statement or state the blocked use.
+Explain a rejected reading only when F.19 establishes independent grounds for it, plausibility for this reader and a consequence for truth or use. Keep the useful remaining statement or say which use is blocked.
 
 ### C.2.P:1 - Problem frame
 
@@ -112,7 +104,7 @@ A successful rewrite satisfies these field-validity constraints:
 
    Ordinary Plain wording and intentional didactic metaphor stay light when they carry no FPF-governed use, but ontological, evidence, causal, assurance, bridge, gate, work, decision, or use-boundary claim in a more expressive Plain line must be recoverable through the repaired Tech fields.
 
-   FPF-governed Problem frames, Problem sections, recognition texts, examples, and worked slices must still show the broad working situation and first useful move, or the rewrite is incomplete.
+   Across the accessible explanation keep the situation and first useful move recognizable (`E.2`, `P-2`, `E.12`). A worked passage can focus on a single difficulty.
 7. the final phrase preserves the distinction without adding another claim;
 8. unrecoverable meaning, kind, register mapping, or remaining reader use fails closed.
 
@@ -143,13 +135,13 @@ When the wording exposes a field defined elsewhere, name the `contributingPatter
 
 #### C.2.P:4.1 - General Recovery Check
 
-Run this check only while one C.2.P distinction remains unresolved.
+Check the distinctions still blocking use. Resolve dependent ones together.
 
 1. **Name the sentence function.** State what the sentence would let a reader claim or do.
-2. **Recover the blocking distinction.** Read the expression using its governing conventions. In a filled table, use the headings, units and applicable key to recover what one row asserts. A missing convention matters if two readings would classify the item differently or change the action. Obtain that convention or the deciding fact, or retain both readings. A.6.P can resolve a remaining question about the relation. Stop here if the recovered assertion answers the reader’s question. Use C.2.P.DR when someone infers a further classification, operation or result from how the expression looks.
-3. **Select the next result.** Rewrite directly, write the compact row, perform the full check under its material conditions, or return a non-use result. If another pattern now supplies the needed definition, constraint, or test, name that contribution and stop C.2.P.
+2. **Recover the blocking distinction.** Read the expression using its governing conventions. In a filled table, use the headings, units and applicable key to recover what one row asserts. A missing convention matters if two readings would classify the item differently or change the action. Obtain that convention or the deciding fact, or retain both readings. A.6.P can resolve a remaining question about the relation. If the assertion answers the reader’s question, stop. When the question concerns what someone checked, use §4.1.3. Use C.2.P.DR when someone infers a further classification, operation or result from how the expression looks.
+3. **Select the next result.** Rewrite directly, write the compact row, perform the full check under its material conditions, or return a non-use result. If another pattern now supplies the needed definition, constraint, or test, name that contribution and stop C.2.P for that distinction (§4.6).
 
-Fail closed when the kind, relation, use, or remaining reader action cannot be recovered. A type-correct sentence that no longer shows the working situation or useful action is an incomplete rewrite.
+Withhold the affected claim when you cannot recover its kind, relation or use. A technically exact rewrite that loses the reader’s way into the work remains incomplete (§4.6).
 
 ##### C.2.P:4.1.1 - Slash Discipline
 In conventional abbreviations, source titles, mathematical notations, standards, URLs, file paths, and ordinary notations, a slash can be part of an accepted designation rather than a hidden FPF kind. In FPF-facing episteme and publication ontology, a slash is still a recovery trigger before it is a synonym marker unless the mark is part of such accepted notation, carrier syntax, or conventional designation.
@@ -168,41 +160,32 @@ Write the recovered FPF kind, relation record, relation phrase, tuple-like recor
 
 ##### C.2.P:4.1.2 - Unclear Source Meaning and FPF Extension Candidates
 
-Sometimes the problem is not a bad word but one of two different cases:
-- the intended claim cannot be determined from the surrounding source, current `FPF` kinds, or current FPF episteme and publication ontology;
-- the claim is understandable, but current `FPF` does not yet contain the kind, pattern, relation record, or method guidance needed to carry it.
+First distinguish two difficulties. Can you recover the claim from the source in context, using the applicable kinds and conventions? If so, can you find the kind, relation or Method the intended use requires in FPF? Guessing the author's intention cannot settle the first question. Giving a clear claim a broader label cannot fill the second gap.
 
-Do not merge those cases.
-An unclear claim is not current architecture truth merely because deleting it feels risky, and it must not be rewritten by guessing a likely author intention.
-An understandable uncovered claim may be retained as a candidate `FPF` extension when the problem situation, current FPF gap, and first user action that would improve are stated. State an overread or rejected use only when it has the independent ground and practical consequence required by F.19.
+Choose the result that describes this use.
 
-Classify the case explicitly:
-- **recovered by value:** the sentence names the object or relation, its defining or constraining pattern, and the declared use. When it uses `projectSideFPFRef`, recover the exact project-side kind and reference described in :4.2.1. Stop at the selected value and the relation needed for that use;
-- **understandable FPF extension candidate:** the thought is clear enough to state as a candidate new or amended FPF kind, pattern, relation record, method guidance, accepted `DRR` content decision, or campaign-scoped content question, but it does not carry current authority, evidence, or use-boundary claim until an accepted architecture decision, accepted `DRR`, or accepted FPF pattern supplies that authority;
-- **source wording without FPF-governed use:** the phrase has no current authority, evidence, or use-boundary claim;
-- **reduced-use cue:** the phrase is kept only as a recognition cue or anti-case, not as a claim-bearing architecture decision;
-- **blocked use:** the phrase is blocked for claim-bearing architecture, pattern, or project text while the needed meaning, kind, or relation is missing.
-- **rewrite incomplete:** the repaired wording may be kind-correct, but it does not yet state a remaining reader use, recognition reason, Tech-to-Plain mapping when both registers are current, or FPF pattern application, or a Plain or didactic line carries ontological, evidence, causal, assurance, bridge, gate, work, decision, or use-boundary claim that cannot be recovered from the Tech interpretation; continue repair or demote to a non-use disposition before the text has FPF-governed use.
+- **Recovered by value.** Name the object or relation, its defining or constraining pattern and the declared use. If a project reference matters, identify the actual kind and reference (`projectSideFPFRef`, §§4.2.0–4.2.1). Stop here if this settles the question. Use the defining pattern for any remaining check.
+- **Understandable FPF extension candidate.** State the problem, the missing contribution and the first action it would improve. Propose a new or amended kind, pattern, relation record or method guidance, or raise the question in the relevant campaign. Rely on the proposal as FPF guidance only to the extent an accepted architecture decision, DRR or pattern supports it. Establish evidence and applicability on their own grounds.
+- **Source wording without FPF-governed use.** Retain the wording in its original setting without relying on it for authority, evidence or a use boundary.
+- **Reduced-use cue.** Keep only the recognition aid or anti-case.
+- **Blocked use.** Withhold the affected architecture, pattern or project claim until its meaning, kind or relation is recovered.
+- **Rewrite incomplete.** The reader still lacks the recognition grounds, remaining action, applicable pattern or required link between Plain and Tech (§4). Repair the passage or limit its use before relying on it.
 
-These dispositions are recovery results, not a meta-governance authority over all of `FPF`.
-When recovery names another FPF kind, use the pattern that defines or constrains that kind, its declared use boundary, and its conformance checks.
-After that identification, `C.2.P` no longer defines or constrains the recovered kind.
-`C.2.P` only makes the kind under repair, relation, and use boundary explicit enough to apply the appropriate pattern.
-
-No other disposition is closed.
-In particular, "seems to mean", "probably about", a cleaner paraphrase, or a broad umbrella replacement is not a successful recovery.
+These outcomes settle wording here. A proposed reading alone settles none of them. Apply F.19 before adding a rejected interpretation.
 
 ##### C.2.P:4.1.3 - Keep source, return, work, and next-pattern questions separate
 
-When `source data` or `source material` is epistemic, identify the source expression and selected source episteme. Add a publication occurrence only when availability matters. Then name the relation or path that carries the source into the current use.
+Recover the source expression and the selected episteme. Add the publication occurrence if availability matters. How did a claim from it enter the receiving work?
 
-Treat `source-use` as a cue, not as a relation name. Do not call an endpoint `value` unless the direct pattern declares a value slot.
+**What did “checked against the original” establish?** Start with the premise the recipient needs. What could still be wrong if the reported check succeeded? Recover the actual comparison (A.10 §§4.2–4.3). Whose choices determined the inputs and rule? Who implemented the rule and who ran the comparison (A.15 §4)? From the inputs and operations, did the check cover signs, interpreted quantities or claims? To credit a decision, find what the decision maker used (A.10 §4.6). State just the check you can establish.
 
-If the wording also makes a claim about a Method, Work, transformation, evaluation, transfer, or receiving use, use its direct pattern. Use `A.6.P.WMR` only while the work-side relation or what is being claimed about it remains hidden. Physical raw material stays with its constituent, resource-use, supply, transfer, or transformation relation.
+For example, suppose a planner schedules a pump inspection when the pressure rise is below 3 bar. A service verified that “4 bar” in an export matches the entry in the pump report. What does the column heading say? Take the pressures as exact for now. If 4 bar was the rise, this rule gives no reason to schedule. If it was the outlet pressure, recover the inlet reading for the same operating point, scale and pressure reference. A 2 bar inlet gives a rise of 2 bar, so the rule calls for inspection. Even if you lose the inlet figure, knowing whether it exceeded 1 bar suffices since `4 − p < 3` exactly when `p > 1` for pressures in bar. To explain a scheduled inspection, establish which result the planner used. For uncertain readings, check which errors affect the rise (C.16.IR §4.3). A new reading under different conditions may answer a new scheduling question.
 
-Use `source-return` only for a reverse or escalation move from a derivative, coarsened, extracted, compressed, rendered, or reused object to a named source. Such a move is current when a stronger use, dispute, freshness change, hidden loss, or missing distinction requires the source again. For ordinary movement from a source into current use, say `source-to-use path` or name the relation. Name a rule-bearing ClaimGraph only when later comparison or reuse depends on the identity of that rule.
+Back in your own text, follow the unresolved premise to the nearest source that preserved the needed distinction. If the recipient cannot recover it there, identify another way to establish it or limit the conclusion (C.2.1 §§4.0.4, 4.0.11). When the task was only to check the transcription, the match can finish it.
 
-C.2.P does not decide whether Work may proceed. Use `A.15.4` only after the wording repair shows that a publication, display, or other appearance is being relied on as a reason for intended Work and the exact project-side object or relation is still unresolved. If the direct pattern is already known, use it without an intermediate reliance-repair branch.
+Reserve `source-return` for going back from a derivative to a named source, for example after a dispute, loss of detail, change in source validity or request for stronger use. In the forward direction name the relation or `source-to-use path`. Treat `source-use` as a cue. Call an endpoint `value` only for a declared value slot. Name a rule-bearing ClaimGraph when later comparison or reuse depends on that rule's identity.
+
+For physical raw materials see §0. Use the direct pattern for the Method, Work, transformation, evaluation, transfer or receiving use. Use `A.6.P.WMR` only while the work relation or claim is hidden. Use `A.15.4` when reliance on a display, publication or other appearance still hides the project prerequisite for action. Once that prerequisite is clear, establish it under its own rule. A wording repair leaves the decision to proceed with whoever has that authority.
 
 Once the remaining question is clear, stop C.2.P and choose the direct branch:
 
@@ -214,7 +197,7 @@ Once the remaining question is clear, stop C.2.P and choose the direct branch:
 
 These branches are alternatives. C.2.P may expose a naming or authority question, but it neither renames an accepted FPF pattern nor admits a reusable head; use `F.18` and the applicable accepted decision source for that change.
 
-Carrier-like words are only recognition cues. Once the category is clear, use one row below and stop C.2.P as soon as that contribution closes the question.
+Once a category is clear, use its row. Stop under §4.6.
 
 | Recovered category | Use the contribution that answers the remaining question |
 | --- | --- |
@@ -256,8 +239,8 @@ The same local-aid rule applies to neighboring field names such as `sourceRelati
 | `U.Episteme` | A claim-bearing holon identified under C.2.1. A dependent episteme kind has its own membership condition for that same individual. Use this head when the selected object is the knowledge that can be described, viewed, grounded, revised, published, or relied on. | A file, display, or process state treated as knowledge merely from appearance. For a paragraph or status note, identify the claim-bearing whole it carries. |
 | C.2.1 episteme constitution and neighboring relations | An exact episteme is identified through claim content, one exact EntityOfConcern, and one effective ReferenceScheme under `EpistemeConstitutionRelation`. Empirical grounding is a separate `EpistemeEmpiricalGroundingRelation`; describing-use viewpoint selection, E.17.0 conformance and same-individual `U.View` membership, representation and its explicit correspondence under the applicable pattern, with C.29 governing mathematical-lens use, and publication or carrier relations are also separate. SlotKinds occur only inside the exact reusable `RelationSignature` that declares their participant meanings. | One universal episteme-slot tuple, card, field family, or context container. |
 | `EntityOfConcern`, `EntityOfConcernRef` | The EntityOfConcern participant under `C.2.1` and its applicable reference for a claim-bearing episteme or episteme-lane `U.View`. The participant may be an entity, relation, FPF pattern, FPF publication, project episteme, project publication, a project-side entity identified by its FPF kind and reference, work or action when that work or action is itself the entity of concern, or another explicitly typed EntityOfConcern referent. Use this when the text is about what the episteme is about. In publication-unit work, `EntityOfConcernRef` is used only through a claim-bearing episteme or episteme-lane `U.View`; it does not float as a free field on the unit. | Generic topic, local table subject, file title, reviewed publication, review packet, or review record, required project-side work, decision, action invitation, authoring work, or anything someone happens to talk about by default; the episteme's constitution must identify the exact entity as its EntityOfConcern before this reference is used. |
-| wording such as `describedEntity`, `DescribedEntityRef`, `primary described entity` | Use the exact EntityOfConcern participant and its applicable reference under C.2.1 when a claim-bearing episteme is current. Use `publicationUnitPrimaryEntityOfConcern` when one bounded `PublicationUnit` carries or exposes a claim-bearing episteme or same-individual `U.View` and the primary entity of concern must be named. | A second C.2.1 slot family, a free publication-unit field, a generic topic, a second current name, or a new ontology beside `EntityOfConcern`. |
-| `publicationUnitPrimaryEntityOfConcern` | The primary entity of concern, non-claim-bearing kind named by value, topic, or subject that one bounded `PublicationUnit` is mainly about for the current use. When the unit carries the claims of one identified episteme or episteme-lane `U.View` and the unit’s primary subject is that episteme’s EntityOfConcern, use the episteme’s `EntityOfConcernRef`. Otherwise identify the kind, topic or subject that the unit actually addresses. Citing an episteme does not by itself give the unit that episteme’s subject. | `EntityOfConcernRef` created without a claim-bearing episteme or episteme-lane view, publication-unit title by default, authoring process, carrier identity, or reader interest. |
+| wording such as `describedEntity`, `DescribedEntityRef`, `primary described entity` | Use the exact EntityOfConcern participant and its applicable reference under C.2.1 when a claim-bearing episteme is current. For the unit itself apply the next row. | A second C.2.1 slot family, a free publication-unit field, a generic topic, a second current name, or a new ontology beside `EntityOfConcern`. |
+| `publicationUnitPrimaryEntityOfConcern` | Does the unit present the claims of an identified episteme or same-individual `U.View`? Is the unit mainly about that account's `EntityOfConcern`? Use this designation only if both hold (E.17.AUD §4.0). Recover the applicable `EntityOfConcernRef` from that account. Otherwise name the kind, topic or subject directly. | A topic label promoted to an `EntityOfConcernRef`, a title or a subject inherited from a citation alone. |
 | `GroundingHolon`, empirical-grounding relation | The exact grounding holon and obtaining C.2.1 `EpistemeEmpiricalGroundingRelation` that maps named empirical claims of one exact episteme to the required direct observation, intervention, measurement, or test relations. | A constituent of episteme identity, a convenient source citation, an untyped entity mention, or the declaration-local `GroundingHolonSlot` used as the world-side value. |
 | `U.View` | Same-individual dependent membership of one already identified episteme when an exact E.17.0 `EpistemeViewpointConformanceRelation` to at least one exact viewpoint episteme obtains. A.6.3 source-to-receiving construction, describing-use viewpoint selection, publication, form, and carrier remain separate. For an episteme published through an MVPK face, this membership requires the same E.17.0 conformance; the publication form remains separate under E.17. | A UI view, reader viewpoint, screen, generic publication face, projection by default, or new claim-bearing episteme by membership alone. |
 | `Viewpoint` | One exact `U.Viewpoint` episteme used as the viewpoint participant of an E.17.0 conformance relation or selected for one named describing use. Selection does not prove conformance or `U.View` membership. If source wording says “system in role,” use E.10.ROLE and recover the exact concern, object, local system-role kind, classification judgment, participant relation, or assigned System by value. | A reader opinion, episteme-identity slot, pattern-application order, publication label, carrier label, or assignment manufactured by the viewpoint phrase. |
@@ -277,7 +260,7 @@ The same local-aid rule applies to neighboring field names such as `sourceRelati
 
 For FPF-governed wording, use `E.10:0.2`, `E.10:0.2a`, `E.10:0.2b`, `E.10:0.2c`, and `E.10:0.2d` for lexical cues within the connected `F.19` reading and for selection of an already known applicable pattern.
 
-This pattern is applicable only when one C.2.P-specific source-expression, episteme, publication, carrier, source-to-use, or use-disposition distinction is still needed to select or safely use the direct receiving pattern. When the pattern and field at issue are already recoverable, apply it directly.
+Apply the direct pattern as soon as its contribution is clear. Resolve any remaining ambiguity affecting use under §0.
 
 When this pattern is applicable, do not restart from word taste. Keep any `E.10` cue or routing result as input and recover source-expression clarification, FPF-governed use, current episteme-publication relation set, use disposition, and remaining reader use.
 
@@ -288,13 +271,13 @@ Do not use it for UI behavior, carrier behavior, front-end behavior, file identi
 Use the current cluster names directly: `PublicationUnit Stability Discipline`, `Local Head Restoration`, and `PublicationUnit Primary-Subject Discipline`.
 When the current entity is a bounded unit inside a publication, use `PublicationUnit`; when the current entity is authoring or editing work, name that work directly.
 
-Use `EntityOfConcern` and its applicable `EntityOfConcernRef` when local wording names the participant of a claim-bearing episteme or episteme-lane view. `publicationUnitPrimaryEntityOfConcern` has the union meaning defined in `C.2.P:4.2.1` and used by `E.17.AUD`: the carried EntityOfConcern or the non-claim-bearing kind, topic, or subject value. For `E.17.AUD.OOTD`'s separate primary-subject question, use its local `publicationUnitPrimarySubject`; the two fields are not aliases.
+Use `EntityOfConcern` and the applicable `EntityOfConcernRef` for the participant in C.2.1. For the subject of a publication unit apply §4.2.1. If earlier wording uses `publicationUnitPrimaryEntityOfConcern` for a topic, preserve the topic in ordinary words. Recover the claim and subject before treating it as a technical identification.
 
 For `describedEntity`, `DescribedEntityRef`, `primary described entity`, `EntityOfInterest`, or `EoIClass`, use the exact EntityOfConcern participant, its applicable `entityOfConcernRef` or `EntityOfConcernRef`, `EntityOfConcernChangeMode`, `EntityOfConcernClass`, `publicationUnitPrimaryEntityOfConcern`, or the local FPF kind named by value.
 
 Use `EntityOfConcernSlot` only while inspecting the exact reusable C.2.1 constitution `RelationSignature`; it is not an episteme field. If no claim-bearing episteme or same-individual `U.View` is current, use a non-claim-bearing kind named by value or plain `topic` or `subject` instead of inventing an `EntityOfConcernRef`.
 
-For a publication unit’s primary subject, use `publicationUnitPrimarySubject` under E.17.AUD.OOTD. A section about scheduling maintenance may quote a report about a pump’s pressure. The section concerns the schedule, and the cited report concerns the pump. For this technical identification, establish that the unit carries the claims of the identified report and that the unit’s primary subject is the report’s `EntityOfConcern`. An index can point to the report under the pump’s name without carrying its claims.
+**What is the section about?** In the example in §4.1.3 a section on scheduling may quote a report about the pump. Its subject is the schedule. A section about that pump presenting the report’s claims meets both conditions in §4.2.1. An index entry for that pump may carry none of those claims. Use `publicationUnitPrimarySubject` for the separate reading question in E.17.AUD.OOTD. It can designate the same entity under that pattern's conditions.
 
 Use ordinary `topic`, `subject`, or `local referent` when those words preserve the distinction needed by the receiving use; use the defined technical designation when episteme constitution or another direct subject rule depends on it. Preserve the applicable register requirements of E.10.
 
@@ -404,7 +387,7 @@ For a project reader deciding whether a screen authorizes launch, use the displa
 
 | Item | Check |
 | --- | --- |
-| `CC-C2P-1` | C.2.P opens only while one source-expression, episteme, publication, carrier, source-to-use, or use-disposition distinction remains unresolved. |
+| `CC-C2P-1` | At least one unresolved distinction in §0 affects the choice or use of the direct pattern. |
 | `CC-C2P-2` | If the receiving pattern and field are already recoverable, the practitioner uses them directly. |
 | `CC-C2P-3` | The selected product is direct repair, the five-field compact row, a materially justified full check, or an explicit non-use result. |
 | `CC-C2P-4` | A direct repair needs no record; optional fields appear only when changing them could change the claim or use. |
@@ -420,7 +403,7 @@ For a project reader deciding whether a screen authorizes launch, use the displa
 #### C.2.P:7.1 - Current Scan Boundary
 For FPF-governed wording, use `E.10:0.2`, `E.10:0.2a`, `E.10:0.2b`, `E.10:0.2c`, and `E.10:0.2d` for lexical cues within the connected `F.19` reading.
 
-`C.2.P` conformance begins only when one C.2.P distinction remains unresolved under §0's entry condition. This same condition covers non-FPF source text being unpacked before possible FPF transfer; source status creates no separate entry branch.
+The entry condition in §0 also covers unpacking a source before possible FPF transfer.
 
 Do not copy the `E.10` trigger list into this pattern as a second registry. Keep any `E.10` cue or routing result as input and recover source-expression unpacking mode, FPF-governed use mode, current episteme-publication relation set, use disposition, and remaining reader use. Use `A.6.P` only while the remaining direct predicate or participant question is unresolved.
 
@@ -430,9 +413,9 @@ Do not copy the `E.10` trigger list into this pattern as a second registry. Keep
 | --- | --- | --- |
 | Token swap | Replace `display` with `face` or `host` with `file` without recovering kind and sentence function. | Apply head-kind and relation recovery before rewriting. |
 | Group-kind list | Leave a list such as `pattern, record, relation, or action` as if the list names one kind. | Decide whether the sentence needs one kind, a relation record, a tuple-like record, alternative cases, or a blocked ontology. |
-| Type-correct but inert rewrite | All overread is removed, all heads are typed, and no practical guidance remains: the reader can see that local checks passed but cannot tell why the distinction matters, what to do, or which FPF pattern application or project-side FPF kind carries the claim. | Recover the didactic or recognition function in wording whose claim is recovered through the named FPF pattern, keep any Plain line mapped to the recovered Tech interpretation when both registers are current, state the remaining reader use, or demote the phrase to reduced-use cue, blocked use, or rewrite incomplete instead of treating the repair as complete. |
+| Type-correct but inert rewrite | The terms are precise but the reader loses the reason to act. | Recover the practical judgement, its grounds and any pattern that supplies it (§4.6). Restore the connection to Tech under `E.10:6.2` or limit the use. |
 | Expressive overread rebound | A repair restores practical guidance with a memorable Plain or didactic line, but that line carries a claim not recoverable from the Tech fields, named FPF kind, recovered relation, project-side reference, disposition, or pattern application. | Map the line to the recovered Tech interpretation under `E.10:6.2`; use the FPF pattern that defines, constrains, or tests the claim; or demote the phrase to reduced-use cue, blocked use, or rewrite incomplete. |
-| Pillar-blind precision pass | A broad cleanup proves trigger removal and kind recovery, but never checks whether `E.2` `P-2`, `E.6`, `E.8`, or `E.12` still let the intended reader see the working situation, why it matters, and what first useful move remains. | For FPF-governed Problem frames, Problem sections, recognition texts, examples, and worked slices, state the remaining reader use or FPF pattern application. Preserve intentional didactic metaphors when they are ordinary recognition aids or when their claim maps back to Tech. If the didactic function was harmed, repair the Plain wording so it maps back to the recovered Tech interpretation, or mark the rewrite incomplete instead of accepting type-correct but inert wording. |
+| Pillar-blind precision pass | The wording passes lexical checks but readers can no longer recognize their situation or make the first move. | Read the explanation they receive (§4). Keep ordinary recognition aids. Where a metaphor conveys a claim, recover it in Tech. Restore the aid or repair the wording. |
 | Source-companion header leakage | Carry a source-companion header into a pattern and let `Authority: none` or `Current use` define the new pattern. | Replace the copied metadata with the pattern’s own subject, use, and applicable normative status. |
 | Pattern as procedure | Treat a pattern episteme as executable code or performed Work merely because an instruction says to call, route to, or invoke it. | Keep ordinary instrumental wording when it clearly means that a practitioner uses the pattern. For an asserted dated Work occurrence, use A.13 and independent A.15.1 admission; add F.6 only for precise assignment-bound attribution. Use A.3.2 when a claimed `U.MethodDescription` membership needs checking. |
 | Strength metaphor | Say a claim is strong or weak without a recoverable comparison basis, such as a characteristic, threshold, evidence class, scope, gate condition, or use-boundary relation. | Name that basis, or replace the metaphor with the recovered use-boundary claim when that is what the sentence means. |
@@ -451,18 +434,18 @@ Do not copy the `E.10` trigger list into this pattern as a second registry. Keep
 For each repair:
 
 1. start from the sentence's function and practical consequence, not from a word list;
-2. preserve any E.10 cue or routing result and recover only the one still-hidden episteme, publication, carrier, source-to-use, or use-disposition distinction;
+2. preserve any E.10 cue or routing result and recover the distinctions still needed under §0,
 3. use the direct pattern as soon as it is known;
 4. choose direct repair before a compact row, and a compact row before a full check;
 5. keep the final sentence readable to a cold practitioner and state what action or non-use remains;
-6. reopen only when a material field or use changes.
+6. use §4.6 for completion and reopening, including a surviving earlier reading.
 
 Do not perform global lexical replacement. Do not treat every FPF pattern edit as a full epistemic-restoration case. Do not retain a compatibility field whose only function is to remember a previous internal schema.
 
 ### C.2.P:10 - Rationale
 FPF already contains the relevant ontology. The recurring defect was not lack of concepts but ad hoc wording that bypassed them: `source`, `target`, `display`, `object`, `host`, `route`, `supported use`, and similar trigger terms packed several FPF kinds and relations into one convenient phrase; they are examples of wording to unpack, not current replacement vocabulary.
 
-For FPF-governed wording, use `F.19` with the `E.10` cues, then use only the pattern whose field remains unresolved: `F.18` for a reusable name, `A.6.P` for relation precision, and `A.7`, `C.2.1`, `E.17.0`, `E.17`, MVPK, or `E.24.PUB` for the relevant EntityOfConcern, episteme, view, publication, or carrier distinction. C.2.P stops as soon as the direct pattern and field are known.
+For FPF-governed wording, use `F.19` with the `E.10` cues, then apply the patterns for the distinctions still open. Use `F.18` for a reusable name, `A.6.P` for relation precision, and `A.7`, `C.2.1`, `E.17.0`, `E.17`, MVPK, or `E.24.PUB` for the relevant EntityOfConcern, episteme, view, publication, or carrier distinction. Stop under §4.6.
 
 Because every normative FPF pattern must satisfy `E.2`, epistemic precision is not a value apart from `P-2 Didactic Primacy`. A stricter repair is incomplete if it turns reader-facing problem text into a kind inventory with no working situation or first useful move. The remedy is recognition wording whose claim remains recoverable through the Tech interpretation or a named FPF pattern application, with a declared-use boundary when that boundary matters.
 

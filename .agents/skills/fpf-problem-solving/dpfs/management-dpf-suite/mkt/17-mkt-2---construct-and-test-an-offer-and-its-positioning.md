@@ -33,7 +33,7 @@ Construct the contribution, its context of comparison and its supply conditions 
 
 Recover the customer's activity, important difficulty, existing alternative and the roles that can change the proposal. Ask what useful difference is sought, who receives it and how it could be recognised. If the purchaser wants a lower fee while users need less repeated work, retain both questions. Do not let one convenient indicator become the goal of every participant.
 
-When the useful result is contested or not yet known, use [FPF C.40.PC](../../../sections/09-part-c---kernel-extension-specifications/117-c-40-pc---construct-a-worthwhile-problem-and-proposed-contri.md) to separate the problem, proposed contribution and acceptance expectation. The participants may agree on a limited result while keeping their broader goals distinct. They may also decline the wider proposal.
+When the useful result is contested or not yet known, use [FPF C.40.PC](../../../sections/09-part-c---kernel-extension-specifications/119-c-40-pc---construct-a-worthwhile-problem-and-proposed-contri.md) to separate the problem, proposed contribution and acceptance expectation. The participants may agree on a limited result while keeping their broader goals distinct. They may also decline the wider proposal.
 
 Connect a candidate capability to that result through a concrete use: who would use what, under which conditions, to change which part of the work? A new or changed product-service arrangement may need the linked use and system concept in [SYSE.2](../../engineering-dpf-suite/syse/23-syse-2---develop-linked-use-and-system-concepts.md), followed by the relevant engineering and supply work. Ask its owner for the needed result and constraint; do not replace a missing function with stronger promotional wording.
 
@@ -103,9 +103,9 @@ In this stipulated case, Sever's reporting department wants less repeated entry 
 
 “Eliminate reporting work with our automation platform” implies more than this contribution. The constructed proposal is an assisted trial over two working weeks: configure one permitted file mapping, provide the mapped output and exception explanation, and help the operator compare the resulting work with the current procedure. The offer names the sample, operator inspection, limited support, quoted fee, access prerequisite and end of the trial. It does not promise production integration or a specified time saving before evidence exists.
 
-The proposed reason to prefer this trial is reduced repeated entry; permitted data and operator inspection keep it feasible. If recurring support failures prompted the search, dependable assistance could itself become a supported reason to choose.
+Less repeated entry could justify the trial. Check sample approval and time for operator inspection. Where unreliable support triggered the search, dependable assistance could itself be a reason to choose.
 
-Positioning it as a file-mapping trial makes the relevant comparison intelligible. In a stipulated understanding test, the purchaser correctly recovers the limited result but expects the fee to include future production use. The team clarifies the trial's end and the separate continuation decision. That repairs the offer's interpretation; it does not establish willingness to buy or achieved benefit.
+The team offers a file-mapping trial. In a stipulated test the purchaser describes the limited result correctly but expects the fee to cover future production use. The team revises the wording about the end of the trial and the separate continuation decision. Ask the purchaser what the fee now covers. Understanding, willingness to buy and achieved benefit each need evidence.
 
 #### MKT.2:5.2 - Change a whole condition
 

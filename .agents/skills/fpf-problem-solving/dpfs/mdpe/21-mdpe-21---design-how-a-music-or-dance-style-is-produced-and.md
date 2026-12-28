@@ -71,7 +71,7 @@ Identify a result that should recur beyond an initial example, or a recurrence t
   conditions where their response changes later Work.
 
 Identify what persisted in the recurrence being examined, or what should persist and what variation is valuable in the proposed practice. If the target is unclear, use an existing brief
-or MDPE.1 to clarify it. A commission for one work can be completed by its direct production method.
+or MDPE.1 to clarify it. Change a figure, instrument or setting. What must participants still be able to do together? A commission for one work can be completed by its direct production method.
 
 #### MDPE.21:2.2 - Recover the current reproduction architecture
 
@@ -88,11 +88,13 @@ For a historical question, trace the performance to the conditions that made it 
 | Memory and recurrence | Which embodied capability, repertoire, archive, curriculum, instrument setting, venue practice, or recurring event makes later recovery possible? |
 | Supporting environment | Which schools, ensembles, venues, platforms, instruments, software, providers, archives, or event series enable or constrain the other relations? |
 
-In one dance, bodily coordination, a response to a partner, execution of a figure, use of a
-style and participation in an event can coincide. Some of these actions also constitute a
-contribution to a continuing practice. In music, playing a phrase can form part of an ensemble performance.
-To establish how that phrase entered the ensemble’s repertoire, trace who retained it and
-how others came to perform it again. Distinguish that history from the composition of any one performance.
+**What would have to happen again?** Separate the actions that make up one performance from the way performers keep a practice going. An action can contribute to both. For example, in one dance, bodily coordination, a response to a partner, execution of a figure, use of a style and participation in an event can coincide. A partner who picks up the response and uses it elsewhere can help the practice spread.
+
+For a musical example, suppose an ensemble plays a phrase in response to a cue. A recording may show where the phrase fits in that performance. To explain how it entered the repertoire, trace who selected or repeated the phrase. Who kept it available, by what means and for whom? Could the original players bring it back without teaching anyone else?
+
+If the aim is for substitutes to enter on cue, find out what they use to recognize the cue and when they come in. Two players could learn from the same recording without learning from each other. A substitute could also play the phrase at a rehearsed time. Vary the timing of the cue in rehearsal. Does the entry follow it? That test can distinguish ways of playing. For the history of transmission, trace which sources each player used. To judge what a particular source contributed to learning, use a comparison that separates the effect of that source from prior skill and other help ([MDPE.17:3.5](37-mdpe-17---design-and-test-transmission-of-a-music-or-dance-m.md#mdpe1735---establish-what-the-receiver-did)).
+
+When the performers change, keep the evidence for what the original group can reproduce. Check which parts of its practice the new performers can recover and which need further support.
 
 Use a suitable systems engineering result when a question concerns an instrument, venue, school, platform, archive
 or other engineered system. When changing or assessing a composition,
@@ -192,7 +194,7 @@ teacher-minutes. Both already have the cue-response exercises and observation me
 | Short clinic followed by extended shared practice | One teacher would lead the cue task while the other observes, then both would support rotating-partner practice. The 120 minutes comprise 20 for setup and warm-up, 20 for cue work, 60 for shared practice, 10 for review and 10 for changeovers. | More receiving interaction with changed partners, less protected time for examining an individual difficulty in responding to a cue. |
 | Two teaching stations followed by a receiving attempt | Groups would rotate between cue-response work and guided improvisation, each with one teacher, then join the receiving attempt. The 120 minutes comprise 20 for setup and warm-up, two station blocks of 35, 10 for the receiving attempt, 10 for review and 10 for changeovers. | More individual feedback and a controlled return to the whole interaction, with 10 minutes of final shared practice and more coordination. |
 
-Both arrangements fit the stated room and teacher time and address unfamiliar-partner recurrence.
+Both arrangements fit the room and teacher time. Check which pairings will still be unfamiliar after six weeks of rotation.
 The school initially chooses the short clinic. Its priority is more receiving practice, and
 the teachers expect the cue task to fit the 20-minute block. The school accepts less protected
 feedback time and keeps the station arrangement available. It will reconsider the choice if
@@ -256,7 +258,7 @@ result includes reproduction across variants, performers, conditions or generati
 
 | Source or practice line | Contribution used here | Boundary |
 | --- | --- | --- |
-| [FPF `C.36 — Cultural Evolution and Cultural-Evolution Engineering`](../../sections/09-part-c---kernel-extension-specifications/92-c-36---cultural-evolution-and-cultural-evolution-engineering.md) | General distinctions between a local intervention and distributed generation, transmission, recognition, selection, retention and loss. | Use music and dance sources for the domain methods, cases and representative evidence. |
+| [FPF `C.36 — Cultural Evolution and Cultural-Evolution Engineering`](../../sections/09-part-c---kernel-extension-specifications/93-c-36---cultural-evolution-and-cultural-evolution-engineering.md) | General distinctions between a local intervention and distributed generation, transmission, recognition, selection, retention and loss. | Use music and dance sources for the domain methods, cases and representative evidence. |
 | Music-and-Dance eco-evo-devo synthesis (unpublished source note) | Hypotheses and cases concerning development, ecology, recognition, selection, memory, conflict and the formation of new practice wholes. | Use evidence of the relevant practice for claims about prevalence or whether an arrangement works. |
 | [Vanchurin et al., *Toward a theory of evolution as multilevel learning*](https://doi.org/10.1073/pnas.2120037119) | A model of learning-like dynamics across scales and effects from higher to lower scales. | Applying the model to cultural or engineering work is a hypothesis whose suitability must be established for the proposed use. |
 | [Mauch et al., *The evolution of popular music: USA 1960–2010*](https://doi.org/10.1098/rsos.150081) | A method for classifying styles from audio features at scale, applied to harmonic and timbral change in 17,094 songs from the US Billboard Hot 100 between 1960 and 2010. | Establish how a particular practice is produced, taught, performed, recognized or retained from evidence about that practice. |

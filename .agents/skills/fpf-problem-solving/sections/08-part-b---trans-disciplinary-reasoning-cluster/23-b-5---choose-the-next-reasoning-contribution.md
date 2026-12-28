@@ -121,7 +121,7 @@ Now use C.11.DUA to compare an attainable further inquiry with continuing on the
 
 For open research, the attainable contribution may be a new description, candidate explanation, observation technique or question. Explain why the chosen material and operation could yield that kind of contribution and why this bounded effort is worthwhile. Do not promise an identified discovery or require its practical consequences in advance. After the attempt, use the result to choose continuation, reformulation or stop. Discovery and justification remain separate: a newly generated explanation needs its applicable criticism and evidence.
 
-**Use available help.** Reuse a sufficient result within its scope. Apply A.15.9 to decide whether a missing contribution is attainable and worth requesting. In the request, state the available material and the intended use. When another contributor's work or response is unavailable, identify what can be examined independently and what conclusion must remain conditional.
+**Use available help.** Use A.15.9 to establish what a result already settles and what work remains due. For further help you are free to decline, check whether you can obtain it and what it would add at its full cost. In the request, state the available material and the intended use. When another contributor's work or response is unavailable, identify what can be examined independently and what conclusion must remain conditional.
 
 A smaller supported answer, a different available source, an agreed joint attempt or a deferred dependent choice can be useful. Do not attribute a completed judgement or commitment to an unavailable contributor. If independent mastery is the purpose, obtaining an external answer alone does not fulfil it.
 
@@ -151,7 +151,9 @@ For example, a stand specification calls for a portable display. Its assembly ru
 
 If the supplied panel does not fit, the next contribution is a compatible panel, an adapter with its connection rules, or another assembly design. The construction result here is the assembly design; whether the erected stand is stable needs its physical-design argument.
 
-Construction and deduction can work together: an auxiliary object can make a proof possible, and a theorem can suggest a new construction. Novelty does not belong exclusively to one inference type.
+**When does one successful construction suggest a new method?** Suppose the result has to survive a new requirement. At the first choice it could upset, ask “What forced this choice?” Follow the argument both ways. Which other parts must change if you choose differently? What must *any* successful construction preserve? Try making the forced changes together. Check which choices are still free. You may have just devised an operation for generating alternatives (C.39.RO:4.6). If none of its outputs works, could a construction it misses still succeed?
+
+A construction can supply the missing object in a proof. A proof can supply the rule for a new construction. Novelty can arise in either contribution.
 
 For a hypothesis-led test, derive the consequences needed to interpret the test. Check whether those consequences conflict with retained premises, and follow their implications through the part of the model relevant to the question. Return inconsistent premises for revision before relying on their joint prediction.
 
@@ -172,7 +174,7 @@ If a peer needs to make the same kind of judgement in a different installation, 
 1. Read the claim with its domain and conditions. For a mathematical statement, recover the meanings of its objects and quantifiers.
 2. Work backward from that conclusion through the intermediate claims or constructions it uses. At each needed transition, identify the premises, the operation or inference, and what it establishes. Follow a shared premise wherever the conclusion depends on it; keep jointly needed premises together.
 3. Reconstruct a transition the receiver cannot follow from the source's definitions, rules or worked cases. Obtain the missing explanation or specialist contribution when those do not suffice. A conditional argument can be useful while one premise remains to be established; state that premise and the consequence its failure would have for this use.
-4. If a premise or requested result changes, use B.5.RR to follow the affected reasoning and derive what still follows. Preserve joint prerequisites and sufficient alternatives. Stop at a sufficient argument for the receiving use or a named unsupported transition. An unchanged, adequately supported part can be reused; a full reproof is needed only when the question calls for it.
+4. If a premise or requested result changes, use B.5.RR to follow the affected reasoning and derive what still follows. Preserve joint prerequisites and sufficient alternatives. Stop tracing when the argument suffices or the unsupported transition is located. Develop any missing part still entrusted to you (§4.1). An unchanged, adequately supported part can be reused; a full reproof is needed only when the question calls for it.
 
 For instance, a team expects to recover a drawing because a backup exists. Recovering that conclusion requires the needed data in a readable format and an available way to decode it. If the backup is encrypted and its key is unavailable, the next question concerns access to that key or another copy of the drawing. Repeating the fact that a backup exists leaves that prerequisite unresolved.
 
@@ -182,13 +184,13 @@ Use a source application when its operations and grounds answer the question. Ot
 
 Use the intended application to choose what to learn next. Study the construction deeply enough to perform or change the contribution the work requires. **B.5.TU** develops this application-construction method, including recovery of the needed operations and use of a correct result that answers only part of the receiving question.
 
-To compare theories or ways of using them, ask the same question of each account. Preserve each source's meanings while comparing what is given, what operations are allowed and what answer follows. If the results differ, identify whether the difference comes from the question, assumptions, mathematical structure, inference or proposed physical mechanism. If one account answers a different question, state that complementary use. Choose or change an account for the distinction the receiving work needs.
+For rival answers, ask the same question of each account. Preserve each source's meanings while comparing what is given, what operations are allowed and what answer follows. If the results differ, identify whether the difference comes from the question, assumptions, mathematical structure, inference or proposed physical mechanism. If the questions differ, establish what the answers contribute together or keep them separate. Choose or change an account for the distinction the receiving work needs.
 
-Use C.29 for a proposed mathematical-lens transfer or local candidate choice; domain prediction and intervention claims need their applicable Methods and evidence. **B.5.TC** develops the comparison. Relate both applications to the same claim or establish how their different contributions answer the question together. Distinguish theoretical differences from approximation or execution, and return the use or inquiry that follows.
+Use C.29 for a proposed mathematical-lens transfer or local candidate choice; domain prediction and intervention claims need their applicable Methods and evidence. **B.5.TC** develops the comparison. Where warranted, relate the applications to the same claim or show how their contributions answer the question together. Distinguish theoretical differences from approximation or execution, and return the use or inquiry that follows.
 
 When the correspondence between a formal account and its intended use is the difficulty, recover it through a suitable instance or directly for the required domain. Name the variables and their domains, the given inputs, the assumptions and permitted operations, and the statement the calculation or proof establishes. Relate the decisive quantities and conditions to the intended use. A source's worked case can supply this reconstruction; recover the omitted step if the receiver cannot yet carry it out.
 
-If it remains unclear whether the correspondence preserves the answer you need, try to expose a difference that matters to that use. Look for a formally admissible answer the use excludes, or two situations the representation treats alike that require different answers. If this exposes a mismatch, repair the domain, constraint, quantity or correspondence, or use the existing result for a weaker question that it does answer. A relaxation can remain useful as a bound even when its optimizer cannot be enacted. The worked case below shows both uses.
+If it remains unclear whether the correspondence preserves the answer you need, try to expose a difference that matters to that use. Look for a formally admissible answer the use excludes, or two situations the representation treats alike that require different answers. Could the model instead omit a feasible construction or a better attainable choice? If this exposes a mismatch, repair the domain, constraint, quantity or correspondence, or use the existing result for a weaker question that it does answer. A relaxation can remain useful as a bound even when its optimizer cannot be enacted. The worked case below shows both uses.
 
 For a physical application, connect the mathematical objects and quantities to the phenomenon, measurement and operating conditions. Ask which approximation, omitted interaction, scale or uncertainty could change the conclusion. A rigorous derivation from a model and evidence that the model applies answer different questions.
 
@@ -196,7 +198,7 @@ Use the explanation to test the formulation: does the result answer the intended
 
 #### B.5:4.4 - Settle the question or change the next inquiry
 
-Return the result at its supported scope. Stop when it answers the use. Continue only for a remaining question whose possible answers could change understanding or action and whose investigation is worthwhile under the available conditions. Account for the effort of learning, obtaining, explaining, checking and maintaining the result as well as calculation cost.
+Return the result at its supported scope. Carry out any commissioned work still due (§4.1). Choose further inquiry only for a question whose possible answers could change understanding or action and whose investigation is worthwhile under the available conditions. Account for the effort of learning, obtaining, explaining, checking and maintaining the result as well as calculation cost.
 
 When the result exposes a limitation, identify what must change:
 
@@ -213,13 +215,13 @@ Retain a construction or unresolved alternative when a named future inquiry make
 
 #### B.5:4.5 - Allocate and assess contributions to reasoning
 
-For calculation, conjecture, proof, explanation, criticism and question formation, choose which agents will do the work and which tools they will use. Base that choice on the participants' capabilities, available support, constraints and the evidence needed for the receiving use. Revisit it when those conditions change.
+Allocate question formation, calculation, conjecture, proof, criticism and explanation according to the work, the available capabilities, tools and constraints, and the evidence the recipient needs. Reconsider the allocation when these change.
 
-When the question depends on a result from another practice, use [A.15.9][fpf-a15-9-ref] to use the available answer or select a worthwhile missing contribution. State the working question, available inputs, result needed and intended use in terms the receiver can check. When requesting a formal formulation, ask the provider to show how it corresponds to the working question.
+Use [A.15.9][fpf-a15-9-ref] for a result from another practice. Establish what the result already settles. When requesting more, say what is given, what you need and how you will use it. Ask how a proposed formalization answers the working question.
 
-Derive the required capability from the holder’s later work. What must the team, service or individual be able to understand, ask, construct, criticize or arrange with the assistance then available? A service can supply a checked proof through a specialist and a checking tool. An engineer asked to explain a proof needs to interpret its main idea. An engineer using a calculated mean to advise on overheating may need to recognize that it leaves the maximum temperature open. Constructing or modifying the theory calls for a different depth of mathematical study.
+**Who made the choice?** Trace a decisive step back from the result actually used. Who proposed that question? Who could adopt it? Which choices had the author of the model or program already made, which did the running service make, and which did the recipient make using its answer? Check who was assigned each contribution against what they actually did on that occasion (A.15.1). An AI-assisted report can satisfy the commission even when the source of an inference remains unknown.
 
-Assess the capability at the scale the commission names. Examine how the service obtains the result with its available performers, tools and access. A service can arrange the required operations across a specialist and an automated checker, or provide them through a qualified running system. To assess a learner’s own judgement, leave the relevant choice to the learner with the permitted help and examine how they made it. An AI-assisted report can satisfy the delivery while leaving the author of a particular inference unknown.
+Whose capability are we assessing? At the scale the commission specifies, derive the capability from the later work. What must that team, service or individual be able to understand, construct, criticize or arrange with the help available then? A service may deliver a proof through a specialist and a checker or through an automated prover. Explaining the proof, recognizing that a mean leaves overheating unresolved and revising the underlying theory call for different capabilities. To assess independent judgement, leave the choice open under the permitted assistance. Examine the first attempt before a hint supplies the question or the operation.
 
 ### B.5:5 - Archetypal Grounding
 
@@ -253,9 +255,13 @@ For a worked traversal, take vertices A–F and edges AB, AC, BD, CE, DF and EF.
 
 A has depth 0, so the groups are {A,D,E} and {B,C,F}; each of the six edges crosses between them. Now add DE. Its endpoints both have depth 2. Their parent paths D–B–A and E–C–A, joined by DE, give the five-edge cycle D–B–A–C–E–D. The added edge therefore prevents the requested two-group partition.
 
-Parity and the parent paths establish what the procedure returns for an arbitrary graph in this class. To use it for allocation, establish which items the vertices represent and which assignments the edges exclude. Suppose three items may share a group in pairs but all three together are forbidden. No edge between those three items expresses that restriction faithfully. The allocation question can stay fixed while the model gains a condition on the triple. A particular colouring that also satisfies every such condition can supply one allocation. An odd cycle of mandatory pairwise incompatibilities still rules out a two-group allocation under the additional restrictions.
+**Change the question.** What can we do if a new conflict arrives after the graph becomes unavailable? Before losing it, keep one valid colouring and identify the connected component of each vertex. Within a component, choosing the group for one vertex forces every other choice along paths. Exchanging the two groups throughout that component works because no edge leaves it. These independent exchanges generate every colouring. An added conflict between vertices already apart needs no change. For two together, exchange one component if they belong to different ones. If they belong to the same component, the path between them forces them together in every two-colouring. If you must also exhibit the obstruction after losing the graph, retain the discovery edges. Follow them from the endpoints to their first common ancestor. The path and the new conflict give an odd cycle.
 
-The practice targets are to explain the obstruction, construct a partition or failure witness for another finite graph, and handle disconnected components. Assess those capabilities on a changed graph with the references and assistance permitted in the intended work.
+Suppose the supplier returned only the groups above. Before adding DE, the two paths A–B–D and A–C–E forced D and E together. With only edges AB, BD, AC and EF we could have received exactly the same groups and could separate D and E. Identical groups can thus conceal opposite answers about the added conflict. C.39.RO:5.2 asks what to prepare if the recipient may only choose among finished allocations.
+
+For allocation, establish which items and prohibitions the vertices and edges represent. If three items may share in pairs but never all together, no edge expresses that restriction. Retain it separately. A colouring meeting it can supply an allocation. A mandatory odd cycle still rules one out. Now check each proposed exchange against the added condition.
+
+For practice, change the graph. Include disconnected components. Ask for a partition or a witness of failure and an explanation of the obstruction, with the assistance permitted in the intended work. If the learner is to devise the revision method, give the new requirement before showing the exchange or supplying a program that performs it.
 
 #### B.5:5.2 - A physical question changes the representation
 
@@ -271,7 +277,7 @@ The mathematical argument exposes the lost information. For physical use, justif
 
 #### B.5:5.3 - The hypothesis-led route remains short
 
-A service has unexplained latency spikes. B.5.2 supplies a qualified backup-interaction conjecture and serious rivals. Derive an observable contrast between backup and comparison intervals, accounting for traffic and other relevant conditions. If the requisite observations exist, compare them under the domain's inference Method. If they do not, the result can finish as a qualified conjecture and a specified missing test.
+A service has unexplained latency spikes. B.5.2 supplies a qualified backup-interaction conjecture and serious rivals. Derive an observable contrast between backup and comparison intervals, accounting for traffic and other relevant conditions. If the requisite observations exist, compare them under the domain's inference Method. A qualified conjecture and a specified missing test can finish a request for a hypothesis. An investigation already commissioned still needs its result or the grounds that prevent completion.
 
 A separately qualified operational workaround may answer the immediate service question. Using it does not require pretending that the causal explanation is established or rerunning a sufficient result through every reasoning contribution.
 
@@ -279,7 +285,7 @@ A separately qualified operational workaround may answer the immediate service q
 
 A planner must choose whole jobs for one worker's four-hour window. At most one A-job is available; it takes three hours and has stipulated value 5. At most two B-jobs are available; each takes two hours and has stipulated value 3. For this constructed problem the values and durations add, and the question is which choice satisfying the stated availability and time limits has greatest value. The reader needs elementary algebra and can enumerate the few integer choices.
 
-Let x and y count A- and B-jobs. The intended constraints are x in {0,1}, y in {0,1,2}, and 3x + 2y <= 4; maximize V = 5x + 3y. An AI-assisted calculation instead allows real x and y with 0 <= x <= 1 and 0 <= y <= 2. It returns x = 1, y = 0.5, V = 6.5.
+Let x and y count A- and B-jobs. Require x in {0,1}, y in {0,1,2} and 3x + 2y <= 4. Maximize V = 5x + 3y. Suppose an AI-assisted planning service sends a solver the same problem with real variables, 0 <= x <= 1 and 0 <= y <= 2. The solver returns x = 1, y = 0.5, V = 6.5. To find who dropped integrality, follow the requirement from the planner’s request through the service’s translation to the input actually solved.
 
 Recover what that calculation establishes. From the relaxed time constraint, y <= (4 - 3x)/2, so V <= 6 + 0.5x <= 6.5. The returned real-valued pair attains this bound. This is an optimum of the relaxation. The proposed half B-job is excluded by the intended whole-job condition.
 
@@ -289,15 +295,15 @@ The relaxation also answers a threshold question. Every allowed whole-job choice
 
 With five hours instead, the same argument gives V <= 7.5 + 0.5x <= 8. The choice x = 1, y = 1 attains value 8 in both formulations. The planner can use that relaxed optimum as the whole-job answer because this returned choice satisfies the integer conditions.
 
-Allocate the work according to the contribution sought. A planner can use assisted optimization while being able to state what counts as a whole job, recover the constraints solved, and distinguish an attainable choice from an upper bound. If the required work is to develop the optimization Method, its construction and proof become additional capability targets. To assess a learner's own capability, change the time window or the divisibility condition. With the assistance allowed in the exercise, the learner chooses the formulation and explains which result answers the question.
+A planner can use assisted optimization while specifying whole jobs, recovering the constraints solved and deciding whether an answer is attainable. Developing the optimization Method also calls for construction and proof. For an assessment, change the window or divisibility rule. Who chose the formulation this time? If the service chose it, the learner can still explain the bound. To observe the learner’s own choice, leave it open.
 
 #### B.5:5.5 - Understand which composition a theory permits
 
 A practitioner wants one input to feed two operations. Let `X`, `Y` and `Z` be distinct atomic types, with available operations `f: X → Y` and `g: X → Z`. A cartesian account supplies copying, `Δ_X(x) = (x,x)`. The composite `(f × g) ∘ Δ_X` returns `(f(x),g(x))` from one input.
 
-Compare an account generated by `f`, `g`, identities, serial composition, tensoring and exchange of factors. Here `f ⊗ g` runs the two operations on separately supplied inputs, `X ⊗ X`. Every permitted generator preserves the number of atomic factors; composition and tensoring preserve that property. Therefore those operations cannot construct `X → Y ⊗ Z`. The missing contribution is a second input or an additional copying operation.
+Compare an account generated by `f`, `g`, identities, serial composition, tensoring and exchange of factors. Here `f ⊗ g` runs the two operations on separately supplied inputs, `X ⊗ X`. Every permitted generator preserves the number of atomic factors; composition and tensoring preserve that property. Therefore those operations cannot construct `X → Y ⊗ Z`. A second supplied input changes the task to one on `X ⊗ X`. To get both results on the original input, adding a permitted copying operation would suffice.
 
-The receiving work determines whether copying its input is admissible. The comparison exposes that requirement before selecting an implementation. [Baez and Stay, §2.3](https://arxiv.org/pdf/0903.0340), supplies the cartesian/monoidal distinction; the generated-operation case above shows its use.
+Check which inputs or further operations the receiving practice permits. [Baez and Stay, §2.3](https://arxiv.org/pdf/0903.0340) distinguishes cartesian and monoidal structure. The construction above shows where the distinction affects feasibility.
 
 #### B.5:5.6 - Model the heat path before commissioning a calculation
 
@@ -406,9 +412,9 @@ Question formation belongs here because the result of one reasoning contribution
 
 **How do grounds and alternatives arise before a testable hypothesis?** Adapt [Ott and Hannah (2024), Emergent Findings and tables 3–4](https://doi.org/10.1287/stsc.2024.0178): open encounters, mental trials and interpretation can reveal participants and dependencies before a test is formulated. Their longitudinal study of nine ventures describes contingent combinations of practices, not a universally validated algorithm.
 
-Section 4.1.2 connects such constructive work to the existing first-model, reasoning and inquiry-appraisal Methods; that general connection is a methodological synthesis, with domain qualification required.
+Section 4.1.2 connects exploration, model building and appraisal of inquiry. Use an encounter to identify a distinction missing from a first account. Derive what would change if it mattered. Choose the next inquiry by what the practitioner could establish about that difference.
 
-**What does exploring an intended use contribute?** In NASA's engineering process, working through a concept of operations can expose interactions that the initial expectations missed. Agreement on the resulting expectations is a distinct step. The design study by Parsons and Shukla documents how visualization designers developed new questions while exploring possible solutions. In §4.1, use this freedom where framing the question belongs to the inquiry. For a specified result, take a proposed change to the party authorized under the commission to adopt it. The existing aim governs until the applicable terms change it. The distinction is a methodological synthesis. Its application depends on the work entrusted to the practitioner. [NASA Systems Engineering Handbook, §§4.1.1.2.4 and 4.1.1.2.8–9](https://www.nasa.gov/reference/4-1-stakeholder-expectations-definition/). [Parsons and Shukla, §§4–6](https://arxiv.org/html/2508.07058v1).
+**What does exploring an intended use contribute?** In NASA's engineering process, working through a concept of operations can expose interactions that the initial expectations missed. Agreement on the resulting expectations is a distinct step. The design study by Parsons and Shukla documents how visualization designers developed new questions while exploring possible solutions. In §4.1, use this freedom where framing the question belongs to the inquiry. For a specified result, take a proposed change to the party authorized under the commission to adopt it. The existing aim governs until the applicable terms change it. Exploring a use can generate a new question. The commission determines who can adopt it. [NASA Systems Engineering Handbook, §§4.1.1.2.4 and 4.1.1.2.8–9](https://www.nasa.gov/reference/4-1-stakeholder-expectations-definition/). [Parsons and Shukla, §§4–6](https://arxiv.org/html/2508.07058v1).
 
 Reopen these choices when a better method at comparable effort changes the attainable result, a receiving use needs a different explanation or criticism regime, or changed tools alter the useful division of contributions.
 

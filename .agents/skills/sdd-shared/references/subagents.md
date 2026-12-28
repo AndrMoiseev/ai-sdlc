@@ -1,6 +1,6 @@
 # Role profiles and Herdr sessions
 
-In `sdd-architect`, `sdd-spec` and `sdd-apply`, open a fresh session for each independent worker. Run the commands below through `mise exec -- sdd` from the original project in the orchestrator's Herdr terminal. For `sdd-spec.explorer`, the architect runs them in its own Herdr terminal in that project. SDD opens the configured profile. A failed launch blocks the dependent assignment.
+Open a fresh session for each independent worker. Run the commands below through `mise exec -- sdd` from the original project in the orchestrator's Herdr terminal. SDD opens the configured profile. A failed launch blocks the dependent assignment.
 
 ## Fixed role profiles
 
@@ -21,15 +21,17 @@ writes a file. Use `sdd-setup` to review any invalid level.
 
 | Role | Profile |
 | --- | --- |
-| `sdd-spec.architect` | `sdd-architect` |
-| `sdd-spec.explorer`, `sdd-apply.explorer` | `sdd-explorer` |
+| `sdd-architect.architect` | `sdd-architect` |
+| `sdd-spec.explorer` | `sdd-explorer` |
 | `sdd-spec.reviewer` | `sdd-spec-reviewer` |
 | `sdd-spec.judge` | `sdd-judge` |
-| `sdd-apply.executor` | `sdd-executor` |
-| `sdd-apply.reviewer` | `sdd-reviewer` |
 
+The `sdd-architect` skill uses the architect role for audits. In `sdd-spec`, the agent in the user's session writes the specification and records decisions and progress through SDD CLI.
 The two `sdd-spec` review lenses use separate sessions of the same reviewer role.
 The judge has a separate profile and session.
+
+For `sdd-apply-legacy`, use the [legacy role bindings and resolver](../legacy/apply.md#execution-roles).
+The same profile precedence and session rules apply.
 
 ## Resolve the profile
 
@@ -37,8 +39,14 @@ Resolve the role before opening a session and keep the complete result. Check `d
 
 ```sh
 mise exec -- sdd skill shared resolve-agent --role sdd-spec.reviewer
-mise exec -- sdd agent open-session --profile sdd-spec-reviewer
+mise exec -- sdd agent open-session --profile sdd-spec-reviewer --role sdd-spec.reviewer --review R-1 --lens consistency
 ```
+
+For specification preparation only, start the process as its author and use
+`--role` with the role you resolved. Replace `R-1` with the ID from `review start`.
+Both reviewers and the judge need `--review`. Only reviewers need `--lens`.
+Explorers take neither. For other workflows omit these flags even when they
+share a profile with `sdd-spec`.
 
 Use the actual `result.launch.profile` for the second command. Pass `--cwd DIR` to open the worker in the assigned task worktree. By default it uses the caller's directory. Profile lookup still uses the orchestrator's project. Keep the launch's `selection` and `definition` aligned with the resolver evidence. Close an unused worker and reconcile if either changed before dispatch.
 
@@ -57,11 +65,15 @@ mise exec -- sdd agent close-session "$address"
 
 Save `result.terminal_address`, `worker_id`, actual arguments, requested profile and definition hash in the workflow's existing launch evidence before sending work. Use the address in the same Herdr core. An assignment is one literal text argument. Include the role, authority, instructions and required result, or refer to a worker-readable assignment file by its absolute path. The workflow owns its request, any result file and their validation. Record unobserved effective model/effort as null.
 
-Serialize deliveries to an address. Record the assignment ID and pending delivery before sending it. A send can confirm delivery with `reason: sent` and `ended: false`. Check the assigned output to establish completion. If startup is blocked, inspect the screen. After an interrupted send or a timeout, inspect the terminal and the expected artifacts and wait for the same turn. Resend only after reconciling delivery. A partial open returns the worker name and any known address. Inspect the named terminal with `hc get` before retrying. A wait reports terminal activity. Inspect and read return terminal text, which can include a prompt or truncated output. For a complete report, specify a fresh result path in the assignment and verify its contents and identity before acceptance.
+Serialize deliveries to an address. Record the assignment ID and pending delivery before sending it. A send can confirm delivery with `reason: sent` and `ended: false`. Check the assigned output to establish completion. If startup is blocked, inspect the screen. After an interrupted send or a timeout, inspect the terminal and the expected artifacts and wait for the same turn. Resend only after reconciling delivery. A partial open returns the worker name and any known address. Inspect the named terminal with `hc get` before retrying. A wait reports terminal activity. Inspect and read return terminal text, which can include a prompt or truncated output. For workflows using files, specify a fresh result path in the assignment and verify its contents and identity before acceptance.
 
-For direct research in `sdd-spec`, the architect reads the answer with
-`read-session-result`. Request missing passages in the same session when the
-terminal history is incomplete. Keep the significant findings and source
-references in the change documents. No exchange files are required for this role.
+For `sdd-spec`, the CLI records the launch and the assignment before sending it.
+It adds the assignment ID and the `report` command to the message. Include
+the required report fields in the worker instructions. Retrieve the original
+report with `mise exec -- sdd skill spec read --change ID --assignment A-1`,
+using the returned ID. Only `result.assignment.report` confirms the result.
+To supplement it, pass `--previous A-1` on a new `send-assignment`. Keep
+significant findings and source references in the change documents. Close
+the workers from the author session before finishing the process.
 
 Use a fresh session for every required clean context. Reuse an address only for an authorized continuation of that worker. Inspect the original address on resume and confirm closure before handing writing to a successor. A missing address or interrupted close requires reconciliation under the [coordination contract](coordination.md).

@@ -10,7 +10,7 @@ Invoke it explicitly with `$sdd-code-design` in Codex or `/sdd-code-design` in C
 
 [sdd-spec](../sdd-spec/README.md) applies these heuristics when designing or
 reviewing a software change.
-[sdd-apply](../sdd-apply/README.md) uses the feature or refactoring workflow for implementation.
+[sdd-apply-legacy](../sdd-apply-legacy/README.md) uses the feature or refactoring workflow for implementation.
 Both use focused diagnosis in their design or code reviews. Their roles govern
 scope, check execution and acceptance decisions.
 

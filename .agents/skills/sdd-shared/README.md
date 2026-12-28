@@ -4,14 +4,13 @@
 by the SDD skills. It lets those skills exchange requirements and evidence while
 keeping user decisions with the workflow that requested them.
 
-[sdd-architect](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-architect/README.md)
+[sdd-architect](https://github.com/AndrMoiseev/ai-sdlc/blob/main/src/skills/sdd-architect/README.md)
 investigates refactoring opportunities.
-[sdd-spec](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-spec/README.md)
+[sdd-spec](https://github.com/AndrMoiseev/ai-sdlc/blob/main/src/skills/sdd-spec/README.md)
 plans a focused change against the working code using its own document format.
-[sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/main/skills/sdd-apply/README.md)
-implements that plan on the user's instruction once all open questions are resolved.
-The architect synthesizes findings, compares solutions and authors assigned
-materials. Explorer gathers assigned source facts or runs exact assigned checks.
+In an audit, the architect synthesizes findings and compares solutions. In
+`sdd-spec`, the agent in the user's session writes the documents and maintains
+the state and decision journal. Explorer gathers facts or runs assigned checks.
 Each workflow chooses the documents, checks, role sequence and context policy;
 its orchestrator handles user decisions, assignments and transitions. Shared
 coordination preserves actual results, one writer for each output area and a
@@ -28,3 +27,10 @@ you want to inspect its contracts.
 | Inspect an interface | `Use sdd-shared to explain the document check result and its exit codes.` | The public contract and limits of a successful structural check. |
 
 See the [resource map](SKILL.md) for the contract needed by a calling skill.
+
+## Legacy
+
+[sdd-apply-legacy](https://github.com/AndrMoiseev/ai-sdlc/blob/main/src/skills/sdd-apply-legacy/README.md)
+can still execute a plan on the user's instruction once all questions are resolved.
+Its [execution roles and evidence rules](legacy/apply.md) are frozen until removal.
+Launch profiles remain available to all workflows.

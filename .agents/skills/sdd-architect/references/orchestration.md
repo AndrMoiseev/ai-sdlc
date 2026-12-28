@@ -4,7 +4,7 @@ Read this reference before dispatch, continuation or handoff. The orchestrator
 executes the [workflow](workflow.md); shared
 [architect](../../sdd-shared/agents/architect.md) and
 [explorer](../../sdd-shared/agents/explorer.md) instructions define the work and
-its quality. Use the existing `sdd-spec.architect` and `sdd-spec.explorer` selection
+its quality. Use the `sdd-architect.architect` and `sdd-spec.explorer` selection
 keys directly, without loading the `sdd-spec` skill or its authoring workflow.
 Run one assignment at a time. The orchestrator owns dispatch and transitions;
 workers request additional research, checks or decisions through it.

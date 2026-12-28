@@ -1,6 +1,6 @@
 ---
 name: sdd-shared
-description: Shared SDD document formats, CLI contracts, reusable role instructions and Herdr session profiles. Use when sdd-setup, sdd-spec, sdd-architect or sdd-apply needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
+description: Shared SDD document formats, CLI contracts, reusable role instructions and Herdr session profiles. Use when sdd-setup, sdd-spec, sdd-architect or sdd-apply-legacy needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
 ---
 
 # SDD Shared
@@ -24,7 +24,7 @@ decisions, review authorization and execution.
    For file-based research or check delegation, read the
    [explorer assignment contract](references/explorer.md) and pass the
    [explorer instructions](agents/explorer.md) to the worker.
-5. For architectural synthesis and authorship, pass the
+5. When the workflow assigns work to a separate architect, pass the
    [architect instructions](agents/architect.md) with the calling workflow's
    assignment, sources, output boundaries and result format.
 
@@ -35,6 +35,13 @@ The SDD CLI implements validation, Git checkpoints and role resolution. The call
 checks, worker lifecycle and context policy; the orchestrator executes it under
 the [shared coordination invariants](references/coordination.md).
 sdd-spec owns its authoring flow, templates and document checks.
-Configuration writes belong to sdd-setup,
-execution state, criterion conclusions and Git operations to sdd-apply. A successful structural check
-reports evidence; the calling workflow determines whether it may proceed.
+Only sdd-setup writes configuration. A successful structural check reports
+evidence. The calling workflow determines whether it may proceed.
+
+## Legacy
+
+Only `sdd-apply-legacy` uses the [legacy execution contract](legacy/apply.md)
+for execution roles, check evidence and `sdd legacy apply` commands.
+It owns execution state, criterion conclusions and task Git operations.
+Do not add functionality to legacy or use it as a dependency of new workflows.
+Launch profiles and the common Herdr and Explorer contracts remain shared.

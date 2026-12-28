@@ -6,7 +6,7 @@
 HCD is a pattern language for deriving human capability demand from later Work, designing and sustaining development arrangements, judging human contribution, transfer and retention, and evaluating instructional material under stated audience, task, support and time conditions.
 
 > **Author:** Anatoly Levenchuk with AI-assisted development and review.
-> **Edition:** Twenty-nine-pattern edition dated 22 November 2026
+> **Edition:** Twenty-nine-pattern edition dated 24 December 2026
 > **Status:** Eternal alpha: used in working development projects and open to continuing correction.
 > **License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) for original framework content; third-party material retains its own terms.
 > **Publication:** [FPF Library repository](https://github.com/ailev/FPF). [Citation](59-hcd-sources-3---citation.md).
@@ -113,7 +113,7 @@ Future diagnosticians may calculate an indicator correctly while choosing the wr
 
 **Question:** What will these people need to do together? Which decisions and dependencies must each person learn to handle, with what help available at the time?
 
-**First useful result or blocker:** An assessment of the arrangement, a comparison of alternatives, a shared task ready to use, or a condition that prevents the requested work. For a personal assignment, identify the decisions the learner made with the available support. To design practice for coordination, specify how one role’s contribution can reach another while its holder can still act on it. To assess a past interaction, trace what the participants actually used. A common result may also be possible when the roles act independently.
+**First useful result or blocker:** An assessment of the arrangement, a comparison of alternatives, a shared task ready to use, or a condition that prevents the requested work. To judge a person’s contribution, trace which decisions the learner made and what support supplied the rest (HCD.11). To design practice for coordination, specify how one role’s contribution can reach another while its holder can still act on it. To assess a past interaction, trace what the participants actually used. A common result may also be possible when the roles act independently.
 
 **Start with:** [HCD.20 - Compose and Compare Arrangements for Individual and Group Learning](37-hcd-20---compose-and-compare-arrangements-for-individual-and.md) when the configuration is unsettled; enter [HCD.22 - Design Shared Learning Tasks with Necessary Individual Contributions](39-hcd-22---design-shared-learning-tasks-with-necessary-individ.md) directly when the target and arrangement constraints already exist.
 
@@ -156,7 +156,7 @@ A useful substitution may emerge from comparing the fragments. Establish whether
 
 **Stop or return:** Stop when the available evidence is sufficient for the intended reliance or local revision. Seek a further observation when it can settle or materially improve a consequential claim and its value warrants the cost.
 
-1. **Separate the successful product from the person's contribution.** In the constructed [APP-HCD-02](48-hcd-application-3---app-hcd-02---constructed-performance-tra.md), a teacher initially helps Learner-L17 reject a release proposal supported by the wrong firmware evidence. That correction is assisted. Two later fresh attempts show L17 detecting the mismatch before a teacher or AI cue, supporting a narrower independent configuration-checking conclusion.
+1. **Separate the successful product from the person's contribution.** In the constructed [APP-HCD-02](48-hcd-application-3---app-hcd-02---constructed-performance-tra.md), a teacher initially helps Learner-L17 reject a release proposal supported by the wrong firmware evidence. That correction is assisted. In two fresh attempts L17 compares the supplied and required configurations and identifies the mismatch before any cue supplies that comparison. This supports independent checking in those cases.
 2. **For a transfer question, examine the change relevant to the next use.** [HCD.12 - Test Transfer to Unfamiliar Work or Learning from a New Source](29-hcd-12-test-transfer-to-unfamiliar-work-or-learning-from-a-n.md) uses unfamiliar work when transfer matters. The release case allows the compatible changes to share batches of at most four. It requires two hours per change plus one hour per batch. Ten changes need `20 + 3 = 23` hours and fit a 24-hour allowance. At 22 hours, ten no longer fit; nine need `18 + 3 = 21`. L17's corrected nine-change answer after feedback supports helped resource adaptation while preserving the earlier configuration result.
 3. **Repair the development contribution exposed by that result.** [HCD.14 - Revise the Human Capability-Development Arrangement from Evidence](31-hcd-14-revise-the-human-capability-development-arrangement-f.md) can replace a cue-led resource exercise with cases requiring both a justified proposal and a justified refusal. It need not discard sound arithmetic or configuration practice. [HCD.10 - Choose Whether and How to Vary, Space, Interleave, or Progress Practice](27-hcd-10---choose-whether-and-how-to-vary-space-interleave-or.md) uses the attempt history to select a consequential variation, separated return, competing task or assistance change; select the condition that matters to the learner’s next use.
 4. **Open a delay or support question only when it affects reliance.** [HCD.13 - Test Human Capability Retention and Dependence on Tools or Other Support](30-hcd-13-test-human-capability-retention-and-dependence-on-too.md) compares performance after a delay and under changed support with suitable earlier conditions. A delayed attempt with AI also removed tests the combined condition. Isolating either effect requires a comparison that distinguishes delay from the withdrawal of help. Keep intervening practice and remaining tools visible. An immediate local repair need not wait for this separate investigation.
@@ -192,9 +192,9 @@ For an episode that succeeded but whose useful lesson is unclear, start with **H
 **Stop or return:** Finish with the requested material finding or the supported use or repair conclusion. Identify any gap that limits a stronger claim. For a requested improvement, use E.23 with the affected material and use. Apply a human-performance method when the question concerns the person’s contribution or learning.
 
 1. **Use the specification to decide what must be inspected.** The [instructional-material evaluation profile](46-hcd-application-1---instructional-material-evaluation-profil.md) explains how HCD.18 and HCD.19 work together. Select the properties needed for the requested finding or decision. Inspection can establish a local false relation.
-2. **Distinguish material contribution from reader repair.** In its Time-use S1 case, an uninterrupted example gives the same value for active effort and elapsed turnaround, so it cannot distinguish the two rules. A prepared reader separates them correctly using prior knowledge. HCD.19 preserves that fact rather than crediting the missing distinction to the material.
-3. **Repair the relation and inspect its affected use.** The revised material distinguishes the quantities, changes the columns, adds interruption and population conditions, and supports a changed two-person comparison of three consumed person-hours with four available person-hours. This supports the bounded repair and use, not a novice-learning claim.
-4. **Return remaining requirements at their actual reach.** The full specification still requires a concurrent-person example, an inspected task and key, and suitable explanatory and feedback evidence. Keep these gaps visible without withholding the narrower supported repair. Seek additional reader work when its attainable contribution to the requested conclusion or decision warrants its full burden.
+2. **Distinguish material contribution from reader repair.** In its Time-use S1 case, an uninterrupted example gives the same value for active effort and elapsed turnaround, so it cannot distinguish the two rules. The prepared agent drew on prior knowledge to separate them. Credit the agent for making that distinction.
+3. **Repair the relation and inspect its affected use.** The revised handout distinguishes the quantities and corrects the columns. In a separate concurrent task the same agent applied the handout’s rule to compare three person-hours used with four available.
+4. **Keep each finding within reach.** Both contrasts were available in the replay. Check which ones reached the intended learners. Inspection of the offered task, key and feedback and evidence from those learners remain incomplete. Seek further reader work when its value to the decision warrants the effort.
 
 ---
 
@@ -227,21 +227,21 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [HCD.1 — Derive Human Capability Demand from Representative Later Work](17-hcd-1-derive-human-capability-demand-from-representative-lat.md) (228 lines)
 - [HCD.3 — Diagnose Whether a Capability, Misconception, or Behaviour Limits Work](18-hcd-3-diagnose-whether-a-capability-misconception-or-behavio.md) (245 lines)
 - [HCD.4 — Architect a Balanced Human Capability Profile Across Simultaneous Work](19-hcd-4-architect-a-balanced-human-capability-profile-across-s.md) (362 lines)
-- [HCD.2 - Compose and Compare Human Capability-Development Programmes for Later Work](20-hcd-2---compose-and-compare-human-capability-development-pro.md) (305 lines)
+- [HCD.2 - Compose and Compare Human Capability-Development Programmes for Later Work](20-hcd-2---compose-and-compare-human-capability-development-pro.md) (311 lines)
 - [HCD.5 - Select Human Capability-Development Methods](21-hcd-5---select-human-capability-development-methods.md) (296 lines)
-- [HCD.6 - Design Representative Practice Tasks](22-hcd-6---design-representative-practice-tasks.md) (422 lines)
-- [HCD.6.1 - Help a Learner Discern a Needed Distinction in Practice](23-hcd-6-1---help-a-learner-discern-a-needed-distinction-in-pra.md) (206 lines)
+- [HCD.6 - Design Representative Practice Tasks](22-hcd-6---design-representative-practice-tasks.md) (434 lines)
+- [HCD.6.1 - Help a Learner Discern a Needed Distinction in Practice](23-hcd-6-1---help-a-learner-discern-a-needed-distinction-in-pra.md) (222 lines)
 - [HCD.7 - Arrange Providers, Access, Tools, and AI Support for Human Capability Development](24-hcd-7---arrange-providers-access-tools-and-ai-support-for-hu.md) (289 lines)
 - [HCD.8 - Obtain or Build Missing Human Capability-Development Support with Bounded Recursion](25-hcd-8---obtain-or-build-missing-human-capability-development.md) (278 lines)
-- [HCD.9 - Perform Deliberate Practice with Feedback](26-hcd-9---perform-deliberate-practice-with-feedback.md) (324 lines)
-- [HCD.10 - Choose Whether and How to Vary, Space, Interleave, or Progress Practice](27-hcd-10---choose-whether-and-how-to-vary-space-interleave-or.md) (315 lines)
+- [HCD.9 - Perform Deliberate Practice with Feedback](26-hcd-9---perform-deliberate-practice-with-feedback.md) (342 lines)
+- [HCD.10 - Choose Whether and How to Vary, Space, Interleave, or Progress Practice](27-hcd-10---choose-whether-and-how-to-vary-space-interleave-or.md) (317 lines)
 - [HCD.11 — Assess Human Performance in Representative Work](28-hcd-11-assess-human-performance-in-representative-work.md) (189 lines)
-- [HCD.12 — Test Transfer to Unfamiliar Work or Learning from a New Source](29-hcd-12-test-transfer-to-unfamiliar-work-or-learning-from-a-n.md) (198 lines)
+- [HCD.12 — Test Transfer to Unfamiliar Work or Learning from a New Source](29-hcd-12-test-transfer-to-unfamiliar-work-or-learning-from-a-n.md) (206 lines)
 - [HCD.13 — Test Human Capability Retention and Dependence on Tools or Other Support](30-hcd-13-test-human-capability-retention-and-dependence-on-too.md) (190 lines)
-- [HCD.14 — Revise the Human Capability-Development Arrangement from Evidence](31-hcd-14-revise-the-human-capability-development-arrangement-f.md) (214 lines)
+- [HCD.14 — Revise the Human Capability-Development Arrangement from Evidence](31-hcd-14-revise-the-human-capability-development-arrangement-f.md) (222 lines)
 - [HCD.15 — Sustain Continuing Human Capability Development](32-hcd-15-sustain-continuing-human-capability-development.md) (337 lines)
 - [HCD.16 — Keep Human Capability-Development Method Claims Current](33-hcd-16-keep-human-capability-development-method-claims-curre.md) (246 lines)
-- [HCD.17 — Deliberately Continue and Change Human Capability-Development Culture](34-hcd-17-deliberately-continue-and-change-human-capability-dev.md) (242 lines)
+- [HCD.17 — Deliberately Continue and Change Human Capability-Development Culture](34-hcd-17-deliberately-continue-and-change-human-capability-dev.md) (248 lines)
 - [HCD.18 - Select or Construct a Characterization and Evaluation Specification for Instructional Material](35-hcd-18---select-or-construct-a-characterization-and-evaluati.md) (252 lines)
 - [HCD.19 - Evaluate Instructional Material through Representative Reader Work and Diagnose Its Repair](36-hcd-19---evaluate-instructional-material-through-representat.md) (279 lines)
 - [HCD.20 - Compose and Compare Arrangements for Individual and Group Learning](37-hcd-20---compose-and-compare-arrangements-for-individual-and.md) (261 lines)
@@ -252,7 +252,7 @@ Generated by the skill's splitter: one file per section, in reading order.
 - [HCD.25 - Learn Transfer through Comparison of Projects](42-hcd-25---learn-transfer-through-comparison-of-projects.md) (168 lines)
 - [HCD.26 - Regulate Shared Learning](43-hcd-26---regulate-shared-learning.md) (160 lines)
 - [HCD.27 - Coordinate Personal Learning Routes with a Shared Rhythm](44-hcd-27---coordinate-personal-learning-routes-with-a-shared-r.md) (170 lines)
-- [HCD.28 - Construct and Revise a Whole Learning Product for a Future Audience](45-hcd-28---construct-and-revise-a-whole-learning-product-for-a.md) (276 lines)
+- [HCD.28 - Construct and Revise a Whole Learning Product for a Future Audience](45-hcd-28---construct-and-revise-a-whole-learning-product-for-a.md) (326 lines)
 
 ### Cross-Pattern Application
 
@@ -270,7 +270,7 @@ Generated by the skill's splitter: one file per section, in reading order.
 
 ### Human Capability Development Principles Framework Sources and Edition Notes
 
-- [HCD.Sources:1 - Source use and currentness](57-hcd-sources-1---source-use-and-currentness.md) (55 lines)
+- [HCD.Sources:1 - Source use and currentness](57-hcd-sources-1---source-use-and-currentness.md) (56 lines)
 - [HCD.Sources:2 - Edition return](58-hcd-sources-2---edition-return.md) (20 lines)
 - [HCD.Sources:3 - Citation](59-hcd-sources-3---citation.md) (8 lines)
 - [HCD.Sources:End](60-hcd-sources-end.md) (1 lines)

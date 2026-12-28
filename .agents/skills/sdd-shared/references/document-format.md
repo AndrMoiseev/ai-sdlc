@@ -1,7 +1,8 @@
 # Форматы документов для команд sdd skill shared
 
 Здесь описаны записи `sdd_record` для команд `check-documents` и `check-plan`.
-Для комплекта `sdd-spec` используй `mise exec -- sdd skill spec check`
+Для комплекта `sdd-spec` получай состояние через `mise exec -- sdd skill spec read --change ID`.
+В активной сессии автора выполняй `mise exec -- sdd skill spec check --change ID`
 по инструкции самого скилла.
 
 Выбери вид работы до разбора: обычное изменение `change` использует описанные

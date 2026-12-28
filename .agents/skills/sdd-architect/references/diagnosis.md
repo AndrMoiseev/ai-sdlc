@@ -1,7 +1,10 @@
 # Examine module boundaries
 
 Examine only the current [candidate group](candidate-groups.md) or the explicit focused question. Start from the declared
-responsibilities and contracts. Follow a representative
+responsibilities and contracts. Treat `purpose` as the intended responsibility.
+Use a relevant entry in `questions` as a lead to verify against the code.
+Its presence alone proves neither a violation nor an accepted exception.
+Follow a representative
 dependency or shared change just far enough to identify the responsibility,
 its owner and its consumers. Check whether an apparent cycle crosses a contract
 or exposes a private decision. Read selected declarations or diffs only where

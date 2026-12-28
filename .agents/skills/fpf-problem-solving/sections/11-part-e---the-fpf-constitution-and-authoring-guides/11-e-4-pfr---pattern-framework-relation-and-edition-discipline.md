@@ -4,9 +4,9 @@
 > **Status:** Stable
 > **Normativity:** Normative unless marked informative.
 
-**Use this when** a named framework-maintenance, edition-impact, comparison, publication/dependency-repair, or refresh task needs a stable row for a specific relation across patterns, framework editions, publication or access carriers, source packs, decisions, generated carriers, or quality results.
+**Use this when** you need to establish what two passages define or constrain for the same use, even if they currently give the same answer. You may also need a stable row for one relation when maintaining a framework, comparing editions, assessing a change, repairing a publication or dependency, or updating the work. The relation may concern patterns, framework editions, publication or access carriers, source packs, decisions, generated carriers or quality results.
 
-**Begin with the assertion.** State the subject assertion in ordinary C.2.1 form. Name the subject or claim, identify the relation function and the ClaimGraph that defines or constrains it, and give the polarity and current fact or condition. Stop there unless an identified maintainer or tool consumes standardized relation form.
+**Begin with the assertion.** State the subject assertion in ordinary C.2.1 form. Name the subject or claim, identify the relation function and the ClaimGraph that defines or constrains it, and give the polarity and current fact or condition. If two passages appear to set the same rule, compare their contributions (§3.1). Stop there unless an identified maintainer or tool consumes standardized relation form.
 
 **Primary object.** One already identified subject assertion, optionally represented by one `PatternFrameworkRelationRecord@Context` for a named framework-maintenance use.
 
@@ -32,7 +32,7 @@ Those claims differ in subject, predicate, identity, use, evidence, and change b
 
 ### E.4.PFR:1.1 - Problem
 
-Two opposite failures are common. Flattening everything into "related patterns" or "dependency" hides relation function and change effect. Requiring a PFR row for every load-bearing relation turns a readable assertion into a record-first ontology and encourages the mistaken claim that one pattern contains the defining content for the other content or governs it.
+Calling two patterns “related” can hide which rule an author would have to revise and whose work would be affected. Two passages can even give identical advice while their authors disagree on which change would put a new rule into effect. Requiring a PFR row for every reference adds work and can encourage readers to mistake a reference for authority.
 
 ### E.4.PFR:2 - Forces
 
@@ -56,7 +56,11 @@ Select the lightest lane that changes the named receiver's next action. Extra st
 
 Name the subject or claim, identify the relation function and the ClaimGraph that defines or constrains it, and state the assertion’s polarity and the current facts or constituting history.
 
-A pattern id, heading, field, file, or carrier may locate that ClaimGraph but does not own the subject and creates no governance relation.
+A pattern identifier, heading, field, file or other carrier may help locate that ClaimGraph. None of these determines who can change the rule.
+
+**When two passages seem to define the same relation**, compare the participants, what makes the relation hold, what counts as the same occurrence and the use at issue. What does each passage settle? Distinguish a description from what it describes, a record format from the claim it carries, and the choice of a method from the result of applying it. For a specialization, identify the inherited rule and the narrower conditions. Follow a quotation to its source.
+
+If both still appear to set the rule for this use, suppose the passages diverge (E.9 §4.1). Under each proposal, which passage would guide a correction to the other? Where could a change to the rule originate? When would it take effect and which cases would a maintainer have to reconsider? If the two claims about what determines the rule cannot both hold, resolve that conflict in the architecture decision. Today's answers can agree while that dispute remains open. Defer only the change that depends on its resolution. If the rules themselves could require incompatible answers in an application, use A.7.2 §4.1.
 
 If no actual formal-premise use or criterion selection is claimed, omit Lane 3. In that case, stop after the subject assertion unless a named maintenance receiver needs Lane 2.
 
@@ -135,7 +139,7 @@ FrameworkPackageManifest@Context:
 
 The dependency record mirrors one already stated direct dependency and cites that assertion through `subjectAssertionRef`. It names one dependent edition, one relied-on edition, the exact content from that relied-on edition, the named use, direction, reason, and refresh conditions as one unit.
 
-If one edition has several direct dependencies, write one record per relied-on edition or use a keyed collection of those records. Never pair parallel edition and content lists or read them as a cross-product. A useful aggregate is only a projection over those direct records, not a second maintained truth.
+If one edition has several direct dependencies, write one record per dependency, distinguishing uses and relied-on content for the same edition pair or use a keyed collection of those records. Never pair parallel edition and content lists or read them as a cross-product. A useful aggregate is only a projection over those direct records, not a second maintained truth.
 
 The record contains no compatibility boundary. `compatibilityClaimRefs`, when present, points only to a separately stated pairwise compatibility claim because a named maintenance receiver needs that connection. The reference does not create or complete the compatibility claim.
 
@@ -153,7 +157,7 @@ The form of FPF uses E.4.FPF and its `FPFEditionRebuildabilityRecord`. A manifes
 | --- | --- | --- |
 | Pattern-use recommendation | Recommends or sequences a candidate pattern use for a concern. Actual application remains separate. | `E.11.PUR` |
 | Specialization | Narrows parent content through exact inherited content plus child delta and stated use boundary. | parent content and `E.8` |
-| Framework-architecture answer: initial pattern-relation choices | Asserts each direct relation among selected initial patterns whose truth changes the selected architecture answer or its stated consequences, using the predicate that defines that relation. The one `E.9` answer records which choices were selected and why. Add a PFR row only when a named maintenance use needs a stable representation. | the pattern that defines or constrains each asserted relation, `E.9` for the selected answer, and `E.4.PFAD` for its framework-specific profile |
+| Framework-architecture answer: initial pattern-relation choices | Asserts each direct relation among selected initial patterns whose truth changes the selected architecture answer or its stated consequences, using the predicate that defines that relation. In the `E.9` DRR, state which relations were selected and why. Add a PFR row only when a named maintenance use needs a stable representation. | the pattern that defines or constrains each asserted relation, `E.9` for the selected answer, and `E.4.PFAD` for its framework-specific profile |
 | Publication relation | Makes selected content available through a publication occurrence, form, unit, view, carrier, readme, preface, card, or table of contents. | `E.11`, `E.17`, `E.24.PUB` |
 | Access relation | Describes bounded access to selected framework content or guidance through a skill pack, MCP-backed service, retrieval route, or assistant integration. | exact access claim plus `E.11`/`E.17`; `C.35`, `A.15`, `A.10`, `B.3`, `E.9`, or `G.11` only when their distinct output is current |
 | Framework edition dependency | States that one dependent edition's content or result for a named use requires exact content from one relied-on edition. Removing that content or changing it in a way relevant to the use would invalidate the dependent content/result or require that use to be reopened. The dependency assertion makes no compatibility claim. | E.4.PFR:3.4 for the defining predicate, `E.5.3` only for allowed direction and Core acyclicity, and `G.11` only for currentness and refresh |
@@ -226,13 +230,13 @@ A same-scheme use invents no Bridge. The serialized form is a representation, no
 
 #### E.4.PFR:3.6 - Optional high-cost basis analysis
 
-Open a basis analysis only for a named automated candidate comparison, reproducible cross-edition replay, same-subject conflict whose resolution can change the cell disposition or named receiver action, or bounded reliance/assurance receiver.
+Open a basis analysis only for a named automated candidate comparison, reproducible cross-edition replay, same-subject conflict whose resolution can change the cell disposition, named receiver action, requested family or grounds, or bounded reliance/assurance receiver.
 
 One analysis is one C.2.1 episteme identified by `<AnalysisClaimGraph, BasisAnalysisQuestion@QGroup, effective ReferenceScheme>`.
 
-The question includes every independently current discriminator: `S`, `U`, derive/evaluate mode, bounded receiving use, the identities of the actual-use claims, the effective scheme, optional exact ClaimScope, and the exact temporal-policy branch. Include the receiving edition whenever changing it can change candidate applicability, the cell disposition, or the named receiver’s action.
+The question includes every independently current discriminator: `S`, `U`, derive/evaluate mode, bounded receiving use, the identities of the actual-use claims, the effective scheme, optional exact ClaimScope, and the exact temporal-policy branch. Include the receiving edition whenever changing it can change candidate applicability, cell disposition, receiver’s action, requested family or grounds.
 
-The analysis ClaimGraph carries a finite candidate universe containing only bases whose inclusion or exclusion can change the cell disposition or named receiver action. It carries a closure claim only when the enumeration rule, source boundary, completeness evidence, qualification window, and exclusion argument are exact.
+The analysis ClaimGraph carries a finite candidate universe for the requested result. Keep bases that matter individually or jointly to the disposition, action or requested family and its grounds. Check proposed exclusions together. It carries a closure claim only when the enumeration rule, source boundary, completeness evidence, qualification window, and exclusion argument are exact.
 
 Each candidate is a finite nonempty set of semantic-base subgraphs used conjunctively. Each `CandidateEvaluation` keeps exactness, applicability, acceptance, witness, sufficiency and minimality independent, with supporting claim refs and a reconsideration condition for every unresolved or negative axis.
 
@@ -244,11 +248,11 @@ Derive-mode sufficiency requires derivation of the exact proposition under the n
 
 These candidate tests establish neither R7 actual-premise use nor actual criterion selection. A minimal-family request adds a separately qualified minimality answer.
 
-Compatibility is pairwise, not a candidate property. Every overlapping established pair whose resolution can change the cell disposition or named receiver action receives an exact result naming both alternatives, overlap, supporting claims, and, when conflicting, incompatible consequences plus a bounded E.9 decision.
+Compatibility is pairwise, not a candidate property. Every overlapping established pair whose resolution can change the cell disposition or the required family, its use or the grounds for either receives an exact result naming both alternatives, overlap, supporting claims, and, when conflicting, incompatible consequences. Open the bounded E.9 question for a conflict and record the decision when made.
 
 Candidate axes, pairs, conflicts, and receiving-edition distinctions enter the analysis only under that same effect test.
 
-The temporal partition is maximal and non-overlapping under the selected policy and this candidate set. A no-time-dependence policy yields one atemporal cell. Changes to scope, temporal policy, candidate inclusion, or applicability reopen only the assertions and cells whose disposition or named receiver action can change.
+The temporal partition is maximal and non-overlapping under the selected policy and this candidate set. A no-time-dependence policy yields one atemporal cell. Changes to scope, temporal policy, candidate inclusion, or applicability reopen only the assertions and cells whose disposition, use, requested family or grounds can change.
 
 Apply conflict precedence, then exactly one disposition in each cell:
 
@@ -282,11 +286,17 @@ After each assertion, ask which named next action consumes more structure. If no
 
 #### E.4.PFR:4.1 - Ordinary subject assertion without PFR
 
-In one CGUS position, `selectedConstituentRef` designates `result-42`. The exact C.11 `ChoiceResult` definition classifies that record from its stated disposition, selected option, comparison basis, rule, and stop-probing reason. A.22.CGUS constrains the position locator and selected-constituent reference.
+For example, suppose that `selectedConstituentRef` at a CGUS locus points to `result-42`. Check the locator, the membership of that result in the selected structure and its use at this locus under A.22.CGUS §4.2. To check whether it qualifies as a `ChoiceResult`, use C.11 §§4.2.3–4.2.5. Suppose a buyer asked for all nondominated offers, those for which no other offer is at least as good on every criterion and better on at least one. The chooser recorded `choose now` and explained, under the stated comparison rule, why exactly two offers qualify. One reference can point to the result of that comparison with both offers retained.
 
-The assertion about `result-42` is the first useful output. It adds no owner field, PFR row, actual-use predicate, or basis analysis.
+Correcting a misplaced reference leaves the comparison rule intact. Both judgements about `result-42` can stand as ordinary assertions. No owner field, PFR row, formal derivation claim or basis analysis is needed.
 
 If a later Core relation-function maintenance replay must enumerate every CGUS position whose constituent-kind assertion cites a defining ClaimGraph, add one compact row for this position with the governed use, subject assertion ref, and exact C.11 definition ClaimGraph ref. The named replay receiver needs a PFR row. The importance of the relation alone does not require one.
+
+**Example of a conflict about revision.** Consider a shortlist based on price and delivery. Suppose two teams each propose their own pattern as the sole place to define which offers to remove. Both would remove an offer if another costs no more, arrives no later and improves on at least one of those terms. Of two offers at the same price with delivery in two and three days respectively, buyers would retain only the two-day offer. Suppose only the first definition is amended to require improvement on both. For those same offers, buyers following the first proposal would now keep both. Those following the second would still keep only the two-day offer. The proposals already disagree on the effect of that single amendment.
+
+**Example with joint publication.** Suppose the rule takes effect only when the teams publish both passages together. One draft requires improvement on both terms. The other requires improvement on at least one with no loss on the other. The first team says to correct the second from the first. The second says to correct the first from the second. The editors face a conflict even while every buyer continues to use the previous edition.
+
+**Resolving the conflict.** Suppose the teams agree to define the rule in the first passage, use the second as an illustration and approve each revision jointly. Before joint publication, bring the illustration into line with the agreed definition. When the amendment takes effect, reconsider any shortlist that must meet the revised rule. A comparison made under a specified earlier edition can remain correct for that edition.
 
 #### E.4.PFR:4.2 - Framework edition dependency
 
@@ -355,7 +365,7 @@ Can the advertised premises yield the requested conclusion, and would a smaller 
 
 | Bounded cell case | Exactly one disposition and retained distinction |
 | --- | --- |
-| Closed universe {{p},{p,q}}, required axes true, both yield p and their required pair is compatible | `established-compatible`; optional minimality can remain unknown without changing that result. |
+| Closed universe {{p},{p,q}}, required axes true, both yield p and their required pair is compatible | `established-compatible`; removing either base can leave that disposition intact. Removing both loses it. Removing either changes the reported family. |
 | Closed universe with one otherwise sufficient candidate and an unknown witness required by this receiver | `open-no-established`; the missing witness leaves the conjunction unresolved. |
 | Closed universe with one candidate whose exactness is false and required witness unknown | `closed-insufficient`. False exactness defeats the candidate. |
 | One established candidate in an open universe | `established-with-open-candidates`; retain the candidate while admitting further alternatives may matter. |
@@ -393,7 +403,7 @@ The fourth drift is to mistake definition, citation, evidence, or later sufficie
 
 | Check | Passing condition |
 | --- | --- |
-| CC-PFR.1 Assertion first | Every load-bearing claim has an exact subject, relation function, defining or constraining ClaimGraph, polarity, and current basis. A PFR row is optional. |
+| CC-PFR.1 Assertion first | Every load-bearing claim has an exact subject, relation function, defining or constraining ClaimGraph, polarity, and current basis. Where two passages appear to set one rule, their respective effects on a revision are clear or the disputed choice is identified. A PFR row is optional. |
 | CC-PFR.2 Named row receiver | Every row names a framework-maintenance, impact, comparison, repair, or refresh use that changes action. Otherwise delete the row and retain the assertion. The optional blocked-reading fields follow §3.2. |
 | CC-PFR.2a Smallest receiver form | A cross-relation consumer uses the generic PFR row. A dependency-impact or refresh consumer uses the dependency-specific record. Provide each view its task requires. When both are used, even by different recipients, derive shared values from the same assertion and refresh them together. Link them where the receiving task uses that link. |
 | CC-PFR.3 No owner field | No generic subject-pattern relation, owner field, pattern agency, authority, receiver, or destination is asserted. |
@@ -406,8 +416,8 @@ The fourth drift is to mistake definition, citation, evidence, or later sufficie
 | CC-PFR.7a Optional link only | A dependency record cites `compatibilityClaimRefs` only for a named maintenance consumer and only after the pairwise compatibility assertion exists independently. The reference creates neither claim. |
 | CC-PFR.8 Carrier meanings preserved | Publication, access, preservation, admission, source, Work/tool, evidence, assurance, and currentness claims keep their exact patterns and identities. |
 | CC-PFR.9 Actual-use truth | `derivedUsingRuleContent` or `evaluatedAgainstRuleContent` cites the exact actual-use claim and satisfies its truth condition. |
-| CC-PFR.10 Analysis threshold | Candidate-family analysis exists only for a named comparison, replay, same-subject conflict, or reliance receiver and includes only candidates, axes, pairs, conflicts, and receiving-edition distinctions whose resolution can change the cell disposition or named receiver action. |
-| CC-PFR.11 Analysis closure | The candidate universe, contract-required axes, candidate establishment results, required pairwise results, temporal cells and established family determine exactly one §3.6 disposition. Any false required axis defeats a candidate despite other unknowns. Optional minimality remains separate. Recompute the affected results together when their cell disposition or named receiver action can change, using the exact RuleContentBasisFamilyAlgebra declaration edition. |
+| CC-PFR.10 Analysis threshold | Candidate-family analysis exists only for a named comparison, replay, same-subject conflict, or reliance receiver and includes only candidates, axes, pairs, conflicts, and receiving-edition distinctions that matter individually or jointly to the requested disposition, family, grounds or use. |
+| CC-PFR.11 Analysis closure | The candidate universe, contract-required axes, candidate establishment results, required pairwise results, temporal cells and established family determine exactly one §3.6 disposition. Any false required axis defeats a candidate despite other unknowns. Optional minimality remains separate. Recompute the affected results together for changes to those answers (§3.6), using the exact RuleContentBasisFamilyAlgebra declaration edition. |
 | CC-PFR.12 Non-permissive boundary | A basis answer supplies no authority, permission, gate passage, Work, actual use, evidence, assurance, or reliance by implication. |
 
 ### E.4.PFR:7 - Common Anti-Patterns and How to Avoid Them
@@ -458,7 +468,7 @@ The three-lane split also controls cost. Use Lane 1 whenever it closes the task.
 
 - **Builds on:** C.2.1 for subject-assertion and analysis-episteme identity, A.6.P and A.6.RCD for exact relation recovery and reusable predicate definition, A.6.0 for `RuleContentBasisFindingDefinition@R7`, A.6.5 for the boundary that keeps predicate parameters outside SlotSpec, and A.6.6 for claim-scoped basedness. This pattern's §3.4 defines framework-edition dependency. E.5.3 constrains only its allowed direction and Core acyclicity.
 - **Coordinates with:** E.4 for framework-family architecture, G.5 for `JointUseSet` and other selected-set results without importing their membership into edition relations, E.4.FPF for FPF form and carriers, E.9 with the E.4.PFAD profile for a framework-architecture answer, C.32.PAD only for an exact project architecture decision, E.11.PUR for recommendation, E.11 for discovery, E.17 for a source-backed publication face and return to source, E.24.PUB for the publication occurrence, form, carrier, audience, bounded use, and availability, and F.18 for names after the value is settled.
-- **Coordinates with:** G.11 for edition pins, currentness, and refresh after a dependency is established, never for the dependency predicate. Use E.22, E.2.DA, E.4.DPF.DA, E.21, and E.23 for quality framing, evaluation, and improvement. Use G.2 for source use, E.9 for DRR and selected-answer reuse, and the exact separate acceptance decision and its authority relation or local rule for accepted-decision reuse. Use A.10 and B.3 for downstream evidence, reliance, and assurance, C.33 and C.34 for selected-structure capture and preservation, and C.35 for exact-result admission to an intended architecture use.
+- **Coordinates with:** G.11 for edition pins, currentness, and refresh after a dependency is established, never for the dependency predicate. Use E.22, E.2.DA, E.4.DPF.DA, E.21, and E.23 for quality framing, evaluation, and improvement. Use F.1 or F.0.2 for source selection or comparison, G.2 for a broad refreshable pack feeding G.3–G.5, E.9 for DRR and selected-answer reuse, and the exact separate acceptance decision and its authority relation or local rule for accepted-decision reuse. Use A.10 and B.3 for downstream evidence, reliance, and assurance, C.33 and C.34 for selected-structure capture and preservation, and C.35 for exact-result admission to an intended architecture use.
 - **Does not replace:** any direct subject pattern, C.2.1 assertion, publication or source decision, evidence or assurance result, authority or permission claim, Work, Method, Transformation, transformation-flow structure, or registered edition.
 
 ### E.4.PFR:End

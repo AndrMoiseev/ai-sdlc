@@ -34,7 +34,7 @@ The result is enough recovered reasoning to perform the intended use, or a local
 
 ### B.5.RA:4 - Solution
 
-Recover the reasoning at both the level of its main contributions and the transitions needed for the next use. Move between these levels when a local step changes your understanding of the whole argument.
+Recover the main reason and the steps that let you use it. Return to the whole argument when a local step changes your understanding of it.
 
 #### B.5.RA:4.1 - State the use and read the claim
 
@@ -46,11 +46,7 @@ Locate the source's definitions when a word or symbol admits different readings 
 
 #### B.5.RA:4.2 - Recover the main reason
 
-Read for the difficulty the argument overcomes and the contribution that overcomes it. Ask why a construction, lemma, decomposition or comparison appears where it does.
-
-Express the main reason in a short explanation: what is established first, what that makes possible, and how the remaining step reaches the conclusion. This may involve a reduction to an easier problem, an invariant, an exhaustive case distinction or another subject method. Use the method present in the source.
-
-The first explanation is an interpretation. Check it against the decisive steps. If it cannot explain why those steps are needed, revise it rather than retaining an attractive summary unrelated to the argument.
+What difficulty does the construction, lemma or comparison overcome? Explain what the author establishes first, what this makes possible and how it leads to the conclusion. Look for the method actually used, such as reduction to an easier problem, an invariant or an exhaustive division into cases. Reconsider your reading if it cannot account for a decisive step.
 
 #### B.5.RA:4.3 - Recover the dependencies of the conclusion
 
@@ -60,9 +56,11 @@ Keep jointly needed premises together. Preserve a sufficient alternative as a se
 
 Read a claim about a whole back onto its subject. Which parts have to work together for the conclusion to follow? Could each fact cited about a part remain true while a different arrangement changes the answer? Recover the ground for the connection that matters. In :5.2 three intact copies can share an unavailable key. The inventory can answer a question about the number of copies while leaving recovery of the drawing open.
 
-Distinguish a premise supplied for the argument, a result established earlier and a temporary assumption used inside a subargument. Recover the point at which a temporary assumption is discharged and what then follows. If this logical form is unfamiliar, obtain the relevant explanation before treating the subargument's assumption as an established fact.
+Distinguish a supplied premise, an earlier result and a temporary assumption. Recover where the argument discharges the assumption and what follows then. If this reasoning is unfamiliar, obtain an explanation before using the assumption as a fact.
 
-Use established results at the level needed for the task. If the question concerns what a lemma permits, its statement and conditions may suffice. If the question concerns how to alter the lemma's proof, recover its internal reasoning.
+**Did the author have to choose that way?** Removing a step can break this proof while leaving the result attainable. Hold the requirements fixed and try a different construction. To show a choice is forced, start from what **every** successful construction must achieve. For example, when the required result just attains a bound, find exactly when equality can hold. Which changes would make the bound unattainable? Can you use the remaining freedom to generate alternatives (§5.1)?
+
+A lemma's statement and conditions may suffice to apply it. To change a proof, recover the reasoning affected by the change.
 
 #### B.5.RA:4.4 - Explain the transition that is missing
 
@@ -72,7 +70,7 @@ A useful self-explanation supplies this relation. “I understand this line” r
 
 Work a small instance when it helps reveal an operation or dependence. Identify what carries the inference through the stated domain. In :5.1 the step for an arbitrary integer holds throughout the range, including when shown in a drawing. Substituting 3 checks one value. One admissible failure would suffice to refute an assertion made for every value.
 
-If the source's resources do not close the gap, ask for the missing step with its premises and desired result. A proposed repair is new reasoning until it is justified. Keep the consequence conditional when a premise remains unresolved and conditional use is sufficient.
+If the source's resources do not close the gap, ask for the missing step with its premises and desired result. Justify your repair and keep it distinct from the author’s reasoning. Keep the consequence conditional when a premise remains unresolved and conditional use is sufficient.
 
 Where the missing step constructs an auxiliary object, use B.5.RC. Where it makes a statistical, causal or other subject inference, use that subject's method and conditions.
 
@@ -150,15 +148,11 @@ Learning to do this reliably can require practice with feedback; a completed map
 
 #### B.5.RA:4.5 - Use the recovered reasoning and stop at a useful result
 
-Perform the use named in :4.1. Apply the result under its conditions, explain the decisive step, identify a consequential criticism, or name what must be recovered before the use is possible.
+Perform the intended use. Apply the result, explain the decisive step, raise a consequential objection or locate the missing premise and show how it limits the conclusion. Another sufficient argument can settle the question while that premise remains open.
 
-Make the conclusion no stronger than the recovered reasoning supports. If recovering the argument reveals an open premise, state its effect on the intended use. When several sufficient arguments are available, an unresolved branch may be bypassed through a branch whose premises and reasoning are adequate.
+When a premise or the question changes, follow the affected dependencies and reuse the grounds that still hold (B.5.RR). Understanding an argument, verifying it and establishing its real-world premises may call for different work. Use C.11.DUA to decide which further inquiry could change the decision.
 
-If a premise or requested conclusion changes, use B.5.RR to follow the affected reasoning and derive what still follows. The recovered dependencies supply the starting point for that work. An unchanged, adequately supported part can be reused.
-
-C.11.DUA governs whether more checking or information is worth obtaining for this decision. Understanding an argument, verifying its correctness and establishing its real-world premises can require different work. Select further work from the unresolved question.
-
-When the work is divided among agents, give the next contributor the premises at the missing transition, the result needed there and the intended use. On return, connect the supplied reasoning to the argument's main reason. Use the explanation or working notation that makes the continuation possible.
+If another agent takes up a missing inference, supply its premises and intended use. On return, try using the inference in the argument. When assessing who found a way to reason, distinguish receiving the data, receiving the decisive comparison already made and using it to draw a further conclusion.
 
 ### B.5.RA:5 - Archetypal Grounding
 
@@ -166,7 +160,7 @@ When the work is divided among agents, give the next contributor the premises at
 
 Consider this compressed argument: “The sum of the first n positive odd numbers is n²: the sum and the square start at zero, and both increase by 2n+1 when n increases by one.” The statement concerns every nonnegative integer n. A reader recognizes the formula but needs to explain the steps compressed in that reason.
 
-Write S(0)=0 and S(n+1)=S(n)+(2n+1). The main reason is that both the sum and the square start at zero and grow by the same amount when n increases by one. The algebraic identity (n+1)²−n²=2n+1 supplies that connection.
+Write S(0)=0 and S(n+1)=S(n)+(2n+1). The identity (n+1)²−n²=2n+1 explains the equal increments.
 
 Recover the general transition. Assuming S(n)=n² for an arbitrary nonnegative integer n gives:
 
@@ -178,9 +172,13 @@ For n=3, the sum is 1+3+5=9. Adding the next odd number, 7, gives 16. This insta
 
 A square drawing gives another way to follow the increment: grow an n-by-n square with a row of n cells and a column of n+1 cells. That adds 2n+1 cells. The drawing and algebra expose the same increment under the counting interpretation.
 
-The reader can explain the role of the initial value and successor step. If the next task instead asks for the sum of n odd terms beginning at 3, the changed range opens a revision: use the established sum through the (n+1)th odd number and remove the first term, giving S(n+1)−1=n²+2n. For four terms, 3+5+7+9=24. The reusable contribution is the recovered relation between range, initial value and increment.
+For the sum of n odd terms beginning at 3, remove the first term from the longer sum. This gives S(n+1)−1=n²+2n. For four terms, 3+5+7+9=24. If the only question was 1+3+5, direct addition would have sufficed.
 
-If the original question asked only for 1+3+5, direct addition would supply the result. Recovering the general argument earns its effort when explanation, general use or revision needs it.
+**Now ask a design question.** A procedure must add the first n positive odd numbers, each once. Did the proof force the designer to add them in increasing order? Any order gives the right final total. But suppose that after k additions the total must already equal k². The k smallest terms attain that sum. Replacing any of them by a term from outside this group strictly increases it. So those k terms must come first, in some order.
+
+Mark zero, n and each intermediate position at which the square total is required. The sets forced at consecutive marks tell us exactly which terms go between them. Permute those terms freely. Every resulting order works and every valid order arises this way. A block of length d allows `d!` orders (d choices, then d−1, down to one), so multiply the factorials of the block lengths. For example, with n = 4, requiring 4 after two steps and 16 after four allows `2! × 2! = 4` orders, including 3, 1, 7, 5. Requiring the square at every step forces increasing order.
+
+**Back to the argument.** The extra requirement did the forcing. If only the recorded totals at positions two and four survive, even perfect agreement there cannot establish which order the procedure used. Was the incoming list already sorted, did the procedure sort it, or did someone sort the record later? Compare the input and the emitted order before any editing. If the input was already sorted, matching output leaves open whether a sorting step ran. That claim needs evidence of the step itself.
 
 #### B.5.RA:5.2 - Understanding a drawing-recovery argument
 
@@ -215,11 +213,11 @@ R1 and R2 are separate grounds, but they share S. R2 is not merely another repor
 
 **Question the ground.** A colleague asks, ‘Did Dana assess this adapter, or just the projector's ordinary input?’ Dana replies that her message was shorthand: she knows P and L but had assumed that D was compatible. This answer removes the claimed coverage of her assessment. Mark the objection at R1's asserted scope and its use for C. The resulting conclusion is not ‘the slides cannot display’. R2 supplies the observed result for P/L/D. If that rehearsal is an adequate technical basis for this modest use and S holds, the organizer can use C on R2 alone. The map records why losing one reason need not lose the conclusion.
 
-**Revise after a common condition changes.** Before the seminar, D is replaced by D2. B.5.RR follows the changed configuration through both uses of S. The rehearsal remains evidence about D, and Dana's statement supplies no assessment of D2. C for the new setup is unresolved. Testing the new setup, restoring D, or obtaining an applicable technical account can close that gap. Repeating the old positive reports cannot.
+**Revise after a common condition changes.** Before the seminar, D is replaced by D2. B.5.RR follows the changed configuration through both uses of S. The rehearsal remains evidence about D, and Dana's statement supplies no assessment of D2. C for the new setup is unresolved. Test the new setup or obtain an applicable technical account. If restoring D, check whether the earlier grounds still apply. Repeating the old reports cannot establish compatibility with D2.
 
 Suppose a test with D2 then shows that the current PDF is not displayed under the intended settings, after the operator checks the connections and follows the equipment's setup instructions. This is a new opposing observation for that tested setup. The organizer can report that the attempted display failed and return to technical diagnosis; the observation alone does not identify which component caused the failure.
 
-**Decide whether another test is needed.** If the organizer may rely on a successful rehearsal of the current PDF and unchanged setup, the observed rehearsal meets that condition. If the seminar requires a fresh test after an adapter change, replacing D made such a test due. The failed trial with D2 supplies its outcome. To display the slides, the organizer can now restore the earlier configuration if still available and permitted, or arrange a working alternative.
+**Decide whether another test is needed.** If the organizer may rely on a successful rehearsal of the current PDF and unchanged setup, the observed rehearsal meets that condition. If the seminar requires a fresh test after an adapter change, replacing D made such a test due. The failed trial with D2 supplies its outcome. To display the slides, the organizer can now restore the earlier configuration if still available and permitted, or arrange a working alternative. A return to D also changes the adapter and triggers the same test requirement where it applies.
 
 Choosing between venues is a further decision. Even a working projector could be needed for another booked session. If the organizer must also choose the venue, compare the available arrangements, their consequences and costs through PSDA.5/.6/.8. The decision about needing another test can stand on its own.
 
@@ -235,7 +233,7 @@ A first sketch that puts “the hall is free” and “we can rehearse” into t
 
 Ask the organizer what was meant. Suppose the reply is: “I meant unbooked for our Friday rehearsal. Noor told me there was a free slot. I was explaining last week's cancellation, which we all already know about.” This supports the availability reading and identifies the “because” sentence as an explanation of the accepted cancellation. Keep that explanation as context; it supplies no evidence that the hall is available this Friday. The reply does not establish the slot's duration or the relative cost.
 
-**Extract the claims without filling the gaps.** The organizer's proposed conditional is: if the school hall is available for the required Friday session, the group can complete that rehearsal there. Noor is reported to have said there is a free slot. Managing the bookings gives a reason to treat her as able to know the booking entries, not as an expert on every condition of a rehearsal. Recovering her statement's scope is necessary before using it for the three-hour claim.
+**Extract the claims without filling the gaps.** To justify the full rehearsal we need a stronger conditional than the message clearly supplies. If the hall is unbooked for the required Friday session, can the group complete all three hours there? Noor is reported to have said there is a free slot. Managing the bookings gives a reason to treat her as able to know the booking entries, not as an expert on every condition of a rehearsal. Recovering her statement's scope is necessary before using it for the three-hour claim.
 
 The sentence about waste suggests a practical choice: avoid paying for an alternative when an adequate option exists and the payment buys no relevant advantage. It does not mention past investment or abandoning an earlier undertaking. A sunk-costs scheme therefore adds the wrong premise. The question is which present and future differences make the studio expense unnecessary.
 
@@ -247,7 +245,7 @@ A provisional structure makes the missing intermediate result and grounds visibl
     A: a Friday slot is available (its hours remain unconfirmed)
 
 {A with the hours required by the group;
- the organizer's conditional about completing the rehearsal}
+ the stronger conditional about completing the rehearsal, if supported}
     --conditional application-->
     F: the group can complete the required rehearsal in the hall
 
@@ -259,7 +257,7 @@ A provisional structure makes the missing intermediate result and grounds visibl
     --practical inference--> C: use the hall for this rehearsal
 ```
 
-A is not the premise about the required hours, and F is not another independent reason alongside Noor's report. F depends on the availability claim and the organizer's conditional. D is an exposed need for evidence, not a fact extracted from “waste”. The practical argument remains conditional on it and on the other requirements in F. The map therefore recovers both the plausible offered reasoning and what it has not supplied.
+A is not the premise about the required hours, and F is not another independent reason alongside Noor's report. F depends on the availability claim and the stronger conditional. D is an exposed need for evidence, not a fact extracted from “waste”. The practical argument remains conditional on it and on the other requirements in F. The map therefore recovers both the plausible offered reasoning and what it has not supplied.
 
 **Use the structure to ask the next question.** The availability claim affects every later step, so ask Noor for the interval before making a booking. She replies: “The hall is unbooked from 18:00 to 20:00; another group has it after that.” The actors need 18:00 to 21:00 for the complete run. Preserve Noor's narrower claim; do not revise it into a false claim that the hall is occupied all evening. Replace A's uncertain scope with the two-hour interval. That interval does not supply the required three-hour premise, so the route to F and C fails for the intended session. It is unnecessary to settle the cost comparison to reach this result.
 
@@ -283,11 +281,9 @@ Ask, “Did Noah receive or see this parcel, or infer its arrival from the troll
     --inference from a clue--> P: this parcel has arrived
 ```
 
-Noah's claim about the trolley can remain credible while his conclusion about the parcel is unsupported. The observation and inferred arrival were compressed into one attributed statement. The repair separates them and locates the missing connection.
+Noah can be a credible witness to the trolley while the inference about the parcel lacks support. Ask what else moves the trolley and whether this delivery was due to use it. Suppose today's dispatch record explains the trolley’s return after an outgoing delivery. If a witness had seen the parcel and we doubted the report, we would have to examine the testimony. Here the observation stands. The disputed step is from trolley position to arrival.
 
-Ask what other work moves the trolley and whether this delivery was due to use it. Suppose the workshop uses the same trolley for outgoing parcels, and today's dispatch account explains its position. That removes the offered clue's claimed discrimination for this arrival. A receiving record or inspection can provide fresh evidence of arrival. Its bearing on collection depends on what happens to the parts after receipt.
-
-This differs from a disagreement over the trustworthiness of a witness who saw the parcel. In that case the disputed ground would be the report. Here the observation is accepted and the disputed transition is from trolley position to this parcel's arrival. The dispatch record explains the trolley’s return and leaves the parcel’s arrival open. The assembler still needs to know whether these parts are ready to collect. A current collection record can settle that question. Receipt can suffice if the receiving arrangement makes these parts immediately available and they remain so at collection time. If parts may have been issued, held or moved, check their present availability. For a request confined to what Noah saw, his report already supplies the answer.
+For a question about what Noah saw, his report suffices. For arrival, seek a receiving record or inspect the parcel. Receipt can settle readiness for collection if it makes the parts available immediately and they stay available. If the parts may have been issued, held or moved, check current availability, for example in the collection record.
 
 ### B.5.RA:6 - Bias-Annotation
 
@@ -303,7 +299,7 @@ For the argument and use being recovered:
 
 1. The intended use and the conclusion's domain and conditions are recoverable.
 2. The explanation states the main reason for the result and connects it to the decisive steps.
-3. The needed transitions identify their premises, inference or operation and result.
+3. The decisive transitions identify the premises, inference or operation and result. A claim that a choice was compulsory accounts for the alternatives the requirements allow.
 4. Joint premises, sufficient alternatives, shared assumptions and temporary assumptions retain their different roles.
 5. The reader can perform the intended use or identify the missing transition or premise that prevents it.
 6. A general conclusion has grounds covering its stated domain. Any instance used supports the claim made on its basis.

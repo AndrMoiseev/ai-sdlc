@@ -36,9 +36,9 @@ A.18 distinguishes the Characteristic from its Scale and values. A chart slot bi
 
 #### C.2.4:4.5 - Choose a sufficient articulation claim
 
-Start with the intended question or action and the meaning it requires. Read the available expression to recover its subject, semantic branch, and the participants, conditions and bounds that matter to that use. State what is already explicit and what is still missing. A direct condition can be sufficient for the next action; in that case, use it without assigning an `AE` level.
+Start with what the recipient must decide. Recover the subject, semantic branch, participants, conditions and bounds. **Which direction does the wording support?** Suppose a condition holds. Could two courses of action still fit the text? Suppose it fails. Which action does that rule out? Before adding a missing condition, find out who can establish it. Adding an instruction can change a plan (§13.2).
 
-Use an `AE` reading when the receiving work needs comparison on this Scale, a position in a declared chart, or a test against a declared `AE` threshold. Match the available content to the anchors in :4.2 and state the grounds for the reading. Reuse an applicable assessment when its edition, scope, branch and receiving conditions still match. If the grounds do not determine the needed value, retain the supported possibilities or a decision-relevant unknown. The applicable rule for the receiving action supplies its condition; an `AE` value supplies only the articulation input that condition uses.
+Use an adequate direct condition as it stands. For a comparison, chart or threshold on AE, match the content to §4.2 and explain the reading. Reuse it while the edition, scope, branch and conditions still apply. Keep supported possibilities or a consequential unknown where needed. The receiving rule determines what depends on this reading.
 
 #### C.2.4:4.6 - Develop and revise the content in writing
 
@@ -66,7 +66,7 @@ Use `C.2.8` to compare how much selected structure a reader can correctly extrac
 | `AE2` | candidate anchors, participants, actions, fields, or meanings are visible, but the branch or structure remains partial | route candidates and missing pieces can be stated |
 | `AE3` | the claim structure is recoverable enough to choose its direct semantic branch | the relevant repair or authoring pattern may receive it if the local threshold is met |
 | `AE4` | a complete branch-appropriate form is publishable with the participants, conditions, and bounds needed by the current use | the direct subject pattern can check or use the publication |
-| `AE5` | the meaning remains stable in one named receiving use, and a later change can be reviewed without reconstructing it from the source | the receiving use is straightforward; the level alone does not settle truth, closure, trust, or use authorization |
+| `AE5` | the complete form required at `AE4` keeps its meaning in one named receiving use, and a later change can be reviewed without reconstructing it from the source | the receiving use is straightforward; the level alone does not settle truth, closure, trust, or use authorization |
 
 The anchors are a starter set. A local use may refine them, but it shall keep the common direction and the distinction from `F` intact. A refined anchor may be branch-relative; it may not make relation structure the universal measure of articulation.
 
@@ -83,7 +83,7 @@ Raising `AE` requires additional recoverable anchors, participants, actions, con
 ### C.2.4:5 - Archetypal Grounding
 “Something is off” may preserve a real cue while the meaning needed by the next question remains unclear. If the cue says only “role,” route it through `E.10.ROLE`; do not presume a work-facing kind or assignment.
 
-On an operator’s console “P7 low” can draw attention to the pump. Writing “the pressure indicated at P7 is 70 kPa, below the 90 kPa alarm setting” makes the triggering observation explicit. Under a rule that raises the alert for indications below 90 kPa, 70 kPa satisfies the trigger condition. To explain this occurrence, establish that the rule was enabled and ran on this reading. A latched alert from an earlier reading could show the same number alongside an already active alarm. To choose a repair, they still need to distinguish an instrument error from a change in the installation.
+On an operator’s console “P7 low” can draw attention to the pump. “P7 indicates 70 kPa, below the alarm setting of 90 kPa” makes the triggering observation explicit. Did this reading trigger the alarm? Check that the rule was enabled and that applying it to this reading raised the alarm. An earlier alert could still be latched. To choose a repair, distinguish instrument error from a change in the installation.
 
 A research note may name a contrast and exemplars before it has a fully articulated claim.
 
@@ -122,11 +122,9 @@ The benefit is admissible publication of early cues and branch-aware threshold s
 A template may enforce precise syntax while leaving the meaning needed by the receiving use unclear. For example, a plan template can name a field without identifying the actor or the completion condition. A local system-role kind, classification, or assignment is selected only after evidence supports that branch. Formal-looking language does not make its semantic route recoverable.
 
 #### C.2.4:13.2 - Plain plan, high articulation
-The note `At 14:00, Maintenance Team 2 will isolate Pump P-17, replace Seal S-4, and restore service only after Leak Test LT-9 passes` uses ordinary language and little formal notation. It can still reach `AE4`: the planned actor, affected entity, ordered actions, time, and completion condition are explicit enough for the planning branch.
+Suppose the planner needs the team, asset, start time, work sequence and one prerequisite for restoration. Consider “Starting at 14:00, Maintenance Team 2 will isolate Pump P-17, replace Seal S-4 and restore service only after Leak Test LT-9 passes.” Read these five items directly from the plan (A.15). If the planning comparison requires an AE reading, this supports AE4 for that use.
 
-It routes to `A.15`; the note describes planned actions, while `A.15.1` governs any admitted Work occurrence. The note needs no relation repair merely to count as explicit.
-
-For a planning check whose required content is exactly those items, inspect them directly. Add the `AE4` reading only when a comparison, chart or declared threshold needs that Scale. The plan's explicitness still leaves the planned action and any authorization for it to their own tests.
+**Can a dispatcher use the same note to order restoration?** A pass followed by a wait for inspection also fits the condition. “Only after” rules out earlier restoration. It leaves open what else is required and who can release the pump. Obtain the applicable rule and establish which test result concerns the repaired assembly. A plan with those details would still leave actual performance to A.15.1.
 
 #### C.2.4:13.3 - Relation-looking but wrongly routed
 A row `Maintenance Team 2 | Pump P-17 | isolate | 14:00` looks slot-shaped. If it records intended action, however, it is a compact plan row rather than proof of a durable relation. Its layout does not raise `AE` until the planning meaning and conditions are recoverable, and it does not select `A.6.P`.
@@ -136,9 +134,9 @@ A cue that names a stable trigger and two candidate interpretations, but leaves 
 
 #### C.2.4:13.5 - Recovering what a clearer summary lost
 
-In the constructed case in A.16.0:14, an initial note preserves three timeouts just after a restart, a later successful request, and two rival explanations. A summary says that the system is permanently undersized and recommends adding replicas. That diagnosis and action are more explicit, but comparison with the original note reveals the lost observation window, success and rivals.
+Compare the expression of the proposed **response to the same incident** in [the incident notes](../07-cluster-a-v---constitutional-principles-of-the-kernel/29-a-16-0---keep-an-episteme-s-language-state-and-publication-h.md#a16014---filled-history-a-restart-incident-loses-its-scope). The first note shortlists two causes from a wider field and leaves the next inquiry vague (`AE2`). The summary chooses a diagnosis (`CD3`) and specifies an intervention (`AE3`). It has lost the observation window, the later success and the rivals. What warrants the diagnosis?
 
-The revised account returns to the original observations, withdraws the permanent-capacity conclusion and formulates a question about an observation that could distinguish the rivals. Under the case's stated readings, the summary raised `AE` from `AE2` to `AE3` and `CD` from `CD2` to `CD3`; the revision keeps `AE3` while reopening to `CD2`. Comparing the written contents supplies the reason for revision. The levels report different aspects of that change; neither a clearer summary nor its higher closure establishes the capacity claim. The full case distinguishes the supported edition-continuation claim from the rejected one and identifies the permitted next use.
+In the revised note the investigator can identify the observations, the rivals and what needs distinguishing. The response is again explicit (`AE3`), now an inquiry. The first and revised notes support `CD2` for diagnosis because the field was narrowed. A list of two without grounds for that narrowing would leave the level open (C.2.5 §4.5).
 
 ### C.2.4:14 - Authoring and Review Guidance
 
@@ -149,7 +147,7 @@ To assign `AE`, ask:
 - which anchors, participants, actions, fields, or meanings are visible;
 - is the direct semantic branch recoverable;
 - is a complete form for that branch publishable;
-- can the named receiving use interpret it without reconstructing the meaning from the source?
+- does the complete form keep its meaning through the named use and support review of a later change without reconstructing it from the source?
 
 #### C.2.4:14.2 - Review prompt
 A reviewer should reject an `AE` claim based only on rhetorical confidence or relation-shaped presentation. The claimed level should be supported by the branch-appropriate anchors, participants, actions, fields, meanings, conditions, bounds, or stable receiving-use structure.
@@ -173,8 +171,8 @@ When routing or use depends on words such as "still vague", "more explicit now",
 An `AE` claim that changes routing or use should be published with more than a level token. State:
 
 - the episteme publication being judged;
-- the stable cue, question, or contrast;
-- the candidate anchors, participants, actions, fields, or meanings relevant to the current branch;
+- the cue or observation, including what cannot yet be named at `AE0`,
+- any anchors, participants, actions, fields or meanings already recoverable,
 - the branch-appropriate structure already recoverable and any decision-relevant gap;
 - the grounds for the level;
 - the named next use and its local threshold when the level is used to change route.
@@ -207,7 +205,7 @@ If the branch or threshold is unresolved, preserve the episteme through `B.4.1` 
 A note may reach `AE4+` while remaining low or mid in `CD`. In such cases state that articulation is sufficient for precise handling while closure still leaves rival routes or frames live.
 
 #### C.2.4:17.3 - Articulation claims for separate fragments
-Scope each fragment's articulation claim to its receiving use; do not assign one averaged level that hides the route structure. The fragments may remain in the same note or publication when their scopes are clear. If the recipient must use the fragments together, read the connection as part of that use. A test result and a restoration instruction can each be explicit while leaving it unclear whether this result releases this pump. One sentence naming the pump and the applicable test can supply the missing connection.
+Assess fragments for their own uses. For joint use read the connection too. A result and a restoration instruction can each be explicit while leaving it unclear which pump was tested after which repair. A sentence identifying that test can settle the connection. Return to §13.2 for the separate question of sufficiency. An average level across fragments loses both distinctions.
 
 ### C.2.4:18 - Review Matrix and Endpoint Boundary Tests
 

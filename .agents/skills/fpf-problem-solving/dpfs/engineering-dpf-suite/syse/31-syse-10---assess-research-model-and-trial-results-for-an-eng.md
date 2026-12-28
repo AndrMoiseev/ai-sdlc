@@ -188,7 +188,9 @@ Preserve shared premises so that a correction can reach every dependent use.
 
 **Challenge the claim at its stated reach.** Start with the way the System could approach a limit in use. Can the adverse influences occur together, in the stated configuration under an allowed way of operating it? If a conservative range covers all such cases and stays within the limit, it can settle the guarantee. If the range extends beyond the limit, check whether the System could actually reach that region. One attainable failure refutes a prediction of success in every case. To rule out every permitted design or response, examine what could still work after that failure or identify a constraint that rules them all out.
 
-**Find the observation that would matter.** Ask which decision you could take on the present evidence. Where one uncertain contribution prevents a conclusion, work back from the limit to the precision, coverage or timing the missing evidence would need. Could a proposed test supply that result? A trial can establish what happened on one occasion. A failure can refute a claim about every occasion if this one falls within the stated range. To support that wider claim, explain how the findings cover the other uses and configurations. If both favourable and adverse findings would leave the same choice open for the same reason, look at that reason before spending the test budget. Honour any agreed test or delivery independently.
+**Find the observation that would matter.** Ask which decision you could take on the present evidence. Where one uncertain contribution prevents a conclusion, work back from the limit to the precision, coverage or timing the missing evidence would need. Could a proposed test supply that result? A trial can establish what happened on one occasion. A failure can refute a claim about every occasion if this one falls within the stated range. To support that wider claim, explain how the findings cover the other uses and configurations. If both favourable and adverse findings would leave the same choice open for the same reason, identify that obstacle. Would the finding help together with another result obtainable in time (`SYSE.9:4.1`)? Honour any agreed test or delivery independently.
+
+**Can the project use a narrower result?** A record of past operation can settle what happened then. For future use, identify what the intended installation and operating range have in common with those examined. Which differences could change the outcome? Establish why the result carries over, or limit the conclusion to the cases it covers. If the proposal relies on staying inside a narrower range, how will the participants keep the System there? Where that depends on intervention, check what they could detect in time and whether the System could complete the change before leaving the range (`SYSE.17:4.1`). Check that the recipient can still obtain the intended benefit under the restriction.
 
 Apply the acceptance rule to its subject. For example, a missing certificate at the deadline may permit the recipient to return an offer while the equipment's performance remains unknown. Sections 5.2 and 5.3 show how changing one premise affects the technical conclusion.
 
@@ -251,7 +253,7 @@ Suppose the immediate question is whether a completed one-hour trial met its sup
 
 The integration team needs both criteria across the selected use. The following specialist results and limits are assumptions for the example.
 
-Let E be the common qualified envelope: the named plant, compressor, controller binary and interfaces;
+Assume the specialist establishes that the map issue lies outside the operating region used by M17 for the following common envelope E. It covers the named plant, compressor, controller binary and interfaces;
 the selected low-ambient loads and tariff transitions; storage charge from 20% to 60%; and the specified
 continuous operating interval without power reset or override of the restart limiter. The engineer receives:
 
@@ -271,7 +273,7 @@ continuous operating interval without power reset or override of the restart lim
 
 The three timing bounds cover successive intervals from sampling to physical response. They apply together throughout E. Together they limit the age of the state information to **0.9 s** (0.5 + 0.2 + 0.2). This calculation needs no assumption of statistical independence. It meets M17's limit of 1.0 s. With the installation correspondence established, the engineer can use M17's prediction of 40.6–43.6 °C within the 40–45 °C criterion. L4 establishes the ten-minute restart spacing for the same use. The engineer now has grounds for both criteria throughout E.
 
-The engineer can recommend proceeding on these two criteria. In deciding whether to integrate, the team still has to address the inaccessible recovery action identified by the specialists. If that action is needed in the proposed use, change the access arrangement or show how the plant can recover another way. Keep seasonal reliability, higher storage charge, a different compressor and other installation or maintenance effects open where the decision depends on them. The recommendation relies on the specialist qualifications above. The timing sum answers only the question of state age.
+The engineer can recommend proceeding on these two criteria. If the disputed map region could enter this prediction, resolve the discrepancy or qualify a narrower use before relying on M17. In deciding whether to integrate, the team still has to address the inaccessible recovery action identified by the specialists. If that action is needed in the proposed use, change the access arrangement or show how the plant can recover another way. Keep seasonal reliability, higher storage charge, a different compressor and other installation or maintenance effects open where the decision depends on them. The recommendation relies on the specialist qualifications above. The timing sum answers only the question of state age.
 
 If an available specialist assessment already supplies this complete inference for the same configuration,
 criteria and E, use that assessment and its limits. Use :4.1.1 for any missing
@@ -287,7 +289,11 @@ Which observation could restore the recommendation? With separate upper bounds o
 
 Suppose the trial establishes that the actuator responded to a sample more than 1.0 s old in an operating situation covered by the claim. That finding rules out relying on M17 throughout this use. The water temperature at that actuation is a separate question. Temperature evidence covering the intended use or a qualified model covering the new timing could support the temperature assessment by another route. The team can also consider changing the estimator or narrowing the use. Evaluate a proposed controller-in-the-loop trial by which of these questions its observations could answer in time to affect integration. Use `C.11` for the local choice or the relevant specialist Method for a sequence of tests. Keep any standing trial commitment.
 
-For a different outcome, suppose a calibrated measurement puts the supply-water temperature on the changed installation at 45.3 °C or higher. The operating record shows that the installation met every condition of the guarantee at the time, including the specified load and storage charge. This refutes the temperature guarantee for the changed installation. Restart spacing still has its own grounds. Now suppose instead that the board has only the 2.4 s bound and the deadline passes without the agreed temperature certificate. If the terms allow return in that event, the board may return the offer. A certificate for a narrower monitored interval can support release for that interval if it covers the applicable criteria and the board has the necessary authority and permissions.
+For a different outcome, suppose a calibrated measurement puts the supply-water temperature on the changed installation at 45.3 °C or higher. The operating record shows that the installation met every condition of the guarantee at the time, including the specified load and storage charge. This refutes the temperature guarantee for the changed installation. Restart spacing still has its own grounds.
+
+Now suppose instead that the board has only the 2.4 s bound and the deadline passes without the agreed temperature certificate. If the terms allow return in that event, the board may return the offer.
+
+For a separate decision, could a certificate covering the trial hour in §5.1 support a limited release? Measured temperatures settle the past question for that hour if the bound includes the gaps between readings. For the replacement sensor, the team would need grounds for predicting temperatures in the proposed operation. If the board considers limiting the range of storage charge, check whether the plant can stay within that range while still delivering the agreed heat. Establish both integration criteria over the proposed range. A certificate can support that release when it covers the proposed configuration, use and applicable criteria. Check that the terms allow this restriction and the board has authority and permission to approve it.
 
 An AI Agent also proposes fault scenarios and a trace summary. One proposed scenario invents an interface
 state absent from the configuration. Reject that proposal for this use. The summary can help locate traces,
@@ -306,8 +312,8 @@ configuration, calibration, integration, environment, use, or affected-System co
 or simulation does not cover. Failed trials and actual project practice can matter more than published positive
 cases.
 
-Demanding definitive proof can be as harmful as overclaiming when no affordable study can settle the choice. Use
-the best current assessment, state its epistemic status, make the decision reversible where possible, and name
+When further study cannot settle the choice at justified cost, ask what the receiving decision permits on
+current evidence. Where it permits a provisional choice, give the grounds and limitations. Keep it reversible where possible and name
 the observations that would reopen it.
 
 ### SYSE.10:7 - Conformance Checklist
@@ -321,7 +327,7 @@ the observations that would reopen it.
       uncertainty, and transfer limits are recoverable to the degree the reliance needs.
 - [ ] Each evidence use explains why the result bears on the target claim and retains polarity, scope, provenance,
       relevance window and unsupported use; causal reliance uses `C.28`.
-- [ ] A combined claim has its consequential premises, joining rule and applicability grounds. A claimed violation of a guarantee has a reachable contrary case or an equivalent proof. When the result is an outer bound, a narrower finding, or a disposition under an evidence rule, the assessment states what that result establishes.
+- [ ] A combined claim has its consequential premises, joining rule and applicability grounds. A claimed violation of a guarantee has a reachable contrary case or an equivalent proof. When the result is an outer bound, a narrower finding, or a disposition under an evidence rule, the assessment states what that result establishes. For a restricted use, explain why the results apply to the proposed operation and how the work can stay within the restriction. Can the recipient still obtain the intended result within those limits?
 - [ ] Rival explanations, common assumptions, contradictions, negative results, configuration mismatch, and
       affected-System evidence have been sought in proportion to the decision consequence.
 - [ ] The assessment states what is supported, contradicted, narrowed, or unresolved and what that means for the decision;
@@ -396,7 +402,7 @@ requiring a new model of every contribution. A competent specialist may already 
 in that case the answers coincide and a separate account has no demonstrated benefit.
 
 When direct comparative evidence is unavailable and obtaining it would cost more than its value to the decision,
-use qualified expert judgement with an explicit epistemic status, assumptions and limits.
+use qualified expert judgement within the receiving rule. Give its assumptions, status and limits. Retain any unmet evidence requirement.
 
 The narrower assessment depends on domain qualification. It does not calculate M17's error
 model, establish the timing bounds or prove L4's behavior. When those results are missing, obtain the applicable

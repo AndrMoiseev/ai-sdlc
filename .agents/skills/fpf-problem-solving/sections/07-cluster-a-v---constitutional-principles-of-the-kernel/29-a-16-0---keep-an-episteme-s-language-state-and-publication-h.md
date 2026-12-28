@@ -12,7 +12,7 @@
 **Used by.**
 `A.16.1`, `A.16.2`, `B.4.1`, `B.5.2.0`, `A.6.P`, `C.16.Q`, `A.6.A`, `F.9.1`, `E.17.1`.
 
-**Use this when.** Use this pattern when one local language-state move is no longer enough because a reviewable history must keep episteme editions, publication forms, branches, retirements, or losses visible, or because deciding who held responsibility depends on that history.
+**Use this when.** A later decision depends on what happened across editions or publication forms. Which alternatives disappeared where? Who selected what reached the recipient? Who held responsibility then? Start with [A.16:4.4](28-a-16---language-state-moves-choose-the-next-publication-and.md#a1644---minimum-content-for-a-move) when one local move may suffice.
 
 **What goes wrong if missed.** Readers treat cue packs, routed cue sets, endpoint-bound publications, and next-use dockings as successive states of one unchanged episteme; forks, losses, authority changes, and work-requiring crossings become implicit, and an actual responsibility change may be mistaken for semantic docking.
 
@@ -48,11 +48,11 @@ When history needed for the receiving use is left implicit:
 
 It does not define position semantics, move admissibility, publication forms, or transformation-flow structure. Use `C.2.2a` and `A.19` for positions, `A.16` for moves, `E.24.PUB` for publication availability, and `E.17` for publication faces. `E.18` applies only when the current subject is an independently selected TransformationFlowStructure; `E.18.2` describes that structure mathematically.
 
-It answers the question: `when the history matters, which episteme edition is current, what precedes or branches from it, which moves and links connect the entries, how is each edition published when availability matters, what was lost, and which rule or use applies next?`
+Start with the later question. Which edition supplied the claim? Where did the grounds, available alternatives or responsibility change? What can the recipient still do?
 
 #### A.16.0:4.0a - Identify the account and its expression
 
-1. **Apply the history threshold.** Keep the local A.16 publication content when it answers the receiving question. Use the fuller account only when branch, loss, lineage or the history of responsibility changes what the recipient can establish.
+1. **Apply the history threshold.** Keep the local A.16 publication content when it answers the receiving question. Use the fuller account when a shorter account would hide a change of branch, rule, lineage or responsibility or lose evidence that matters to the recipient.
 2. **Identify the account's subject.** For a source-centred history, name the source episteme as EntityOfConcern and state the relevant edition and relation claims in the account's ClaimGraph. For a relation-centred account, identify the independently obtaining relation it concerns. A negative or unresolved lineage claim remains about an independently identified source or other subject; it creates no relation occurrence.
 3. **Recover the relevant history claims.** Distinguish the source editions, position claims, actual lineage, moves, losses and next use needed here. Use their direct rules below. Distinguish an unknown link from a no-successor result supported by an applicable negative criterion or complete closure basis. Neither result establishes continuity.
 4. **Choose an adequate expression.** The `LanguageStateMoveTrajectory` form can express that account. Under E.24.PUB, publication form is a relation-defined participant meaning over an independently identified entity; using the form admits no subtype or second account individual. Recover its expression relation, carrier and any availability occurrence only when the receiving claim needs those distinctions.
@@ -88,34 +88,25 @@ The position read by this pattern is the slot-explicit claim defined in `C.2.2a`
 Early seam publications may leave some slots unknown or wide. That uncertainty is admissible only if it is explicit. A trajectory account therefore records the position claim for the current episteme edition and, when needed, for predecessor or sibling editions that justify the move reading.
 
 #### A.16.0:4.3 - Use threshold and core trajectory record
-Local `A.16` publication content is sufficient when no load-bearing branch, loss, or supersession structure needs publication and the question about who held responsibility can be settled from local evidence or does not arise. An existing version history can also supply the answer when the needed source-use, continuity and loss facts are already recoverable there; the form does not require copying them into another document.
+Reuse a local `A.16` note or an existing version history when it already answers the question, including any relevant loss or change of responsibility.
 
 Use the `LanguageStateMoveTrajectory` account form when at least one of the following changes the receiving use:
 
-- derivation, supersession, fork, merge, or retirement structure;
+- derivation, supersession, forks, merges, retirement or a change of the applicable pattern or rule,
 - multi-step loss notes or reopen conditions that would be hidden by a compressed move note;
 - a question about who held responsibility that depends on the sequence of earlier moves or editions;
 - bridge or viewpoint entry that depends on upstream route, loss, or lineage structure.
 
-An account using this form identifies its own subject, claim content and effective ReferenceScheme. It makes the following history content explicit to the extent needed by the selected use:
+Use the distinctions in §§4.0a–4.2. Include the relevant earlier and sibling editions and their position claims. Name each established link, such as `derivedFrom`, `supersedes`, `forkedFrom`, `mergedFrom` or `retiredWithSuccessor`. A supported `retiredWithoutSuccessor` is a claim about the retired episteme. Keep the moves (§4.4), still-live rivals, loss and return conditions with the branch they concern. Identify the next use and any separate transfer of responsibility (§4.6). State any branch-specific authority or bridge condition the reader needs (§4.9).
 
-- the current selected episteme edition;
-- predecessor, sibling, or ancestor editions when the current reading depends on lineage;
-- the obtaining lineage link kind, such as `derivedFrom`, `supersedes`, `forkedFrom`, `mergedFrom` or `retiredWithSuccessor`; a supported `retiredWithoutSuccessor` result is a claim about the retired episteme, not a link to an invented successor;
-- the current position claim and any load-bearing predecessor position claims;
-- the typed move or move sequence;
-- the publication form and, when availability matters, the publication occurrence;
-- the MVPK face only when rendering matters;
-- the next question or use, the applicable pattern, and its concrete contribution;
-- when an actual responsibility handoff is load-bearing, the separate participants, relation, object or action, scope, interval, and instituting-act references required by `A.16.0:4.6`;
-- the grounds or witnesses and still-live rivals needed to justify the entries, with any loss note, reopen condition, branch-specific authority note or bridge-sensitive note that matters.
+**Where did a choice disappear?** Work back from the published proposal. What alternatives reached each contributor, and what did each pass on? A version comparison can locate an omission. To establish who noticed a discrepancy or selected a remedy, compare what reached that participant with what they did before any later suggestion ([A.3.1.MR:4.2.1](../05-part-a---kernel-architecture-cluster/21-a-3-1-mr---candidate-method-recovery-from-work-evidence.md#a31mr421---where-did-a-choice-enter-the-work)). If someone must reopen the choice, find the omitted alternative or how to produce it again. For successive checks on unchanged proposals, [C.40:4.2.1](../09-part-c---kernel-extension-specifications/112-c-40---develop-branching-search-from-reusable-material.md#c40421---which-part-of-the-search-must-we-be-able-to-change) shows when even final outcomes locate the refusal. First establish which proposals entered and whether every survivor was published.
 
 #### A.16.0:4.4 - Recorded move-family discipline
 The `LanguageStateMoveTrajectory` account form records the `A.16` move family: `notice`, `stabilize`, `route`, `projection`, `formalize`, `operationalize`, `reopen`, `sketchBackoff`, `respecify`, and `retire`.
 
 Not every account uses every move. Forward movement, retreat, reframing, and explicit retirement belong to one family defined in `A.16` when that history is worth publishing.
 
-`A.16` defines the detailed move guards. `A.16.0` records the moves and their satisfied guards; it does not replace them.
+For each move, show how the evidence meets the applicable conditions in `A.16`. Record what happened even where a condition failed or remains open. Withhold reliance on the move in either case.
 
 #### A.16.0:4.5 - Seam publication and face discipline
 A trajectory account may refer to seam publication forms that remain upstream of endpoint admission. Examples include:
@@ -177,7 +168,7 @@ A trajectory may later cross a viewpoint or context boundary. When that happens:
 - viewpoint reuse remains with `E.17.1`;
 - endpoint-local semantics remain in the rules defined or tested by the named endpoint patterns; publication availability remains a separate `E.24.PUB` relation.
 
-`A.16.0` only makes those entry points explicit. It establishes no current reliance, authorization, or receiving use. When those questions are live, apply triggered `A.10` or `B.3` for reliance, the pattern that directly constrains the receiving action for authorization, and evidence of the receiving Work or publication for occurrence. No bundled record is required when those questions are not live.
+`A.16.0` only makes those entry points explicit. It establishes no current reliance, authorization, or receiving use. When those questions are live, apply `A.10` for evidence reliance and `B.3` for any assurance claim, the pattern that directly constrains the receiving action for authorization, and evidence of the receiving Work or publication for occurrence. No bundled record is required when those questions are not live.
 
 ### A.16.0:5 - Archetypal Grounding
 A language-state trajectory account is an optional, lineage-aware account of episteme editions and their publication history, with declared position claims, move kinds, losses, and the next applicable pattern or use.
@@ -222,10 +213,10 @@ The pattern biases authors toward lineage-aware history accounts rather than sta
 - **Hidden work crossing or invented responsibility handoff.** State which world-facing work the operational use required. Use A.16.0:4.6 when the receiving decision depends on whether a handoff occurred. Record a change of responsibility, commitment, permission or authority when its governing conditions are established.
 
 ### A.16.0:9 - Consequences
-Readers can recover which epistemes supplied later claims, what changed or was lost, and how that history constrains the next use. The trade-off is more explicit publication of position claims, lineage links, move kinds, loss notes, next-use docking, and any actual responsibility handoff when history is worth publishing.
+Readers can recover which epistemes supplied later claims, what changed or was lost and how this constrains the next use. Explaining how the selection was made may require evidence from before publication. Weigh the cost of keeping that evidence against what the next user would have to reconstruct.
 
 ### A.16.0:10 - Rationale
-A later use may depend on lineage, branch structure, retirement, next-use conditions or an actual responsibility history. The account makes those facts recoverable when local notes do not supply them. Reuse an adequate existing history; the selected form is useful when it exposes a needed connection without adding unnecessary reconstruction.
+Two accounts can preserve the same conclusion while leaving different choices open. Reuse an existing history when it lets the recipient recover the difference that matters.
 
 ### A.16.0:11 - SoTA-Echoing
 
@@ -273,17 +264,17 @@ A route-bearing comparative note may move through a seam publication and only la
 
 A later briefing recommends adding capacity. Can the next shift rely on the original incident to justify that recommendation? Compare what was actually observed, for how long, and which explanations were still open with what the briefing now claims. Separately check which note it used if the question includes where the conclusion came from. This constructed incident concerns `CheckoutSystem-17`. All three notes below use `Incident17Scheme`, which fixes the System name, trace identifiers and time interpretation. History account H17 has source episteme S0 as its EntityOfConcern; the notes it describes have the checkout System as theirs.
 
-The local incident-edition rule permits a note to continue S0 only if it uses S0, retains that System and scheme, preserves the reported observation window and observations, and explicitly marks any changed diagnosis or next question. It allows a diagnosis to be withdrawn or a question added; a scope-dropping summary fails the continuation condition. This is the applicable C.2.1 rule for this example, not a rule inferred from the filenames.
+Here an incident note continues S0 exactly when it uses S0, keeps that System and scheme, retains the observation window and observations and marks any change of diagnosis or next question. Apply this local continuity rule to distinct contents under C.2.1. For C.2.4 and C.2.5 ask two questions. How explicit is the proposed response to the incident (AE)? How far has the choice of diagnosis closed (CD)? The team can reconsider a diagnosis in routine review. None spells out the conditions needed to carry out the response.
 
 | Entry and source use | Content and position needed here | History result and receiving action |
 |---|---|---|
-| S0, the initial incident note, grounded in trace T17 | Three timeouts occurred during 09:00–09:02 after restart; the 09:04 request succeeded. Cold-cache startup and database-pool startup remain rival explanations. The named observations and rivals support `ValueSet(AE)={AE2}` and `ValueSet(CD)={CD2}` using the C.2.4/.5 starter anchors. | Preserve the time window, later success and both rivals for the diagnostic question. The note establishes no permanent capacity shortage. |
-| S1, a briefing composed from S0 | “Checkout is permanently undersized; add replicas.” The explicit claim/action supports AE3; the selected capacity route is CD3. It omits both the restart window and the later success, and drops the rival explanations. | S1 has changed claim content and fails the stated edition-continuity rule. Record that failed continuation claim rather than linking it as the next valid edition. Its polish and closure establish no stronger warrant. |
-| S2, a corrected note composed directly from S0 after S1's loss is found | Retains both observations and rivals; adds “Which explanation accounts for the restart-only timeouts, and what observation would distinguish them?” It withdraws the permanent-shortage conclusion. Its explicit diagnostic structure gives `ValueSet(AE)={AE3}`; restored rivals give `ValueSet(CD)={CD2}`. | C.2.1 continuation from S0 to S2 obtains: distinct content, actual source use, same System/scheme, retained observations and an explicitly changed question satisfy the stated rule. Do not infer continuation from S1. |
+| S0, the initial incident note, grounded in trace T17 | Three timeouts occurred during 09:00–09:02 after restart. The 09:04 request succeeded. From a wider field the team shortlists cold-cache and database-pool startup. The note suggests investigating startup but leaves the next inquiry unclear. | This gives `ValueSet(AE)={AE2}` and `ValueSet(CD)={CD2}`. Preserve the window, later success and both rivals. The note establishes no permanent capacity shortage. |
+| S1, a briefing composed from S0 | “Checkout is permanently undersized; add replicas.” The note specifies the intervention (AE3) and settles for now on one diagnosis (CD3). It omits both the restart window and the later success, and drops the rival explanations. | S1 has changed claim content and fails the stated edition-continuity rule. Record that failed continuation claim rather than linking it as the next valid edition. Its polish and closure establish no stronger warrant. |
+| S2, a corrected note composed directly from S0 after S1's loss is found | Retains both observations and rivals. It asks “What could explain the three timeouts after this restart? Which observation would distinguish the two proposed explanations?” It withdraws the permanent-shortage conclusion. Its explicit diagnostic structure gives `ValueSet(AE)={AE3}`; restored rivals give `ValueSet(CD)={CD2}`. | C.2.1 continuation from S0 to S2 obtains: distinct content, actual source use, same System/scheme, retained observations and an explicitly changed question satisfy the stated rule. Do not infer continuation from S1. |
 
-The A.16 `reopen` guard is met for the earlier capacity-route commitment: recovering S0 reveals the lost scope and unsupported elimination of rivals. The local next-use rule requires at least AE2, both named rivals and the observation window to be recoverable; it permits a return to B.5.2.0's diagnostic-question entry, not authorization to add replicas. S2 meets that guard. The receiving practitioner can now frame the discriminating inquiry while withholding the permanent-capacity conclusion. Any additional measurement remains to be planned and performed under its applicable rule; admit a distinct Work only when that claim is needed.
+Recovering S0 exposes the lost scope and discarded rivals. This warrants reopening the diagnosis under A.16. Here a note at AE2 or above that preserves both rivals and the observation window suffices to start framing the diagnostic question under B.5.2.0. S2 qualifies. Check B.5.2.0 separately before claiming a `U.AbductivePrompt`. Measurement remains to be planned and performed under its own rule. Admit distinct Work when claimed. No authority to add replicas follows.
 
-This short history is needed because the loss occurred between notes and changes how the later action proposal may be used. If the same facts and return were already recoverable in one adequate local move note, §4.3 would stop there. No successor publication, fork, responsibility transfer or history-of-H17 is required for this result.
+**Who omitted the alternatives?** S0 and S1 locate the loss between notes. Suppose an editor prepared S1 from a draft based on S0. Both rivals could already be missing from the draft. Compare the draft as delivered with the editor's changes. S0 alone lets the next shift reopen both explanations even if the editor's part remains unknown. If one local note already answers the receiving question, stop there (§4.3). No successor publication, fork, responsibility transfer or history of H17 is needed.
 
 ### A.16.0:15 - Practitioner check
 A practitioner should ask:

@@ -18,12 +18,7 @@
 
 ### A.19.UINDM:1 - Problem frame
 
-FPF’s Characterization (CHR) suite treats indicatorization as a **mechanism boundary** (authoritative membership: `A.19.CHR:4.2`).
-Suite membership is a **set** (order has no semantics); any intended ordering is expressed only via `suite_protocols` (`A.19.CHR:4.5`), under the suite conditions (`A.19.CHR:4.3`).
-
-Within the canonical suite‑closed protocol, UINDM appears as the `indicatorize` stage (after `normalize`, before `score/compare/select`; optional stages remain optional per `suite_protocols`).
-
-UINDM is governed by CN-Spec and, for an evidence-gated policy, CG-Spec: it selects an **indicator subset** over an existing `DeclaredCharacteristicSpace` under `CN‑Spec.indicator_policy`, using the suite-wide SlotKind lexicon to prevent SlotKind drift across the CHR mechanism chain and across SoTA wiring modules.
+In the CHR suite (A.19.CHR §§4.2–4.5), membership fixes no order. Its canonical protocol selects indicator positions after normalization and before scoring. Use the shared SlotKind lexicon across mechanisms and SoTA wiring. CN-Spec supplies the indicator policy for the existing `DeclaredCharacteristicSpace`. An evidence-gated policy also needs CG-Spec.
 A “subspace view” (if needed) is treated as a **derived support view** over the chosen set (see `A.19.UINDM:4.2`), not as an extra mandatory output of the kernel signature.
 
 ### A.19.UINDM:2 - Problem
@@ -53,7 +48,7 @@ Engineering teams routinely need to decide “which characteristics count as ind
 
 ### A.19.UINDM:4 - Solution
 
-Resolve the indicator policy against the characteristic-space basis and return the selected positions with their Characteristic, Scale and original relative order. Keep their values unchanged. If the policy is absent or an action-changing match remains unresolved, apply the declared abstain behavior. An evidence-gated policy also needs its CG-Spec and effective MinimalEvidence.
+Resolve the indicator policy against the characteristic-space basis and return the selected positions with their Characteristic, Scale and original relative order. Keep their values unchanged. If the policy is absent or an unresolved choice could change the set of returned positions, apply the declared abstain behavior. An evidence-gated policy also needs its CG-Spec and effective MinimalEvidence.
 
 Use the operation and guard declarations below for eligibility and bindings. Audit keeps the selected editions and the bearer, scope/window, evidence basis and intended use needed for replay. A receiving use adds relation references only for relations it relies on. Gate decisions, publication and telemetry follow their own patterns; methods for choosing indicators can be supplied through G.2 and extension declarations.
 
@@ -105,7 +100,7 @@ A.6.1 identifies each binding by the application, local declaration, value and c
 
 * **OperationAlgebra** (suite stage = `indicatorize`, per `A.19.CHR:4.5`; canonical stage‑op = `Indicatorize`):
 
-  * `Indicatorize(CharacteristicSpaceSlot, CNSpecSlot, IndicatorChoicePolicySlot, CGSpecSlot?, MinimalEvidenceSlot?) → IndicatorSetSlot`; the space declaration supplies I and each position's Characteristic, Scale and meaning. Resolve any policy stated by Characteristic criteria to positions before returning S. If several positions match, apply the declared choice or all-matches rule; without a resolving rule, return the policy's unresolved/abstain disposition rather than select an arbitrary position.
+  * `Indicatorize(CharacteristicSpaceSlot, CNSpecSlot, IndicatorChoicePolicySlot, CGSpecSlot?, MinimalEvidenceSlot?) → IndicatorSetSlot`; the space declaration supplies I and each position's Characteristic, Scale and meaning. Resolve any policy stated by Characteristic criteria to positions before returning S. If several positions match, apply the declared choice or all-matches rule; for a tie that can change the selected positions without a resolving rule, return the policy's unresolved/abstain disposition rather than select an arbitrary position.
 **ApplicationPredicate.** Indicatorize obtains when a selection episode resolves the bound policy against the bound space's basis positions for the CN-Spec use and determines S. It proceeds on pass, or on degrade only when that policy permits a degraded selection; abstain yields no S. IndicatorizeEligibility obtains when a separate evaluation episode assesses those inputs under the eligibility predicates and determines its GuardDecision. A planned choice or a passing guard is not an Indicatorize episode.
 
 **ApplicationIdentityRule.** Each operation's occurrence is one selection or eligibility-evaluation invocation at its calculation locus, starting when it takes up its arguments and ending at return or termination. Two references to that same episode identify one application. Taking up the same values and policy for a second calculation identifies another, even when both return the same S or judgment. Replacing the input basis or policy for a fresh calculation likewise begins another application; a copied result begins none.
@@ -119,7 +114,7 @@ For example, select Celsius temperature twice from CS7 under the same policy in 
   1. **Selection‑only:** `Indicatorize` MUST NOT alter units, scales, and polarities; it only selects a subset (no implicit `UNM`).
   2. **Declared-basis restriction:** return `S⊆I` for the A.19 basis of the resolved space, with its description episteme and CN-Spec edition selected separately. The projection `x|_S` retains the selected positions' original relative order, Characteristic, Scale and meaning. Re-resolve the policy after a basis change; naked indices from the preceding declaration do not identify positions in the new one.
   3. **No implicit NCV⇒indicator:** measurability/NCV is not sufficient; indicators exist only via `IndicatorChoicePolicySlot` (cites `A.19.CN` `indicator_policy`).
-  4. **Fixed-input determinism for the declared use:** for one resolved `CharacteristicSpaceRef`, its separate `characteristicSpaceDescriptionRef`, and fixed editions of the remaining **ByRef** inputs (`CNSpecRef`, `IndicatorChoicePolicyRef`, and—when evidence-gated—`CGSpecRef` plus optional `MinimalEvidenceRef`), with fixed bearer, claim scope and selected slices, qualification window, evidence basis, and intended use, the `IndicatorSetSlot` result is stable.
+  4. **Fixed-input determinism for the declared use:** for one resolved `CharacteristicSpaceRef`, its separate `characteristicSpaceDescriptionRef`, and fixed editions of the remaining **ByRef** inputs (`CNSpecRef`, `IndicatorChoicePolicyRef`, and—when evidence-gated—`CGSpecRef` plus optional `MinimalEvidenceRef`), with fixed bearer, claim scope and selected slices, qualification window, evidence basis, and intended use, the `IndicatorSetSlot` result is stable. Resolve ties that could change that set, even if either choice would serve the next operation.
   5. **No silent evidence coercion:** if evidence is insufficient/unknown under the chosen policy, the result MUST NOT be “silently emptied” nor silently treated as “pass”; use tri‑state guards.
 * **AdmissibilityConditions** (tri‑state guard; fail‑closed on missing admissibility/evidence):
 
@@ -151,22 +146,16 @@ For example, select Celsius temperature twice from CS7 under the same policy in 
 
 * **Subspace views are derived, not mandatory.** If a project needs a subspace view, treat it as a derived support view `CS|_S`, with `S = IndicatorSetSlot` over the base `CS = CharacteristicSpaceSlot`. Restrict its ordered basis and any state `x|_S` to S without reordering the retained positions. Do not add a new mandatory output to the kernel signature; declare a separate support-view result only when needed, and justify any extension claim under §7 item 9.
 
-* **Justification is optional and externalized.** The CHR SlotKind lexicon includes `JustificationSlot`, but the canonical UINDM intension does not require it.
-  If a project needs a separately declared justification output, specify the additional result and test the claimed extension under §7 item 9,
-  and model the justification as a justification `U.Episteme` (e.g., `JustificationSlot : ⟨ValueKind = U.Episteme, refMode = U.EpistemeRef⟩`).
-
-* **Evidence-gated indicatorization is explicit.** Evidence gating is activated only by the chosen `IndicatorChoicePolicy`. In that case `CGSpecSlot` is required and the effective MinimalEvidence is explicit: use `MinimalEvidenceSlot` when supplied, otherwise `CGSpecSlot.MinimalEvidence`. The override remains optional.
+* **Justification** is optional. To return one separately, declare a justification `U.Episteme` (e.g., `JustificationSlot : ⟨ValueKind = U.Episteme, refMode = U.EpistemeRef⟩`) and test the extension under §7 item 9.
+* The chosen policy alone activates evidence gating. See §4.1 for the CG-Spec minimum and optional override.
 
 ### A.19.UINDM:5 - Archetypal Grounding (informative)
 
 #### A.19.UINDM:5.1 - Tell
 
-Use UINDM to select the basis positions for a policy-bound projection:
+Resolve the policy for this use against the declared basis (§4.1). The result identifies positions. A projection to those positions retains their values and Scale meanings.
 
-* Input: “the declared characteristic basis for this bearer, claim scope and selected slices, qualification window, evidence basis, and intended use, plus an explicit indicator choice policy”
-* Output: “the selected positions of this basis, each retaining its Characteristic, Scale and meaning for downstream use”
-
-UINDM selects basis positions. A projection to those positions retains their coordinate values and Scale meanings.
+Who chose the policy, and who applied it? Before passing on just the projection, vary omitted values together over admissible profiles that agree on the projection. Would it change which method you develop next (A.19.CHR:4.5.1)? Check that the two profiles are possible. In §5.4, for instance, the two temperatures describe the same reading in different units.
 
 #### A.19.UINDM:5.2 - Show (U.System) — cross‑unit engineering dashboard
 
@@ -185,7 +174,7 @@ A research lead wants indicators for model robustness under distribution shift (
 
 * The declared characteristic-space basis includes many candidate metrics (accuracy slices, calibration, subgroup error, OOD detection quality).
 * The indicator choice policy is “invariance-driven”: prefer indicators whose meanings remain applicable across the selected environments; deprioritize proxies with an established environment-sensitive interpretation. For example, a constructed policy retains subgroup-error positions only when the subgroup definition, target label and error criterion match the intended comparison in each environment.
-* UINDM returns the positions resolved by that policy. An action-changing unresolved match yields no selection. Once the positions are resolved, insufficient evidence follows the declared degrade/abstain rule. Keeping the same error definition does not establish stable model performance under distribution shift; the later evaluation needs the values and evidence for that claim.
+* UINDM returns the positions resolved by that policy. An unresolved choice between different position sets yields no selection. Once the positions are resolved, insufficient evidence follows the declared degrade/abstain rule. Keeping the same error definition does not establish stable model performance under distribution shift; the later evaluation needs the values and evidence for that claim.
 
 #### A.19.UINDM:5.4 - One Characteristic at two Scale positions
 
@@ -278,7 +267,7 @@ The European Commission JRC's [10 Step Guide, steps 1–2](https://knowledge4pol
 
 The [scikit-learn SelectKBest documentation](https://scikit-learn.org/stable/modules/generated/sklearn.feature_selection.SelectKBest.html) supplies the statistical alternative: choose k features using a declared scoring function; equal scores can be resolved in an unspecified way. **Adopt** statistical selection when the intended use chooses that criterion, with the data, scoring rule and treatment of ties declared in the policy. **Reject** substituting a top-k result for an undeclared semantic choice. The documentation establishes the selector's behavior, not the meaning or fitness of the selected indicators.
 
-The two Temperature positions in §5.4 expose the distinction. Suppose the Celsius and kelvin columns receive equal statistical scores and k=1. Either could be retained under an unspecified tie rule, while the downstream Celsius scoring method accepts only the Celsius position. At comparable effort, the Celsius policy resolves the required input; when prediction is the objective, the statistical policy can instead choose a position and bind its Scale to an appropriate receiving method. This changes checklist items 3–4 in §7: retain the selected position, and resolve an action-changing tie by the policy or return its unresolved result. A promise that both columns concern Temperature is insufficient.
+The two Temperature positions in §5.4 expose the distinction. Suppose the Celsius and kelvin columns receive equal statistical scores and k=1. Either could be retained under an unspecified tie rule, while the downstream Celsius scoring method accepts only the Celsius position. At comparable effort, the Celsius policy resolves the required input; when prediction is the objective, the statistical policy can instead choose a position and bind its Scale to an appropriate receiving method. This changes checklist items 3–4 in §7: retain the selected position, and resolve any tie that changes the returned set by the policy or return its unresolved result. A promise that both columns concern Temperature is insufficient.
 
 The trade-off: a purpose-led policy makes the required indicator meaning inspectable, but it does not by itself optimize prediction. A statistical policy needs data and a justified score, and its selected subset can vary with them. Neither approach permits UINDM to rescale values. Reopen the comparison when the receiving question changes, evidence shows that the selected indicators fail that question, or a rival policy preserves the needed meaning with better usefulness at comparable effort.
 

@@ -12,11 +12,7 @@ selected future-change family. An account of that arrangement identifies each pa
 
 **First move.** Pick a change the investment is meant to support. Identify what should change for users and what they should still be able to do. Follow the consequences through the product, the work of its builders and the support that users will need. Where would progress stop, work have to be repeated or an earlier check cease to apply? Identify the result needed there and who or what could supply it. If several changes are expected, consider each difference that could affect the choice, including demand for the same equipment, expertise and support at the same time.
 
-A useful first finding identifies what limits the change, where and on what grounds. To decide where to invest, develop three parts of the answer.
-
-1. Establish what is known today. A characteristic of a structure, a capability of a named agent, work and resources spent on a change, what the product and its builders permit together, and what caused a delay are five different claims. Identify what observations, models or estimates support each relevant claim and what remains open.
-2. Describe the proposed changes to the system and its builders. Identify parts and wholes within each System at the scales that affect the decision. Trace what one supplies to another and how the work would be arranged.
-3. Give the investment decision and its grounds in a `ChoiceResult`. What would justify keeping the present arrangement? Which future change or new finding would warrant reconsideration?
+A useful first finding identifies what limits the change, where and on what grounds. Use the comparison below to decide where to invest.
 
 Here an **Agent** is an admitted System considered in an agent role, with enough agency for the named
 decision or Work, scope, and period; `A.13` supplies the underlying agency result. System identity, local
@@ -45,9 +41,7 @@ Begin with the investment decision and horizon. One expected change may settle i
 4. Keep obtaining architecture relations and current observations separate from specifications and expected
    characteristics of possible-future structures.
 5. Compare continuing as planned with changes to the product, its builders or both. Which later changes could the project carry through in each case? Check cost, assurance, rollback and who would take on additional work. Include support for existing users during the transition.
-6. Compare the finite changes through `C.11.CRC`. Then carry the full `C.11` decision record: stable
-   `OptionSet`, shared comparison basis, `ChoiceRule`, probe cost and value when relevant, and one
-   `ChoiceResult` permitted by that rule.
+6. Compare each proposed change with continuing as planned (`C.11.CRC`). For the options under consideration (`OptionSet`), state the common basis and the rule for choosing (`ChoiceRule`). What could further investigation change, and at what cost? Apply `C.11:4.2.4`. Give the `ChoiceResult` the rule supports or show those who decide which proposals qualify and what remains unsettled.
 7. For a chosen change, establish what authorization and implementation it needs, using any applicable plan, authority or work already in place. Obtain missing authority before carrying out the work. Use observations of its
    effects to test the earlier claims when those effects are at issue. The decision can request implementation before the change occurs.
 
@@ -111,7 +105,7 @@ These tensions recur when choosing how to support future changes.
 
 **Local mantra.** Take a change the project wants to make later. Follow the work through to use. Where would it stall, put users at risk or take enough effort to warrant a change? Try changing what the product needs from its builders, then what the builders can supply. What remains difficult in each case? When the two sides have to change together, identify what connects them and check that it will work during the transition. Compare the result for users and the work for everyone involved with continuing as planned.
 
-Before crediting an improvement, establish which claim you are making. What have you observed about the parts and their interaction, the ability of a builder or the work on a past change? What do you expect from a proposed arrangement, and what would let you tell? Keep the grounds with the investment `ChoiceResult`. When the change is carried out, check its consequences against that expectation.
+Before crediting an improvement, establish which claim you are making. What have you observed about the parts and their interaction, the ability of a builder or the work on a past change? What do you expect from a proposed arrangement, and what would let you tell? Keep these grounds with the comparison and any resulting investment decision. When the change is carried out, check its consequences against that expectation.
 
 #### SYSE.23:4.1 - Perform the Move
 
@@ -125,21 +119,13 @@ Before crediting an improvement, establish which claim you are making. What have
    resource limits, receiving decision, `DecisionSubject`, chooser granularity, and authority. The expected
    changes must be concrete enough that an engineer can tell what counts as admitted, completed, failed, or out
    of scope.
-2. **Ask what the evidence would have to establish.** Are you describing how something is organized, what its holder can do, what happened during a change, what several contributions permit together, or why an outcome changed? A single statement may contain several of these claims. Separate them before testing each on its own grounds.
-   - an architecture-characteristic claim about an identified selected structure and its bearer;
-   - a capability claim about a named holder, target Work, conditions, and evidence;
-   - a result or resource claim about a bounded change-Work occurrence or a declared class of comparable Work;
-   - a claim about a joint arrangement with the named project system-of-interest, builder Systems, Methods, Agents, and direct relations; or
-   - a causal or contribution claim that connects a changed structure or capability to a later result.
-   Identify the world-side subject independently. Treat descriptions, role labels, organization charts, Method
-   accounts, and dashboard rows as epistemes or presentation elements used by Work.
-3. **Qualify each claim on its own basis.** For an architecture characteristic or `C.25` quality bundle, state
-   the bearer, selected structure, change family, scale, reference scheme, window, constraints, mechanism,
-   evidence, uncertainty, and material limits on use. For capability, state holder and target Work. For
-   change Work, state the Work occurrence, enacted Method, result and resource coordinates, configuration, and
-   conditions. For a joint arrangement, state participants and relations. Keep causal contribution separate
-   from co-occurrence, sequence, and correspondence. Do not compare claims that use different subjects, change
-   families, scales, or horizons without a declared comparison relation.
+2. **Separate the claims before testing them.** Identify the subjects themselves. A description, role label, organization chart, Method account or dashboard entry can tell you about a subject. Which claims can the evidence support?
+   - **Architecture characteristic or `C.25` quality bundle.** Establish the bearer, selected structure, change family, scale, reference scheme, window, constraints and mechanism.
+   - **Capability.** Who can do which Work under what conditions?
+   - **Change result or resource use.** Identify the occurrence or class of comparable Work, enacted Method, result, resource coordinates, configuration and conditions.
+   - **Joint arrangement.** What can the project system-of-interest and its builders support together? Identify the participating Systems, Methods, Agents and direct relations.
+   - **Cause or contribution.** How could the change in structure or capability affect the outcome? Establish a comparison or intervention basis. Order, co-occurrence and correspondence alone leave causation open.
+3. **Qualify each claim.** State the evidence, uncertainty and limits on use. To compare across subjects, change families, scales or horizons, establish the comparison relation.
 4. **Identify the structures that could change the investment.** For each needed view, state its `EntityOfConcern`, relation, scale, horizon and decision use.
    - For a **part–whole question**, identify the product or builder, its relevant parts and the interactions that change the investment. For a **family question**, establish membership and the variation the family admits. Several members may reuse one design without being parts of one System. At each needed extent, ask whether the same reported local effort or capability could accompany different work or a different supported result for the whole. Retain that distinction in the model, or show why the same decision still follows.
    - In the **system-of-interest–builder relation view**, identify the direct dependencies, correspondences,
@@ -150,29 +136,16 @@ Before crediting an improvement, establish which claim you are making. What have
    module boundary, interface, product-family rule, fixture, test service, automation, Method change, or provider
    arrangement—write a possible-future architecture specification and the later Work and observation needed to establish it.
    Keep expected characteristics separate from current readings.
-6. **Find the constraining relation and its evidence.** Ask which proposed change to the project system-of-interest is unreachable, too costly, too slow, too hard to
-   assure, or too hard to roll back under the current builder arrangement. State the selected structure of the
-   project system-of-interest, the builder structure or service, their direct relation, the affected result,
-   evidence, uncertainty, and moved burden. When a causal contribution is needed, state the mechanism and the comparison or intervention basis;
-   do not promote co-occurrence or earlier order into causation.
-7. **Develop alternatives on both sides.** Include the incumbent and materially different changes such as a
-   boundary or interface of the project system-of-interest, family configuration rule, builder fixture or manufacturing cell, test
-   and evidence platform, release Method, supplier arrangement, or a change spanning both sides. In product–production cases,
-   include production-process and production-System reconfiguration when they constrain product-family change
-   across generations. State which selected structure each alternative changes and which constraints it leaves
-   untouched.
-8. **Compare finite changes.** Use `C.32.ACS` to choose a few optimization indicators and monitored guardrails
-   with their claim subjects and scales. Apply `C.11.CRC` to each realizable finite change relative to the
-   current configuration of the project system-of-interest and builder arrangement. Preserve result and resource vectors, implementation Work,
-   interactions, uncertainty, reversibility, future-option effects, and displaced burdens. Do not score possible
-   option reach as an already realized operating result.
-9. **Make the investment decision.** Fix the current `OptionSet`, the shared preference order or measure, the `BeliefState` and the `OutcomeModel`. For an optional investigation, compare the available probes, their cost, the remaining budget and what the information would be worth. Apply one `ChoiceRule`. Record the `C.11` `ChoiceResult` and the grounds for it.
-   - **Choose now.** Name the proposal, including continuing as planned when that wins, or retain the tied set under the rule.
+6. **Find the constraining relation** ([§4.1.2](37-syse-23---choose-what-to-change-so-later-system-changes-beco.md#syse23412---trace-what-has-to-change-and-why)). Which change to the product would its builders find impossible, too slow, costly, hard to assure or hard to reverse? Trace the affected result to the selected product structure, the builder structure or service and their connection. Establish the evidence, uncertainty and burden moved to others.
+7. **Develop alternatives** ([§4.1.3](37-syse-23---choose-what-to-change-so-later-system-changes-beco.md#syse23413---construct-mechanisms-on-both-sides-of-the-constraint)). Keep the planned continuation. Try changing the product, its builders or both. Which constraint could each change remove and which would remain? For product families include production process and production System reconfiguration where these limit changes across generations.
+8. **Compare transitions and future use** ([§§4.1.4–5](37-syse-23---choose-what-to-change-so-later-system-changes-beco.md#syse23414---compare-the-transition-as-well-as-the-possible-future)). Select optimization indicators and monitored guardrails with their subjects and scales (`C.32.ACS`). Compare each realizable finite change with continuing as planned (`C.11.CRC`). Preserve result and resource vectors, implementation Work, interactions, uncertainty, reversibility and displaced burdens. Value future options separately from results already achieved.
+9. **What can the project decide now?** Fix the set of alternatives for this decision (`OptionSet`). For that set, identify the estimates and uncertainties (`BeliefState`), how each proposal would affect the project (`OutcomeModel`) and how the deciding agent compares those consequences. Use the same basis and `ChoiceRule` for all proposals. Consider the cost, value and remaining budget for any further investigation (§4.1.5). Record a `ChoiceResult` when `C.11:4.2.4` supports one.
+   - **Choose now.** Name the preferred proposal, which can be continuing as planned. If the project accepts a set as the answer, identify which retained alternatives tie and which the rule leaves incomparable.
    - **Reject the current set.** Say why each proposal fails.
    - **Probe again.** Name the inquiry, the question it could settle and why the expected gain warrants its cost.
-   - **Reroute.** If the decision belongs elsewhere or calls for a different question, identify who can take it up, the method to use and what they need to establish.
+   - **Reroute.** If the question has changed, identify what now needs to be done, who can do it and by what method.
 
-   State which losses are unacceptable, the budget, dependencies, grounds for reconsideration and any request to implement the choice. Check what the decision itself authorizes.
+   If the same investment choice belongs to someone else, send them the comparison. When a single choice remains open, say which alternatives qualify, what information or priority is missing and who can supply it. State which losses are unacceptable, the budget, dependencies, grounds for reconsideration and any request to implement a choice. Check what the decision itself authorizes.
 10. **Realize and observe separately.** If a change goes ahead, identify the assigned Agents and the Work that changes the project system-of-interest, a builder System, platform, Method or organizational
     arrangement. Establish the authority under which they act and the Method they use. When assessing an effect in use, examine observations of representative changes
     or obtain any missing observations the decision needs. Use relevant measures—for example, reachability, lead time,
@@ -184,6 +157,8 @@ Before crediting an improvement, establish which claim you are making. What have
 ##### SYSE.23:4.1.1 - Make the future change concrete enough to diagnose
 
 Start with a need or difficulty in use or in past change Work, an expected supplier or operating change, or a finding about a family option from `SYSE.22`. If someone proposes an investment, ask which subsequent change it would help the project make. Which changes has the project promised to support, for whom and by when? Which are still possibilities? Identify the terms of support, who can change them and the evidence needed before a variant can enter service.
+
+**What can the project decide before it selects a product?** Try each product still under consideration. Would it need the same future change? Would the same investment still be worthwhile? Even with identical benefits, preparations can conflict. Find out when the product choice will be known and when the project would have to commit funds. What would waiting cost or put out of reach? What would the project still have to pay if it chose another product? To preserve the choice, find orders and preparations that can be made before selection and still let the project deliver whichever product is chosen. If that fails, compare earlier selection, reserving capacity and changing supply. If the investment itself determines which products are feasible, compare each product with the means needed to deliver it. Return the cost and feasibility of each combination to the product decision before either party commits.
 
 Describe a representative change as a difference between two usable configurations under stated conditions.
 Name the changed behaviour or interface, the members or installations affected, the result needed from the
@@ -224,7 +199,7 @@ Do not model an entire organization when one interface and rig correspondence de
 
 ##### SYSE.23:4.1.3 - Construct mechanisms on both sides of the constraint
 
-For each limiting relation, ask which premise an intervention could change. Keep the incumbent as the common
+For each limiting relation, ask which premise an intervention could change. Use planned continuation of the incumbent as the common
 basis and construct materially different responses. The following alternatives illustrate how to reason.
 
 | Limiting relation | Change to consider | Why it could help and what it can worsen |
@@ -262,7 +237,7 @@ Test whether all the contributions can be available together. For example, a con
 
 For a staged investment, ask what the first expenditure will buy if the project stops there. Which existing means will the team use to build and check their replacements? Keep support for the old configuration available as long as needed. If the new arrangement later reduces work, count that saving once.
 
-For example, a controller adapter might leave the release team repeating every check because the rig cannot isolate the changed behaviour. Altering the rig alone might leave that behaviour spread across the controller. If changing both lets the engineers confine some checks to the adapter, identify which earlier results the team can still use. Count the avoided checks once for the joint change. Qualify the adapter and its matching test setup first if they would be useful even without wider adoption. Check whether review capacity or commissioning time still limits what users can obtain.
+For example, a controller adapter might leave the release team repeating every check because the rig cannot isolate the changed behaviour. Altering the rig alone might leave that behaviour spread across the controller. If changing both lets the engineers confine some checks to the adapter, identify which earlier results the team can still use. Count the avoided checks once for the joint change. If qualifying the adapter and its test setup would pay even without wider adoption, compare starting there with what that would delay. Check whether review capacity or commissioning time still limits what users can obtain.
 
 ##### SYSE.23:4.1.5 - Judge future benefit against commitment and continuing burden
 
@@ -271,6 +246,8 @@ What work would the project do over this period if it continued as planned? Incl
 For example, to find how much repeated work would justify an investment, compare two ways to carry out the same changes. Suppose each change takes 60 engineering hours today. New equipment takes 240 hours to put into service and reduces each change to 16 hours. Assume the two ways meet the same operating and transition criteria and these terms include all differences in effort. Each change saves 44 hours. Five save 220, short of the initial 240. Six save 264, leaving a net saving of 24. With these estimates, `240 + 16n < 60n` holds for six or more changes. At five the totals are 320 and 300 hours.
 
 If the project may need five changes or six, either arrangement could take less work. Find out whether the sixth change is already promised, likely or only possible. If the new equipment also takes 30 more hours to maintain over this period, six changes would leave the project six hours worse off. Include qualification and adaptation costs on the same basis. Compare calendar feasibility separately.
+
+**Which uncertainty matters to the investment?** Vary how often the project will need the change and how much of the saving it can actually use. Where the preferred arrangement changes, ask those who decide how to weigh a possible saving against the work committed now. For example, with five or six changes and no extra maintenance, the equipment costs 20 extra hours in one case and saves 24 in the other. If the project can accept at most ten extra hours over the period in any case, the five-change possibility rules the equipment out. If the team can afford either outcome and wants to minimize expected effort, how likely is the sixth change? A sixth change would save a further 44 hours. To recover the 20 hours on average, the chance of the sixth change has to reach 20/44 (about 45%). Above that point the equipment saves work on average. A hard limit on extra effort and a preference for lower average effort can lead to different investments.
 
 When the benefit is preserving an option rather than saving repeated effort, name the future change that
 would otherwise become impossible or costly, the mechanism keeping it available, its carrying burden, and the
@@ -315,7 +292,7 @@ content only for views used in this decision.
 | Method and Work views | Required constituent operations or results supplied externally; actual performances belonging to this change, performing Agents and enacted Methods; any required order, overlap, recurrence, assignment and authority. |
 | possible-future specifications | Proposed selected structures and mechanisms, expected characteristic changes, required realization and evaluation Work, assumptions, and failure conditions. |
 | alternatives and comparison | Incumbent and materially different changes to the project system-of-interest, builder arrangement, or both; current and candidate configurations; result and resource vectors; guardrails; interactions; uncertainty; reversibility; future-option effects; and displaced burdens. |
-| investment `ChoiceResult` | `DecisionSubject` and granularity; stable `OptionSet`; shared comparison basis; `ChoiceRule`; probe budget, cost, and value when relevant; choose now (one option or a retained tie-set), reject the current set, probe again or reroute; why the `ChoiceRule` permits this result now; protected losses; budget; implementation request if any; and overturn conditions. |
+| investment comparison and any `ChoiceResult` | `DecisionSubject` and granularity, stable `OptionSet`, common basis and `ChoiceRule`, cost and value of further inquiry where relevant. Explain the grounds for choosing now, rejecting the current set, investigating further or referring a changed question elsewhere. For a retained set, distinguish ties from incomparable options. For an open choice, identify the missing basis and who can supply it. Include protected limits, losses, budget, any request to implement the decision and grounds for reconsideration. |
 | later Work and observation | Identify a WorkPlan or authorization when it exists. For an implemented change, identify the Work and the structures it changed. When representative future changes are observed, record the cases, consequences for affected Systems, which claims the observations support or defeat, the separate grounds for any attribution and feedback to the work that uses it. |
 
 #### SYSE.23:4.3 - What Changes in Practice
@@ -329,7 +306,11 @@ compare platform investment and redesign of the project system-of-interest on on
 
 This example illustrates how to compare changing a product, changing its builders and changing both when a future change calls for new evidence. In `SYSE.22:5.1` the trial supported local fallback in two heat-pump controller configurations. The product-family owner can now compare keeping the compressor and adding fallback with changing to a variable-speed compressor. A different question remains. Even if the manufacturer keeps the present compressor type, it wants to be able to use a second supplier.
 
-For this example, the manufacturer plans to qualify the next supplier within two years and has undertaken to keep supporting six released controller configurations. The investment council wants to shorten the lead time for the next supplier replacement and improve evidence reuse across configurations. It leaves adoption of local fallback to the product-family owner. If both changes will have to be made together, check their combined demands on the controller, rig and reviewers. If the supplier change matters only for variable-speed control, revisit the case for investing as soon as the owner chooses the compressor type.
+For this example, the manufacturer plans to qualify the next supplier within two years and has undertaken to keep supporting six released controller configurations. The investment council wants to shorten the lead time for the next supplier replacement and improve evidence reuse across configurations. It leaves adoption of local fallback to the product-family owner. The owner asks the council to keep both product options available.
+
+As a variation, suppose only the variable-speed product would need the new supplier. Could the manufacturer wait for the owner’s decision before ordering rig changes? If waiting would miss the qualification date, compare reserving the rig now, including the cost of cancellation, with deciding on the compressor and its test provision together while there is still time.
+
+Return to the investment that is due now. Either product would need a second supplier. What can the council fund while leaving the choice between them to the owner?
 
 The table gives the complete set of baseline claims about the controller and its builders for this comparison, and the causal contribution proposed for the mixed change. The option estimates follow below.
 
@@ -362,6 +343,12 @@ The investment council applies `C.11.CRC`. With the current arrangement the team
 
 Assume the teams have estimated these alternatives from their change plans. All three proposals fit the architecture budget and have credible ways to preserve safety, comfort, rollback and support for the six configurations. A qualified specialist has agreed to help RT2 assess reuse during the first supplier change if the council funds either of the two proposals that change testing. Both estimates include that help, continued support for the existing installations and the rig time left after servicing them. Product release has its own decision.
 
+**Would the investment still let the owner choose either product?** The engineers estimate the effect of each proposal with local fallback and with variable-speed control, in both configurations from `SYSE.22:5.1`. For this example, suppose the same interface design can handle the commands for either product. For planning, the council accepts the engineers’ estimates of response times under load. The engineers trace the local commands and compressor response during a network outage and through recovery. For each product in both configurations the response stays within the range and timing covered by the earlier analysis. The team can still count on sustaining the specified peak reduction during the outage and restoring normal room temperatures in less than 20 minutes after the reduction ends. Peak processor load before adding the interface is at most 67% in these uses. The interface adds at most two percentage points, so the combined load stays at or below 69%, within the agreed limit of less than 70%. The estimates for the wider rig change also preserve both designs.
+
+What if the earlier upper bound for local fallback had been 69%? Adding two points would give an upper bound of 71%. The council would need better grounds for the combined load or a change to the design before counting on that interface for both products. A measured peak of 71% in the specified use would rule out that combination. An upper bound of 71% still allows lower loads.
+
+For the stated 67% case, assume one set of early reservations and orders allows the rig team, RT2 and the specialist to complete the work for whichever product the owner selects, after reserving capacity for existing users. For each product the projected savings in time and evidence work and the ranking by cancellation cost are as follows. The estimates support a development decision. The team will check the timing and actual evidence reuse as described in §5.1.
+
 | Option | Lead time for the next supplier replacement and reuse of evidence | Work or expenditure the manufacturer commits to when placing the orders |
 | --- | --- | --- |
 | Retain the incumbent | Neither improves. | No new investment. The manufacturer still has to support the six configurations. |
@@ -381,12 +368,14 @@ The council makes the following decision.
 | current `OptionSet` | Retain the incumbent arrangement; redesign the controller; change the builder arrangement; or make the mixed bounded change. |
 | shared comparison basis | The `BeliefState` includes the component dependencies, recorded rewiring and service errors, family membership and the limits on transferring evidence. The `OutcomeModel` uses the two-year estimates above. For this decision the council considers the estimated improvements of both qualifying proposals sufficient and their other performance differences immaterial. |
 | probe decision value | Before allocating the funds the council can spend up to four weeks and one rig outage on an additional supplier simulation or a mock-up. The simulation would rerun the same command cases on the same model already checked. The mock-up would repeat the connector check already done on R4. Timing under load and RT2’s comparison of evidence lie outside both tests. On these assumptions the council expects both repeats to leave the choice and the grounds for acting on it unchanged. Both would displace scheduled rig or engineering work. |
-| `ChoiceRule` | Preserve safety, comfort, rollback, support for all six released configurations under the current rules and the budget limit. For the present objective, choose only proposals that shorten the next supplier replacement and let the team reuse more evidence. Among the non-dominated proposals that meet these conditions, prefer the one with the lowest cost of cancelling immediately after the orders are placed. Consider a further probe under §4.1.5. Reject the set if none qualifies. Reroute the decision if the question, authority or basis for comparison lies elsewhere. |
-| `ChoiceResult` | `choose_now`. Fund the mixed change. Both this and the wider rig changes improve replacement time and evidence reuse. Cancelling the mixed change just after placing the orders would cost the manufacturer less. The council requests development of one interface and its corresponding test and evidence changes. |
+| `ChoiceRule` | Keep both product options feasible. Preserve safety, comfort, rollback and support for all six released configurations under the current rules. Stay within budget. For the present objective, choose only proposals that shorten the next supplier replacement and let the team reuse more evidence. Among the non-dominated proposals that meet these conditions, prefer the one with the lowest cost of cancelling immediately after the orders are placed. Check whether a further probe is worthwhile under §4.1.5 before selecting a proposal or rejecting the set if none qualifies. |
+| `ChoiceResult` | `choose_now`. Fund the mixed change. For either product, both this and the wider rig changes improve replacement time and evidence reuse. Cancelling the mixed change just after placing the orders would cost the manufacturer less. The council requests development of one interface and its corresponding test and evidence changes. |
 
 What would change the decision? Suppose the supplier offered an emulator that could reproduce the new response timing under load before funds are committed. If the interface cannot absorb the delay and the team would have to adapt all four components again at replacement, reconsider the expected savings from the mixed proposal. If the test fits the inquiry budget and the council judges the chance to avoid that commitment worth the delay, outage and displaced work, choose `probe_again` and run the timing test. Even a successful timing check would still leave RT2’s comparison to perform. If the manufacturer has already promised a demonstration before release, fulfil that promise under the agreement.
 
-Reconsider a controller redesign if the rig and release team can already support reuse. Reconsider the builder-only proposal if changing the supplier affects fewer components than expected. Compare the burdens again. If no proposal meets the protected limits, return `reject_current_set`. If the authority to decide belongs elsewhere, reroute the choice and continue independent work.
+Reconsider a controller redesign if the rig and release team can already support reuse. Reconsider the builder-only proposal if changing the supplier affects fewer components than expected. Compare the burdens again. If no proposal meets the protected limits and further investigation is unwarranted, return `reject_current_set`. If another council controls the budget, pass it the comparison and check whether its priorities match. Continue work that can proceed independently.
+
+For example, suppose that council wants to shorten the replacement time and limit cancellation costs. The wider rig change would save more time, the mixed change would cost less to cancel, and both still meet the other criteria. If the council has yet to say how much more it would risk on cancellation to save that time, give it the two estimates and leave the single choice open. If it asks the engineers to devise another way to obtain both advantages, the new task is to develop alternatives (`reroute` to `C.40`).
 
 To check the investment later, establish who had the authority to carry out each change to the controller, rig, tests and release procedure, what each participant did and what resulted. For example, if two comparable supplier changes take place, compare which components changed, how much rig time was used, which evidence RT2 reused and how much support was needed. If the team had to repeat a check, return to the reason for expecting reuse. Revise the claims and decisions that relied on it. Preserve unrelated findings about released configurations.
 
@@ -412,7 +401,7 @@ The council’s request covers the one interface, its test setup, the evidence f
 For the final replacement the council can fund either a local adaptation or the mixed change, and these are the only proposals it has received. It wants to minimize total effort through retirement.
 Both options meet the safety, rollback, comfort and effectivity conditions and support all installed variants. They are equally acceptable on the other grounds the council considers.
 The supplier-specific adaptation takes less effort to implement, test and maintain over the remaining life of the family. Choose it for this replacement.
-Keep the mixed design for possible reuse. The shorter horizon matters because it removes the future savings that might have justified building for repeated change.
+Keep the mixed design for possible reuse. Both the alternatives and the rule have changed. The shorter horizon matters because it removes the future savings that might have justified building for repeated change.
 If the local adaptation instead prevents rollback or leaves an installed variant without support, it fails the council’s conditions.
 With the other premises unchanged, the mixed change remains the only qualifying proposal.
 
@@ -464,9 +453,9 @@ Apply all ten conditions, within the scope each one states.
 | `CC-SYSE23-4` | distinguishes current obtaining architecture relations and selected structures from possible-future architecture specifications. |
 | `CC-SYSE23-5` | establishes the consequential parts, membership, cross-scale and builder relations and the operations or external results a change requires. A claim about completed work identifies which performances belonged to it. Distinguish observed timing from any dependency that would impose an order on future work. |
 | `CC-SYSE23-6` | states a supported dependency, correspondence, provider, service, interface, or enabling relation between the project system-of-interest and builder arrangement that changes option reachability, cost, assurance, rollback, or another decision coordinate; causal contribution has separate support. |
-| `CC-SYSE23-7` | compares the incumbent and materially different changes to the project system-of-interest, builder arrangement, or both relative to one current arrangement, preserving result and resource vectors and guardrails. |
+| `CC-SYSE23-7` | compares the incumbent and materially different changes to the project system-of-interest, builder arrangement, or both relative to continuation as planned, preserving result and resource vectors and guardrails. If the investment precedes a product choice, establishes which early commitments are compatible with keeping the choice open, which alternatives would remain feasible and who may give up any that would be lost. |
 | `CC-SYSE23-8` | gives AI, robot, person, team, supplier, or organization Agents only the Work and authority supported for the named scope and window. |
-| `CC-SYSE23-9` | carries the stable `OptionSet`, shared comparison basis, `ChoiceRule`, which findings could change the choice and at what cost when a probe is proposed, a `ChoiceResult` permitted by the `ChoiceRule`, and overturn conditions; implementation and observation remain separate. |
+| `CC-SYSE23-9` | identifies the stable set of options, common basis and rule, what a proposed inquiry could change and at what cost. Gives the grounds for any `ChoiceResult` and for reconsidering it. If a requested choice remains open, identifies the eligible alternatives, the unresolved comparison and who can settle it. Distinguishes a change of decision maker from a change of question. Implementation and observation remain separate. |
 | `CC-SYSE23-10` | states the transfer limit when relying on product–production coevolution evidence. Send a human capability demand to HCD when that result is needed; send relevant Method or arrangement evidence to `SYSE.21` when cultural continuation is in question. |
 
 ### SYSE.23:8 - Common Failures and Repairs
@@ -546,11 +535,7 @@ make a Method or mechanism preferable.
 ### SYSE.23:12 - Relations
 
 
-- When a compatible `SYSE.22` result supplies the change question, use its project focus, selected problem portfolio,
-  System-family options, supported correspondences, any unresolved mismatches, and replayable `ChoiceResult`.
-  Accept or qualify that account for its stated outcome, including a decision to choose, reject or reroute.
-  If a needed input is missing, state which `SYSE.23` decision it blocks. The input selects neither the claim subject nor the architecture
-  investment.
+- When `SYSE.22` supplies the change question, use its project focus, selected problems, System-family options, supported correspondences and unresolved mismatches. Check what any `ChoiceResult` settled. If a family choice is still open, use §4.1.1 to identify which investment estimates depend on it. State what any missing input prevents the project from deciding. Choose the investment on its own grounds.
 - Use `SYSE.3` for the recursive realization arrangement; `SYSE.6` for the current engineered-System architecture;
   `SYSE.7` for descriptions and provenance; `SYSE.10` for evidence; `SYSE.12` for engineering-platform
   capabilities; `SYSE.13` for configuration and effectivity; `SYSE.15` for the Method repertoire; and `SYSE.20`

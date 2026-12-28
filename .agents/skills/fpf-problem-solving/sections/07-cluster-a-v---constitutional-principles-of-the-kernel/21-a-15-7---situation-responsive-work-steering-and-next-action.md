@@ -72,30 +72,37 @@ The **domain Method** is the reusable way whose current enactment is being steer
 
 The **steering Method** supplied here uses current facts to choose one next action within those limits.
 
-One current Work occurrence may enact the domain Method and, when this steering Method is used, also enact the steering Method. Before either claim, use A.13 to identify the actual performer and A.15.1 to admit the dated Work independently.
+One Work can enact both Methods. Establish the actual performer under A.13 and admit the dated Work under A.15.1. Ground each `enactsMethod` relation separately. For assignment attribution see step 1. If the choice itself merits an account as smaller Work, establish its performer, occurrence and any relation to the larger Work.
 
-If this account must also say under which assignment the Work was performed, check that relation separately through F.6. Ground each `enactsMethod` claim separately; neither follows from the other.
-
-If the choice must be treated as a smaller Work occurrence, identify its own performer and Work basis and state its relation to the larger Work only when that relation obtains.
-
-A domain Method may instead be an admitted composite containing the steering Method as a submethod. That requires the identity of both Methods and a composition relation under `A.3.1` and `B.1.5` or another composition rule. Method composition does not prove that a Work occurrence enacted the submethod.
-
-Reading this pattern, consulting a MethodDescription, following a plan, or receiving a recommendation does not by itself establish those Method, composition, or enactment claims.
+To claim that the domain Method includes this steering Method, establish both identities and the composition relation under A.3.1 and B.1.5 or another applicable rule. Composition leaves actual enactment open. Reading a description, following a plan or receiving advice alone establishes none of these relations.
 
 #### A.15.7:4.2 - Run the seven-step steering Method
 
-1. **Confirm current Work or close this entry.** Name the ongoing Work occurrence at the grain that changes the decision. When the performed-Work claim matters, use the full A.15.1:4.1 admission test, including the candidate occurrence's common construction and every actual performer's A.13 core. Ground the claimed domain-Method enactment as section 4.1 explains.
+1. **Identify the ongoing Work.** Which performance needs a decision? For a Work claim apply A.15.1:4.1, including common construction and each performer's A.13 core. Establish domain-Method enactment as in §4.1.
 
-   If this steering account must also identify the assignment under which the Work was performed, check that assignment separately through F.6; F.6 identifies neither performer nor assignment. Its failure alone leaves independently admitted Work intact; if the same finding questions a premise of that admission, recheck that premise and the claims that depend on it.
+   For attribution under a particular assignment apply F.6 separately. It presupposes both performer and assignment. If attribution fails, retain independently established Work. Recheck any challenged admission premise and its consequences.
 
-   If Work has not begun, stop using this pattern: use `A.15.2` for intended-work content, `A.15.5` for work-entry readiness, or `C.11` only when a known chooser must compare an already formed `OptionSet`. Do not turn intended Work into a current occurrence or every small action into separate Work.
+   If Work has yet to begin, use A.15.2 for intentions, A.15.5 for readiness or C.11 for a known chooser comparing a formed `OptionSet`. Stop here. After completion identify any later Work separately (A.15.6:4.6).
 2. **Use only action-guiding information about current facts.** Name the relevant observation, participant response, available material, resource or safety limit, commitment, case fact, or time pressure. Recover the source and time conditions that can change its use. A missing timestamp or the age of a record alone does not defeat applicable information.
 
    When a changed condition or missing required support defeats a relied-on claim, retain the other qualified information and name the affected limit. Use `C.11.DUA` to compare a feasible, timely refresh with a supported narrower action, the declared safe fallback or stopping. Obtain the needed evidence for the selected use; do not act on an unsupported premise because refresh is costly.
 
-   A directly checkable live cue needs an ordinary observation sentence, not a universal situation record or evidence dossier.
-3. **Recover both Method positions.** State the domain Method and its relevant allowances and stops. When this steering Method is being used, keep that contribution clear. Add a separately grounded co-enactment or admitted-submethod account under section 4.1 only when that relationship is asserted or needed by the receiving use; an ordinary next-action answer need not assert either. Use a description, plan, policy, score, case model, recommendation or dashboard for the information it supplies to the deciding System.
-4. **Form the smallest set of available actions.** Include only actions allowed now by the domain Method and named constraints. If the Method already requires one action and no material branch remains, follow it and stop using this pattern.
+   An observation sentence suffices for a directly checkable cue.
+3. **Recover both Method positions.** What does the domain Method allow or require? Where must you stop? What do you use to choose within those limits? Draw on descriptions, plans, policies, scores, case models, recommendations or displays for the information they supply. Add the §4.1 account of co-enactment or composition only when claiming or relying on it.
+4. **Which actions must you consider?** Keep to actions the domain Method and current constraints allow. If the Method requires one action and no material choice remains, skip comparison. Check that the work can be allocated and performed in time, including any joint action or later appointment (step 6). Respect the Method’s stops. If one workable response suffices, you can stop looking as soon as you establish one. To recommend it as the best, account for the alternatives you leave out (`C.11:4.2`).
+
+   **Could the list itself guide the choice?** Before dropping an unused offer, ask how it got on the list. Could two cases that led to different actions now give the chooser the same list?
+
+   Suppose one decision settles the matter. Group the cases by the revised list and everything else the chooser can tell in time. To reproduce the old choices, apply the old rule to the original inputs. For every case in a group the old rule must select the same action, and it must still be available (C.29.1:4.4). To guarantee a result, any action that works throughout the group will do. Check every group. If a group has no common action, can you devise one? Could you split the group so each part admits a common response and signal the part in time?
+
+   **How many different messages will we need?** Ask what the recipient must still be able to report as well as do. For finitely many possible cases and actions, use complete lists of feasible actions that would secure the result in each case. An empty list rules out a guarantee. Suppose the sender knows the case and can choose and reliably send any agreed value before the choice. The recipient can apply any agreed rule in time. With no other clues, find the fewest actions that together cover all cases. A feasible cover gives an upper bound. Cases with pairwise disjoint lists give a lower bound. If the bounds meet, stop. Each message value can select only one action. Conversely, the sender can name a suitable action from that cover (C.39:4.3.4).
+
+   If the recipient must also recover a fixed earlier answer for each case, group cases by that answer. Let `k(g)` be the minimum number of actions covering group `g`.
+
+   * From the message alone, the recipient needs the **sum of the minima** `Σ_g k(g)`. Different answers require disjoint sets of values. Send the answer together with the local action number.
+   * If the recipient already knows the answer and nothing else about the case, the **largest minimum** `max_g k(g)` suffices and is necessary. Reuse the numbers in each group. Any smaller range fails in a group that needs that many actions.
+
+   With one value, the recipient can act without a signal. Check against the actual means of signalling. What will the rule in use choose, and will it work in time (§5.5)?
 
    When further candidate development is needed to make a supported choice, use a subject-specific generation Method; use `C.18` only when an open-ended candidate archive and front are needed.
 
@@ -107,9 +114,11 @@ Reading this pattern, consulting a MethodDescription, following a plan, or recei
    When several live alternatives require comparison, pass the chooser, current `OptionSet` and comparison basis to `C.11`. Include an inquiry question only when it is live under C.11's conditions; an already supported choice needs no invented probe or omission account.
 6. **Keep choosing, authority, and acting separate.** Identify who makes the decision. For the selected action, establish any constraints on who may or can perform it. A decision can appoint a performer, authorize joint performance or leave allocation to a later choice. If timely availability is part of the promise, give grounds that such an allocation can work in time. If the choice depends on permission, responsibility, commitment, capability, or authority, establish that relation instead of inferring it from a system-role label or recommendation score.
 
-   If its factual basis is unknown, seek the needed information from an appropriate source, use a supported alternative, or stop.
+   **By when must someone know who will act?** Work back from the last moment the action can start. Allow for preparation and any earlier deadline for reserving a performer. What will the chooser know by the time the choice must be made? Which performers could still take it on, with the necessary authority, access and time? If the choice must cover several possibilities still open then, find an allocation that works across them (C.39:4.3.4). If acting together is allowed, check that the participants can make their contributions together in time.
 
-   If the required relation is known not to obtain, choose an admissible alternative, repair the relevant conditions under their governing rule, or stop. An obligation for another System to supply information or make the repair needs its own ground.
+   For example, a disputed reading came from one of two labs. Only the originating lab’s reviewer can check the record in time, and only with a booking. The dispatcher may book one reviewer. If either can then finish in time and the dispatcher learns the origin in time to book, one booking suffices. If the origin becomes known only after booking closes, neither single reservation guarantees review. Seek earlier notice or permission to book both. Even with both booked, allow time to route and complete the review once the origin is known. If neither arrangement works, reconsider the promise.
+
+   In general, seek a missing fact from a suitable source. Where a condition fails, consider a permitted repair. In either case use a supported alternative or stop if necessary. Establish any obligation for another System to supply the information or repair independently.
 7. **Return the supported answer and its continuation conditions.** When an action is selected, state the action, its grounds, any performer already chosen and any allocation still to be made under the decision. Include the stop, fallback, observation or return conditions the receiving use needs. If no action can yet be supported, state the blocker and the supported return or stop.
 
    If the choice revises a `U.WorkPlan`'s intended-work content, update that plan separately under `A.15.2`.
@@ -122,9 +131,9 @@ Reading this pattern, consulting a MethodDescription, following a plan, or recei
 
 | Situation | What to use now | Result and stop |
 | --- | --- | --- |
-| The domain Method already requires one action | Follow the Method or its selected description. | The required action and its existing stop; no steering or decision wrapper. |
+| The domain Method already requires one action | Skip comparison. Check timely allocation and performance under step 6. | Follow the Method or its selected description with its existing stop. |
 | One familiar live cue points to one response and a quick consequence check passes | Use the recognition branch in this pattern. | The decision, its live cue, any performer condition and any stop or feedback condition needed for the continuation. |
-| Several admissible actions remain and comparison can change the choice | Use `C.11`; add `A.19` kernels only when their comparison or selection result matters. | A `ChoiceResult` under the applicable constraints. Return a fixed action here for performer and feedback; keep any retained tie-set explicit, and follow a `reject current set`, `probe again`, or `reroute` result to its stated next question. |
+| Several admissible actions remain and comparison can change the choice | Use `C.11`. Add `A.19` kernels only when their comparison or selection result matters. | For an action selected under the applicable constraints, return to §4.2 steps 6–7 to establish who will act or how that choice can be made later, and what feedback is needed. If the task accepts a set, distinguish ties, incomparability and uncertain comparisons and identify who may choose an action. If a single choice is still open, state what would settle it and who can decide. Follow any next question named in the `ChoiceResult`. |
 | Adequate action candidates need to be developed | Use a subject-specific generation Method; use `C.18` only for an open-ended archive/front question. | New candidates or a failure to generate; no premature choice. |
 | The action is fixed but calls to tools or services must be planned | Use `C.24`. | A call plan and checkpoint return; the call plan is not the underlying choice. |
 | A changed condition or missing required support defeats an action-guiding claim | Keep the other qualified information; compare feasible, worthwhile refresh with a supported narrower action, the named safe fallback or stopping under §4.2. | Qualified information supports the selected continuation, with the affected limit stated. Age or a missing administrative time field alone does not invalidate an applicable claim. |
@@ -136,7 +145,7 @@ When an available method repeatedly goes unconsidered at a relevant moment, use 
 
 #### A.15.7:4.4 - Keep the first result light
 
-For a reversible local use, speak plainly: “Choose track B because the room response changed and it satisfies the promised genre constraint; the DJ performs the transition; abandon it if the next cue shows the transition is failing.”
+For a reversible local choice give the action, its grounds and stop, and who will act or how to assign the work in time. For the DJ in §5, “Choose track B. It keeps the promised genre and its beat matches the dancers’ pulse. If the decks drift apart before the change, hold the loop.”
 
 When a current or later use needs an identified claim-bearing episteme, reuse a sufficient one or identify one under `C.2.1`. State the decision or observation it concerns and the distinctions on which that use relies. Arrange durable access when later reliance requires it.
 
@@ -156,7 +165,7 @@ The genre condition eliminates one track. The crowd cue and the check in the hea
 
 #### A.15.7:5.2 - Social dance or jazz
 
-During one performance, a participant recognizes a familiar phrase ending and chooses a contribution that fits the domain Method and the other participants' current response. A quick forecast is enough because the contribution is reversible and the next cue arrives immediately. If several materially different contributions need comparison, the chooser forms a current option set and opens `C.11`; otherwise no formal comparison record is needed.
+During one performance, a participant recognizes a familiar phrase ending and chooses a contribution that fits the domain Method and the other participants' current response. A quick forecast is enough because the contribution is reversible and the next cue arrives while the participant can still correct it. If several materially different contributions need comparison, the chooser forms a current option set and opens `C.11`; otherwise no formal comparison record is needed.
 
 The performers, deciding System, musical or movement material, interaction, Methods, and Work occurrence remain distinct. “Improvisation” is a retrieval word here, not a universal Method or permission for random variation.
 
@@ -170,7 +179,21 @@ If the organization's admitted case-handling Method already includes this steeri
 
 #### A.15.7:5.4 - AI recommendation
 
-An AI system using a model proposes the next inspection action, but a sensor condition changed after the model's input window closed. The model and recommendation remain separate from the deciding and performing Systems. The responsible deciding System refreshes the input, tests the recommendation under the current Method and safety constraints, uses a safe fallback, or stops. A confident score establishes neither currentness, authority, capability, nor the action.
+An AI system proposes an inspection action. A sensor condition has changed since the model's last input. The deciding System can refresh the input and check the proposal against the current Method and safety constraints, use a safe fallback or stop. Keep the model and proposal distinct from the Systems using them. Identify who proposed, decided and acted, even if one System did all three. A confidence score establishes neither those roles nor current validity, capability or authority.
+
+#### A.15.7:5.5 - Can we remove a service nobody books?
+
+**Example of a list that guides the choice.** An automatic dispatcher must book one service per parcel before collection. Parcels go east or west. Only the offers reveal the district. The booking service always lists A and B in that order at fixed rates. Of those two carriers, only A delivers on time in the east district and only B in the west. Every eastern parcel also gets a courier offer. No western parcel does. The dispatcher books A when the courier appears and B otherwise.
+
+During a shift the service announces it will hide the courier offer because nobody books it. Both carriers remain available. Can dispatch continue as before? Compare an eastern parcel booked with A and a western one booked with B. The dispatcher would now see identical lists and book B for both. No rule for choosing A or B from those lists alone can guarantee timely delivery.
+
+The supervisor can ask the service to keep the offer visible until a replacement works. For example, naming the district instead of listing the courier would let the dispatcher reproduce the old choices. Its present rule would still book B for both. A developer can change it to choose A for east and B for west by district. If only timely delivery matters, the supervisor could arrange for one carrier serving both districts in time.
+
+**Suppose the dispatch rules change again.** Only A and B are available. The service knows the district and parcel size. Only A delivers on time for eastern parcels and small western ones. Only B does for large western ones. All three cases occur. The dispatcher relies on the service’s message alone. Any reliable code can be agreed in time. Booking takes two values, one per carrier. To report the district too, the dispatcher must distinguish three combinations, east with A, west with A and west with B. If a separate label already gives the district alone, two values again suffice. Both are needed in the west.
+
+A booking history may show which carrier was booked each time. Who selected the carrier, using which inputs and which rule? Who placed the order? To investigate who recognized that the offer revealed the district, compare the developer’s original assignment and the material available then with the first proposed rule. The assignment itself might have supplied the clue. If only the installed rule survives, its origin may remain open (FPF.Reference §4).
+
+**Back to your decision.** What can the chooser still work out after the change? What will the chooser actually do with the new information? If you need to know who devised the replacement, recover what each participant had already been given before they proposed it.
 
 ### A.15.7:6 - Bias-Annotation
 
@@ -186,7 +209,7 @@ An AI system using a model proposes the next inspection action, but a sensor con
 - **CC-A15.7-2 — Method limits.** Is the applicable domain Method and the relevant allowance or stop explicit?
 - **CC-A15.7-3 — Action-guiding information.** Does every stated fact matter to the action, and is the observation, report, recommendation, or other information current enough when that matters?
 - **CC-A15.7-4 — Method relation.** Are domain and steering Methods distinct, with co-enactment or composition asserted only from its own basis?
-- **CC-A15.7-5 — Available actions.** Are mandatory action, recognition, comparison, generation, and tool-planning branches kept separate?
+- **CC-A15.7-5 — Available actions.** Are mandatory action, recognition, comparison, generation, and tool-planning branches kept separate? If the list of actions changes, what can the chooser still infer? How will the rule in use respond?
 - **CC-A15.7-6 — Chooser and performer.** Does the account identify the deciding System and distinguish a named performer, a jointly allocated action or an authorized later choice according to what was decided? Do any claimed authority and capability have their own grounds?
 - **CC-A15.7-7 — First result.** Does the answer state the supported continuation or blocker and its grounds, with any stop or feedback condition needed for its use?
 - **CC-A15.7-8 — History and corrected claims.** Are later observations, plan changes, performed actions and Method changes kept at their actual times, with any refuted earlier claim corrected and its dependents rechecked?
@@ -197,7 +220,7 @@ An AI system using a model proposes the next inspection action, but a sensor con
 | Anti-pattern | Repair |
 | --- | --- |
 | “The dashboard chose the next action.” | Name the deciding System; state which current dashboard claim it used and why that claim remained applicable. |
-| “We improvised.” | State the relevant domain-Method limits, current fact, chosen action, performer, and any applicable stop or feedback condition. |
+| “We improvised.” | State the limits of the domain Method, the current fact and the action chosen. What was decided about who would act? What would call for a stop or another look? |
 | “Every cue needs a decision dossier.” | Keep a reversible live cue in ordinary language unless another use relies on a durable claim. |
 | “The steering Method is obviously part of the domain Method.” | Assert composition only with the admitted Methods and an obtaining composition relation. A needed co-enactment claim instead requires two separately grounded enactments. If neither relationship is asserted or needed, retain the ordinary next-action answer without adding one. |
 | “The recommendation was recent enough.” | Establish that the action-guiding claims remain applicable. When a consumed premise is defeated, refresh it, use a supported alternative or safe fallback, or stop. |

@@ -57,7 +57,7 @@ Establish the agreed scope of assistance or what service could be offered. Disti
 
 Apply the professional and local requirements governing this service, jurisdiction and relationship. If their applicability matters and remains uncertain, use a competent interpretation or state the limit. For a claim about licence, duty, assessment competence, legal authority or client capacity, establish the relevant basis. An adviser title or signed form alone may leave it open.
 
-Identify what the adviser is qualified to judge and which specialist premises the advice needs. Reuse applicable results, including those the adviser can competently establish. For missing human-development, organizational, technical, safety, legal, financial or other specialist work, use A.15.9 when its obtainable contribution warrants the acquisition cost under C.11.DUA. For a question about the service boundary, return that boundary. When advice is requested and permitted, give the conclusion supported by current premises and identify any material gap. Attribute a supplied conclusion to its qualified source.
+Identify what the adviser is qualified to judge and which specialist premises the advice needs. Reuse applicable results, including those the adviser can competently establish. For missing human-development, organizational, technical, safety, legal, financial or other specialist work, use A.15.9 to establish what the engagement requires. Use C.11.DUA for the decision to extend the inquiry. For a question about the service boundary, return that boundary. When advice is requested and permitted, give the conclusion supported by current premises and identify any material gap. Attribute a supplied conclusion to its qualified source.
 
 For human career services, [NCDA's 2024 Code of Ethics, A.2, A.10, and E.2](https://www.ncda.org/aws/NCDA/asset_manager/get_file/3395) addresses informed participation, competent assessment and interpretation, and referral or closure. Apply the provisions governing the service in question. If a consent or capacity question exceeds the adviser’s competence, use an applicable qualified result or seek the needed help before relying on that condition.
 
@@ -101,7 +101,7 @@ PSDA.14 supplies the bounded recommendation when that question is current. The l
 
 #### PSDA.19:4.7 - Return the boundary and preserve actual closure duties
 
-Lead with what can be offered now and the most important condition. For example, the following return establishes the limits for Mira and her employer.
+Lead with the help available and its main limit. In Mira’s case, distinguish what the adviser can offer her from what the employer may receive.
 
 > We can help Mira compare review-development directions for her own four-month choice; the employer receives only the agreed service summary, not her private assessment material. A recommendation remains conditional on the missing representative-practice and transfer results, while the employer retains its separate assignment decision.
 
@@ -129,7 +129,7 @@ The adviser first separates the intended uses.
 | Personal assessments | Use within the qualified purpose and permitted disclosure basis. Employer funding leaves access to assessments a separate question. |
 | Employer-facing return | An agreed service summary, with no private assessment content unless a separate applicable basis permits it. |
 
-In this case the adviser is competent for the bounded career service. Specialist development and transfer assessments lie outside that competence. Mira accepts the service and the employer agrees to the disclosure limit. Existing information identifies both directions. The proposed transfer to independent review lacks qualified support. The adviser can return the service boundary in `:4.7` with that substantive limit. Seek an HCD result when its attainable contribution warrants the cost. A course recommendation still needs its own grounds.
+In this case the adviser is competent for the bounded career service. Specialist development and transfer assessments lie outside that competence. Mira accepts the service and the employer agrees to the disclosure limit. Existing information identifies both directions. The proposed transfer to independent review lacks qualified support. The adviser can return the service boundary in `:4.7` with that substantive limit. Obtain any HCD assessment the service agreement requires. For a proposed extension weigh its attainable contribution against the cost. A course recommendation still needs its own grounds.
 
 The employer then requests raw assessment notes for staffing. That use and audience fall outside the agreed summary. The adviser withholds release until an applicable basis permits it and revisits the affected terms. Mira’s earlier assessments retain their established scope. Mira holds her development choice and the employer its staffing decision.
 
@@ -147,7 +147,7 @@ If the sponsor demands a concealed provider preference, identify the independent
 
 In a constructed AI case, an authorized operations team asks a separate advisory arrangement whether to tune a model, change its retrieval support, or alter human–AI allocation. The team receives the advice; the changed model or composite arrangement is the subject. The advisory service still needs its own scope and qualified technical inputs.
 
-The evaluation covers configuration A. The proposed configuration B changes tools and oversight. Return the supported result for A and identify the evaluation and safety conditions still unverified for B. Seek B-specific evidence when its attainable contribution warrants the cost. A deployment recommendation needs grounds for that configuration. The adviser’s drafting tool leaves the client’s information-use restrictions in force.
+The evaluation covers configuration A. The proposed configuration B changes tools and oversight. Return the supported result for A and identify the evaluation and safety conditions still unverified for B. Obtain any evaluation of B already owed. For extra work, weigh its contribution against the cost. A deployment recommendation needs grounds for that configuration. The adviser’s drafting tool leaves the client’s information-use restrictions in force.
 
 For contrast, “tell this unmanaged biological lineage which direction it should choose” supplies no lineage-local recipient or chooser. Return that attribution gap to the evolutionary account. A research team asking about a proposed intervention is a different recipient-owned case requiring its scientific, ethical, safety, and governance basis.
 
@@ -218,7 +218,7 @@ Section 4.5 of this method draws on the ICMCI AI Code v1.0 for the consultant’
 
 - **Uses PSDA.11:** the generic engagement question, participant positions, receiving use, and authority boundary.
 - **Receives from C.40.OI, C.40.NU, C.40.PC, C.40.DC, C.40.JF, C.40.OP or adequate direct sources:** inquiry, characterization, opportunities, directions, reachability, and retained paths when those results are needed.
-- Use suitably qualified specialist work for its own premise. For a needed external contribution, use A.15.9 where acquisition is warranted and feasible. If it remains unavailable, identify the conclusion it limits.
+- Use suitably qualified specialist work for its own premise. Use A.15.9 to decide what still has to be obtained and whether to seek more. If it remains unavailable, identify the conclusion it limits.
 - **Uses PSDA.5, PSDA.6, PSDA.7, PSDA.8, PSDA.9, PSDA.14:** alternatives, comparison, and recommendation only for the actual missing decision-support result.
 - **Returns to the applicable professional relationship:** competence, participation, confidentiality, conflicts, disclosure, referral, and closure.
 - A direction choice belongs to the authorized holder. If the selected direction calls for human development, use HCD.2 for a needed programme comparison. A programme recommendation, authorized programme choice and later Learning Product Guide are distinct results.
