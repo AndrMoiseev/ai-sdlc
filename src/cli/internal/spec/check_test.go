@@ -7,15 +7,7 @@ import (
 	"testing"
 )
 
-const firstEvent = `{"id":"J-1","type":"decision","actor":"user","recorded_by":"orchestrator","question_id":"Q-1","context":"Which rows?","answer":"All","decision":"Export all rows."}` + "\n"
-
-const snapshot = `stage: requirements
-assignment: Export
-progress: Scenarios ready
-next_step: Check examples
-open_questions: {}
-last_event: J-1
-`
+const firstEvent = `{"id":"J-1","type":"decision","actor":"user","question_id":"Q-1","context":"Which rows?","answer":"All","decision":"Export all rows."}` + "\n"
 
 const eventLinks = "```yaml trace\nevents: [J-1]\n```\n\n"
 const exportIntro = "## REQ-export. Add export\n\nExport all rows or explain the error.\n\n"
@@ -31,7 +23,6 @@ depends_on: []
 func example() map[string][]byte {
 	return map[string][]byte{
 		"spec.md":   []byte(requirement + active + retired + design + plan),
-		statePath:   []byte(snapshot),
 		journalPath: []byte(firstEvent),
 	}
 }
@@ -57,13 +48,13 @@ func TestJournalReferencesBelongInTrace(t *testing.T) {
 	content["spec.md"] = []byte("# По J-28 и J-29\n\n" + requirement +
 		"- `AC-1` См. `J-1`.\n- `AC-3` [J-7](#REQ-export)\n")
 	content["design.md"] = []byte(design + "| Область | Решение |\n|---|---|\n| Сайт | (J-10) |\n")
-	content["tasks.md"] = []byte("[Выбор](#J-1) и\r\n[ответ][link]\r\n[основание](state/journal.jsonl#L3)\n\n" + plan +
-		"\n> По **J-4**.\n\n[link]: ./state/journal.jsonl#J-2\n")
+	content["tasks.md"] = []byte("[Выбор](#J-1) и\r\n[ответ][link]\r\n[основание](decisions.jsonl#L3)\n\n" + plan +
+		"\n> По **J-4**.\n\n[link]: ./decisions.jsonl#J-2\n")
 	for _, stage := range []string{"brief", "plan"} {
 		_, err := checkBundle(content, stage)
 		for _, want := range []string{"yaml trace", "events", "spec.md:1", "J-28", "J-29",
 			"spec.md:11: J-1", "J-7", "design.md:12: J-10", "tasks.md:1: J-1",
-			"tasks.md:2: J-2", "tasks.md:3: state/journal.jsonl#L3", "J-4"} {
+			"tasks.md:2: J-2", "tasks.md:3: decisions.jsonl#L3", "J-4"} {
 			if err == nil || !strings.Contains(err.Error(), want) {
 				t.Fatalf("expected %q at %s, got %v", want, stage, err)
 			}
@@ -72,7 +63,7 @@ func TestJournalReferencesBelongInTrace(t *testing.T) {
 
 	content = example()
 	content["spec.md"] = append(content["spec.md"], []byte("\nСерии OBJ-1, J-23a. [Выбор](#REQ-export)\n\n"+
-		"[Справка](https://example.org/#J-1) <https://example.org/J-17> [Пример](../other/state/journal.jsonl#J-1)\n\n"+
+		"[Справка](https://example.org/#J-1) <https://example.org/J-17> [Пример](../other/decisions.jsonl#J-1)\n\n"+
 		"```json\n{\"id\": \"J-2\"}\n```\n\n    J-3\n\n"+
 		"> **Иллюстративный пример из учебного проекта**\n>\n> По J-4 и [ответу](#J-1).\n")...)
 	content["context.md"] = []byte("История исследования по J-1.")
@@ -151,7 +142,7 @@ func TestRequirementTreeAndCoverage(t *testing.T) {
 		result.NextAcceptance["REQ-export"] != "AC-5" {
 		t.Fatalf("wrong requirements or local numbering: %+v", result)
 	}
-	view, err := readSpec(content, "")
+	view, err := readSpec(content, nil)
 	if err != nil || view.Sections[0].Summary != "Import a file without\nmanual editing." ||
 		view.Sections[4].Summary != "Users download the file from [REQ-report](#REQ-report)." ||
 		!slices.Equal(view.Sections[4].Basis.DependsOn, []string{"REQ-report"}) {
@@ -169,7 +160,7 @@ func TestRequirementsKeepTheirOwnSummaryAndCriteria(t *testing.T) {
 	content["spec.md"] = []byte("## REQ-export. Orders\n\n" + child + active)
 	mustCheck(t, content, "brief")
 	expectError(t, content, "requirements", "REQ-export: start")
-	view, err := readSpec(content, "")
+	view, err := readSpec(content, nil)
 	if err != nil || view.Sections[0].Summary != "" || view.Sections[1].Summary != "A unique key." {
 		t.Fatalf("draft: %+v, %v", view, err)
 	}
@@ -208,7 +199,7 @@ func TestDecisionTreeAndDependencies(t *testing.T) {
 		if !reflect.DeepEqual(report.Decisions, want) {
 			t.Errorf("%s: wrong decision tree: %v", file, report.Decisions)
 		}
-		view, err := readSpec(content, "")
+		view, err := readSpec(content, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -242,7 +233,7 @@ func TestInvalidTraceBlocks(t *testing.T) {
 		content := example()
 		content["spec.md"] = []byte(tc.doc)
 		expectError(t, content, "brief", tc.want)
-		view, err := readSpec(content, "")
+		view, err := readSpec(content, nil)
 		if err != nil || len(view.Warnings) != 1 || !strings.Contains(view.Warnings[0], tc.want) ||
 			len(view.Sections) == 0 || view.Sections[0].Basis != nil {
 			t.Fatalf("draft with %q: %+v, %v", tc.doc, view, err)
@@ -303,7 +294,7 @@ func TestUnfinishedDecisionDoesNotBorrowSummary(t *testing.T) {
 	content["spec.md"] = []byte(requirement + active + "## DEC-file. File\n\n### DEC-key. Key\n\nUnique.\n")
 	mustCheck(t, content, "acceptance")
 	expectError(t, content, "design", "DEC-file: start")
-	view, err := readSpec(content, "")
+	view, err := readSpec(content, nil)
 	if err != nil || view.Sections[1].Summary != "" || view.Sections[2].Summary != "Unique." {
 		t.Fatalf("draft: %+v, %v", view, err)
 	}
@@ -342,7 +333,7 @@ func TestStageCompleteness(t *testing.T) {
 	expectError(t, content, "requirements", "basis")
 	partial := strings.Replace(requirement, "[J-1]", "[J-1]\nscenarios: {Success: [], Failure: []}", 1)
 	content["spec.md"] = []byte(partial)
-	mustCheck(t, content, "")
+	mustCheck(t, content, "requirements")
 	partial = strings.Replace(partial, "Success: []", "Success: [AC-export-1]", 1)
 	content["spec.md"] = []byte(partial + "- `AC-1` Success.\n")
 	mustCheck(t, content, "requirements")
@@ -414,8 +405,6 @@ func TestStaleDecisionsAtEveryStage(t *testing.T) {
 			replacement := strings.NewReplacer(`"J-1"`, `"J-2"`, `"type":"decision"`, `"type":"`+kind+`","supersedes":"J-1"`).Replace(firstEvent)
 			content[journalPath] = []byte(firstEvent + replacement)
 			expectError(t, content, stage, "superseded")
-			content[statePath] = []byte(strings.ReplaceAll(string(content[statePath]), "J-1", "J-2"))
-			expectError(t, content, stage, "superseded")
 			content["spec.md"] = []byte(strings.ReplaceAll(string(content["spec.md"]), "J-1", "J-2"))
 			if kind == "cancellation" {
 				expectError(t, content, stage, "missing decision")
@@ -425,7 +414,6 @@ func TestStaleDecisionsAtEveryStage(t *testing.T) {
 			// Cancelling a replacement must not revive its predecessor.
 			cancel := strings.NewReplacer(`"J-2"`, `"J-3"`, `"J-1"`, `"J-2"`, `"revision"`, `"cancellation"`).Replace(replacement)
 			content[journalPath] = []byte(firstEvent + replacement + cancel)
-			content[statePath] = []byte(strings.Replace(snapshot, "last_event: J-1", "last_event: J-3", 1))
 			content["spec.md"] = example()["spec.md"]
 			expectError(t, content, stage, "superseded")
 		}

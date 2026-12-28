@@ -27,7 +27,8 @@
 - [Ограничения и допущения](../skills/sdd-spec/references/conditions.md) и [пример исследования в `context.md`](../skills/sdd-spec/templates/split/context.md)
 - [Состав технического решения](../skills/sdd-spec/references/design.md), [индекс `changes`](../skills/sdd-spec/references/trace.md#индекс-изменений) и [пример с контрактами и расчётом хранения](../skills/sdd-spec/templates/background/design.md)
 - [Журнал решений, состояние и ссылки на критерии](../skills/sdd-spec/references/trace.md)
-- [Команды записи и сверки](commands.md#skill-spec)
+- [Журнал процесса и выгрузка `decisions.jsonl`](../../docs/decisions/research/0022-sdd-spec-process-log/journal.md)
+- [Запросы и результаты операций](../../docs/decisions/research/0022-sdd-spec-process-log/contracts.md) и [команды записи и сверки](commands.md#skill-spec)
 
 ### Записи для команд skill shared
 

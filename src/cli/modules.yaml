@@ -32,13 +32,17 @@ modules:
   modules:
     purpose: Строит схему модулей и проверяет их границы по коду.
     allowedDependencies: [childprocess, gradle]
+  processlog:
+    purpose: Записывает события процессов SDD в локальную базу SQLite и читает их в порядке записи.
+    kind: service
   release:
     purpose: Проверяет и обновляет версии CLI и пакета скиллов в проекте.
   session:
     purpose: Ведёт сессии агентов в Herdr и передаёт им поручения.
-    allowedDependencies: [agent, childprocess]
+    allowedDependencies: [agent, childprocess, spec]
   setup:
     purpose: Проверяет окружение проекта и настраивает профили агентов.
     allowedDependencies: [agent, childprocess, mise]
   spec:
-    purpose: Проверяет спецификацию и ведёт журнал решений.
+    purpose: Восстанавливает ход подготовки по событиям, проверяет комплект и формирует журнал решений и данные для Herdr.
+    allowedDependencies: [agent, herdr, processlog]

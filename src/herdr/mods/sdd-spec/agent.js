@@ -1,4 +1,4 @@
-const sectionName = (page, id = page.id) => page?.roots || page?.changeGroups ? page.title : id;
+const sectionName = (page, id = page?.id) => page?.roots || page?.changeGroups ? page.title : id;
 
 // Pin the full path through the spec when the question form opens. The files may
 // change underneath the conversation, including a rename or removal.
@@ -9,7 +9,7 @@ export function requestContext(file, nav, selection) {
   const page = overview?.find(item => item.id === selection?.page) ?? target?.page;
   const context = {file};
   if (!page) return context;
-  context.source = page.file ?? (page.event ? 'state/journal.jsonl' : 'state/state.yaml');
+  context.source = page.file ?? (page.event ? 'decisions.jsonl' : 'Журнал процесса sdd-spec');
   context.section = sectionName(page);
   context.title = page.title;
   if (nav.popup) {

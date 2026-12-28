@@ -1,6 +1,6 @@
 # Выполнение плана
 
-Пока разрабатывается и отлаживается замена, план можно выполнить через
+План прежнего формата с `state/state.yaml` и `state/journal.jsonl` можно выполнить через
 [`sdd-apply-legacy`](../../../src/skills/sdd-apply-legacy/README.md).
 Скилл, его [команды CLI](../../../src/cli/commands.md#legacy-apply) и
 [контракт исполнения в sdd-shared](../../../src/skills/sdd-shared/legacy/apply.md)
@@ -13,11 +13,11 @@
 
 ## Как план становится исполнением
 
-Автор [спецификации](specification.md) сохраняет решения и поручение пользователя.
+Новые [спецификации](specification.md) хранят ход работы в [локальном журнале](process-log.md).
+Для них `initialize` не подходит. Здесь описан запуск ранее подготовленного плана.
 [Оркестратор sdd-apply-legacy](../../../src/skills/sdd-apply-legacy/flows/start.md)
 проверяет, что поручение действует для этого плана. Согласие с содержанием
-плана само по себе не разрешает работу. При прямом вызове `sdd-apply-legacy` действуют
-те же [условия передачи](../../../src/skills/sdd-spec/references/handoff.md).
+плана само по себе не разрешает работу.
 
 ```mermaid
 flowchart TD

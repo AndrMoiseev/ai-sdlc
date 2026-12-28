@@ -8,25 +8,21 @@ import {feedbackButton} from './shared/feedback-form.js';
 import {accents} from './markdown.js';
 import {CodeEditors} from './code.js';
 import {specQuestion} from './agent.js';
-import {follow} from './watch.js';
+import {follow, readResult, readView} from './watch.js';
 import {article, sourceArticle} from './article.js';
 import {button, click, col, row, text, tint} from './shared/ui.js';
 
-async function read(file, event, link) {
+async function read(file, ...selector) {
   const receipt = await readTextFile(join(appHome(), 'mods', MOD_NAME, '.sdd-herdr.json'));
   const reader = JSON.parse(receipt)?.reader;
   if (!reader?.startsWith('/')) throw Error('Установите мод командой sdd herdr install.');
   let result;
   try {
-    const args = ['skill', 'spec', 'read', '--file', file];
-    if (event) args.push('--event', event);
-    if (link) args.push('--link', link);
-    result = await exec(reader, args);
+    result = await exec(reader, ['skill', 'spec', 'read', '--file', file, ...selector]);
   } catch (err) {
     throw Error('Не удалось запустить SDD CLI. Если он перемещён, повторите sdd herdr install. ' + err);
   }
-  if (result.code !== 0) throw Error(result.stderr || 'Не удалось прочитать спецификацию.');
-  return result.stdout;
+  return readResult(result);
 }
 
 export default class Specification extends View {
@@ -89,10 +85,7 @@ export default class Specification extends View {
     this.error = '';
     this.reader = follow(file, cx, {
       watchFolder,
-      read: file => {
-        const page = this.nav?.popup?.page;
-        return read(file, page?.pending || page?.event ? page.id : undefined);
-      },
+      read: file => readView((...selector) => read(file, ...selector), this.nav?.popup?.page),
       failed: err => { this.error = err.message ?? String(err); },
       update: raw => {
         const spec = new Spec(JSON.parse(raw));
@@ -105,7 +98,7 @@ export default class Specification extends View {
         this.error = '';
         if (nav.group !== previous?.group) this.input.set_value('');
         if (nav.popup) this.reveal();
-        return spec.waiting;
+        return spec.waiting || ['active', 'waiting'].includes(spec.state?.status);
       }
     });
   }
@@ -123,7 +116,7 @@ export default class Specification extends View {
     this.focus.focus();
     cx.spawn(async cx => {
       try {
-        const data = JSON.parse(await read(this.file, null, url));
+        const data = await read(this.file, '--link', url);
         if (this.source !== source) return;
         Object.assign(source, data);
       } catch (err) {
@@ -324,9 +317,9 @@ export default class Specification extends View {
       this.addActions(actions, t, 'main-question', width < 1080);
       bar.child(actions);
     }
-    const count = Object.keys(spec.state?.open_questions ?? {}).length;
+    const count = spec.state?.open_questions.length ?? 0;
     const warning = spec.warnings.length;
-    const hint = ['Состояние', stages[spec.state?.stage], count && 'Открытых вопросов ' + count,
+    const hint = [spec.status, stages[spec.state?.stage], count && 'Открытых вопросов ' + count,
       warning && 'Замечаний ' + warning].filter(Boolean).join(' · ');
     const info = row(4).flex_none().justify_center().h(34).px(7).rounded(8).bg(t.raised)
       .child(svg('mods/' + MOD_NAME + '/info.svg').size(20).text_color(warning ? t.blocked : t.foreground));

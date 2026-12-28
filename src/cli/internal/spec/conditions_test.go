@@ -39,9 +39,8 @@ func TestConditionsLinkSourcesToBothTrees(t *testing.T) {
 				t.Fatalf("%s: wrong links: %+v", file, rel)
 			}
 		}
-		delete(content, statePath)
 		delete(content, journalPath)
-		view, err := readSpec(content, "")
+		view, err := readSpec(content, nil)
 		if err != nil || len(view.Warnings) > 0 {
 			t.Fatalf("%s: %v, %+v", file, err, view)
 		}
@@ -104,7 +103,6 @@ func TestConditionOrigins(t *testing.T) {
 	mustCheck(t, content, "brief")
 	revision := strings.NewReplacer(`"J-1"`, `"J-2"`, `"type":"decision"`, `"type":"revision","supersedes":"J-1"`).Replace(firstEvent)
 	content[journalPath] = []byte(firstEvent + revision)
-	content[statePath] = []byte(strings.Replace(snapshot, "J-1", "J-2", 1))
 	// A second source does not silently validate a superseded answer.
 	content["context.md"] = []byte("## Date format\n\nOld.\n\n## Date format\n\nNew.")
 	content["spec.md"] = []byte(intro + "```yaml trace\nevents: [J-1]\nsources: [format.conf]\n```")

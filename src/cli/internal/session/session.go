@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/agent"
+	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/spec"
 )
 
 type launch struct {
@@ -45,7 +46,7 @@ func launchArguments(profile agent.Profile, exe, work string) []string {
 	return argv
 }
 
-func openSession(host hcAdapter, project, cwd, name, parentModel, parentEffort string) (*launch, error) {
+func openSession(host hcAdapter, project, cwd, name, parentModel, parentEffort string, call *spec.AgentAction) (*launch, error) {
 	profile, definition, err := agent.ReadProfile(project, name, parentModel, parentEffort)
 	if err != nil {
 		return nil, err
@@ -83,6 +84,12 @@ func openSession(host hcAdapter, project, cwd, name, parentModel, parentEffort s
 	}
 	s := &launch{Worker: "sdd-" + hex.EncodeToString(nonce[:]), Project: project, Work: work, Profile: profile, Definition: definition}
 	argv := launchArguments(profile, exe, work)
+	if call != nil && call.Role != "" {
+		if err := call.Request(project, s.Worker, profile); err != nil {
+			return nil, err
+		}
+		argv = append([]string{"/usr/bin/env", "SDD_PROCESS_SESSION_ID=" + call.Session, "SDD_WORKER_ID=" + s.Worker}, argv...)
+	}
 	runArgs := append([]string{"run", "--bg", "--parent", parent, "--name", s.Worker, "--cwd", work,
 		"--label", launchLabel + "=" + launchDigest(s.Worker, argv), "--"}, argv...)
 	s.Arguments = append([]string{"--json"}, runArgs...)
@@ -100,6 +107,11 @@ func openSession(host hcAdapter, project, cwd, name, parentModel, parentEffort s
 	}
 	if t.State != "live" || t.Name != s.Worker || !slices.Equal(t.Argv, argv) {
 		return s, fmt.Errorf("unexpected process at %s; inspect before continuing", s.Address)
+	}
+	if call != nil && call.Role != "" {
+		if err := call.Started(s.Address); err != nil {
+			return s, fmt.Errorf("worker launched at %s but recording failed: %w", s.Address, err)
+		}
 	}
 	return s, nil
 }

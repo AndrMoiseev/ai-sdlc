@@ -29,7 +29,7 @@ func TestLinksInAllChangeMarkdown(t *testing.T) {
 		"## Title\n\n[File][ref]\n[Section](context.md#нет)\n![Image](absent.png)\n\n[ref]: missing.md\n" +
 			"`[Inline](ignore)`\n\n```markdown\n[Example](ignore)\n```\n")}
 	project[change+"/review/notes.markdown"].Data = []byte(
-		"# Review\n[Lines](../../../../a%20b.go#L2-L3)\n[Event](../state/journal.jsonl#J-2)\n")
+		"# Review\n[Lines](../../../../a%20b.go#L2-L3)\n[Event](../decisions.jsonl#J-2)\n")
 	project[change+"/context.md"].Data = append(project[change+"/context.md"].Data, []byte("[Escape](../../../../secret)\n")...)
 	project[change+"/tasks.md"].Data = []byte("[Wrong owner](tasks.md#AC-export-1)\n[Removed](#AC-export-2)\n")
 	err := checkLinks(project, change, report, nil)

@@ -1,6 +1,6 @@
 import {div} from 'gpui-kit';
 import {button, click, col, row, text, tint} from './shared/ui.js';
-import {actors, basisTitle, eventTypes, stages} from './spec.js';
+import {actors, basisTitle, eventTypes, stages, versionLabel} from './spec.js';
 import {codeEditor, specMarkdown} from './prose.js';
 
 export function sourceArticle(view, source, t) {
@@ -41,6 +41,7 @@ function eventCard(view, event, active, t, links) {
   const related = (caption, refs) => {
     if (refs?.length) card.child(row(8).flex_wrap().child(text(caption, 13, t.muted)).child(links(refs)));
   };
+  if (event.delegated_by) related('Выбор поручен в решении', [event.delegated_by]);
   if (supersedes) related(type === 'cancellation' ? 'Отменяет' : 'Заменяет', [supersedes]);
   related('Пересмотры и отмены', newer);
   related('Связанные разделы', view.spec.usedBy.get(id));
@@ -144,7 +145,7 @@ export function article(view, target, popup, t) {
   area.child(head);
   const body = col(14).id(key).min_h(0).flex_1().overflow_y_scrollbar().px(view.inset).pt(16).pb(36);
   body.track_scroll(popup ? view.popupScroll : view.pageScroll);
-  if (page.pending) return area.child(body.child(text(view.error || 'Загружаю связанные события…',
+  if (page.pending) return area.child(body.child(text(view.error || (page.review ? 'Читаю отчёты…' : 'Загружаю связанные события…'),
     14, view.error ? t.blocked : t.muted)));
   if (event) {
     // One scroll item per event, in journal order. The clicked event is
@@ -158,6 +159,39 @@ export function article(view, target, popup, t) {
   const paragraph = (caption, value) => {
     if (value) body.child(block(t, caption).child(text(value, 15, t.foreground)));
   };
+  if (page.review) {
+    const r = page.review;
+    paragraph('Поручение', r.request);
+    paragraph('Область проверки', r.scope);
+    paragraph('Проверенная редакция', stages[r.stage] + ' · ' + versionLabel(r.version));
+    paragraph('Итог', r.summary);
+    paragraph('Ограничения', [...r.missing, ...r.limitations].join('\n'));
+    const roles = {consistency: 'Согласованность', simplicity: 'Простота'};
+    const outcomes = {fixed: 'Исправлено', dismissed: 'Отклонено', pending_user: 'Ждём решения', open: 'Открыто'};
+    for (const {lens, assignment_id, report, version} of r.reports) {
+      const status = report.status === 'complete' ? 'Завершено' : 'Частично';
+      paragraph([roles[lens] ?? 'Судья', assignment_id, status].join(' · '), report.text);
+      if (version) paragraph('Редакция при сдаче отчёта', versionLabel(version));
+      paragraph('Ограничения отчёта', report.limitations.join('\n'));
+      for (const [i, finding] of (report.findings ?? []).entries()) {
+        const key = assignment_id + '/' + (i + 1);
+        const outcome = r.outcomes.find(item => item.finding_id === key);
+        paragraph(key + ' · ' + finding.location, finding.problem);
+        paragraph('Основание', finding.basis);
+        paragraph('Последствия', finding.impact);
+        paragraph('Предложение рецензента', finding.measure);
+        paragraph('Как проверить', finding.verification);
+        if (outcome) paragraph(outcomes[outcome.status], [outcome.reason, outcome.verification,
+          outcome.question_id].filter(Boolean).join('\n'));
+      }
+      for (const j of report.judgments ?? []) {
+        const problem = j.problem === 'confirmed' ? 'Замечание подтверждено' : 'Замечание отклонено';
+        const measure = j.measure === 'required' ? 'Мера нужна' : 'Мера отклонена';
+        paragraph(j.finding_ids.join(', '), [problem, measure, j.reason, j.verification].join('\n'));
+      }
+    }
+    return area.child(body);
+  }
   const markdown = (part, index, owner = page) => specMarkdown(view, key + '-body-' + index, owner, part, t);
   if (page.changeGroups) {
     if (page.missing.length) sectionLinks('В этих решениях ещё не указаны изменения', page.missing);
@@ -282,20 +316,36 @@ export function article(view, target, popup, t) {
   if (id === 'state') {
     for (const warning of spec.warnings) body.child(text(warning, 13, t.blocked).flex_none());
     const s = spec.state;
-    if (!s && !spec.warnings.length) body.child(text('Состояние пока не сохранено.', 15, t.muted));
+    if (!s) body.child(text('Локальная история недоступна. Готовность плана неизвестна.', 15, t.muted));
     if (s) {
+      paragraph('Статус', spec.status + ' · цель — ' + stages[s.target_stage]);
+      paragraph('Готовность', spec.readiness);
       paragraph('Поручение', s.assignment);
       paragraph('Что сделано', s.progress);
       paragraph('Следующий шаг', s.next_step);
-      for (const [question, value] of Object.entries(s.open_questions ?? {})) {
-        const card = block(t, question + (question === s.next_question ? '   ·   Следующий вопрос' : '   ·   Открытый вопрос'))
-          .child(text(value, 15, t.foreground));
-        if (spec.questions.has(question)) card.child(links([spec.questions.get(question)]));
+      paragraph('Итог', s.summary);
+      const questionStatus = {open: 'Открытый вопрос', partial: 'Частичный ответ', deferred: 'Отложен'};
+      for (const {id, status, text: value} of s.open_questions) {
+        const label = id === s.next_question ? 'Текущий вопрос' : questionStatus[status];
+        const card = block(t, id + '   ·   ' + label).child(text(value, 15, t.foreground));
+        if (spec.questions.has(id)) card.child(links([spec.questions.get(id)]));
         body.child(card);
       }
-      paragraph('Проверки', s.checks);
-      paragraph('Ревью', s.review);
-      if (s.last_event) sectionLinks('Последняя учтённая запись', [s.last_event]);
+      if (s.check) {
+        const {stage, version, passed, errors, link_warnings} = s.check;
+        paragraph('Сверка · ' + stages[stage], [passed ? 'Пройдена' : 'Есть ошибки', versionLabel(version),
+          ...[...errors, ...link_warnings].map(d => [d.file, d.line, d.message].filter(Boolean).join(' · '))].join('\n'));
+      }
+      if (s.review) {
+        const {status, summary, review_id, open_findings, version} = s.review;
+        const label = {active: 'Идёт проверка', complete: 'Полное', partial: 'Частичное'}[status];
+        paragraph('Ревью · ' + label, [summary, versionLabel(version), open_findings.length &&
+          'Остались замечания ' + open_findings.join(', ')].filter(Boolean).join('\n'));
+        sectionLinks('Отчёты и разбор замечаний', [review_id]);
+      }
+      for (const agent of s.agents)
+        paragraph(agent.role, [agent.terminal_address, agent.assignment_id].filter(Boolean).join(' · '));
+      sectionLinks('Действующие решения', s.decision_ids);
     }
   }
   if (page.condition || file === 'context.md') relatedSections('Где используется', spec.usedBy.get(id));

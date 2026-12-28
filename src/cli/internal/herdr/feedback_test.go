@@ -166,7 +166,7 @@ func TestFeedbackPublication(t *testing.T) {
 	if _, err := request.build(read, io.Discard, io.Discard); err == nil {
 		t.Fatal("published a modified snapshot")
 	}
-	for _, name := range []string{"../spec.md", "state/journal.jsonl", "assets/../file.jpg", ".issue.json", "/tmp/foo.json"} {
+	for _, name := range []string{"../spec.md", "decisions.jsonl", "assets/../file.jpg", ".issue.json", "/tmp/foo.json"} {
 		request.Files[0].Name = name
 		if _, err := request.build(read, io.Discard, io.Discard); err == nil {
 			t.Fatalf("accepted %s", name)

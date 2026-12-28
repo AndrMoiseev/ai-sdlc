@@ -4,7 +4,15 @@ export const MOD_NAME = 'sdd-spec';
 export const stages = {brief: 'Постановка', requirements: 'Требования', acceptance: 'Критерии приёмки',
   design: 'Дизайн', plan: 'План'};
 export const actors = {user: 'Пользователь', orchestrator: 'Агент'};
-export const eventTypes = {decision: 'Решение', revision: 'Пересмотр', cancellation: 'Отмена', note: 'Заметка'};
+export const eventTypes = {decision: 'Решение', revision: 'Пересмотр', cancellation: 'Отмена'};
+
+const statusNames = {active: 'В работе', waiting: 'Ждём ответа', paused: 'Пауза',
+  completed: 'Подготовка завершена', cancelled: 'Поручение отменено'};
+
+export function versionLabel(version) {
+  const commit = version.commit?.slice(0, 10) ?? 'Нет коммита';
+  return commit + (version.dirty ? ' · есть незакоммиченные изменения' : '');
+}
 
 export function basisTitle(count) {
   const digit = count % 10, pair = count % 100;
@@ -86,7 +94,7 @@ function registerCriteria(page, register) {
 
 // AC numbers are indexed by their full names, never by position in a list.
 export class Spec {
-  constructor({sections, changes, state, event_count = 0, event_summaries = {}, question_events = {}, history = [], warnings = []}) {
+  constructor({sections, changes, state, review, event_count = 0, event_summaries = {}, question_events = {}, history = [], warnings = []}) {
     this.targets = new Map();
     this.anchors = new Map();
     this.coverage = new Map();
@@ -99,6 +107,10 @@ export class Spec {
     this.history = history;
     this.warnings = warnings;
     this.state = state;
+    this.status = statusNames[state?.status] ?? 'Нет локальной истории';
+    this.readiness = state?.ready === true ? 'План готов к реализации'
+      : state?.ready_reason ?? (state?.status === 'completed' && state.stage === 'plan'
+        ? 'Текущая редакция плана не подтверждена' : null);
     this.groups = new Map(menu.map(group => [group, []]));
     const register = (id, page) => {
       if (this.targets.has(id)) throw Error('Повторяется идентификатор ' + id);
@@ -205,6 +217,11 @@ export class Spec {
     }
     // State and linked events are popup destinations only, never index entries.
     register('state', {id: 'state', label: 'Состояние', title: 'Ход работы', state});
+    if (state?.review) {
+      const id = state.review.review_id;
+      const loaded = review?.review_id === id;
+      register(id, {id, label: id, title: 'Независимое ревью', pending: !loaded, review: loaded ? review : state.review});
+    }
     for (const event of history) {
       if (event.supersedes) addLink(this.revisions, event.supersedes, event.id);
       register(event.id, {id: event.id, label: event.id, title: event.decision || event.context, event});
@@ -242,7 +259,7 @@ export class Spec {
   resolve(file, url) {
     let link;
     try { link = decodeURIComponent(url).replace(/^\.\//, ''); } catch { return; }
-    const event = /^(?:state\/journal\.jsonl)?#(J-[1-9]\d*)$/.exec(link)?.[1];
+    const event = /^(?:decisions\.jsonl)?#(J-[1-9]\d*)$/.exec(link)?.[1];
     if (event && this.target(event)) return event;
     if (link.startsWith('#') && this.targets.has(link.slice(1))) return link.slice(1);
     const key = link.startsWith('#') ? file + link : link;

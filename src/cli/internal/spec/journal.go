@@ -5,13 +5,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
-	"os"
-	"strconv"
-	"syscall"
 	"unicode/utf8"
 )
 
-type decisionEvent struct {
+// Input to the existing offline plan admission check.
+type admissionEvent struct {
 	ID         string   `json:"id"`
 	Type       string   `json:"type"`
 	Actor      string   `json:"actor"`
@@ -26,8 +24,8 @@ type decisionEvent struct {
 	Supersedes string   `json:"supersedes,omitempty"`
 }
 
-func parseEvent(data []byte) (*decisionEvent, error) {
-	var e decisionEvent
+func parseEvent(data []byte) (*admissionEvent, error) {
+	var e admissionEvent
 	if !utf8.Valid(data) {
 		return nil, fmt.Errorf("event must be UTF-8")
 	}
@@ -94,10 +92,6 @@ type decisionJournal struct {
 }
 
 func readJournal(data []byte) (*decisionJournal, error) {
-	return scanJournal(data, nil)
-}
-
-func scanJournal(data []byte, visit func(*decisionEvent)) (*decisionJournal, error) {
 	journal := &decisionJournal{decisions: map[string]bool{}, superseded: map[string]string{}}
 	for line := 1; len(data) > 0; line++ {
 		raw, rest, ok := bytes.Cut(data, []byte("\n"))
@@ -121,95 +115,6 @@ func scanJournal(data []byte, visit func(*decisionEvent)) (*decisionJournal, err
 		}
 		journal.last = e.ID
 		journal.decisions[e.ID] = e.Type == "decision" || e.Type == "revision"
-		if visit != nil {
-			visit(e)
-		}
 	}
 	return journal, nil
-}
-
-// Most appends only need the last event, even with a long journal. Read more
-// than one block only if the last verbatim answer spans a block boundary.
-func lastEvent(file *os.File) (string, error) {
-	info, err := file.Stat()
-	if err != nil || info.Size() == 0 {
-		return "", err
-	}
-	size := info.Size()
-	for n := int64(4096); ; n *= 2 {
-		n = min(n, size)
-		buf := make([]byte, n)
-		if _, err := file.ReadAt(buf, size-n); err != nil {
-			return "", err
-		}
-		if buf[n-1] != '\n' {
-			return "", fmt.Errorf("incomplete last journal line")
-		}
-		pos := bytes.LastIndexByte(buf[:n-1], '\n')
-		if pos == -1 && n < size {
-			continue
-		}
-		e, err := parseEvent(buf[pos+1:])
-		if err != nil {
-			return "", err
-		}
-		if !eventID.MatchString(e.ID) {
-			return "", fmt.Errorf("invalid last event ID %q", e.ID)
-		}
-		return e.ID, nil
-	}
-}
-
-func appendEvent(path string, data []byte) (*decisionEvent, error) {
-	e, err := parseEvent(data)
-	if err != nil {
-		return nil, err
-	}
-	if e.ID != "" || e.RecordedBy != "" {
-		return nil, fmt.Errorf("id and recorded_by are assigned by append-event")
-	}
-	flags := os.O_RDWR | os.O_APPEND
-	if e.Supersedes == "" {
-		flags |= os.O_CREATE
-	}
-	f, err := os.OpenFile(path, flags, 0600)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	if err := syscall.Flock(int(f.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
-		return nil, fmt.Errorf("lock journal: %w", err)
-	}
-	var last string
-	if e.Supersedes != "" {
-		history, err := io.ReadAll(f)
-		if err != nil {
-			return nil, err
-		}
-		journal, err := readJournal(history)
-		if err != nil {
-			return nil, err
-		}
-		if !journal.decisions[e.Supersedes] {
-			return nil, fmt.Errorf("no decision %s in journal", e.Supersedes)
-		}
-		last = journal.last
-	} else {
-		last, err = lastEvent(f)
-		if err != nil {
-			return nil, err
-		}
-	}
-	previous := 0
-	if last != "" {
-		previous, err = strconv.Atoi(last[2:])
-		if err != nil {
-			return nil, err
-		}
-	}
-	e.ID, e.RecordedBy = fmt.Sprintf("J-%d", previous+1), "orchestrator"
-	if err := json.NewEncoder(f).Encode(e); err != nil {
-		return nil, err
-	}
-	return e, f.Sync()
 }

@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/agent"
+	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/spec"
 )
 
 // Only profile precedence and opening in another working directory need real
@@ -118,7 +119,7 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 		return json.Marshal(worker)
 	}}
 	selected := selection["launch"].(agent.Profile)
-	s, err := openSession(host, project, work, selected.Name, "parent", "low")
+	s, err := openSession(host, project, work, selected.Name, "parent", "low", nil)
 	if err != nil || s.Address != "t7" || s.Profile.Sandbox != "approve-for-me" || s.Definition["source"] != "user" || !reflect.DeepEqual(s.Definition, selection["definition"]) {
 		t.Fatal(s, err)
 	}
@@ -126,11 +127,11 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 		if op == "interrupt-session" {
 			worker.Status = &programStatus{State: "working"}
 		}
-		if _, err := host.operate(op, s.Address, msg, time.Second); err != nil {
+		if _, err := host.operate(op, s.Address, msg, time.Second, nil); err != nil {
 			t.Fatal(op, err)
 		}
 	}
-	if _, err := host.operate("wait-session", s.Address, "", time.Second); err == nil {
+	if _, err := host.operate("wait-session", s.Address, "", time.Second, nil); err == nil {
 		t.Fatal("timeout reported success")
 	}
 	if !reflect.DeepEqual(selected, s.Profile) || calls["send"] != 1 || calls["kill"] != 1 {
@@ -141,12 +142,77 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 		t.Fatal("unexpected session files", entries, err)
 	}
 	worker.Name = "someone-else"
-	if _, err := host.operate("close-session", s.Address, "", time.Second); err == nil {
+	if _, err := host.operate("close-session", s.Address, "", time.Second, nil); err == nil {
 		t.Fatal("closed an unrelated terminal")
 	}
 	if _, _, err := agent.ReadProfile(project, "unknown", "", ""); err == nil {
 		t.Fatal("missing profile")
 	}
+	// A recorded dispatch must survive an unknown delivery outcome between
+	// CLI calls. Reuse the actual test HOME and simulate the hc boundary only.
+	t.Run("specification delivery timeout", func(t *testing.T) {
+		cwd, err := os.Getwd()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chdir(project); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if err := os.Chdir(cwd); err != nil {
+				t.Error(err)
+			}
+		})
+		t.Setenv("SDD_PROCESS_SESSION_ID", "")
+		t.Setenv("SDD_WORKER_ID", "")
+		t.Setenv("CODEX_SESSION_ID", "author")
+		var out bytes.Buffer
+		if spec.Run("start", "dev", []string{"--change", "orders"}, strings.NewReader(`{"assignment":"Prepare the plan."}`), &out, &out, nil) != 0 {
+			t.Fatal(out.String())
+		}
+		root, err := filepath.EvalSymlinks(project)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var agentTerminal terminal
+		sends := 0
+		stub := hcAdapter{func(_ time.Duration, args ...string) ([]byte, error) {
+			switch args[1] {
+			case "run":
+				key, value, _ := strings.Cut(args[slices.Index(args, "--label")+1], "=")
+				agentTerminal = terminal{State: "live", Address: "t2", Name: args[slices.Index(args, "--name")+1],
+					Argv: args[slices.Index(args, "--")+1:], Labels: map[string]string{key: value}}
+			case "get":
+			case "wait":
+				agentTerminal.Status = &programStatus{State: "idle"}
+				return []byte(`{"terminal":"t2","reason":"idle","ended":true}`), nil
+			case "send":
+				sends++
+				if !slices.Contains(args, "--if") || !strings.Contains(args[len(args)-1], "report --change orders --assignment A-1") {
+					t.Fatal("missing readiness check or assignment", args)
+				}
+				return []byte(`{"wait":{"terminal":"t2","reason":"timeout","ended":false}}`), nil
+			default:
+				t.Fatal(args)
+			}
+			return json.Marshal(agentTerminal)
+		}}
+		call := &spec.AgentAction{Role: "sdd-spec.explorer"}
+		s, err := openSession(stub, root, root, "sdd-explorer", "parent", "low", call)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if session, argv := agentTerminal.process(); session == "" || session != call.Session || filepath.Base(argv[0]) != "codex" {
+			t.Fatal(agentTerminal)
+		}
+		send := &spec.AgentAction{}
+		if _, err := stub.operate("send-assignment", s.Address, msg, time.Second, send); err == nil || send.Assignment != "A-1" || send.Delivered || len(send.EventIDs()) != 1 {
+			t.Fatal(send, err)
+		}
+		if _, err := stub.operate("send-assignment", s.Address, msg, time.Second, &spec.AgentAction{}); err == nil || sends != 1 || !strings.Contains(err.Error(), "A-1") {
+			t.Fatal("second send despite unknown delivery", sends, err)
+		}
+	})
 	if err := os.Remove(filepath.Join(home, agent.SettingsPath)); err != nil {
 		t.Fatal(err)
 	}
@@ -171,33 +237,33 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	}
 	writeProfile(project, `{"cli":"custom-agent","args":["chat","--label","team review","","*.md"]}`)
 	reportsStatus = false
-	s, err = openSession(host, project, work, "sdd-reviewer", "", "")
+	s, err = openSession(host, project, work, "sdd-reviewer", "", "", nil)
 	if err != nil || s.Profile.CLI != "custom-agent" || !slices.Equal(s.Profile.Args, wantArgv[1:]) || s.Profile.Model != "" || s.Profile.Effort != "" || s.Profile.Sandbox != "" {
 		t.Fatal(s, err)
 	}
 	waits := calls["wait"]
-	delivered, err := host.operate("send-assignment", s.Address, msg, time.Second)
+	delivered, err := host.operate("send-assignment", s.Address, msg, time.Second, nil)
 	if err != nil || delivered != (waitResult{Terminal: s.Address, Reason: "sent"}) || calls["wait"] != waits {
 		t.Fatal(delivered, err)
 	}
-	if _, err = host.operate("wait-session", s.Address, "", time.Second); err == nil {
+	if _, err = host.operate("wait-session", s.Address, "", time.Second, nil); err == nil {
 		t.Fatal("unobserved completion")
 	}
 	for _, op := range []string{"inspect-session", "read-session-result", "interrupt-session"} {
-		if _, err = host.operate(op, s.Address, "", time.Second); err != nil {
+		if _, err = host.operate(op, s.Address, "", time.Second, nil); err != nil {
 			t.Fatal(op, err)
 		}
 	}
 	worker.Argv = []string{"unrelated"}
-	if _, err = host.operate("close-session", s.Address, "", time.Second); err == nil || calls["kill"] != 1 {
+	if _, err = host.operate("close-session", s.Address, "", time.Second, nil); err == nil || calls["kill"] != 1 {
 		t.Fatal("killed a replaced process")
 	}
 	worker.Argv = wantArgv
-	if _, err = host.operate("close-session", s.Address, "", time.Second); err != nil {
+	if _, err = host.operate("close-session", s.Address, "", time.Second, nil); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", t.TempDir())
-	if _, err = openSession(host, project, work, "sdd-reviewer", "", ""); err == nil || !strings.Contains(err.Error(), "custom-agent") || calls["run"] != 2 {
+	if _, err = openSession(host, project, work, "sdd-reviewer", "", "", nil); err == nil || !strings.Contains(err.Error(), "custom-agent") || calls["run"] != 2 {
 		t.Fatal("missing CLI did not stop launch", err)
 	}
 }
@@ -238,7 +304,7 @@ func TestSessionLookupFailureStopsDelivery(t *testing.T) {
 		}
 		return nil, errors.New("hc disconnected")
 	}}
-	if _, err := host.operate("send-assignment", "t7", "msg", time.Second); err == nil || !strings.Contains(err.Error(), "disconnected") {
+	if _, err := host.operate("send-assignment", "t7", "msg", time.Second, nil); err == nil || !strings.Contains(err.Error(), "disconnected") {
 		t.Fatal(err)
 	}
 }

@@ -19,7 +19,6 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/release"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/session"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/setup"
-	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/spec"
 )
 
 var version = "dev"
@@ -62,6 +61,7 @@ func runHerdr(command string, args []string, stdout, stderr io.Writer) int {
 
 var root = group("sdd", commands{
 	"interview":    runInterview,
+	"hook":         group("sdd hook", commands{"codex": runCodexHook}),
 	"presentation": runPresentation,
 	"modules":      moduleCommands(),
 	"legacy":       legacyCommands(),
@@ -101,11 +101,16 @@ var root = group("sdd", commands{
 			"write-audit-state":    architect.Run,
 		}),
 		"spec": group("sdd skill spec", commands{
-			"append-event": spec.Run,
-			"save-state":   spec.Run,
-			"check":        spec.Run,
-			"read":         runSpecViewer,
-			"open":         runSpecViewer,
+			"ask":      runSpec,
+			"check":    runSpec,
+			"decide":   runSpec,
+			"finish":   runSpec,
+			"open":     runSpec,
+			"progress": runSpec,
+			"read":     runSpec,
+			"report":   runSpec,
+			"review":   runSpec,
+			"start":    runSpec,
 		}),
 		"shared": group("sdd skill shared", commands{
 			"check-documents":              runCheck,

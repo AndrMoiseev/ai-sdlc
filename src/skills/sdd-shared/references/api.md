@@ -7,8 +7,12 @@ temporary inputs outside the project and skill collections.
 
 ## Document and plan checks
 
-For a plan authored by sdd-spec with a root `spec.md`, run
+For a plan authored by sdd-spec with a root `spec.md`, use
+`mise exec -- sdd skill spec read --change ID` for status. For a fresh
+check in the active author session, run
 `mise exec -- sdd skill spec check --change ID --stage plan`.
+It records the result. The current preparation workflow relies on local
+history and exports decisions to `decisions.jsonl`.
 Use the following commands for [documents with `sdd_record` entries](document-format.md).
 
 ```text

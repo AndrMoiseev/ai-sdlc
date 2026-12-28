@@ -6,18 +6,27 @@ import (
 	"testing"
 )
 
+func fixtureDecisions(t *testing.T, content map[string][]byte) []*decisionEvent {
+	t.Helper()
+	_, decisions, err := parseProjection(content[journalPath])
+	if err != nil {
+		t.Fatal(err)
+	}
+	return decisions
+}
+
 func TestReadBeforeFirstDocument(t *testing.T) {
-	spec, err := readSpec(nil, "")
+	spec, err := readSpec(nil, nil)
 	if err != nil || spec.Sections == nil || len(spec.Sections)+len(spec.Warnings) != 0 {
 		t.Fatalf("expected empty draft, got %+v, %v", spec, err)
 	}
 	content := map[string][]byte{journalPath: []byte(firstEvent), "spec.md": []byte("  \n")}
-	spec, err = readSpec(content, "")
-	if err != nil || len(spec.Sections) != 0 || spec.EventCount != 1 || len(spec.History) != 0 {
+	spec, err = readSpec(content, fixtureDecisions(t, content))
+	if err != nil || len(spec.Sections) != 0 || spec.EventCount != 1 {
 		t.Fatalf("unlinked journal must not populate an empty draft, got %+v, %v", spec, err)
 	}
 	content["spec.md"] = []byte{0xff}
-	if _, err := readSpec(content, ""); err == nil {
+	if _, err := readSpec(content, nil); err == nil {
 		t.Fatal("malformed document treated as a missing draft")
 	}
 }
@@ -26,25 +35,18 @@ func TestReadSummarizesOnlyLinkedDecisions(t *testing.T) {
 	content := example()
 	content[journalPath] = []byte(strings.Replace(firstEvent, "Export all rows.", "Выгрузить\\nвсе строки. Подробности.", 1) +
 		strings.Replace(firstEvent, "J-1", "J-2", 1))
-	content[statePath] = []byte(strings.Replace(snapshot, "J-1", "J-2", 1))
 	want := map[string]string{"J-1": "Выгрузить все строки."}
-	for _, event := range []string{"", "J-1"} {
-		view, err := readSpec(content, event)
-		if err != nil || !reflect.DeepEqual(view.EventSummaries, want) {
-			t.Fatalf("expected only the linked decision, got %+v, %v", view, err)
-		}
-		if event == "" && len(view.History) != 0 || event != "" && (len(view.History) != 2 ||
-			view.History[0].Decision != "Выгрузить\nвсе строки. Подробности." || view.History[0].Answer != "All") {
-			t.Fatalf("unexpected history: %+v", view.History)
-		}
+	decisions := fixtureDecisions(t, content)
+	view, err := readSpec(content, decisions)
+	if err != nil || !reflect.DeepEqual(view.EventSummaries, want) {
+		t.Fatalf("expected only the linked decision, got %+v, %v", view, err)
+	}
+	history := eventHistory(decisions, "J-1")
+	if len(history) != 2 || history[0].Decision != "Выгрузить\nвсе строки. Подробности." || history[0].Answer != "All" {
+		t.Fatalf("unexpected history: %+v", history)
 	}
 	if got := decisionSummary(strings.Repeat("а", 155) + " подробно"); got != strings.Repeat("а", 155)+"…" {
 		t.Fatalf("caption cut inside a word: %q", got)
-	}
-	content[journalPath] = append(content[journalPath], '{')
-	view, err := readSpec(content, "")
-	if err != nil || len(view.EventSummaries) != 0 || len(view.Warnings) == 0 {
-		t.Fatalf("incomplete journal leaked captions: %+v, %v", view, err)
 	}
 }
 
@@ -56,7 +58,7 @@ func TestReadOnlyLinksExistingTargets(t *testing.T) {
 	content["design.md"] = []byte(design)
 	content["tasks.md"] = []byte(plan)
 	expectError(t, content, "plan", "yaml trace")
-	view, err := readSpec(content, "")
+	view, err := readSpec(content, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,7 +71,7 @@ func TestReadOnlyLinksExistingTargets(t *testing.T) {
 	}
 	delete(content, journalPath)
 	delete(content, "tasks.md")
-	view, err = readSpec(content, "")
+	view, err = readSpec(content, nil)
 	if err != nil || view.Sections[0].Summary != "See `TASK-file`, `TASK-email` and `J-1`." {
 		t.Fatalf("created links to missing documents: %+v, %v", view, err)
 	}
@@ -84,7 +86,7 @@ func TestReadIllustrationIsSeparateFromPlan(t *testing.T) {
 	doc := string(content["spec.md"]) + "\n" + quote + "Continue with `TASK-file`.\n"
 	content["spec.md"] = []byte(strings.ReplaceAll(doc, "\n", "\r\n"))
 	report := mustCheck(t, content, "plan")
-	view, err := readSpec(content, "")
+	view, err := readSpec(content, nil)
 	if err != nil || len(report.Tasks) != 1 || len(view.Sections) != 3 {
 		t.Fatalf("example changed plan: %+v, %v", view, err)
 	}
@@ -100,16 +102,16 @@ func TestReadIllustrationIsSeparateFromPlan(t *testing.T) {
 
 func TestReadPreservesLinkCaptionsAndResolvesReferences(t *testing.T) {
 	content := map[string][]byte{"spec.md": []byte(
-		"# One\n\n[Local](./design.md#dec-file) [event](state/journal.jsonl#J-1) [other][ref]\n\n" +
+		"# One\n\n[Local](./design.md#dec-file) [event](decisions.jsonl#J-1) [other][ref]\n\n" +
 			"[`DEC-file`](https://example.org/a_(b)#section) <https://example.org/x>\n\n" +
 			"`[example](other.md)`\n\n```md\n[demo](other.md)\n```\n\n" +
 			"# Two\n\n[ref]: ../other/design.md#dec-file\n"), "design.md": []byte(design), journalPath: []byte(firstEvent)}
-	view, err := readSpec(content, "")
+	view, err := readSpec(content, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	got := view.Sections[0].Parts[0].Markdown
-	want := "[Local](./design.md#dec-file) [event](state/journal.jsonl#J-1) [other](<../other/design.md#dec-file>)\n\n" +
+	want := "[Local](./design.md#dec-file) [event](decisions.jsonl#J-1) [other](<../other/design.md#dec-file>)\n\n" +
 		"[`DEC-file`](https://example.org/a_(b)#section) <https://example.org/x>\n\n" +
 		"`[example](other.md)`\n\n```md\n[demo](other.md)\n```"
 	if got != want {
@@ -143,7 +145,7 @@ func TestReadHighlightsDisplayedMarkdown(t *testing.T) {
 		"~~~md\n**пример** и `code`\n~~~\n\n    **тоже код**\n\n" +
 		"![**рисунок**](image.png) [`ссылка`](#req-order) __конец__\n\n" +
 		"## Ссылки\n\n[ref]: https://example.org/book\n"
-	view, err := readSpec(map[string][]byte{"spec.md": []byte(body)}, "")
+	view, err := readSpec(map[string][]byte{"spec.md": []byte(body)}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,7 +224,7 @@ func TestReadFencedCode(t *testing.T) {
 	const payload = "{\"change\":\"sdd-apply2\",\"status\":\"not_started\"}"
 	const source = "# Пример\n\n> **" + label + "**\n>\n> Ответ сервера.\n>\n> ```json\n> " +
 		payload + "\n> ```\n\n~~~go\nfunc main() {}\n~~~"
-	view, err := readSpec(map[string][]byte{"spec.md": []byte(source)}, "")
+	view, err := readSpec(map[string][]byte{"spec.md": []byte(source)}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -262,7 +264,7 @@ func TestReadSectionsAndCoverage(t *testing.T) {
 		}
 		content["context.md"] = []byte(requirement + active)
 		report := mustCheck(t, content, "plan")
-		spec, err := readSpec(content, "J-1")
+		spec, err := readSpec(content, fixtureDecisions(t, content))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -282,7 +284,7 @@ func TestReadSectionsAndCoverage(t *testing.T) {
 			task.Parts[1].Markdown != "Keep this paragraph." {
 			t.Fatalf("task body or coverage lost: %+v", task)
 		}
-		if len(spec.History) != 1 || spec.History[0].Answer != "All" ||
+		if spec.EventCount != 1 || spec.EventSummaries["J-1"] != "Export all rows." ||
 			r.Basis.Events[0] != "J-1" || len(spec.Warnings) > 0 {
 			t.Fatalf("lost decision: %+v", spec)
 		}
@@ -297,9 +299,8 @@ func TestReadLinksWithoutProcessFiles(t *testing.T) {
 	content["design.md"] = []byte(design)
 	content["context.md"] = []byte(requirement)
 	report := mustCheck(t, content, "plan")
-	delete(content, statePath)
 	delete(content, journalPath)
-	view, err := readSpec(content, "")
+	view, err := readSpec(content, nil)
 	if err != nil || len(view.Sections) != 4 || view.State != nil || len(view.Warnings) > 0 {
 		t.Fatalf("reading Markdown alone: %+v, %v", view, err)
 	}
@@ -320,52 +321,34 @@ func TestReadLinksWithoutProcessFiles(t *testing.T) {
 func TestReadDraftWithoutMisleadingHistory(t *testing.T) {
 	content := map[string][]byte{"spec.md": []byte("Заказы\r\n======\r\n\r\nТекст\r\n\r\n" +
 		requirement + "- `AC-1` Один\n  результат.\n\n## REQ-date-range. Период\n\n- `AC-1` Другой.")}
-	spec, err := readSpec(content, "")
+	spec, err := readSpec(content, nil)
 	if err != nil || len(spec.Sections) != 3 || spec.Sections[0].Parts[0].Markdown != "Текст" ||
 		spec.Sections[1].Parts[1].Acceptance != "AC-export-1" ||
 		!strings.Contains(spec.Sections[1].Parts[1].Markdown, "результат.") ||
 		spec.Sections[2].Parts[0].Acceptance != "AC-date-range-1" {
 		t.Fatalf("reading draft: %+v %v", spec, err)
 	}
-	content[statePath] = []byte(strings.Replace(snapshot, "last_event: J-1", "last_event: J-2", 1))
-	content[journalPath] = []byte(firstEvent)
-	spec, err = readSpec(content, "J-1")
-	if err != nil || len(spec.Warnings) != 1 || len(spec.History) != 1 {
-		t.Fatalf("expected a visible discrepancy: %+v %v", spec, err)
-	}
-	content[journalPath] = append(content[journalPath], '{')
-	spec, err = readSpec(content, "J-1")
-	if err != nil || len(spec.Warnings) != 1 || len(spec.History) != 0 || spec.EventCount != 0 || len(spec.Sections) != 3 {
-		t.Fatalf("incomplete journal: %+v %v", spec, err)
-	}
 }
 
 func TestReadLinkedHistory(t *testing.T) {
 	content := example()
-	content[statePath] = []byte(strings.NewReplacer(
-		"last_event: J-1", "last_event: J-7",
-		"open_questions: {}", "open_questions: {Q-2: 'How?'}",
-	).Replace(snapshot))
-	content[journalPath] = []byte(firstEvent + `{"id":"J-2","type":"revision","actor":"user","recorded_by":"orchestrator","question_id":"Q-2","context":"Split?","answer":"Yes","decision":"First part","supersedes":"J-1"}
-{"id":"J-3","type":"note","actor":"orchestrator","recorded_by":"orchestrator","context":"Unrelated"}
-{"id":"J-4","type":"revision","actor":"user","recorded_by":"orchestrator","question_id":"Q-3","context":"Other?","answer":"You decide","decision":"Delegate","delegates":["Q-4"],"scope":"Second part","supersedes":"J-1"}
-{"id":"J-5","type":"decision","actor":"orchestrator","recorded_by":"orchestrator","question_id":"Q-4","context":"How?","decision":"Reuse","reason":"Simpler","scope":"File"}
-{"id":"J-6","type":"cancellation","actor":"user","recorded_by":"orchestrator","question_id":"Q-5","context":"Keep?","answer":"No","decision":"Drop","supersedes":"J-5"}
-{"id":"J-7","type":"note","actor":"orchestrator","recorded_by":"orchestrator","question_id":"Q-2","context":"Follow-up"}
+	content[journalPath] = []byte(firstEvent + `{"id":"J-2","type":"revision","actor":"user","question_id":"Q-2","context":"Split?","answer":"Yes","decision":"First part","supersedes":"J-1"}
+{"id":"J-3","type":"decision","actor":"orchestrator","context":"Unrelated","decision":"New","reason":"Rule","scope":"Other"}
+{"id":"J-4","type":"revision","actor":"user","question_id":"Q-3","context":"Other?","answer":"You decide","decision":"Delegate","delegates":["Q-4"],"scope":"Second part","supersedes":"J-1"}
+{"id":"J-5","type":"decision","actor":"orchestrator","question_id":"Q-4","context":"How?","decision":"Reuse","reason":"Simpler","scope":"File"}
+{"id":"J-6","type":"cancellation","actor":"user","question_id":"Q-5","context":"Keep?","answer":"No","decision":"Drop","supersedes":"J-5"}
+{"id":"J-7","type":"decision","actor":"orchestrator","question_id":"Q-2","context":"Follow-up","decision":"Yes","reason":"Code","scope":"File"}
 `)
-	spec, err := readSpec(content, "")
-	if err != nil || len(spec.Warnings) != 0 || spec.EventCount != 7 || len(spec.History) != 0 ||
-		!reflect.DeepEqual(spec.QuestionEvents, map[string]string{"Q-2": "J-7"}) {
-		t.Fatalf("expected only links for open questions, got %+v, %v", spec, err)
+	decisions := fixtureDecisions(t, content)
+	spec, err := readSpec(content, decisions)
+	if err != nil || len(spec.Warnings) != 0 || spec.EventCount != 7 ||
+		spec.QuestionEvents["Q-2"] != "J-7" {
+		t.Fatalf("expected latest decision per question, got %+v, %v", spec, err)
 	}
 	chain := []string{"J-1", "J-2", "J-4", "J-5", "J-6", "J-7"}
 	for start, want := range map[string][]string{"J-7": chain, "J-6": chain, "J-4": chain, "J-3": {"J-3"}, "J-9": nil} {
-		spec, err := readSpec(content, start)
-		if err != nil {
-			t.Fatal(err)
-		}
 		var got []string
-		for _, event := range spec.History {
+		for _, event := range eventHistory(decisions, start) {
 			got = append(got, event.ID)
 		}
 		if !reflect.DeepEqual(got, want) {

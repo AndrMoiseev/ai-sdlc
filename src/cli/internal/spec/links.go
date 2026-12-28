@@ -319,7 +319,7 @@ func checkLinks(project fs.FS, change string, report *Report, probe webProbe) er
 		if (u.Path == "" && u.Fragment == "state") || (owner != "" && (u.Path == "" || file == path.Join(change, owner))) {
 			continue
 		}
-		if (u.Path == "" || file == path.Join(change, journalPath)) && eventID.MatchString(u.Fragment) {
+		if (u.Path == "" || file == path.Join(change, report.journalFile)) && eventID.MatchString(u.Fragment) {
 			n, err := strconv.Atoi(u.Fragment[2:])
 			if err != nil || n > last {
 				problems = append(problems, link.diagnostic("missing journal event"))

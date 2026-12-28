@@ -17,6 +17,7 @@ import (
 
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/agent"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/childprocess"
+	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/spec"
 )
 
 const commandTimeout = 15 * time.Second
@@ -123,16 +124,75 @@ func (h hcAdapter) wait(address string, timeout time.Duration) (waitResult, erro
 	return w, w.check(address)
 }
 
-func (h hcAdapter) operate(op, address, message string, timeout time.Duration) (any, error) {
+// WorkerAt verifies live terminal identity even when no Codex hook is enabled.
+func WorkerAt(address string) (string, error) {
+	t, err := (hcAdapter{runHC}).current(address)
+	if err != nil {
+		return "", err
+	}
+	if t.State != "live" {
+		return "", errors.New("agent terminal is not live")
+	}
+	return t.Name, nil
+}
+
+func (t terminal) process() (string, []string) {
+	if len(t.Argv) >= 4 && t.Argv[0] == "/usr/bin/env" && strings.HasPrefix(t.Argv[1], "SDD_PROCESS_SESSION_ID=") && t.Argv[2] == "SDD_WORKER_ID="+t.Name {
+		return strings.TrimPrefix(t.Argv[1], "SDD_PROCESS_SESSION_ID="), t.Argv[3:]
+	}
+	return "", t.Argv
+}
+
+func (h hcAdapter) operate(op, address, message string, timeout time.Duration, call *spec.AgentAction) (any, error) {
 	t, err := h.current(address)
 	if err != nil {
 		return nil, err
 	}
+	process, _ := t.process()
+	if process == "" || op == "inspect-session" || op == "read-session-result" {
+		if call != nil && call.Previous != "" {
+			return nil, errors.New("--previous requires an assigned sdd-spec worker")
+		}
+		return h.operateTerminal(t, op, message, timeout)
+	}
+	if err := call.Before(op, t.Name, address, process, message); err != nil {
+		return nil, err
+	}
+	if op == "send-assignment" {
+		message = fmt.Sprintf("SDD %s · %s · %s\n%s\nПередай результат через mise exec -- sdd skill spec report --change %s --assignment %s (JSON в stdin).", call.Change, call.Role, call.Assignment, message, call.Change, call.Assignment)
+	}
+	start := time.Now()
+	result, err := h.operateTerminal(t, op, message, timeout)
+	data := map[string]any{"terminal_address": address}
+	var kind string
+	switch op {
+	case "wait-session":
+		kind = "wait_finished"
+		data["duration_ms"], data["result"], data["ok"] = time.Since(start).Milliseconds(), result, err == nil
+	case "send-assignment":
+		kind = "assignment_delivered"
+	case "interrupt-session":
+		kind = "worker_interrupted"
+	case "close-session":
+		kind = "worker_closed"
+	}
+	if err == nil || op == "wait-session" {
+		if logErr := call.Observed(kind, data); logErr != nil {
+			return result, errors.Join(err, fmt.Errorf("recording %s after hc: %w", kind, logErr))
+		}
+	}
+	return result, err
+}
+
+func (h hcAdapter) operateTerminal(t terminal, op, message string, timeout time.Duration) (any, error) {
+	var err error
+	address := t.Address
 	status := t.programState()
 	switch op {
 	case "send-assignment":
 		if t.State == "live" && status == "" {
-			if filepath.Base(t.Argv[0]) != agent.CodexCLI {
+			_, argv := t.process()
+			if filepath.Base(argv[0]) != agent.CodexCLI {
 				// An interactive CLI may never publish Herdr status. A successful send
 				// acknowledges delivery; the workflow can inspect its assigned output.
 				var receipt json.RawMessage

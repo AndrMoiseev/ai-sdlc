@@ -1,5 +1,4 @@
-// Package spec reads the authored Markdown and the separate decision journal
-// used by sdd-spec. Admission to execution uses this same plan check.
+// Package spec manages specification preparation and reads the authored Markdown.
 package spec
 
 import (
@@ -17,8 +16,9 @@ import (
 )
 
 const (
-	statePath   = "state/state.yaml"
-	journalPath = "state/journal.jsonl"
+	statePath            = "state/state.yaml"
+	admissionJournalPath = "state/journal.jsonl"
+	journalPath          = "decisions.jsonl"
 )
 
 var documents = []string{"spec.md", "design.md", "tasks.md", "context.md"}
@@ -49,45 +49,58 @@ func readFile(root, name string) ([]byte, error) {
 	return os.ReadFile(path)
 }
 
-// Check accepts an absolute change directory. An explicit stage selects the
-// completeness rules, never the validity of references already present.
+// Check is the existing offline admission check used by the frozen executor.
 func Check(root, stage string) (*Report, error) {
-	// Admission to execution is an offline check. Only an explicit spec check
-	// should contact the sites linked in the documents.
-	return check(root, stage, nil)
+	if err := directory(filepath.Join(root, "state")); err != nil {
+		return nil, err
+	}
+	content, err := readDocuments(root, true)
+	if err != nil {
+		return nil, err
+	}
+	raw, err := readFile(root, statePath)
+	if err != nil {
+		return nil, err
+	}
+	s, err := readState(raw)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", statePath, err)
+	}
+	raw, err = readFile(root, admissionJournalPath)
+	if err != nil {
+		return nil, err
+	}
+	journal, err := readJournal(raw)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", admissionJournalPath, err)
+	}
+	if stage == "" {
+		stage = s.Stage
+	}
+	report, err := checkDocuments(content, stage, journal, admissionJournalPath)
+	if err != nil {
+		return nil, err
+	}
+	if journal.last != s.LastEvent {
+		return nil, fmt.Errorf("state last_event %s differs from journal %q: reconcile new events", s.LastEvent, journal.last)
+	}
+	report.OpenQuestions, report.Review, report.Checks = s.OpenQuestions, s.Review, s.Checks
+	return report, verifyLinks(root, report, nil)
 }
 
-func check(root, stage string, probe webProbe) (*Report, error) {
-	content, err := readBundle(root, true)
-	if err != nil {
-		return nil, err
-	}
-	report, err := checkBundle(content, stage)
-	if err != nil {
-		return nil, err
-	}
+func verifyLinks(root string, report *Report, probe webProbe) error {
 	project, change, err := projectFiles(root)
 	if err != nil {
-		return nil, err
+		return err
 	}
-	if err := checkLinks(project, change, report, probe); err != nil {
-		return report, err
-	}
-	return report, nil
+	return checkLinks(project, change, report, probe)
 }
 
-func readBundle(root string, requireState bool) (map[string][]byte, error) {
-	files := documents
-	if err := directory(filepath.Join(root, "state")); err == nil {
-		files = append([]string{statePath, journalPath}, documents...)
-	} else if requireState || !os.IsNotExist(err) {
-		return nil, err
-	}
+func readDocuments(root string, required bool) (map[string][]byte, error) {
 	content := make(map[string][]byte)
-	for _, name := range files {
+	for _, name := range documents {
 		raw, err := readFile(root, name)
-		required := requireState && (name == "spec.md" || name == statePath || name == journalPath)
-		if !required && os.IsNotExist(err) {
+		if os.IsNotExist(err) && (!required || name != "spec.md") {
 			continue
 		}
 		if err != nil {
@@ -99,25 +112,22 @@ func readBundle(root string, requireState bool) (map[string][]byte, error) {
 }
 
 func checkBundle(content map[string][]byte, stage string) (*Report, error) {
-	s, err := readState(content[statePath])
+	journal, _, err := parseProjection(content[journalPath])
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", statePath, err)
+		return nil, err
 	}
-	journal, err := readJournal(content[journalPath])
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", journalPath, err)
-	}
-	if stage == "" {
-		stage = s.Stage
-	}
+	return checkDocuments(content, stage, journal, journalPath)
+}
+
+func checkDocuments(content map[string][]byte, stage string, journal *decisionJournal, journalFile string) (*Report, error) {
 	if !slices.Contains(stages, stage) {
 		return nil, fmt.Errorf("stage must be one of %v", stages)
 	}
 	report := &Report{
 		Stage: stage, Documents: []string{"spec.md"}, Requirements: map[string]*Requirement{}, NextAcceptance: map[string]string{},
 		Constraints: map[string]*Condition{}, Assumptions: map[string]*Condition{}, BySource: map[string][]string{},
-		Decisions: map[string]*Relations{}, Changes: ChangeOverview{}, Tasks: []Task{}, OpenQuestions: s.OpenQuestions, ByEvent: map[string][]string{},
-		LastEvent: journal.last, Review: s.Review, Checks: s.Checks,
+		Decisions: map[string]*Relations{}, Changes: ChangeOverview{}, Tasks: []Task{}, ByEvent: map[string][]string{},
+		LastEvent: journal.last, journalFile: journalFile,
 	}
 	for _, name := range documents[1:] {
 		if _, ok := content[name]; ok {
@@ -144,9 +154,6 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 	}
 	if err := d.checkContextSources(content["context.md"]); err != nil {
 		return nil, err
-	}
-	if journal.last != s.LastEvent {
-		return nil, fmt.Errorf("state last_event %s differs from journal %q: reconcile new events", s.LastEvent, journal.last)
 	}
 	if err := d.checkPlan(); err != nil {
 		return nil, err

@@ -127,17 +127,18 @@ func TestSharedCheckStages(t *testing.T) {
 }
 
 func TestSpecOperations(t *testing.T) {
-	operations := []string{"append-event", "check", "open", "read", "save-state"}
+	operations := []string{"ask", "check", "decide", "finish", "open", "progress", "read", "report", "review", "start"}
 	var out, diagnostics bytes.Buffer
 	want := "Usage: sdd skill spec <" + strings.Join(operations, "|") + ">\n"
 	if code := run([]string{"skill", "spec", "--help"}, &out, &diagnostics); code != 0 || out.String() != want {
 		t.Fatalf("help: %d, stdout %s, stderr %s", code, &out, &diagnostics)
 	}
-	for _, name := range operations {
+	for _, name := range append(operations, "review start", "review finish") {
 		out.Reset()
 		diagnostics.Reset()
-		code := run([]string{"skill", "spec", name, "--help"}, &out, &diagnostics)
-		if code != 0 || !strings.Contains(out.String(), "sdd skill spec "+name) {
+		code := run(strings.Fields("skill spec "+name+" --help"), &out, &diagnostics)
+		stdin := name != "check" && name != "open" && name != "read"
+		if code != 0 || !strings.Contains(out.String(), "sdd skill spec "+name) || strings.Contains(out.String(), "< request.json") != stdin {
 			t.Errorf("%s: %d, stdout %s, stderr %s", name, code, &out, &diagnostics)
 		}
 	}

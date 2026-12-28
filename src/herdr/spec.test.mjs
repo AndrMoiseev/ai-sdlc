@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {basisTitle, menu, MOD_NAME, Navigation, Spec} from './mods/sdd-spec/spec.js';
 import {promptFor, requestContext, specQuestion, topic} from './mods/sdd-spec/agent.js';
-import {follow} from './mods/sdd-spec/watch.js';
+import {follow, readResult, readView} from './mods/sdd-spec/watch.js';
 import {accents, excerpt, ink, layoutProse, plainAccents} from './mods/sdd-spec/markdown.js';
 import {CodeEditors} from './mods/sdd-spec/code.js';
 import mod from './mods/sdd-spec/mod.json' with {type: 'json'};
@@ -696,14 +696,14 @@ test('a draft never defaults to a journal entry and can show state before spec.m
   assert.equal(waiting.current, undefined);
   assert.equal(empty.waiting, true);
   assert.deepEqual(requestContext('/changes/x/spec.md', waiting), {file: '/changes/x/spec.md'});
-  const partial = new Spec({sections: [], state: {last_event: 'J-4'}, event_count: 4});
+  const partial = new Spec({sections: [], state: {status: 'waiting', decision_ids: ['J-2']}, event_count: 4});
   const nav = new Navigation(partial, waiting);
   assert.equal(partial.waiting, true);
   assert.equal(nav.current, undefined);
   assert.equal(nav.preferred('Требования'), undefined);
   assert.equal(nav.preferred('План'), undefined);
   assert.equal(partial.resolve('spec.md', '#J-4'), 'J-4');
-  assert.equal(partial.resolve('spec.md', 'state/journal.jsonl#J-1'), 'J-1');
+  assert.equal(partial.resolve('spec.md', 'decisions.jsonl#J-1'), 'J-1');
   assert.equal(partial.resolve('spec.md', '#J-5'), undefined);
   assert.equal(nav.select('J-4'), false);
   assert.equal(nav.select('state'), false);
@@ -738,7 +738,7 @@ test('a question keeps its task, criterion, selected text or journal decision wh
   assert.equal(selection.quote, 'отчёт');
   assert.equal(selection.acceptance, 'AC-date-range-1');
   assert.equal(selection.criterion, 'Скачать отчёт.');
-  assert.deepEqual(journal, {file, source: 'state/journal.jsonl', title: 'Уточнение', section: 'J-2',
+  assert.deepEqual(journal, {file, source: 'decisions.jsonl', title: 'Уточнение', section: 'J-2',
     question: 'Q-1', from: 'TASK-export', via: ['AC-date-range-3']});
   assert.equal(topic(journal), 'TASK-export  →  AC-date-range-3  →  J-2  →  Q-1');
   const question = promptFor(context, 'Почему?');
@@ -748,8 +748,31 @@ test('a question keeps its task, criterion, selected text or journal decision wh
   for (const fragment of [file, topic(context), context.title, context.criterion, 'Почему?'])
     assert.ok(question.includes(fragment));
   assert.ok(promptFor(selection, 'Почему?').includes('«отчёт»'));
-  assert.ok(promptFor(journal, 'Почему?').includes('state/journal.jsonl'));
+  assert.ok(promptFor(journal, 'Почему?').includes('decisions.jsonl'));
   assert.ok(promptFor({file}, 'С чего начать?').includes(file));
+});
+
+test('spec reads merge the current state and only the selected decision or review', async () => {
+  const {history, ...document} = example();
+  const state = {stage: 'plan', target_stage: 'plan', status: 'completed', ready: null,
+    ready_reason: 'Редакция не подтверждена', review: {review_id: 'R-1', status: 'partial'}};
+  const calls = [];
+  const request = async (...args) => {
+    calls.push(args);
+    const result = args[0] === '--event' ? {history} : args[0] === '--review'
+      ? {review: {...state.review, reports: [{assignment_id: 'A-1'}]}} : {...document, state};
+    return readResult({code: 0, stdout: JSON.stringify({ok: true, result})});
+  };
+  const load = async page => new Spec(JSON.parse(await readView(request, page)));
+  const base = await load();
+  assert.equal(base.readiness, state.ready_reason);
+  assert.equal(base.target('R-1').page.pending, true);
+  assert.deepEqual((await load(base.target('J-2').page)).history, history);
+  const reviewed = await load(base.target('R-1').page);
+  assert.equal(reviewed.target('R-1').page.review.reports[0].assignment_id, 'A-1');
+  assert.deepEqual(calls, [[], [], ['--event', 'J-2'], [], ['--review', 'R-1']]);
+  assert.equal(new Spec({...document, state: null}).status, 'Нет локальной истории');
+  assert.throws(() => readResult({code: 1, stdout: '{"ok":false,"error":{"message":"bad document"}}'}), /bad document/);
 });
 
 test('watch retries before directory creation, combines saves and recovers from a partial edit', async () => {
@@ -771,7 +794,7 @@ test('watch retries before directory creation, combines saves and recovers from 
       return watch.promise;
     },
     read: () => { reads.push(true); saving = Promise.withResolvers(); return saving.promise; },
-    update: raw => { updates.push(raw); return !raw; },
+    update: raw => { updates.push(raw); return !raw || raw === 'with history'; },
     failed: err => errors.push(err.message)
   });
   saving.resolve('');
@@ -785,7 +808,7 @@ test('watch retries before directory creation, combines saves and recovers from 
   await change('/change/other.md');
   assert.equal(timer, undefined);
   await change('/change/tasks.md');
-  await change('/change/state/journal.jsonl');
+  await change('/change/decisions.jsonl');
   timer();
   await change('/change/spec.md');
   timer();
@@ -808,9 +831,14 @@ test('watch retries before directory creation, combines saves and recovers from 
   assert.equal(reads.length, 6);
   saving.resolve('with history');
   await saving.promise;
+  // A report only changes the local database. No file event wakes the view.
+  poll();
+  assert.equal(reads.length, 7);
+  saving.resolve('review received');
+  await saving.promise;
   reader.refresh();
   reader.stop();
   saving.resolve('closed');
   await saving.promise;
-  assert.deepEqual(updates, ['', 'draft', 'draft', 'with history']);
+  assert.deepEqual(updates, ['', 'draft', 'draft', 'with history', 'review received']);
 });

@@ -4,8 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"io"
-	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -17,6 +15,7 @@ var stages = []string{"brief", "requirements", "acceptance", "design", "plan"}
 var questionID = regexp.MustCompile(`^Q-[1-9][0-9]*$`)
 var eventID = regexp.MustCompile(`^J-[1-9][0-9]*$`)
 
+// The frozen plan admission check is the only consumer of this YAML.
 type state struct {
 	Stage         string            `yaml:"stage" json:"stage"`
 	Assignment    string            `yaml:"assignment" json:"assignment"`
@@ -67,29 +66,4 @@ func readState(data []byte) (*state, error) {
 		return nil, fmt.Errorf("next_question %s is not open", s.NextQuestion)
 	}
 	return &s, nil
-}
-
-// Replacing the snapshot must not require loading or rewriting the journal.
-func saveState(path string, data []byte) error {
-	s, err := readState(data)
-	if err != nil {
-		return err
-	}
-	raw, err := yaml.Marshal(s)
-	if err != nil {
-		return err
-	}
-	temp, err := os.CreateTemp(filepath.Dir(path), ".state-*")
-	if err != nil {
-		return err
-	}
-	defer os.Remove(temp.Name())
-	_, err = temp.Write(raw)
-	if closeErr := temp.Close(); err == nil {
-		err = closeErr
-	}
-	if err != nil {
-		return err
-	}
-	return os.Rename(temp.Name(), path)
 }

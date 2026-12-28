@@ -28,9 +28,8 @@ func TestChangeOverview(t *testing.T) {
 		if !reflect.DeepEqual(report.Changes, want) {
 			t.Fatalf("%s: wrong index: %#v", file, report.Changes)
 		}
-		delete(content, statePath)
 		delete(content, journalPath)
-		view, err := readSpec(content, "")
+		view, err := readSpec(content, nil)
 		if err != nil || len(view.Warnings) > 0 || !reflect.DeepEqual(view.Changes, want) {
 			t.Fatalf("%s: %v, %+v", file, err, view)
 		}
@@ -64,7 +63,7 @@ func TestChangeValidation(t *testing.T) {
 		content := example()
 		content["spec.md"] = []byte(strings.Replace(design, fileChanges, "changes: "+tc.value+"\n", 1))
 		expectError(t, content, "brief", tc.want)
-		view, err := readSpec(content, "")
+		view, err := readSpec(content, nil)
 		if err != nil || len(view.Warnings) != 1 || view.Sections[0].Basis != nil || len(view.Changes) != 0 {
 			t.Fatalf("invalid draft %s: %v, %+v", tc.value, err, view)
 		}
@@ -87,7 +86,7 @@ func TestConflictingObjectChanges(t *testing.T) {
 	content["spec.md"] = []byte(requirement + active + design + strings.Replace(other, "modified", "removed", 1) + plan)
 	const want = `changes.modules: conflicting operations for "writer": DEC-file modified, DEC-remove removed`
 	expectError(t, content, "brief", want)
-	view, err := readSpec(content, "")
+	view, err := readSpec(content, nil)
 	if err != nil || len(view.Warnings) != 1 || view.Warnings[0] != want || len(view.Changes) != 0 ||
 		view.Sections[1].Basis == nil || view.Sections[2].Basis == nil {
 		t.Fatalf("conflicting draft: %v, %+v", err, view)

@@ -3,8 +3,6 @@ package spec
 import (
 	"bytes"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"unicode/utf8"
 
@@ -14,16 +12,16 @@ import (
 	"github.com/yuin/goldmark/text"
 )
 
-// Spec is a reading view, including drafts. Only Check decides completeness.
+// Spec is a reading view, including drafts. It does not establish completeness.
 type Spec struct {
-	Sections       []section         `json:"sections"`
-	Changes        ChangeOverview    `json:"changes,omitempty"`
-	State          *state            `json:"state,omitempty"`
-	EventCount     int               `json:"event_count,omitempty"`
-	EventSummaries map[string]string `json:"event_summaries,omitempty"`
-	QuestionEvents map[string]string `json:"question_events,omitempty"`
-	History        []*decisionEvent  `json:"history,omitempty"`
-	Warnings       []string          `json:"warnings,omitempty"`
+	Sections         []section         `json:"sections"`
+	Changes          ChangeOverview    `json:"changes,omitempty"`
+	HistoryAvailable bool              `json:"history_available"`
+	State            object            `json:"state"`
+	EventCount       int               `json:"event_count,omitempty"`
+	EventSummaries   map[string]string `json:"event_summaries,omitempty"`
+	QuestionEvents   map[string]string `json:"question_events,omitempty"`
+	Warnings         []string          `json:"warnings,omitempty"`
 }
 
 type section struct {
@@ -46,30 +44,7 @@ type part struct {
 	Example    string         `json:"example,omitempty"`
 }
 
-// Read only opens known files beside spec.md. Markdown destinations and
-// sources from trace are never interpreted as paths to read.
-func Read(file, event string) (*Spec, error) {
-	if filepath.Base(file) != "spec.md" {
-		return nil, fmt.Errorf("expected a path to spec.md")
-	}
-	if event != "" && !eventID.MatchString(event) {
-		return nil, fmt.Errorf("expected an event ID such as J-1")
-	}
-	root := filepath.Dir(file)
-	if err := directory(root); err != nil {
-		if os.IsNotExist(err) {
-			return readSpec(nil, event)
-		}
-		return nil, err
-	}
-	content, err := readBundle(root, false)
-	if err != nil {
-		return nil, err
-	}
-	return readSpec(content, event)
-}
-
-func readSpec(content map[string][]byte, event string) (*Spec, error) {
+func readSpec(content map[string][]byte, decisions []*decisionEvent) (*Spec, error) {
 	// A tab may open before the change directory exists. Show available
 	// sections, state and decisions as the author creates them in any order.
 	spec := &Spec{Sections: []section{}}
@@ -98,63 +73,31 @@ func readSpec(content map[string][]byte, event string) (*Spec, error) {
 			break
 		}
 	}
-	// A snapshot can lag behind the journal while the author is working.
-	// Never show an incomplete history as if its decisions were current.
-	if data, ok := content[statePath]; ok {
-		s, err := readState(data)
-		if err != nil {
-			spec.Warnings = append(spec.Warnings, statePath+": "+err.Error())
-		} else {
-			spec.State = s
-		}
-	}
-	if data, ok := content[journalPath]; ok {
-		// Keep one short caption per referenced decision. Full answers and
-		// discussion history are loaded only when the reader opens an event.
-		linked := make(map[string]bool)
-		for _, section := range spec.Sections {
-			if section.Basis != nil {
-				for _, id := range section.Basis.Events {
-					linked[id] = true
-				}
-			}
-		}
-		summaries := make(map[string]string)
-		var events []*decisionEvent
-		questions := make(map[string]string)
-		count := 0
-		journal, err := scanJournal(data, func(e *decisionEvent) {
-			count++
-			if linked[e.ID] && e.Decision != "" {
-				summaries[e.ID] = decisionSummary(e.Decision)
-			}
-			if event != "" {
-				events = append(events, e)
-			}
-			if spec.State != nil && len(spec.State.OpenQuestions) > 0 {
-				for _, q := range e.questions() {
-					if _, open := spec.State.OpenQuestions[q]; open {
-						questions[q] = e.ID
-					}
-				}
-			}
-		})
-		if err != nil {
-			spec.Warnings = append(spec.Warnings, journalPath+": "+err.Error())
-		} else {
-			spec.EventCount, spec.QuestionEvents, spec.EventSummaries = count, questions, summaries
-			if event != "" {
-				spec.History = eventHistory(events, event)
-			}
-			if spec.State != nil && spec.State.LastEvent != journal.last {
-				spec.Warnings = append(spec.Warnings, "Состояние и журнал расходятся по последнему событию ("+spec.State.LastEvent+" и "+journal.last+").")
-			}
-		}
-	} else if spec.State != nil {
-		spec.Warnings = append(spec.Warnings, "Нет "+journalPath)
-	}
+	spec.indexDecisions(decisions)
 	spec.linkReferences(refs)
 	return spec, nil
+}
+
+func (s *Spec) indexDecisions(events []*decisionEvent) {
+	s.EventCount = len(events)
+	s.EventSummaries = map[string]string{}
+	s.QuestionEvents = map[string]string{}
+	linked := map[string]bool{}
+	for _, section := range s.Sections {
+		if section.Basis != nil {
+			for _, id := range section.Basis.Events {
+				linked[id] = true
+			}
+		}
+	}
+	for _, e := range events {
+		if linked[e.ID] {
+			s.EventSummaries[e.ID] = decisionSummary(e.Decision)
+		}
+		for _, q := range e.questions() {
+			s.QuestionEvents[q] = e.ID
+		}
+	}
 }
 
 func decisionSummary(decision string) string {
@@ -189,6 +132,9 @@ func eventHistory(events []*decisionEvent, start string) []*decisionEvent {
 		edges[b] = append(edges[b], a)
 	}
 	for _, e := range events {
+		if e.DelegatedBy != "" {
+			connect(e.ID, e.DelegatedBy)
+		}
 		if e.Supersedes != "" {
 			connect(e.ID, e.Supersedes)
 		}

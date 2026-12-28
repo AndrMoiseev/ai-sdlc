@@ -42,7 +42,8 @@ type Report struct {
 	Review         string                  `json:"review,omitempty"`
 	Checks         string                  `json:"checks,omitempty"`
 	LinkWarnings   []string                `json:"link_warnings,omitempty"`
-	targets        map[string]string       // Markdown element or criterion ID -> owning file
+	journalFile    string
+	targets        map[string]string // Markdown element or criterion ID -> owning file
 }
 
 // The brief contains flat lists. Only requirements and decisions can
@@ -234,7 +235,7 @@ func (d *documentSet) checkProse(file string, root ast.Node, source []byte) {
 			if err != nil || u.Scheme != "" {
 				break
 			}
-			journal := path.Clean(u.Path) == journalPath
+			journal := path.Clean(u.Path) == d.journalFile
 			if (u.Path == "" || journal) && eventID.MatchString(u.Fragment) {
 				raw = u.Fragment
 			} else if !journal {

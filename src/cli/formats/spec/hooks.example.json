@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "SessionEnd": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "Interrupt": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "PreToolUse": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "PostToolUse": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "PermissionRequest": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "PreModelRequest": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "PostModelRequest": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "PreCompact": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}],
+    "PostCompact": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex"}]}]
+  }
+}
