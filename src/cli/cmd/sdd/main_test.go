@@ -10,6 +10,22 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/modules"
 )
 
+func TestHookCommands(t *testing.T) {
+	for _, op := range []string{"codex", "status", "install", "uninstall"} {
+		var out, diagnostics bytes.Buffer
+		if code := run([]string{"hook", op, "--help"}, &out, &diagnostics); code != 0 ||
+			!strings.Contains(out.String(), "sdd hook "+op+" ") || diagnostics.Len() > 0 {
+			t.Fatalf("%s: %d %s %s", op, code, &out, &diagnostics)
+		}
+	}
+	for _, args := range []string{"install", "uninstall", "status other", "install other", "status codex extra", "uninstall codex --if-present"} {
+		var out, diagnostics bytes.Buffer
+		if code := run(strings.Fields("hook "+args), &out, &diagnostics); code != 2 || out.Len() != 0 {
+			t.Fatalf("%s: %d %s %s", args, code, &out, &diagnostics)
+		}
+	}
+}
+
 func TestHerdrCommands(t *testing.T) {
 	var out, diagnostics bytes.Buffer
 	if code := run([]string{"herdr", "--help"}, &out, &diagnostics); code != 0 ||

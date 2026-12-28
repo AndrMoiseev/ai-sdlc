@@ -60,8 +60,13 @@ func runHerdr(command string, args []string, stdout, stderr io.Writer) int {
 }
 
 var root = group("sdd", commands{
-	"interview":    runInterview,
-	"hook":         group("sdd hook", commands{"codex": runCodexHook}),
+	"interview": runInterview,
+	"hook": group("sdd hook", commands{
+		"codex":     runCodexHook,
+		"status":    setup.RunHook,
+		"install":   setup.RunHook,
+		"uninstall": setup.RunHook,
+	}),
 	"presentation": runPresentation,
 	"modules":      moduleCommands(),
 	"legacy":       legacyCommands(),

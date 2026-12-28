@@ -141,6 +141,9 @@ if [[ $mode == install ]]; then
     fi
     printf '\nProject: %s\nRelease: %s\nAgents: %s\nProject tools to configure or install: %s\n' \
         "$project" "$tag" "$targets" "${missing[*]:-none}"
+    if [[ $targets == *codex* ]]; then
+        echo "Project hooks: .codex/hooks.json will run 'mise exec -- sdd hook codex' for SDD process metrics."
+    fi
     if [[ -z $mise ]]; then echo "Install mise for your user account."; fi
     read -r -p 'Continue? [y/N] ' answer || die "Installation interrupted."
     case $answer in [yY]|[yY][eE][sS]) ;; *) echo 'Installation canceled.'; exit 0 ;; esac
@@ -216,6 +219,17 @@ for target in ${targets//,/ }; do
     esac
     [[ -s "$dir/skills/sdd-setup/SKILL.md" ]] || die "Missing file: $project/$dir/skills/sdd-setup/SKILL.md."
 done
+# Use the newly selected CLI's definitions. An update must not re-enable
+# hooks a project has removed, even when Codex still receives the skills.
+if [[ $mode == install && $targets == *codex* ]]; then
+    "$mise" exec -- sdd hook install codex ||
+        die "SDD $version is installed. Check 'mise exec -- sdd hook status codex' and retry 'mise exec -- sdd hook install codex'."
+    echo "In Codex, open /hooks and review the project's 'mise exec -- sdd hook codex' commands."
+elif [[ $mode == update && -f .codex/hooks.json ]]; then
+    "$mise" exec -- sdd hook install codex --if-present ||
+        die "SDD $version is installed. Check 'mise exec -- sdd hook status codex' before retrying the update."
+    echo "Review any new or changed project hooks in Codex with /hooks."
+fi
 echo "SDD $version is installed. Open the project in a new agent session."
 # sdd-setup resumes its Herdr steps with the newly loaded CLI and skills.
 if [[ $mode == install && ${SDD_SKIP_HERDR:-} != 1 ]]; then

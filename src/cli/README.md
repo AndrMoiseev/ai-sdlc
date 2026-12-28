@@ -20,6 +20,8 @@ mise use 'github:AndrMoiseev/ai-sdlc[version_prefix=sdd-v,prerelease=true]@0.5.0
 
 Оба способа устанавливают самостоятельный бинарник для выбранной платформы. Скиллы для агентов устанавливаются отдельно через APM.
 
+Для подключения [хуков Codex](commands.md#hook) из установленного CLI выполните в корне проекта `mise exec -- sdd hook install codex` и проверьте команды через `/hooks` в Codex. Шаблон встроен в бинарник. При установке SDD через `install.sh` для Codex этот шаг записи выполняет сам установщик.
+
 Бинарник также содержит [моды Herdr](commands.md#herdr) с версией SDD. Для первой установки и последующих обновлений выполните `mise exec -- sdd herdr install`. Для проверки состояния используйте `mise exec -- sdd herdr status`.
 
 ## Сборка

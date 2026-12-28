@@ -9,8 +9,65 @@ if [[ -L "$runtime" || ! -O "$runtime" ]]; then
     exit 1
 fi
 
-# Keep a separate executable per checkout. Go checks source and embedded files
-# on every invocation. Only the build changes directory, so sdd sees the caller's cwd.
+# One build per checkout, shared by ordinary commands and concurrent hooks.
 binary="$runtime/bin$root/sdd"
-GOCACHE="${GOCACHE:-$runtime/go-build}" go -C "$root/src/cli" build -mod=readonly -trimpath -o "$binary" ./cmd/sdd
+stamp="$binary.ready"
+lock="$binary.build"
+event=0
+if [[ $# == 2 && $1 == hook && $2 == codex ]]; then event=1; fi
+
+sdd_build_current() {
+    local changed reference="$stamp"
+    if [[ -f "$binary.failed" ]]; then
+        # Only passive events can skip a known broken revision. Ordinary
+        # commands always retry the build and report any diagnostics.
+        (( event )) || return 1
+        reference="$binary.failed"
+    else
+        [[ -x "$binary" && -f "$stamp" ]] || return 1
+    fi
+    # Include directories (removed files), metadata changes (preserved mtime),
+    # local Go modules and their embedded assets, including untracked files.
+    changed=$(find "$root"/src/cli/{cmd,internal,go.mod,go.sum} "$root/src/herdr" \
+        "$root/mise.toml" "$root/scripts/bin/sdd" \
+        \( -newer "$reference" -o -newercm "$reference" \) -print) || exit 1
+    [[ -z "$changed" ]]
+}
+
+sdd_build_once() (
+    mkdir -p "${binary%/*}"
+    # Bash noclobber creates the lock file exclusively on both supported OSes.
+    until (set -C; echo "$$" > "$lock") 2>/dev/null; do
+        if (( SECONDS >= 90 )); then
+            printf 'Cannot acquire SDD build lock: %s\n' "$lock" >&2
+            exit 1
+        fi
+        sleep 0.05
+        if sdd_build_current; then exit 0; fi
+    done
+    trap 'rm -f "$lock.started" "$lock"' EXIT
+    # Another invocation may have finished the build while we waited.
+    if sdd_build_current; then exit 0; fi
+    # An edit during compilation must invalidate even a failed attempt.
+    : > "$lock.started"
+    if GOCACHE="${GOCACHE:-$runtime/go-build}" go -C "$root/src/cli" build -mod=readonly -trimpath -o "$binary" ./cmd/sdd; then
+        mv "$lock.started" "$stamp"
+        rm -f "$binary.failed"
+    else
+        mv "$lock.started" "$binary.failed"
+        (( event )) || exit 1
+    fi
+)
+
+while ! sdd_build_current; do
+    sdd_build_once
+    if (( SECONDS >= 90 )) && ! sdd_build_current; then
+        printf 'SDD sources keep changing during the build. Check file timestamps.\n' >&2
+        exit 1
+    fi
+done
+if [[ -f "$binary.failed" ]]; then
+    (( event )) && exit 0
+    exit 1
+fi
 exec "$binary" "$@"

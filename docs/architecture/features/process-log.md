@@ -56,16 +56,25 @@
 
 ## Как подключить хуки Codex
 
+При выборе Codex [установщик SDD](installation.md#первая-установка) подключает
+хуки проекта. В существующем проекте выполните из корня рабочей копии
+
+```sh
+mise exec -- sdd hook install codex
+mise exec -- sdd hook status codex
+```
+
 В этом репозитории все 12 обработчиков уже указаны в
-[.codex/hooks.json](../../../.codex/hooks.json). В Codex CLI откройте `/hooks`,
+[.codex/hooks.json](../../../.codex/hooks.json). Статус `installed` подтверждает
+состав этого файла. В Codex CLI откройте `/hooks`,
 проверьте путь к проекту и команду `mise exec -- sdd hook codex`.
 Разрешите нужные обработчики. Пока вы не подтвердите доверие, Codex пропускает
 новые и изменённые хуки даже в доверенном проекте.
 [Правила загрузки и доверия Codex](https://learn.chatgpt.com/docs/hooks).
 
-Для другого проекта перенесите нужные обработчики из
-[примера hooks.json](../../../src/cli/formats/spec/hooks.example.json)
-в его `.codex/hooks.json`, сохранив существующие записи. Подтвердите их через `/hooks`.
+Для отключения у себя используйте `/hooks`. Чтобы удалить обработчики SDD
+из проекта, выполните `mise exec -- sdd hook uninstall codex`.
+[Правила обновления и сохранения чужих хуков](../../../src/cli/commands.md#hook).
 
 Каждый обработчик передаёт один объект JSON через stdin команде
 `mise exec -- sdd hook codex`. При успехе или пропуске stdout пуст.

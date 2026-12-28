@@ -121,7 +121,7 @@ Herdr собирает унаследованные разрешения под 
 | [sdd-spec](../src/skills/sdd-spec/references/trace.md) и [CLI · spec](../src/cli/internal/spec/process.go) | Автор передаёт решения и ход работы именованными операциями. CLI восстанавливает состояние для автора и Herdr. |
 | [CLI · processlog](../src/cli/internal/processlog/log.go) | Ведёт одну таблицу в `~/.sdd/events.db`. У событий одной операции общий `action_id`. |
 | [sdd-shared](../src/skills/sdd-shared/references/subagents.md) и [CLI · agent](../src/cli/internal/spec/agents.go) | Связывают исполнителя и номер поручения до отправки. Отдельно сохраняют подтверждение доставки и исходный отчёт. |
-| [Хуки проекта](../.codex/hooks.json) и [CLI · hook codex](../src/cli/internal/spec/hook.go) | После подтверждения через `/hooks` Codex вызывает CLI. По активной сессии автора или исполнителя CLI добавляет технические события без содержимого команд и переписки. |
+| [Хуки проекта](../.codex/hooks.json) и [CLI · hook codex](../src/cli/internal/spec/hook.go) | После [установки](#установка-и-обновление-sdd) и подтверждения через `/hooks` Codex вызывает CLI. По активной сессии автора или исполнителя CLI добавляет технические события без содержимого команд и переписки. |
 
 **Что остаётся в Git.** Рядом с Markdown хранится `decisions.jsonl` с содержательными
 решениями и дословными ответами. Вопросы, отчёты и статистика остаются в базе.
@@ -232,9 +232,11 @@ Herdr для независимых поручений. Одна роль мож
 | [sdd-cli-release](../src/skills/sdd-cli-release/SKILL.md) и [GitHub Actions](../.github/workflows/sdd-cli.yml) | Организуют выпуск и публикацию платформенных архивов и установщика. |
 | [sdd-setup](../src/skills/sdd-setup/references/sdd-release.md) | Проверяет релизы, согласует выбор и после смены версии продолжает настройку в новой сессии. |
 | [Установщик и CLI](../src/cli/internal/release/) | Через mise закрепляют CLI, через APM подключают [пакет](../packages/aisdlc-core/apm.yml) для выбранных агентов. |
+| [CLI · hook](../src/cli/internal/setup/codex_hooks.go) и [sdd-setup](../src/skills/sdd-setup/references/project-audit.md#хуки-codex) | Проектный CLI ставит хуки из встроенного шаблона при выборе Codex и обновляет уже подключённые записи при смене релиза. Скилл сверяет файл. Каждый пользователь управляет доверием в Codex. |
 | [CLI · herdr install](../src/cli/internal/herdr/install.go) | Разворачивает встроенные моды и сохраняет версию, путь `reader` и контрольные суммы в `.sdd-herdr.json`. |
 
-**Что сверять.** `sdd release update` меняет проектный комплект. Состояние
+**Что сверять.** `sdd release update` меняет проектный комплект.
+`sdd hook status codex` показывает состав проектных хуков. Состояние
 модов показывает `sdd herdr status`. В самой рабочей копии ai-sdlc действует
 [локальная сборка dev](../AGENTS.md#sdd-cli-в-этом-репозитории).
 
