@@ -195,6 +195,7 @@ sources: ["../../../src/cli/internal/processlog/log.go#L135-L159", "../../../src
 ```yaml trace
 events: [J-1, J-6, J-10, J-11, J-12, J-13, J-14, J-15, J-16, J-17, J-18, J-21, J-22, J-23, J-24, J-25, J-26, J-28, J-29, J-30, J-31, J-32, J-33, J-34, J-35, J-36]
 constraints: [CON-scope, CON-autonomy, CON-history]
+decisions: [DEC-process, DEC-plan, DEC-delivery]
 scenarios:
   Выполнение всего плана: [AC-apply-2]
   Дополнение плана по результату итоговой приёмки: [AC-apply-1]
@@ -236,6 +237,7 @@ events: [J-1, J-25, J-30]
 constraints: [CON-scope, CON-history]
 depends_on: [REQ-regression]
 sources: ["../../../src/skills/sdd-spec/references/handoff.md", "../../../src/cli/internal/spec/verification.go#L47-L65"]
+decisions: [DEC-process, DEC-plan, DEC-checks]
 scenarios:
   Поручение выполнить готовый план: [AC-start-1]
   Определение команд до выдачи первых задач: [AC-start-1]
@@ -320,6 +322,7 @@ SDD CLI сам записывает фактические запуски и р�
 events: [J-10, J-12, J-13, J-14, J-15, J-17, J-18, J-21, J-22, J-23, J-25, J-26, J-27, J-28, J-29, J-31, J-32, J-33, J-34, J-35, J-36]
 constraints: [CON-history, CON-independent, CON-resume]
 sources: ["../../../src/skills/sdd-shared/references/coordination.md#results-and-evidence"]
+decisions: [DEC-history]
 scenarios:
   От поручения до передачи кода: [AC-history-6]
   От обнаружения конфликта до переноса: [AC-history-10]
@@ -377,6 +380,7 @@ events: [J-7, J-8, J-29, J-30]
 constraints: [CON-history]
 depends_on: [REQ-start, REQ-history]
 sources: ["../../../src/cli/internal/spec/verification.go#L47-L65", "../../../src/cli/internal/spec/check.go#L362-L407"]
+decisions: [DEC-plan, DEC-history, DEC-delivery]
 scenarios:
   Исходный состав задач: [AC-plan-1]
   Дополнение в журнале без изменения спецификации: [AC-plan-2]
@@ -446,6 +450,7 @@ CLI дописывает результат в журнал без повтор�
 events: [J-12, J-13, J-14, J-15, J-17, J-22, J-26, J-27, J-29, J-30, J-31, J-32, J-33, J-35, J-36]
 constraints: [CON-history]
 depends_on: [REQ-plan, REQ-history, REQ-runs, REQ-supervision]
+decisions: [DEC-history, DEC-plan, DEC-cycles, DEC-transfer]
 scenarios:
   Смена чата при открытом вопросе: [AC-recovery-4]
   Прерывание после добавления задачи на исправление: [AC-recovery-1]
@@ -497,6 +502,7 @@ scenarios:
 events: [J-11, J-13, J-14, J-30, J-34]
 constraints: [CON-independent]
 depends_on: [REQ-plan, REQ-wait, REQ-transfer]
+decisions: [DEC-worktrees, DEC-plan]
 scenarios:
   Одновременная выдача независимых задач: [AC-schedule-1]
   Готовность предшественников до завершения других задач: [AC-schedule-1]
@@ -533,6 +539,7 @@ events: [J-12, J-14, J-34, J-35]
 constraints: [CON-history]
 depends_on: [REQ-history]
 sources: ["../../../src/skills/sdd-shared/references/coordination.md#writing-and-handoff"]
+decisions: [DEC-worktrees, DEC-transfer]
 scenarios:
   Изоляция параллельных задач: [AC-worktree-1]
   Единственная доступная задача: [AC-worktree-2]
@@ -587,6 +594,7 @@ events: [J-10, J-12, J-22, J-23, J-24, J-25, J-28, J-30, J-31, J-32, J-33, J-34]
 constraints: [CON-history, CON-autonomy]
 depends_on: [REQ-plan, REQ-history, REQ-worktree, REQ-regression, REQ-repair, REQ-timeout]
 sources: ["../../../src/skills/sdd-shared/references/coordination.md", "../../../src/skills/sdd-shared/references/subagents.md#dispatch-and-recovery"]
+decisions: [DEC-sessions, DEC-review]
 scenarios:
   Реализация задачи и проверка результата: [AC-assignment-2]
   Успешная регрессия при неподтверждённом критерии задачи: [AC-assignment-1]
@@ -634,6 +642,7 @@ events: [J-4, J-21, J-31, J-32, J-33]
 constraints: [CON-history, CON-independent, CON-resume]
 depends_on: [REQ-history, REQ-wait]
 sources: ["../../../src/skills/sdd-shared/schemas/settings.schema.json", "../../../src/cli/formats/setup/settings.md", "../../../src/skills/sdd-setup/references/dialogue.md"]
+decisions: [DEC-settings, DEC-cycles]
 scenarios:
   Таймаут по умолчанию и граница срока: [AC-timeout-1]
   Полная регрессия входит в срок: [AC-timeout-1]
@@ -690,6 +699,7 @@ events: [J-4, J-10, J-12, J-21, J-31, J-32, J-33]
 constraints: [CON-history, CON-independent]
 depends_on: [REQ-assignment, REQ-cycle-limit, REQ-history, REQ-timeout]
 sources: ["../../../src/cli/internal/session/command.go#L32-L40", "../../../src/cli/internal/session/hc.go#L238-L277", "../../../src/skills/sdd-shared/references/coordination.md#writing-and-handoff", "../../../src/skills/sdd-shared/references/subagents.md#dispatch-and-recovery"]
+decisions: [DEC-cycles, DEC-sessions]
 scenarios:
   Истёк интервал ожидания при продолжающейся работе: [AC-supervision-1]
   Исполнитель успел сдать результат: [AC-supervision-2]
@@ -741,6 +751,7 @@ events: [J-10, J-12, J-14, J-15, J-24, J-28, J-31]
 constraints: [CON-autonomy, CON-history, CON-independent]
 depends_on: [REQ-worktree, REQ-history, REQ-choice]
 sources: ["../../../src/skills/sdd-spec/references/plan.md#план-на-уровне-компонентов"]
+decisions: [DEC-review, DEC-plan]
 scenarios:
   Исправление в текущей задаче при прежних требованиях: [AC-repair-1]
   Частный случай следует из требования, но отсутствует в примерах: [AC-repair-2]
@@ -794,6 +805,7 @@ events: [J-22, J-23, J-25, J-26, J-31]
 constraints: [CON-autonomy, CON-history]
 depends_on: [REQ-worktree, REQ-history]
 sources: ["../../../src/skills/sdd-spec/references/plan.md#план-на-уровне-компонентов", "../../../src/cli/internal/spec/check.go#L384-L393"]
+decisions: [DEC-checks]
 scenarios:
   Определение команд по актуальным материалам проекта: [AC-regression-2]
   Одна команда не охватывает все проверки: [AC-regression-2]
@@ -846,6 +858,7 @@ events: [J-25, J-26, J-35]
 constraints: [CON-history]
 depends_on: [REQ-regression, REQ-history]
 sources: ["../../../docs/architecture/features/process-log.md#L81-L87", "../../../src/cli/commands.md#modules"]
+decisions: [DEC-checks, DEC-worktrees]
 scenarios:
   Последовательный запуск команд текущего поручения в дереве задачи: [AC-runner-2]
   Передача аргумента с пробелом запущенному процессу: [AC-runner-1]
@@ -901,6 +914,7 @@ events: [J-22, J-23, J-25, J-26, J-27]
 constraints: [CON-history, CON-independent]
 depends_on: [REQ-regression, REQ-runner, REQ-history]
 sources: ["../../../src/skills/sdd-shared/references/coordination.md#results-and-evidence", "../../../src/cli/formats/modules/report.md#go", "../../../src/cli/internal/modules/command.go#L82-L93"]
+decisions: [DEC-checks, DEC-transfer]
 scenarios:
   Полный успешный прогон перед ревью: [AC-runs-1]
   Заявление об успехе без результата запуска: [AC-runs-2]
@@ -968,6 +982,7 @@ events: [J-15, J-16, J-22, J-23, J-24, J-35]
 constraints: [CON-history]
 depends_on: [REQ-assignment, REQ-history, REQ-runs]
 sources: ["../../../src/skills/sdd-shared/references/subagents.md#role-profiles-and-herdr-sessions"]
+decisions: [DEC-review, DEC-sessions]
 scenarios:
   Соответствие спецификации: [AC-review-1]
   Качество реализации: [AC-review-2]
@@ -1022,6 +1037,7 @@ scenarios:
 events: [J-17]
 constraints: [CON-history, CON-autonomy]
 depends_on: [REQ-review, REQ-choice, REQ-history]
+decisions: [DEC-review]
 scenarios:
   Ревью без замечаний: [AC-judge-1]
   Обязательное исправление: [AC-judge-2]
@@ -1064,6 +1080,7 @@ scenarios:
 ```yaml trace
 events: [J-21, J-31, J-32]
 sources: ["../../../memory/CONTEXT-MAP.md#L356-L389", "../../../src/skills/sdd-shared/schemas/settings.schema.json"]
+decisions: [DEC-settings, DEC-cycles]
 scenarios:
   Лимит по умолчанию без записи настроек: [AC-cycle-limit-1]
   Изменение лимита для проекта через sdd-setup: [AC-cycle-limit-2]
@@ -1114,6 +1131,7 @@ scenarios:
 events: [J-18, J-21, J-22, J-23, J-31, J-32]
 constraints: [CON-history, CON-independent]
 depends_on: [REQ-cycle-limit, REQ-judge, REQ-review, REQ-regression, REQ-supervision]
+decisions: [DEC-cycles, DEC-review]
 scenarios:
   Готовность после первого цикла: [AC-corrections-1]
   Повторные попытки внутри поручения: [AC-corrections-1]
@@ -1185,6 +1203,7 @@ scenarios:
 events: [J-12, J-13, J-14, J-15, J-17, J-18, J-22, J-23, J-27, J-28, J-31, J-34, J-35, J-36]
 constraints: [CON-autonomy, CON-independent, CON-history]
 depends_on: [REQ-worktree, REQ-review, REQ-judge, REQ-corrections, REQ-runs, REQ-repair, REQ-choice]
+decisions: [DEC-transfer]
 scenarios:
   Коммит проверенной задачи оркестратором: [AC-transfer-1]
   Проверка затронутых критериев прежних задач перед коммитом: [AC-transfer-2]
@@ -1238,6 +1257,7 @@ scenarios:
 events: [J-9, J-10]
 constraints: [CON-autonomy]
 sources: ["../../../src/skills/sdd-spec/SKILL.md#sdd-spec"]
+decisions: [DEC-process, DEC-plan]
 scenarios:
   Свободный выбор детали: [AC-choice-1]
   Следствие принятого решения: [AC-choice-2]
@@ -1269,6 +1289,7 @@ scenarios:
 events: [J-4, J-33]
 constraints: [CON-independent, CON-autonomy]
 depends_on: [REQ-choice]
+decisions: [DEC-plan, DEC-cycles]
 scenarios:
   Есть независимая работа: [AC-wait-1]
   Общая проверка зависит от ответа: [AC-wait-2]
@@ -1307,6 +1328,7 @@ scenarios:
 events: [J-9, J-30]
 constraints: [CON-resume, CON-independent, CON-history]
 depends_on: [REQ-plan, REQ-wait, REQ-history]
+decisions: [DEC-plan]
 scenarios:
   Пояснение принятого решения: [AC-resume-2]
   Частичный ответ: [AC-resume-3]
@@ -1359,6 +1381,7 @@ events: [J-12, J-13, J-15, J-23, J-28, J-29, J-30, J-31]
 constraints: [CON-autonomy, CON-history]
 depends_on: [REQ-plan, REQ-repair, REQ-corrections, REQ-transfer, REQ-choice]
 sources: ["../../../src/skills/sdd-spec/references/plan.md#план-на-уровне-компонентов", "../../../src/cli/internal/spec/check.go#L362-L407"]
+decisions: [DEC-delivery, DEC-worktrees]
 scenarios:
   Нарушение действующего критерия после завершения всех задач: [AC-final-fix-1]
   Задача на исправление проходит полный цикл: [AC-final-fix-2]
@@ -1402,6 +1425,7 @@ scenarios:
 events: [J-6, J-10, J-14, J-29, J-30]
 constraints: [CON-history]
 depends_on: [REQ-history, REQ-transfer, REQ-final-fix]
+decisions: [DEC-delivery]
 scenarios:
   Передача локальной ветки с отчётом: [AC-delivery-1]
   Передача после выполнения добавленной задачи: [AC-delivery-1]
