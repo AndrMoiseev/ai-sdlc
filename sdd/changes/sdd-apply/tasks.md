@@ -54,8 +54,9 @@ depends_on: []
 реализовать [настройки проекта](design.md#dec-settings-настраивать-пределы-работы-в-проекте).
 Расширить чтение, план записи и применение настроек. Отделить ошибки
 параметров реализации от ошибок профилей. Предоставить общий способ получить
-значения вместе с их источниками. Применение настроек к действующим
-поручениям проверяется в задаче об учёте времени.
+значения вместе с их источниками. Здесь проверить чтение значений по
+умолчанию, диагностику ошибок и сохранность файла при отказе. Применение
+настроек к задачам и поручениям проверяется при подключении учёта времени.
 
 ```yaml
 covers: [AC-cycle-limit-1, AC-cycle-limit-3, AC-timeout-5]
@@ -87,7 +88,7 @@ depends_on: [TASK-journal]
 Фактический охват прогона проверять при подключении запуска команд.
 
 ```yaml
-covers: [AC-start-1, AC-start-2, AC-history-1, AC-regression-3, AC-regression-4, AC-regression-5]
+covers: [AC-start-1, AC-regression-4]
 depends_on: [TASK-journal]
 ```
 
@@ -114,10 +115,12 @@ depends_on: [TASK-commands]
 адрес агента. Для рецензента требовать одну из двух линз, `quality`
 или `requirements`. Использовать подготовленные деревья и настройки для
 [первого поручения и восстановления доставки](design.md#dec-sessions-связать-роль-с-поручением-и-деревом).
-Уточнить общий контракт в `sdd-shared`.
+Уточнить общий контракт в `sdd-shared`. Проверить, что исполнители получают
+актуальные команды регрессии и границы аргументов сохраняются при чтении
+назначенного поручения.
 
 ```yaml
-covers: [AC-worktree-1, AC-assignment-5]
+covers: [AC-worktree-1, AC-assignment-5, AC-start-2, AC-history-1, AC-regression-3]
 depends_on: [TASK-settings, TASK-trees]
 ```
 
@@ -130,8 +133,13 @@ depends_on: [TASK-settings, TASK-trees]
 обосновывать досрочный перезапуск и ждать решения об исчерпанном лимите.
 Оставить оценку признаков зацикливания оркестратору.
 
+При выдаче поручения проверить применение лимита и таймаута, запись
+их источников в журнал и отказ при ошибке настроек. Для проверки счётчика
+можно задать событие об обязательном исправлении и проверить, разрешён ли
+следующий цикл. Сам возврат исполнителю проверяется в задаче ревью.
+
 ```yaml
-covers: [AC-supervision-1, AC-supervision-2, AC-supervision-3, AC-supervision-4, AC-supervision-5, AC-supervision-6, AC-history-4, AC-history-5, AC-history-8, AC-recovery-2, AC-recovery-3, AC-recovery-4, AC-recovery-7, AC-timeout-1, AC-timeout-2, AC-timeout-4, AC-cycle-limit-2, AC-assignment-2]
+covers: [AC-supervision-1, AC-supervision-2, AC-supervision-3, AC-supervision-4, AC-supervision-5, AC-supervision-6, AC-history-4, AC-history-5, AC-history-8, AC-recovery-2, AC-recovery-3, AC-recovery-4, AC-recovery-7, AC-timeout-1, AC-timeout-2, AC-timeout-4, AC-cycle-limit-2, AC-timeout-6, AC-cycle-limit-4, AC-cycle-limit-5]
 depends_on: [TASK-sessions, TASK-decisions]
 ```
 
@@ -145,7 +153,7 @@ depends_on: [TASK-sessions, TASK-decisions]
 Включить в инструкции порядок самопроверки, повторного прогона и отказа.
 
 ```yaml
-covers: [AC-regression-1, AC-runner-1, AC-runner-2, AC-runner-4, AC-runner-5, AC-runs-2, AC-runs-3, AC-runs-4, AC-runs-5, AC-recovery-5, AC-runner-3, AC-regression-2, AC-recovery-9]
+covers: [AC-runner-1, AC-runner-2, AC-runner-4, AC-runner-5, AC-runs-3, AC-runs-4, AC-runs-5, AC-recovery-5, AC-runner-3, AC-regression-2, AC-recovery-9, AC-regression-5]
 depends_on: [TASK-timing]
 ```
 
@@ -159,7 +167,7 @@ depends_on: [TASK-timing]
 Сохранить основания для проверки затронутых критериев ранее принятого кода.
 
 ```yaml
-covers: [AC-assignment-1, AC-assignment-3, AC-repair-2, AC-repair-4, AC-history-2, AC-assignment-4]
+covers: [AC-assignment-1, AC-repair-2, AC-repair-4, AC-history-2, AC-assignment-4]
 depends_on: [TASK-runner, TASK-decisions]
 ```
 
@@ -176,11 +184,12 @@ depends_on: [TASK-runner, TASK-decisions]
 Проверить, что при недоступности `sdd-code-design` или повторе одной
 линзы вместо другой ревью остаётся незавершённым. Связать каждую находку
 с решением судьи, а обязательные исправления с последующим поручением
-и полным повторным ревью. Восстанавливать незаконченный разбор без потери
-заключений.
+и полным повторным ревью. Проверить состав поручения и ответ по каждому
+критерию при первой выдаче, смене исполнителя и возврате на исправление.
+Восстанавливать незаконченный разбор без потери заключений.
 
 ```yaml
-covers: [AC-review-1, AC-review-2, AC-review-3, AC-review-4, AC-review-5, AC-review-6, AC-review-8, AC-review-9, AC-judge-1, AC-judge-2, AC-judge-3, AC-judge-4, AC-judge-5, AC-judge-6, AC-corrections-1, AC-corrections-2, AC-corrections-3, AC-corrections-4, AC-corrections-5, AC-timeout-3, AC-recovery-6]
+covers: [AC-review-1, AC-review-2, AC-review-3, AC-review-4, AC-review-5, AC-review-6, AC-review-8, AC-review-9, AC-judge-1, AC-judge-2, AC-judge-3, AC-judge-4, AC-judge-5, AC-judge-6, AC-corrections-1, AC-corrections-2, AC-corrections-3, AC-corrections-4, AC-corrections-5, AC-timeout-3, AC-recovery-6, AC-assignment-2, AC-assignment-3, AC-regression-1]
 depends_on: [TASK-executor]
 ```
 
@@ -210,7 +219,7 @@ depends_on: [TASK-review]
 Показать в инструкции оркестратора порядок разбора каждого вида отказа.
 
 ```yaml
-covers: [AC-transfer-1, AC-transfer-2, AC-transfer-3, AC-transfer-4, AC-transfer-5, AC-transfer-6, AC-transfer-8, AC-transfer-9, AC-transfer-10, AC-transfer-11, AC-runs-1, AC-history-6, AC-history-10, AC-repair-1, AC-repair-3, AC-recovery-8, AC-delivery-2, AC-history-7]
+covers: [AC-transfer-1, AC-transfer-2, AC-transfer-3, AC-transfer-4, AC-transfer-5, AC-transfer-6, AC-transfer-8, AC-transfer-9, AC-transfer-10, AC-transfer-11, AC-runs-1, AC-history-6, AC-history-10, AC-repair-1, AC-repair-3, AC-recovery-8, AC-history-7, AC-runs-2]
 depends_on: [TASK-align]
 ```
 
@@ -224,7 +233,7 @@ depends_on: [TASK-align]
 неудачных проверок.
 
 ```yaml
-covers: [AC-plan-2, AC-plan-3, AC-plan-4, AC-final-fix-1, AC-final-fix-2, AC-final-fix-3, AC-final-fix-4, AC-final-fix-5, AC-recovery-1, AC-delivery-1, AC-delivery-3, AC-delivery-4, AC-history-3, AC-resume-1]
+covers: [AC-plan-2, AC-plan-3, AC-plan-4, AC-final-fix-1, AC-final-fix-2, AC-final-fix-3, AC-final-fix-4, AC-final-fix-5, AC-recovery-1, AC-delivery-1, AC-delivery-3, AC-delivery-4, AC-history-3, AC-resume-1, AC-delivery-2]
 depends_on: [TASK-transfer]
 ```
 
