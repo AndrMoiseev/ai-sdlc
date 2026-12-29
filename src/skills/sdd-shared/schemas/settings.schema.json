@@ -5,6 +5,15 @@
   "required": ["schema_version"],
   "properties": {
     "schema_version": {"const": 1, "type": "integer"},
+    "apply": {
+      "description": "Project-only limits for sdd-apply. Personal settings do not override either value.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_cycles": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807, "default": 3},
+        "timeout_minutes": {"type": "integer", "minimum": 1, "maximum": 153722867, "default": 30}
+      }
+    },
     "setup": {
       "type": "object",
       "properties": {

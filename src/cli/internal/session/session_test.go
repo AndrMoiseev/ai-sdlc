@@ -97,7 +97,7 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 				if !slices.Equal(args[1:], []string{"send", "--", "t7", msg}) {
 					t.Fatal(args)
 				}
-				return []byte(`{"sent":true}`), nil
+				return []byte(`{"turn":0}`), nil
 			}
 			if args[len(args)-1] != msg || !slices.Contains(args, "--if") {
 				t.Fatal(args)
@@ -148,6 +148,78 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	if _, _, err := agent.ReadProfile(project, "unknown", "", ""); err == nil {
 		t.Fatal("missing profile")
 	}
+	// Reuse the profile and the two physical directories above. Simulate
+	// a lost launch receipt without launching a real terminal.
+	t.Run("recover managed worker by name before dispatch", func(t *testing.T) {
+		w := Worker{ID: NewWorkerID(), ProcessSession: "process-1"}
+		lostID := w.ID
+		var launched terminal
+		var sent int
+		w.host = &hcAdapter{func(_ time.Duration, args ...string) ([]byte, error) {
+			if args[0] == "read" {
+				return []byte("ready"), nil
+			}
+			switch args[1] {
+			case "run":
+				launched = terminal{State: "live", Address: "t8", Name: args[slices.Index(args, "--name")+1],
+					Work: args[slices.Index(args, "--cwd")+1], Argv: args[slices.Index(args, "--")+1:], Labels: map[string]string{}}
+				for i, arg := range args {
+					if arg == "--label" {
+						k, v, _ := strings.Cut(args[i+1], "=")
+						launched.Labels[k] = v
+					}
+				}
+				process, argv := launched.process()
+				if launched.Name != w.ID || launched.Work != work || process != w.ProcessSession || !slices.Equal(argv, wantArgv) {
+					t.Fatal(args)
+				}
+				if w.ID == lostID {
+					return nil, errors.New("lost launch receipt")
+				}
+				return json.Marshal(launched)
+			case "get":
+				if args[3] != w.ID && args[3] != launched.Address {
+					t.Fatal(args)
+				}
+				return json.Marshal(launched)
+			case "wait":
+				launched.Status = &programStatus{State: "idle"}
+				return []byte(`{"terminal":"t8","reason":"status","status":"idle","ended":true}`), nil
+			case "send":
+				sent++
+				if !slices.Equal(args, []string{"--json", "send", "--if", "idle", "--", "t8", msg}) {
+					t.Fatal("altered assignment or unexpected wait", args)
+				}
+				return []byte(`{"turn":0,"started":false}`), nil
+			}
+			t.Fatal(args)
+			return nil, nil
+		}}
+		if _, err := w.Open(project, work, selected); !errors.Is(err, ErrLaunchUnknown) {
+			t.Fatal(err)
+		}
+		if delivery, err := w.Send(msg, time.Second); err == nil || delivery != NotSent {
+			t.Fatal("sent without a confirmed address", delivery, err)
+		}
+		observed, err := w.Observe(0)
+		if err != nil || observed.Address != "t8" || observed.Screen != "ready" {
+			t.Fatal(observed, err)
+		}
+		w.Address = observed.Address
+		if _, err := w.host.operate("send-assignment", w.Address, msg, time.Second, nil); err == nil {
+			t.Fatal("generic command bypassed the owning workflow")
+		}
+		if delivery, err := w.Send(msg, time.Second); err != nil || delivery != Delivered || sent != 1 {
+			t.Fatal(delivery, err, sent)
+		}
+		w.ID, w.Address = NewWorkerID(), ""
+		if address, err := w.Open(project, work, selected); err != nil || address != launched.Address {
+			t.Fatal(address, err)
+		}
+		if _, err := w.Open(project, work, agent.Profile{CLI: "missing"}); err == nil || errors.Is(err, ErrLaunchUnknown) {
+			t.Fatal("preparation failure treated as a launch", err)
+		}
+	})
 	// A recorded dispatch must survive an unknown delivery outcome between
 	// CLI calls. Reuse the actual test HOME and simulate the hc boundary only.
 	t.Run("specification delivery timeout", func(t *testing.T) {

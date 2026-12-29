@@ -51,19 +51,22 @@ func projectProgress(root string, args arguments) (object, error) {
 
 	completed := []string{}
 	var reconfigure bool
+	var applyErr error
 	readOrWrite := func() error {
 		file, err := settingsFile(project)
 		if err != nil {
 			return err
 		}
 		reconfigure = file.Reconfigure
+		applyErr = file.ApplyError
+		blocked := reconfigure || applyErr != nil
 		for _, step := range file.CompletedSteps {
 			remove := slices.Contains(reset, "all") || slices.Contains(reset, step)
-			if slices.Contains(steps, step) && (reconfigure || !remove) {
+			if slices.Contains(steps, step) && (blocked || !remove) {
 				completed = append(completed, step)
 			}
 		}
-		if reconfigure {
+		if blocked {
 			return nil
 		}
 		if complete != "" && !slices.Contains(completed, complete) {
@@ -102,6 +105,9 @@ func projectProgress(root string, args arguments) (object, error) {
 		"failed_step": optionalText(failed), "stop": failed != "" || len(pending) == 0}
 	if reconfigure {
 		result["reconfigure_profiles"] = []string{"project"}
+	}
+	if applyErr != nil {
+		result["apply_error"] = applyErr.Error()
 	}
 	return result, nil
 }

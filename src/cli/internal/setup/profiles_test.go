@@ -99,7 +99,7 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Helper()
 		snapshot := inspect()
 		roles := asObject(snapshot["roles"])
-		if len(roles) != 7 || roles[role] != shared ||
+		if len(roles) != 10 || roles[role] != shared ||
 			roles["sdd-spec.explorer"] != shared || len(asObject(snapshot["agents"])) != 6 {
 			t.Fatal(roles)
 		}

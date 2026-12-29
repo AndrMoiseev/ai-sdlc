@@ -7,8 +7,8 @@ import (
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/agent"
 )
 
-// Increment when changes to profile setup rules invalidate earlier inspections.
-const roleContractVersion = 8
+// Increment when changes to setup rules invalidate earlier inspections.
+const roleContractVersion = 9
 
 type profileFiles map[string]*settingsDocument
 
@@ -81,6 +81,7 @@ func (files profileFiles) inspection() object {
 	result := object{
 		"schema_version": 1, "project_root": files["project"].root, "host": "herdr",
 		"roles": roles, "agents": agents, "reconfigure_profiles": invalid,
+		"apply":    files["project"].applySummary(),
 		"evidence": object{"settings": settings, "role_contract_version": roleContractVersion},
 	}
 	result["snapshot"] = identity(result)

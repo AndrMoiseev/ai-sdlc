@@ -42,7 +42,13 @@ or cancels the assignment; resume dependent writing only under the current assig
 
 Include this messaging rule in worker assignments: send the result, a blocker,
 or a request for a needed decision; return required reports and evidence in full.
-Use the recorded Herdr address and save the worker’s complete report or artifact references. If the current assignment is pending, wait through `sdd agent wait-session --timeout 10m ADDRESS` within the remaining time budget. Inspect a concrete delivery problem or an interrupted operation. Handle user instructions promptly and reconcile a timed-out send before further dispatch.
+Use the recorded Herdr address and save the worker’s complete report or artifact references.
+For [sdd-apply assignments](subagents.md#sdd-apply-assignments), wait through
+`sdd skill apply observe` with `assignment` and `wait_ms`. Respect the nearest
+active deadline. For other pending assignments, wait through
+`sdd agent wait-session --timeout 10m ADDRESS` within the remaining time budget.
+Inspect a concrete delivery problem or an interrupted operation. Handle user
+instructions promptly and reconcile a timed-out send before further dispatch.
 
 Keep intermediate user updates to one or two sentences: the material change and
 next step. If an update is due without new events, briefly name what is pending.

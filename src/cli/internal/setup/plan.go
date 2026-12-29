@@ -32,8 +32,9 @@ func planCommand(args arguments) (object, error) {
 	_, hasFile := request["inspection_file"]
 	_, hasHash := request["inspection_sha256"]
 	if hasFile || hasHash {
-		if !objectFields(request, "inspection_file", "inspection_sha256", "agents") {
-			return nil, errors.New("Use inspection_file with inspection_sha256 and agents only")
+		if !objectFields(request, "inspection_file", "inspection_sha256", "agents") &&
+			!objectFields(request, "inspection_file", "inspection_sha256", "agents", "apply") {
+			return nil, errors.New("use inspection_file with inspection_sha256, agents and optional apply")
 		}
 		source, expected := asString(request["inspection_file"]), asString(request["inspection_sha256"])
 		if strings.TrimSpace(source) == "" {
@@ -57,7 +58,9 @@ func planCommand(args arguments) (object, error) {
 		if err != nil {
 			return nil, err
 		}
-		request = object{"inspection": inspection, "agents": request["agents"]}
+		delete(request, "inspection_file")
+		delete(request, "inspection_sha256")
+		request["inspection"] = inspection
 	}
 	return makePlan(".", request)
 }
@@ -83,8 +86,15 @@ func profileDecision(decision object) (string, *agent.Profile, error) {
 
 func makePlan(root string, request object) (object, error) {
 	choices := asObject(request["agents"])
-	if !objectFields(request, "inspection", "agents") || len(choices) == 0 {
-		return nil, errors.New("request requires an inspection and at least one explicit profile decision")
+	if choices == nil || (!objectFields(request, "inspection", "agents") && !objectFields(request, "inspection", "agents", "apply")) {
+		return nil, errors.New("request requires an inspection, an agents object and optional apply")
+	}
+	limits := asObject(request["apply"])
+	if _, present := request["apply"]; present && limits == nil {
+		return nil, errors.New("apply must be a project settings object")
+	}
+	if len(choices) == 0 && len(limits) == 0 {
+		return nil, errors.New("choose at least one profile or apply setting")
 	}
 	files, err := readProfileFiles(root)
 	if err != nil {
@@ -92,7 +102,7 @@ func makePlan(root string, request object) (object, error) {
 	}
 	current := files.inspection()
 	if !equal(request["inspection"], current) {
-		return nil, errors.New("Profile settings or setup contract changed; inspect again and reconcile choices")
+		return nil, errors.New("Settings or setup contract changed; inspect again and reconcile choices")
 	}
 
 	changed := map[string]bool{}
@@ -126,6 +136,23 @@ func makePlan(root string, request object) (object, error) {
 		selected[name] = row
 	}
 
+	project := files["project"]
+	if len(limits) > 0 {
+		if project.Reconfigure && !changed["project"] {
+			return nil, errors.New("an apply change cannot replace invalid project profiles; review project reconfiguration first")
+		}
+		if value, exists := project.data["apply"]; exists && asObject(value) == nil {
+			warnings = append(warnings, "Invalid apply group. Review its replacement in "+project.path+".")
+		}
+		modified, err := project.setApply(limits)
+		if err != nil {
+			return nil, err
+		}
+		if modified {
+			changed["project"] = true
+		}
+	}
+
 	operations := []object{}
 	for _, scope := range keys(changed) {
 		file := files[scope]
@@ -138,6 +165,11 @@ func makePlan(root string, request object) (object, error) {
 			warnings = append(warnings, file.path+" is not UTF-8. The original bytes are shown in Base64.")
 		}
 		after := jsonText(file.data, true, file.order) + "\n"
+		if scope == "project" {
+			if err := parseSettings(file.path, []byte(after)).ApplyError; err != nil {
+				return nil, err
+			}
+		}
 		diff, err := difflib.GetUnifiedDiffString(difflib.UnifiedDiff{
 			A: diffLines(beforeText), B: diffLines(after), Context: 3, FromFile: file.path, ToFile: file.path,
 		})
@@ -152,6 +184,9 @@ func makePlan(root string, request object) (object, error) {
 			"before": before, "after": after, "after_sha256": digest([]byte(after)), "diff": diff})
 	}
 	result := object{"schema_version": 1, "request": request, "operations": operations, "selected_agents": selected, "warnings": warnings}
+	if len(limits) > 0 {
+		result["apply"] = project.applySummary()
+	}
 	result["plan_id"] = identity(result)
 	return result, nil
 }
@@ -171,6 +206,10 @@ func planSummary(plan object) object {
 	for _, row := range plan["operations"].([]object) {
 		operations = append(operations, object{"scope": row["scope"], "path": row["path"], "diff": row["diff"]})
 	}
-	return object{"project_root": inspection["project_root"], "host": inspection["host"], "plan_id": plan["plan_id"],
+	summary := object{"project_root": inspection["project_root"], "host": inspection["host"], "plan_id": plan["plan_id"],
 		"selected_agents": plan["selected_agents"], "warnings": plan["warnings"], "operations": operations}
+	if limits, present := plan["apply"]; present {
+		summary["apply"] = limits
+	}
+	return summary
 }

@@ -7,9 +7,9 @@ SDD CLI фиксирует привязку каждой роли к профи�
 | `sdd-architect` | `sdd-architect.architect` |
 | `sdd-explorer` | `sdd-spec.explorer`, `sdd-apply-legacy.explorer` |
 | `sdd-spec-reviewer` | `sdd-spec.reviewer` |
-| `sdd-judge` | `sdd-spec.judge` |
-| `sdd-executor` | `sdd-apply-legacy.executor` |
-| `sdd-reviewer` | `sdd-apply-legacy.reviewer` |
+| `sdd-judge` | `sdd-spec.judge`, `sdd-apply.judge` |
+| `sdd-executor` | `sdd-apply-legacy.executor`, `sdd-apply.executor` |
+| `sdd-reviewer` | `sdd-apply-legacy.reviewer`, `sdd-apply.reviewer` |
 
 Профили независимы от скиллов. К [legacy](../../../skills/sdd-shared/legacy/apply.md#execution-roles)
 относятся только роли `sdd-apply-legacy.*`. Их профили остаются общими.
@@ -53,8 +53,32 @@ Codex запускается в режиме `approve-for-me`.
 массив `args` передаётся буквально, включая пустые строки, пробелы и повторы.
 Если поле пропущено или массив пуст, агент запускается без аргументов.
 
-При отсутствии файла или нарушении [формата](../../../skills/sdd-shared/schemas/settings.schema.json)
-CLI пропускает этот уровень. Чтение не изменяет файлы. Инспекция отдельно
-помечает неверный формат для повторной настройки. Ошибка доступа прерывает чтение.
+При отсутствии файла или нарушении [формата профилей](../../../skills/sdd-shared/schemas/settings.schema.json)
+CLI пропускает этот уровень. Ошибка в группе `apply` оставляет профили в силе.
+Чтение не изменяет файлы. Ошибка доступа прерывает чтение.
+
+## Лимиты выполнения плана
+
+В `.sdd/settings.json` исходного проекта можно задать два независимых лимита
+для `sdd-apply`. Личные настройки на них не влияют.
+
+```json
+{
+  "schema_version": 1,
+  "apply": {"max_cycles": 1, "timeout_minutes": 45}
+}
+```
+
+| Поле | Что ограничивает | По умолчанию |
+|---|---|---|
+| `apply.max_cycles` | Число циклов одной задачи. Лимит фиксируется при первом поручении | 3 |
+| `apply.timeout_minutes` | Время на одно поручение исполнителю, включая регрессию. Срок уже выданного поручения сохраняется | 30 минут |
+
+Оба поля принимают целые числа от 1. Максимальный таймаут — 153722867 минут.
+Встроенное значение действует при отсутствии файла, группы или соответствующего
+поля. Явное значение, совпадающее со встроенным, сохраняет источник `project`.
+При ошибке [инспекция](inspection.md) указывает причину. Исправьте значение
+через `sdd-setup` до выдачи поручения. Для снятия явной настройки передайте
+`null` в [запросе](plan-request.md). В файле настроек `null` недопустим.
 
 [Пример настроек](../../../skills/sdd-shared/templates/settings.example.json) · [План записи](plan.md).

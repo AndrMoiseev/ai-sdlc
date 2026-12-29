@@ -1,4 +1,4 @@
-// Package agent resolves SDD roles to named launch profiles.
+// Package agent reads SDD settings and resolves roles to named launch profiles.
 package agent
 
 import (
@@ -151,6 +151,8 @@ type Settings struct {
 	Profiles       map[string]Profile
 	CompletedSteps []string
 	Reconfigure    bool
+	Apply          ApplySettings
+	ApplyError     error
 	Source         object
 }
 
@@ -248,7 +250,7 @@ func ReadSettings(root string) (Settings, error) {
 	p := filepath.Join(root, SettingsPath)
 	b, e := os.ReadFile(p)
 	if os.IsNotExist(e) {
-		return Settings{}, nil
+		return ParseSettings(object{"schema_version": json.Number("1")}, nil), nil
 	}
 	if e != nil {
 		return Settings{}, e
@@ -282,42 +284,53 @@ func completedSteps(m object) ([]string, bool) {
 	return completed, true
 }
 
-// ParseSettings accepts only the current format. A malformed file must never
-// activate even a subset of its launch commands.
+// ParseSettings checks the shared envelope once. A malformed profile disables
+// all commands at this level, independently of errors in the apply group.
 func ParseSettings(value any, decodeErr error) Settings {
 	m, _ := value.(object)
-	if decodeErr != nil || m["schema_version"] != json.Number("1") {
-		return Settings{Reconfigure: true}
+	if decodeErr != nil {
+		return Settings{Reconfigure: true, ApplyError: decodeErr}
+	}
+	if m["schema_version"] != json.Number("1") {
+		return Settings{Reconfigure: true, ApplyError: errors.New("expected schema_version 1")}
+	}
+	settings := Settings{Reconfigure: true}
+	if fields, ok := optionalObject(m, "apply"); ok {
+		settings.Apply, settings.ApplyError = ParseApplySettings(fields)
+	} else {
+		settings.ApplyError = errors.New("apply must be a project settings object")
 	}
 	completed, ok := completedSteps(m)
 	if !ok {
-		return Settings{Reconfigure: true}
+		return settings
 	}
-	defaults := Settings{Reconfigure: true, CompletedSteps: completed}
+	settings.CompletedSteps = completed
 	agents, ok := optionalObject(m, "subagents")
 	if !ok {
-		return defaults
+		return settings
 	}
 	for k := range agents {
 		if k != "profiles" {
-			return defaults
+			return settings
 		}
 	}
 	profiles, ok := optionalObject(agents, "profiles")
 	if !ok {
-		return defaults
+		return settings
 	}
 	parsed := make(map[string]Profile, len(profiles))
 	for name, value := range profiles {
 		if _, ok := defaultProfiles[name]; !ok {
-			return defaults
+			return settings
 		}
 		fields, _ := value.(object)
 		profile, err := ParseProfile(fields)
 		if err != nil {
-			return defaults
+			return settings
 		}
 		parsed[name] = profile
 	}
-	return Settings{Profiles: parsed, CompletedSteps: completed}
+	settings.Profiles = parsed
+	settings.Reconfigure = false
+	return settings
 }

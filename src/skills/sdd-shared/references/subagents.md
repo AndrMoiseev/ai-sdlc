@@ -25,6 +25,9 @@ writes a file. Use `sdd-setup` to review any invalid level.
 | `sdd-spec.explorer` | `sdd-explorer` |
 | `sdd-spec.reviewer` | `sdd-spec-reviewer` |
 | `sdd-spec.judge` | `sdd-judge` |
+| `sdd-apply.executor` | `sdd-executor` |
+| `sdd-apply.reviewer` | `sdd-reviewer` |
+| `sdd-apply.judge` | `sdd-judge` |
 
 The `sdd-architect` skill uses the architect role for audits. In `sdd-spec`, the agent in the user's session writes the specification and records decisions and progress through SDD CLI.
 The two `sdd-spec` review lenses use separate sessions of the same reviewer role.
@@ -32,6 +35,29 @@ The judge has a separate profile and session.
 
 For `sdd-apply-legacy`, use the [legacy role bindings and resolver](../legacy/apply.md#execution-roles).
 The same profile precedence and session rules apply.
+
+For `sdd-apply`, follow the [assignment lifecycle](#sdd-apply-assignments) below.
+Its commands resolve the profile, launch the worker and record delivery.
+Use the separate `sdd agent` commands in the following sections only for
+workflows that manage their own dispatch.
+
+## sdd-apply assignments
+
+1. From the original project, use `mise exec -- sdd skill apply assign --change ID`.
+   Include the task, role, instructions, scope and required result. The CLI
+   resolves the profile in the original project and launches the worker in the
+   prepared task worktree. Check that the worker can use the CLI there.
+2. Give the executor sole write access to that task. Use a fresh read-only
+   reviewer for each lens (`quality` and `requirements`) on the same candidate.
+   Use a separate judge to assess findings. Only reviewers take a lens.
+3. Each worker submits its own `assignment` through the supplied
+   `mise exec -- sdd skill apply report --change ID` command in its worktree.
+   Check the recorded report and candidate before relying on the result.
+4. Use `observe` with the original `assignment` to check the terminal and report.
+   If launch or delivery was interrupted, reconcile the recorded worker,
+   terminal, report and actual changes before retrying. A delivery receipt
+   alone says nothing about completion. Use `close` with an explicit reason
+   and confirm the previous writer and its checks have stopped before handoff.
 
 ## Resolve the profile
 
