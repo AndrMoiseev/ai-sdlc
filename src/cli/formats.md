@@ -67,6 +67,11 @@
 
 - [Отчёт структурной проверки check](formats/documents/check-report.md)
 
+## Реализация плана
+
+- [Команды skill apply, журнал, поручения, прогоны и приёмка](formats/apply/README.md)
+- [Лимит циклов и срок поручения](formats/setup/settings.md#лимиты-выполнения-плана)
+
 ## Контрольные точки
 
 - [Поручение для контрольной точки](formats/checkpoint/instruction.md)

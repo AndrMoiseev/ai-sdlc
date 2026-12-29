@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/agent"
+	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/apply"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/architect"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/check"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/checkpoint"
@@ -59,6 +60,16 @@ func runHerdr(command string, args []string, stdout, stderr io.Writer) int {
 	return herdr.Run(command, version, args, stdout, stderr)
 }
 
+func applyCommands() handler {
+	ops := commands{}
+	for _, op := range apply.Operations() {
+		ops[op] = func(name string, args []string, out, diag io.Writer) int {
+			return apply.Run(name, args, os.Stdin, out, diag)
+		}
+	}
+	return group("sdd skill apply", ops)
+}
+
 var root = group("sdd", commands{
 	"interview": runInterview,
 	"hook": group("sdd hook", commands{
@@ -105,6 +116,7 @@ var root = group("sdd", commands{
 			"check-audit-state":    architect.Run,
 			"write-audit-state":    architect.Run,
 		}),
+		"apply": applyCommands(),
 		"spec": group("sdd skill spec", commands{
 			"ask":      runSpec,
 			"check":    runSpec,
