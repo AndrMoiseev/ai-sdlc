@@ -133,11 +133,27 @@ type Reader interface {
 }
 
 func History(db Reader, key Key, after int64, includeHooks bool) ([]Event, error) {
-	query := `SELECT id, ` + columns + ` FROM events WHERE project=? AND "change"=? AND skill=? AND id>?`
+	return ordered(db, key, after, includeHooks, key.Skill)
+}
+
+// ChangeHistory merges preparation and execution without joining on agent IDs,
+// which are scoped to one workflow.
+func ChangeHistory(db Reader, key Key, after int64) ([]Event, error) {
+	return ordered(db, key, after, true, "sdd-spec", "sdd-apply")
+}
+
+func ordered(db Reader, key Key, after int64, includeHooks bool, skills ...string) ([]Event, error) {
+	query := `SELECT id, ` + columns + ` FROM events WHERE project=? AND "change"=? AND id>? AND (skill=?`
+	args := []any{key.Project, key.Change, after, skills[0]}
+	for _, name := range skills[1:] {
+		query += " OR skill=?"
+		args = append(args, name)
+	}
+	query += ")"
 	if !includeHooks {
 		query += " AND source!='codex'"
 	}
-	rows, err := db.Query(query+" ORDER BY id", key.Project, key.Change, key.Skill, after)
+	rows, err := db.Query(query+" ORDER BY id", args...)
 	if err != nil {
 		return nil, err
 	}

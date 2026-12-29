@@ -1,6 +1,9 @@
 modules:
   agent:
     purpose: Выбирает профиль запуска агента по его роли.
+  apply:
+    purpose: Восстанавливает выполнение плана и допускает проверенные изменения в локальную ветку.
+    allowedDependencies: [agent, childprocess, processlog, session, spec]
   architect:
     purpose: Собирает метрики для аудита архитектуры.
     allowedDependencies: [childprocess, explorer, gradle, mise, modules]

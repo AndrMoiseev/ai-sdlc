@@ -101,6 +101,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Корневой пакет реализации** `ImplementationRoot` kind:value
 - **Критерий приёмки** `Acceptance` kind:entity
 - **Критерий целого** `Criterion` kind:entity
+- **Лимит циклов** `MaxCycles` kind:value
 - **Линза** `Lens` kind:value
 - **Матрица сравнения** `ComparisonMatrix` kind:value
 - **Мод Herdr** `HerdrMod` kind:entity
@@ -152,6 +153,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Схема модулей** `ModuleDiagram` kind:value
 - **Сценарий оценки** `Eval` kind:entity
 - **Таблица решений** `DecisionTable` kind:value
+- **Таймаут поручения** `TimeoutMinutes` kind:value
 - **Текущая спецификация** `CurrentSpecification` kind:entity
 - **Технический долг** `TechDebt` kind:concept
 - **Точка отсчёта** `Baseline` kind:concept
@@ -190,6 +192,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Видимость потребителей** `VisibilityIn` kind:value
 - **Видимость зависимостей** `VisibilityOut` kind:value
 - **Стоимость распространения** `PropagationCost` kind:value
+- **Цикл работы** `Cycle` kind:process
 - **Циклические компоненты** `CyclicComponents` kind:value
 - **Связи внутри циклов** `CyclicEdges` kind:value
 - **Слои зависимостей** `DependencyLayers` kind:value
@@ -391,6 +394,11 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Доля достижимых упорядоченных пар в квадрате числа узлов, включая диагональ.
 - **Source**: [каталог измерений архитектуры](../src/skills/sdd-architect/references/measurements.md).
+
+### Цикл работы
+
+- **Definition**: Работа над задачей от выдачи поручения исполнителю до приёмки либо до нового поручения из-за перезапуска или замечаний. Повторные проверки внутри поручения относятся к тому же циклу.
+- **Source**: [Выполнение задач](../src/skills/sdd-apply/SKILL.md).
 
 ### Циклические компоненты
 
@@ -626,7 +634,7 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Исполнитель
 
-- **Definition**: Роль `sdd-apply-legacy.executor`, которая реализует порученную задачу в выделенной области и исправляет её результат по возвращённым замечаниям.
+- **Definition**: Роль `sdd-apply.executor`, которая реализует порученную задачу в выделенной области и исправляет её результат по возвращённым замечаниям.
 - **NOT**: Независимый рецензент собственного результата.
 - **Source**: [реестр ролей](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/subagents.py), [операции start и repair](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/api_help.py), [независимость заключения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/verification_results.py).
 
@@ -692,10 +700,15 @@ baseline проверок. Совпадение имён само по себе 
 - **NOT**: Локальный критерий приёмки отдельной задачи.
 - **Source**: [критерии design](../src/skills/sdd-shared/references/document-format-refactoring.md), [поля criterion](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/refactoring.py).
 
+### Лимит циклов
+
+- **Definition**: Число циклов одной задачи, которые оркестратор может поручить без дополнительного решения пользователя. По умолчанию три.
+- **Source**: [Настройки проекта](../src/cli/formats/setup/settings.md).
+
 ### Линза
 
 - **Definition**: Именованный аспект независимого ревью со своей областью оценки и результатом.
-- **Example**: Для документов используются `consistency`, `simplicity`, `premortem`; при исполнении — `verification` и `code`.
+- **Example**: В `sdd-spec` используются `consistency` и `simplicity`, в `sdd-apply` — `quality` и `requirements`.
 - **Source**: [линзы документов](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/reviews.py), [линзы исполнения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/review_policy.py).
 
 ### Матрица сравнения
@@ -800,7 +813,7 @@ baseline проверок. Совпадение имён само по себе 
 
 ### План
 
-- **Definition**: Распределение результата по задачам с зависимостями и способами проверки критериев. Хранится в `tasks.md` или внутри `spec.md` у `sdd-spec`.
+- **Definition**: Распределение результата по задачам с зависимостями и способами проверки критериев. Исходный план хранится в `tasks.md` или внутри `spec.md` у `sdd-spec`. Актуальный план реализации восстанавливается по журналу процесса.
 - **NOT**: Разрешение на выполнение. Для начала реализации нужно поручение пользователя.
 - **Source**: [задачи и проверки](../src/skills/sdd-spec/references/plan.md), [вход в исполнение](../src/skills/sdd-spec/references/handoff.md).
 
@@ -968,7 +981,7 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Судья
 
-- **Definition**: Роль `sdd-spec.judge`, которая независимо проверяет находки рецензентов, оценивает необходимость каждой предложенной меры и передаёт автору спецификации сводное заключение. Решения за пользователя судья не принимает.
+- **Definition**: Роли `sdd-spec.judge` и `sdd-apply.judge` независимо проверяют находки рецензентов, оценивают необходимость предложенных мер и передают заключение автору спецификации или оркестратору реализации. Решения за пользователя судья не принимает.
 - **Source**: [ревью в sdd-spec](../src/skills/sdd-spec/references/review.md).
 
 ### Схема модулей
@@ -986,6 +999,11 @@ baseline проверок. Совпадение имён само по себе 
 ### Таблица решений
 
 - **Definition**: Набор правил на слайде, в котором каждому сочетанию значений условий соответствует ровно один результат.
+
+### Таймаут поручения
+
+- **Definition**: Время исполнителя от доставки поручения до сдачи результата в минутах за вычетом ожидания решения пользователя. По умолчанию 30 минут.
+- **Source**: [Настройки проекта](../src/cli/formats/setup/settings.md).
 
 ### Текущая спецификация
 
