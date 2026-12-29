@@ -44,7 +44,18 @@ func TestApplySettingsChanges(t *testing.T) {
 // a saved approval after the project's bytes have changed between CLI calls.
 func TestApplySettingsPlanRoundTrip(t *testing.T) {
 	project, home, workspace := resolve(t.TempDir()), resolve(t.TempDir()), resolve(t.TempDir())
-	t.Chdir(project)
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = os.Chdir(project); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := os.Chdir(cwd); err != nil {
+			t.Error(err)
+		}
+	})
 	t.Setenv("HOME", home)
 	userPath := filepath.Join(home, agent.SettingsPath)
 	path := filepath.Join(project, agent.SettingsPath)

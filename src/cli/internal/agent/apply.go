@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"math"
 	"slices"
 	"strconv"
@@ -39,7 +38,12 @@ func ParseApplySettings(fields object) (ApplySettings, error) {
 	cycles, cycleSource, cycleErr := applyLimit(fields, "max_cycles", 3, math.MaxInt)
 	minutes, timeoutSource, timeoutErr := applyLimit(fields, "timeout_minutes", 30, int(math.MaxInt64/time.Minute))
 	issues := []error{cycleErr, timeoutErr}
-	for _, key := range slices.Sorted(maps.Keys(fields)) {
+	names := make([]string, 0, len(fields))
+	for key := range fields {
+		names = append(names, key)
+	}
+	slices.Sort(names)
+	for _, key := range names {
 		if key != "max_cycles" && key != "timeout_minutes" {
 			issues = append(issues, fmt.Errorf("unknown setting apply.%s", key))
 		}
