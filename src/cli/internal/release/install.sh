@@ -92,12 +92,10 @@ else
         echo 'Select an available release channel.'
     done
 
-    for target_dir in .agents .claude; do
-        if [[ -f "$target_dir/skills/sdd-setup/SKILL.md" ]]; then
-            printf "Existing SDD skills in %s/skills can be updated to %s.\n" "$target_dir" "$tag"
-        fi
-    done
-    printf 'Which agents should receive the SDD skills?\n  1) Codex\n  2) Claude Code\n  3) Both\n'
+    if [[ -f .agents/skills/sdd-setup/SKILL.md ]]; then
+        printf "Existing SDD skills in .agents/skills can be updated to %s.\n" "$tag"
+    fi
+    printf 'Which agents should SDD configure?\n  1) Codex\n  2) Claude Code\n  3) Both\n'
     while :; do
         read -r -p 'Agents [1-3]: ' answer || die "Selection interrupted."
         case $answer in
@@ -108,6 +106,31 @@ else
     done
 
 fi
+
+[[ ! -L .agents && ! -L .agents/skills ]] ||
+    die "SDD needs a project directory at .agents/skills, not a symlink."
+if [[ $targets == *claude* && -L .claude ]]; then
+    die "Cannot replace .claude/skills through a symlinked .claude directory."
+fi
+
+claude_link_ready() {
+    [[ -L .claude/skills && $(readlink .claude/skills) == ../.agents/skills ]]
+}
+
+link_claude_skills() {
+    [[ ! -L .claude ]] || die "Cannot change skills through a symlinked .claude directory."
+    claude_link_ready && return 0
+    mkdir -p .claude
+    if [[ -L .claude/skills ]]; then
+        echo "Warning: replacing the existing .claude/skills symlink." >&2
+        rm -f -- .claude/skills
+    elif [[ -d .claude/skills ]]; then
+        [[ ! .claude/skills -ef .agents/skills ]] || die "Refusing to remove the shared skills directory."
+        echo "Warning: removing .claude/skills and all its contents to link the shared skills." >&2
+        rm -rf -- .claude/skills
+    fi
+    ln -s ../.agents/skills .claude/skills
+}
 
 mise=$(command -v mise || true)
 if [[ -z $mise && -x "$HOME/.local/bin/mise" ]]; then mise="$HOME/.local/bin/mise"; fi
@@ -133,14 +156,20 @@ if [[ $mode == install ]]; then
     missing=()
     if [[ -n $mise ]]; then
         "$mise" --version >/dev/null
-        for tool in uv apm; do
-            project_bin "$tool" >/dev/null 2>&1 || missing+=("$tool@latest")
-        done
+        project_bin uv >/dev/null 2>&1 || missing+=(uv@latest)
     else
-        missing=(uv@latest apm@latest)
+        missing=(uv@latest)
     fi
     printf '\nProject: %s\nRelease: %s\nAgents: %s\nProject tools to configure or install: %s\n' \
         "$project" "$tag" "$targets" "${missing[*]:-none}"
+    echo "Project skills: .agents/skills"
+    echo "SDD replaces bundled skills and conflicting paths, and removes retired bundled skills."
+    if [[ $targets == *claude* ]]; then
+        echo "Claude Code: .claude/skills -> ../.agents/skills"
+        if [[ -d .claude/skills && ! -L .claude/skills ]]; then
+            echo "Warning: the existing .claude/skills directory and ALL its contents will be deleted." >&2
+        fi
+    fi
     if [[ $targets == *codex* ]]; then
         echo "Project hooks: .codex/hooks.json will run 'mise exec -- sdd hook codex' for SDD process metrics."
     fi
@@ -183,42 +212,21 @@ if [[ $mode == install ]]; then
     done
     project_bin uv >/dev/null || die "Could not run project uv through mise."
 fi
-apm=$(project_bin apm) || die "Configure apm@latest in project mise and verify apm --version before updating SDD."
 version=${tag#sdd-v}
 options=version_prefix=sdd-v
 if [[ $version == *-rc.* ]]; then options+=,prerelease=true; fi
 "$mise" use --path "$project" --pin "github:$repo[$options]@$version"
-if [[ ! -e apm.yml && ! -e apm.yaml ]]; then
-    "$mise" exec -- "$apm" init -y --target "$targets"
-fi
-"$mise" exec -- "$apm" install "$repo/packages/aisdlc-core#$tag" --target "$targets" --trust-bin
-
 actual=$("$mise" which --version sdd)
 [[ $actual == "$version" ]] || die "Expected SDD CLI $version, found $actual."
-"$mise" exec -- sdd --help >/dev/null
-if [[ $mode == update ]]; then
-    reported=$("$mise" exec -- sdd version)
-    [[ $reported == "$version" ]] || die "Expected the updated CLI to report $version, found $reported."
+reported=$("$mise" exec -- sdd version)
+[[ $reported == "$version" ]] || die "Expected the selected CLI to report $version, found $reported."
+"$mise" exec -- sdd release install-skills
+# Verify the shared installation before removing any existing Claude directory.
+"$mise" exec -- sdd preflight --target codex >/dev/null
+if [[ $targets == *claude* ]]; then
+    link_claude_skills
+    "$mise" exec -- sdd preflight --target claude >/dev/null
 fi
-[[ -s apm.lock.yaml ]] || die "APM did not write $project/apm.lock.yaml."
-awk -v tag="$tag" '
-    function matched() {return repo && core && pinned}
-    /^- repo_url:/ {
-        if (matched()) found=1
-        repo=(tolower($3) == "andrmoiseev/ai-sdlc")
-        core=pinned=0
-    }
-    /^  virtual_path:/ {core=($2 == "packages/aisdlc-core")}
-    /^  resolved_ref:/ {pinned=($2 == tag)}
-    END {exit !(found || matched())}
-' apm.lock.yaml || die "APM did not record packages/aisdlc-core at $tag in $project/apm.lock.yaml."
-for target in ${targets//,/ }; do
-    case $target in
-        codex) dir=.agents ;;
-        claude) dir=.claude ;;
-    esac
-    [[ -s "$dir/skills/sdd-setup/SKILL.md" ]] || die "Missing file: $project/$dir/skills/sdd-setup/SKILL.md."
-done
 # Use the newly selected CLI's definitions. An update must not re-enable
 # hooks a project has removed, even when Codex still receives the skills.
 if [[ $mode == install && $targets == *codex* ]]; then

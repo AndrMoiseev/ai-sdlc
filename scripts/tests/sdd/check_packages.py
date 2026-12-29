@@ -122,7 +122,7 @@ def check_setup(root):
     catalog = json.loads(read(assets / "required-tools.json"))
     embedded = SKILLS.parent / "cli/internal/setup/assets/required-tools.json"
     assert catalog == json.loads(read(embedded)), embedded
-    common = {"uv": "uv", "apm": "apm", "git": "conda:git", "scc": "github:boyter/scc",
+    common = {"uv": "uv", "git": "conda:git", "scc": "github:boyter/scc",
               "rg": "ripgrep", "rga": "ripgrep-all"}
     for name, provider in common.items():
         assert catalog[name] == {"scope": "project", "request": f"{provider}@latest"}, name
@@ -223,8 +223,6 @@ def check_preflight():
         command = "MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target codex"
         assert command in body and "`claude`" in body, entry
     packages = ROOT / "packages"
-    expected = read(ROOT / "src/cli/internal/release/core-skills.txt").split()
-    assert set(expected) == set(CORE) and len(expected) == len(CORE)
     for bundle in ("aisdlc-core", "aisdlc-skills"):
         deps = yaml.safe_load(read(packages / bundle / "apm.yml"))["dependencies"]["apm"]
         names = local_skills(deps)

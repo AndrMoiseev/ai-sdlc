@@ -30,7 +30,7 @@ The sample JUnit reports are synthetic preparation data, never execution evidenc
    tests the bundle change and cannot attribute an effect to one sentence or skill.
    A snapshot taken after the Explorer implementation is not the old control.
 2. Prepare the candidate workspace with the matching SDD CLI, project mise
-   configuration and APM lockfile. Check the six SDD skills required by the
+   configuration and the full bundled skills. Verify them with the
    [CLI preflight](../SKILL.md).
    The executor and code reviewer need `sdd-code-design`. Keep each arm's
    role definitions and permission controls. Use conductor runtime setup

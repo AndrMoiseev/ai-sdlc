@@ -30,8 +30,8 @@ identity. A new test written against the candidate cannot recreate an old skill
 behavior baseline. Use the preserved package bytes for the old arm; do not use
 repository execution history, prior answers or author conversations as fixtures.
 
-The runner's `PACKAGES` lists the six local SDD skills in `aisdlc-core` required
-by the [CLI preflight](../SKILL.md).
+The runner's `PACKAGES` lists the six local SDD skills in `aisdlc-core` used
+for this isolated role exercise.
 Both the executor and the code reviewer read `sdd-code-design`. Run the conductor
 outside the worker fixtures. Preserve complete source packages. The runner
 omits tests and evals from the runtime copies to keep grading answers private.
@@ -39,12 +39,13 @@ Only `sdd-apply-legacy` varies between guided arms. Both use the same frozen con
 dependencies. No-guidance fixtures contain no skills.
 
 Use absolute paths to the collections of skill directories. Put the frozen
-test project's `mise.toml` and `apm.lock.yaml` next to the skill directories
-in `<control-collection>`. Use a dedicated project with a matching SDD CLI
-and `aisdlc-core` release and no credentials. The runner copies these two
-files into both guided variants before hashing each fixture. Check the shared
-preflight in the prepared projects before dispatch. Follow conductor runtime
-setup for external uv storage and interpreter selection.
+test project's `mise.toml` next to the skill directories in `<control-collection>`.
+Use a dedicated project with a matching SDD CLI and bundled skills and no
+credentials. Check the [CLI preflight](../SKILL.md) in that complete project
+before preparing the fixtures. The runner copies the configuration into both
+guided variants before hashing. The reduced fixtures are for reading role
+instructions only. They cannot run an SDD workflow or pass its installation
+check. Follow conductor runtime setup for external uv storage and interpreter selection.
 
 ```text
 mise exec -- uv run --python "<python>" --locked --script "<runner>" prepare --workspace "<external-workspace>" --candidate "<candidate-collection>" --control "<control-collection>" --repetitions 5

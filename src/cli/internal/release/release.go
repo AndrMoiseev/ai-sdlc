@@ -21,9 +21,25 @@ func Run(command, installed string, args []string, stdout, stderr io.Writer) int
 		fmt.Fprintln(stdout, usage)
 		return 0
 	}
-	if (command == "check" && len(args) != 0) || (command == "update" && len(args) != 2) {
+	if (command != "update" && len(args) != 0) || (command == "update" && len(args) != 2) {
 		fmt.Fprintln(stderr, usage)
 		return 2
+	}
+	if command == "update" && installed == "dev" {
+		fmt.Fprintln(stderr, "SDD dev uses the checkout's sources. Update the checkout to change versions.")
+		return 1
+	}
+	if command == "install-skills" {
+		bundle, err := bundledSkills()
+		if err == nil {
+			err = installSkills(bundle, ".", stderr)
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, "sdd release install-skills:", err)
+			return 1
+		}
+		fmt.Fprintln(stdout, "SDD skills installed in", skillsDir)
+		return 0
 	}
 	argv := append([]string{"-c", installer, "sdd release", command, installed}, args...)
 	cmd := exec.Command("bash", argv...)

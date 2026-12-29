@@ -3,10 +3,6 @@
     "scope": "project",
     "request": "uv@latest"
   },
-  "apm": {
-    "scope": "project",
-    "request": "apm@latest"
-  },
   "git": {
     "scope": "project",
     "request": "conda:git@latest"

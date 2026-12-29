@@ -87,7 +87,7 @@ var root = group("sdd", commands{
 	"modules":      moduleCommands(),
 	"legacy":       legacyCommands(),
 	"herdr":        group("sdd herdr", commands{"feedback": herdr.Feedback, "install": runHerdr, "status": runHerdr, "uninstall": runHerdr}),
-	"release":      group("sdd release", commands{"check": runRelease, "update": runRelease}),
+	"release":      group("sdd release", commands{"check": runRelease, "update": runRelease, "install-skills": runRelease}),
 	"version":      runVersion,
 	"documents": group("sdd documents", commands{
 		"--instructions": instructions("documents", "format"),

@@ -11,10 +11,8 @@
 /scripts/** text=auto eol=lf
 /packages/** text=auto eol=lf
 /src/skills/** text=auto eol=lf
-/.agents/skills/sdd-doc/** text=auto eol=lf
-/.agents/skills/sdd-spec/** text=auto eol=lf
-/.agents/skills/sdd-apply-legacy/** text=auto eol=lf
-/.agents/skills/sdd-architect/** text=auto eol=lf
-/.agents/skills/sdd-skill-conductor/** text=auto eol=lf
+/.agents/skills/sdd-cli-release/** text=auto eol=lf
 /.agents/skills/humanizer-ru/** text=auto eol=lf
 /.agents/skills/archify/** text=auto eol=lf
+/.agents/skills/fpf-problem-solving/** text=auto eol=lf
+/.agents/skills/ubiquitous-language/** text=auto eol=lf

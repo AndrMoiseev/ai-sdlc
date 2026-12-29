@@ -9,7 +9,7 @@ import (
 
 func TestCommonCommandRoutes(t *testing.T) {
 	for _, command := range []string{
-		"preflight", "agent resolve", "agent validate-explorer-assignment",
+		"preflight", "release install-skills", "agent resolve", "agent validate-explorer-assignment",
 		"documents check", "documents check-plan", "checkpoint inspect",
 		"checkpoint initialize", "checkpoint accept", "checkpoint create",
 	} {

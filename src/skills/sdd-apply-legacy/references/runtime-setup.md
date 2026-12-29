@@ -2,7 +2,7 @@
 
 ## Installation
 
-Use the project CLI and aisdlc-core from the same release. Follow the
+Use the project CLI and its bundled skills. Follow the
 [preflight in the skill entry point](../SKILL.md) before execution.
 Keep execution directories when updating. Execution state uses schema version 3;
 older state requires an explicit, backed-up conversion before execution resumes.

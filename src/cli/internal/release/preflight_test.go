@@ -4,12 +4,11 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
-	"testing/fstest"
 )
 
 // Skills call this command before they know which release is installed.
@@ -63,6 +62,94 @@ func TestDevCLIRequiresCheckoutWrapper(t *testing.T) {
 	}
 }
 
+func TestDevSkillLinks(t *testing.T) {
+	// Only the checkout exercises the links Git actually shipped, including
+	// the extra hop through .claude/skills. A fake tree can mask a missing link.
+	root, err := filepath.Abs("../../../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, dir := range []string{".agents/skills", ".claude/skills"} {
+		if err := checkSkillDirectory(root, dir); err != nil {
+			t.Fatal(err)
+		}
+		if err := checkDevSkills(root, dir); err != nil {
+			t.Errorf("%s: %v", dir, err)
+		}
+	}
+	if err := checkDevSkills(root, "src/skills"); err == nil {
+		t.Error("accepted ordinary directories instead of links")
+	}
+}
+
+func TestClaudeSkillDirectory(t *testing.T) {
+	// Exercise the real Bash replacement and Go lookup together. MapFS cannot
+	// show whether removing a populated directory follows a nested link into
+	// the shared skills, or whether the new relative link actually works.
+	root := t.TempDir()
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, claudeSkillsDir)
+	if err := os.MkdirAll(link, 0755); err != nil {
+		t.Fatal(err)
+	}
+	shared := filepath.Join(root, skillsDir)
+	if err := os.MkdirAll(shared, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(shared, "keep"), []byte("shared"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(shared, filepath.Join(link, "old")); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkSkillDirectory(root, claudeSkillsDir); err == nil {
+		t.Fatal("accepted a standalone Claude directory")
+	}
+	// Stub all release downloads and tool invocations. A Claude-only update
+	// must deploy with the new CLI, then verify both paths.
+	const tools = `
+git() { pwd -P; }
+curl() { :; }
+mise() {
+    case "$*" in
+        'use --path '*) : ;;
+        'exec -- sdd release install-skills') touch deployed ;;
+        'which --version sdd'|'exec -- sdd version') echo 1.2.3 ;;
+        'exec -- sdd preflight --target codex') test -f deployed && test -d .claude/skills/old && touch checked ;;
+        'exec -- sdd preflight --target claude') test -f checked && test -f .claude/skills/keep && touch verified ;;
+        *) echo "unexpected mise call: $*" >&2; return 1 ;;
+    esac
+}
+`
+	cmd := exec.Command("bash", "-c", tools+installer, "sdd release", "update", "1.2.2", "sdd-v1.2.3", "claude")
+	cmd.Dir = root
+	cmd.Env = []string{"HOME=" + root, "TMPDIR=" + root, "PATH=/usr/bin:/bin"}
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("installer: %v\n%s", err, out)
+	}
+	if _, err := os.Stat(filepath.Join(root, "verified")); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkSkillDirectory(root, claudeSkillsDir); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(shared, filepath.Join(root, "moved")); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkSkillDirectory(root, claudeSkillsDir); err == nil {
+		t.Fatal("accepted a dangling Claude link")
+	}
+	if err := os.Symlink("../moved", shared); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkSkillDirectory(root, claudeSkillsDir); err == nil {
+		t.Fatal("accepted a redirected shared skills directory")
+	}
+}
+
 // mise verifies real paths. Use the running test executable and its directory
 // to catch a same-version binary outside the project selection, without
 // installing tools or trusting a fake resolver that skips path checks.
@@ -106,77 +193,5 @@ func TestProjectCLI(t *testing.T) {
 				t.Errorf("checkCLI: %v", err)
 			}
 		})
-	}
-}
-
-const releaseEntry = "- repo_url: andrmoiseev/AI-SDLC\n  virtual_path: packages/aisdlc-core\n  resolved_ref: sdd-v1.2.3-rc.1\n"
-const localEntry = "- name: aisdlc-core\n  source: local\n  local_path: ./packages/aisdlc-core\n"
-
-func installedCore(dir, entries string) fstest.MapFS {
-	files := fstest.MapFS{"apm.lock.yaml": {Data: []byte("dependencies:\n" + entries)}}
-	for _, name := range strings.Fields(coreSkills) {
-		files[dir+"/"+name+"/SKILL.md"] = &fstest.MapFile{Data: []byte("# Skill")}
-	}
-	return files
-}
-
-func TestCoreReleaseAlignment(t *testing.T) {
-	const dir = ".agents/skills"
-	const rc = "1.2.3-rc.1"
-	for _, test := range []struct {
-		name, version, entries string
-		ok                     bool
-	}{
-		{"exact RC", rc, releaseEntry, true},
-		{"stable", "1.2.3", strings.Replace(releaseEntry, "-rc.1", "", 1), true},
-		{"dev", "dev", localEntry, true},
-		{"newer CLI", "1.2.3", releaseEntry, false},
-		{"older CLI", "1.2.2", releaseEntry, false},
-		{"missing tag", rc, strings.Replace(releaseEntry, "sdd-v", "", 1), false},
-		{"different repository", rc, strings.Replace(releaseEntry, "andrmoiseev", "other", 1), false},
-		{"split records", rc, strings.Replace(releaseEntry, "  resolved_ref:", "- resolved_ref:", 1), false},
-		{"wrong path", rc, strings.Replace(releaseEntry, "packages/", "", 1), false},
-		{"ambiguous", rc, releaseEntry + releaseEntry, false},
-		{"two YAML documents", rc, releaseEntry + "---\ndependencies:\n" + localEntry, false},
-		{"local and remote", "dev", localEntry + releaseEntry, false},
-		{"wrong checkout", "dev", strings.Replace(localEntry, "./", "../", 1), false},
-		{"dev with release", "dev", releaseEntry, false},
-		{"release with dev", rc, localEntry, false},
-		{"empty", rc, "", false},
-		{"invalid YAML", rc, "[", false},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			err := checkCore(installedCore(dir, test.entries), test.version, dir)
-			if (err == nil) != test.ok {
-				t.Errorf("checkCore: %v", err)
-			}
-			if strings.HasSuffix(test.name, " CLI") && (err == nil || !strings.Contains(err.Error(), rc) || !strings.Contains(err.Error(), test.version)) {
-				t.Errorf("expected both versions: %v", err)
-			}
-		})
-	}
-}
-
-func TestPreflightRequiresInstalledTarget(t *testing.T) {
-	const dir = ".claude/skills"
-	project := installedCore(dir, localEntry)
-	if err := checkCore(project, "dev", dir); err != nil {
-		t.Fatal(err)
-	}
-	if err := checkCore(project, "dev", ".agents/skills"); err == nil {
-		t.Fatal("accepted a different target")
-	}
-	for _, path := range []string{"apm.lock.yaml", dir + "/sdd-apply/SKILL.md"} {
-		for _, file := range []*fstest.MapFile{nil, {}, {Mode: fs.ModeDir}} {
-			project := installedCore(dir, localEntry)
-			if file == nil {
-				delete(project, path)
-			} else {
-				project[path] = file
-			}
-			if err := checkCore(project, "dev", dir); err == nil || !strings.Contains(err.Error(), path) {
-				t.Errorf("expected failure for %s: %v", path, err)
-			}
-		}
 	}
 }

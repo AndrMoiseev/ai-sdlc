@@ -1,10 +1,9 @@
 # Runtime setup
 
-This experimental skill is distributed separately from `aisdlc-core`. Use the
-CLI and core package from one release, as checked in the [entry point](../SKILL.md).
-The project needs the complete `sdd-kb` directory, including scripts, references,
-license and lockfile, under `.agents/skills/` for Codex or `.claude/skills/`
-for Claude Code. No other Ontoship skills or plugin are required.
+Install this experimental skill separately with APM. The [entry point](../SKILL.md)
+checks the project CLI and its bundled skills. Keep the complete `sdd-kb`
+directory, including scripts, references, license and lockfile, under
+`.agents/skills/`. Claude Code reads it via `.claude/skills` → `../.agents/skills`. No other Ontoship skills or plugin are required.
 
 Resolve the skill directory from the loaded `SKILL.md`, and the target repository
 from the user's workspace. Use the repository root as the working directory;

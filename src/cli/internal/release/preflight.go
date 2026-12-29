@@ -2,7 +2,6 @@ package release
 
 import (
 	"context"
-	_ "embed"
 	"fmt"
 	"io"
 	"io/fs"
@@ -14,14 +13,12 @@ import (
 
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/childprocess"
 	"github.com/AndrMoiseev/ai-sdlc/src/cli/internal/mise"
-	"go.yaml.in/yaml/v3"
 )
 
-// These are the project's own skills from packages/aisdlc-core/apm.yml.
-// The package check verifies the list against the manifest at source time.
-//
-//go:embed core-skills.txt
-var coreSkills string
+const (
+	skillsDir       = ".agents/skills"
+	claudeSkillsDir = ".claude/skills"
+)
 
 // Preflight is called before the skill can assume the CLI is from its release.
 // Keep the invocation and success condition stable across releases.
@@ -39,16 +36,16 @@ func preflight(version string, args []string, stdout, stderr io.Writer, check fu
 		fmt.Fprintln(stderr, usage)
 		return 2
 	}
-	dir := ".agents/skills"
+	dir := skillsDir
 	if args[1] == "claude" {
-		dir = ".claude/skills"
+		dir = claudeSkillsDir
 	}
 	if err := check(version, dir); err != nil {
 		fmt.Fprintln(stderr, "sdd preflight:", err)
 		if version == "dev" {
-			fmt.Fprintln(stderr, "Check the checkout's scripts/bin/sdd, local aisdlc-core and installed skills.")
+			fmt.Fprintln(stderr, "Check this checkout's scripts/bin/sdd and the skill links to src/skills.")
 		} else {
-			fmt.Fprintln(stderr, "Use sdd-setup to restore the project CLI and aisdlc-core at the same release.")
+			fmt.Fprintln(stderr, "Use sdd-setup to restore the project CLI and its bundled skills.")
 		}
 		return 1
 	}
@@ -87,7 +84,39 @@ func checkInstallation(version, dir string) error {
 	if err := checkCLI(root, version, run); err != nil {
 		return err
 	}
-	return checkCore(os.DirFS(root), version, dir)
+	if err := checkSkillDirectory(root, dir); err != nil {
+		return err
+	}
+	if version == "dev" {
+		return checkDevSkills(root, dir)
+	}
+	bundle, err := bundledSkills()
+	if err != nil {
+		return err
+	}
+	return checkSkills(bundle, os.DirFS(root), dir)
+}
+
+// Claude must discover the same checkout's skills, even if a stale copy
+// under .claude/skills has all the expected filenames.
+func checkSkillDirectory(root, dir string) error {
+	path := filepath.Join(root, dir)
+	if dir == claudeSkillsDir {
+		target, err := os.Readlink(path)
+		if err != nil || target != "../"+skillsDir {
+			return fmt.Errorf("Claude Code requires the symlink %s -> ../%s", dir, skillsDir)
+		}
+	}
+	resolved, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return fmt.Errorf("cannot access %s: %w", dir, err)
+	}
+	if want := filepath.Join(root, skillsDir); resolved != want {
+		return fmt.Errorf("%s resolves to %s, expected %s", dir, resolved, want)
+	}
+	// Agents must be able to list the directory to discover skills.
+	_, err = os.ReadDir(path)
+	return err
 }
 
 func checkCLI(root, version string, run func(...string) (string, error)) error {
@@ -124,58 +153,43 @@ func checkCLI(root, version string, run func(...string) (string, error)) error {
 	return nil
 }
 
-type dependency struct {
-	Repo        string `yaml:"repo_url"`
-	VirtualPath string `yaml:"virtual_path"`
-	Ref         string `yaml:"resolved_ref"`
-	Name        string `yaml:"name"`
-	Source      string `yaml:"source"`
-	LocalPath   string `yaml:"local_path"`
-}
-
-func checkCore(project fs.FS, version, dir string) error {
-	file, err := project.Open("apm.lock.yaml")
+// A copied directory in the development checkout can contain a
+// perfectly valid SKILL.md while silently missing edits to the source.
+func checkDevSkills(root, dir string) error {
+	sources, err := skillSources(os.DirFS(root))
 	if err != nil {
 		return err
 	}
-	defer file.Close()
-	var lock struct {
-		Dependencies []dependency `yaml:"dependencies"`
-	}
-	decoder := yaml.NewDecoder(file)
-	if err := decoder.Decode(&lock); err != nil {
-		return fmt.Errorf("apm.lock.yaml: %w", err)
-	}
-	if err := decoder.Decode(new(yaml.Node)); err != io.EOF {
-		return fmt.Errorf("expected a single YAML document in apm.lock.yaml")
-	}
-	const core = "packages/aisdlc-core"
-	var selected *dependency
-	for i := range lock.Dependencies {
-		dep := &lock.Dependencies[i]
-		local := dep.Source == "local" && dep.Name == "aisdlc-core"
-		remote := strings.EqualFold(dep.Repo, "AndrMoiseev/ai-sdlc") && dep.VirtualPath == core
-		if !local && !remote {
+	names := sortedNames(sources)
+	for _, name := range names {
+		if sources[name] != "src/skills/"+name {
+			info, err := os.Lstat(filepath.Join(root, dir, name))
+			if err != nil {
+				return err
+			}
+			if !info.IsDir() {
+				return fmt.Errorf("expected an external skill directory at %s/%s", dir, name)
+			}
 			continue
 		}
-		if selected != nil {
-			return fmt.Errorf("multiple entries for %s in apm.lock.yaml", core)
+		link := filepath.Join(root, dir, name)
+		target, err := os.Readlink(link)
+		if err != nil || filepath.IsAbs(target) {
+			return fmt.Errorf("expected a relative symlink at %s to src/skills/%s", link, name)
 		}
-		selected = dep
-	}
-	if version == "dev" {
-		if selected == nil || selected.Source != "local" || selected.Name != "aisdlc-core" || selected.LocalPath != "./"+core {
-			return fmt.Errorf("expected local ./%s in apm.lock.yaml", core)
+		resolved, err := filepath.EvalSymlinks(link)
+		if err != nil {
+			return err
 		}
-	} else {
-		if selected == nil || selected.Source == "local" {
-			return fmt.Errorf("missing AndrMoiseev/ai-sdlc/%s in apm.lock.yaml for CLI %s", core, version)
-		}
-		if selected.Ref != "sdd-v"+version {
-			return fmt.Errorf("CLI %s, aisdlc-core resolved_ref %q in apm.lock.yaml", version, selected.Ref)
+		if want := filepath.Join(root, "src", "skills", name); resolved != want {
+			return fmt.Errorf("%s resolves to %s, expected %s", link, resolved, want)
 		}
 	}
-	for _, name := range strings.Fields(coreSkills) {
+	return checkSkillFiles(os.DirFS(root), dir, names)
+}
+
+func checkSkillFiles(project fs.FS, dir string, names []string) error {
+	for _, name := range names {
 		path := dir + "/" + name + "/SKILL.md"
 		info, err := fs.Stat(project, path)
 		if err != nil {
@@ -183,6 +197,13 @@ func checkCore(project fs.FS, version, dir string) error {
 		}
 		if !info.Mode().IsRegular() || info.Size() == 0 {
 			return fmt.Errorf("expected a nonempty file at %s", path)
+		}
+		file, err := project.Open(path)
+		if err != nil {
+			return fmt.Errorf("cannot read %s: %w", path, err)
+		}
+		if err := file.Close(); err != nil {
+			return err
 		}
 	}
 	return nil

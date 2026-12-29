@@ -15,10 +15,9 @@ import sys
 
 sys.dont_write_bytecode = True
 
-# The shared preflight checks the local SDD skills in aisdlc-core.
-# The conductor runs outside the worker's fixture.
+# These isolated role fixtures contain the core instructions, not an installation.
 PACKAGES = ("sdd-setup", "sdd-architect", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-code-design")
-PROJECT_FILES = ("mise.toml", "apm.lock.yaml")
+PROJECT_FILES = ("mise.toml",)
 VARIANTS = ("with_skill", "old_skill", "no_guidance")
 ROLES = ("executor", "reviewer")
 SCENARIOS = {
@@ -89,7 +88,7 @@ def prepare(workspace, candidate, control, repetitions):
                 raise ValueError(f"Missing complete dependency package: {source / package}")
     for name in PROJECT_FILES:
         if not (control / name).is_file():
-            raise ValueError(f"Missing project file for the shared SDD preflight: {control / name}")
+            raise ValueError(f"Missing project configuration: {control / name}")
     workspace.mkdir(parents=True, exist_ok=True)
     # Complete controls remain external. Runtime fixtures omit author tests/evals
     # so expected answers and this runner are not visible to the tested agent.

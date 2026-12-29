@@ -5,12 +5,8 @@ targets:
   # Claude Code uses .claude/skills -> ../.agents/skills. APM cannot deploy through a symlink.
   - codex
 dependencies:
+  # Git links our bundled skills to src/skills. APM manages the external
+  # dependencies and separate development tools in this checkout.
   apm:
-    - path: ./packages/aisdlc-core
-    - path: ./packages/aisdlc-skills
-    - path: ./packages/aisdlc-experimental
+    - ./packages/core-dependencies
     - ./src/skills/sdd-cli-release
-executables:
-  allow:
-    github.com/tt-a1i/archify/archify:
-      bin: true

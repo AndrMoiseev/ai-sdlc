@@ -5,7 +5,7 @@
 Скопируй папку `sdd-doc` целиком в
 `<проект>/.agents/skills/sdd-doc`, включая `agents/openai.yaml`:
 в нём `policy.allow_implicit_invocation: false` отключает автоматический выбор.
-Подготовь CLI и скиллы `aisdlc-core` одного релиза через `$sdd-setup` и проверь `sdd preflight` для текущего агента.
+Подготовь CLI с комплектными скиллами через `$sdd-setup` и проверь `sdd preflight` для текущего агента.
 Открой проект в Codex и новый чат. Если скилл не появился в списке, перезапусти
 Codex. Явный вызов — `$sdd-doc` вместе с задачей.
 Основание настройки: [документация Codex](https://developers.openai.com/codex/skills).

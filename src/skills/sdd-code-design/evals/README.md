@@ -112,7 +112,7 @@ each destination. This places the module at the project root and local guidance
 under `memory/code-design/`. Give the executor the prompt. Keep case names,
 rubrics, other answers and grader probes outside its context.
 
-For 65–68, use matching releases of the CLI and aisdlc-core.
+For 65–68, use the project CLI and its bundled skills.
 Verify that `sdd preflight` succeeds for the current target in the skill condition.
 An unrelated environment failure blocks the pair. Case 66 also requires Node.js with its built-in test runner.
 Record file reads, test commands and exit codes in the trace, and compare the

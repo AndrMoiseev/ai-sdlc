@@ -6,3 +6,4 @@ skill-workspaces/
 /sdd/changes/*/execution/
 /src/herdr/mods/*/gpui-kit.d.ts
 /src/herdr/mods/*/jsconfig.json
+/src/cli/internal/release/skills.zip

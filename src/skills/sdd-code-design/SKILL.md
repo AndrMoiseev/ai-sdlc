@@ -47,7 +47,7 @@ See `references/foundations/` for more on sustainability, readability, and brain
 
 Apply this skill when the user explicitly invokes it or an active skill explicitly instructs you to invoke `sdd-code-design` for the current task. Follow the calling skill's requested scope. Task relevance, a catalog entry, or a passing mention of the skill is not an invocation; do not select it implicitly.
 
-For an explicit call from a sibling APM skill, read `../sdd-code-design/SKILL.md` relative to the calling skill's directory and apply it within the requested scope. Resolve this skill's references relative to its own directory. This file-based call does not require automatic skill selection or the Skill tool.
+For an explicit call from a sibling skill, read `../sdd-code-design/SKILL.md` relative to the calling skill's directory and apply it within the requested scope. Resolve this skill's references relative to its own directory. This file-based call does not require automatic skill selection or the Skill tool.
 
 ## How to Use This Skill
 

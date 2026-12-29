@@ -148,7 +148,8 @@ jobs:
           if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" =~ ^sdd-v([0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?)$ ]]; then
             version=${BASH_REMATCH[1]}
           fi
-          go -C src/cli build -mod=readonly -trimpath -ldflags "-X main.version=$version" -o "$stage/sdd" ./cmd/sdd
+          go -C src/cli run -mod=readonly ./cmd/pack-skills > src/cli/internal/release/skills.zip
+          go -C src/cli build -mod=readonly -tags=sdd_bundle -trimpath -ldflags "-X main.version=$version" -o "$stage/sdd" ./cmd/sdd
           cp LICENSE "$stage/"
           tar -czf "$archive" -C "$stage" sdd LICENSE
 
@@ -159,6 +160,15 @@ jobs:
           mise -C "$project" install "$tool"
           actual_version=$(mise -C "$project" exec "$tool" -- sdd version)
           [[ "$actual_version" == "$version" ]]
+          # Install offline from the actual archive, outside the source tree.
+          mise -C "$project" exec "$tool" -- sdd release install-skills
+          [[ ! -e "$project/apm.yml" && ! -e "$project/apm.lock.yaml" ]]
+          [[ ! -e "$project/.agents/skills/sdd-cli-release" ]]
+          for dest in "$project"/.agents/skills/*; do
+            name=${dest##*/}
+            test -s "$dest/.sdd-bundle"
+            diff -r -x .sdd-bundle ".agents/skills/$name/" "$dest"
+          done
           # Exercise the archive outside the checkout. The packaged binary
           # is the only source of mods on the user's machine.
           export HERDR_APP_HOME="$RUNNER_TEMP/herdr-smoke"
