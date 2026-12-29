@@ -1,4 +1,4 @@
-# Выполнение плана
+# Выполнение плана прежнего формата
 
 План прежнего формата с `state/state.yaml` и `state/journal.jsonl` можно выполнить через
 [`sdd-apply-legacy`](../../../src/skills/sdd-apply-legacy/README.md).
@@ -13,8 +13,8 @@
 
 ## Как план становится исполнением
 
-Новые [спецификации](specification.md) хранят ход работы в [локальном журнале](process-log.md).
-Для них `initialize` не подходит. Здесь описан запуск ранее подготовленного плана.
+План текущего [sdd-spec](specification.md) с проверкой в [локальном журнале](process-log.md)
+выполняет [sdd-apply](apply.md). Здесь описан запуск плана прежнего формата.
 [Оркестратор sdd-apply-legacy](../../../src/skills/sdd-apply-legacy/flows/start.md)
 проверяет, что поручение действует для этого плана. Согласие с содержанием
 плана само по себе не разрешает работу.
@@ -90,4 +90,4 @@ mise exec -- sdd legacy apply help --operation initialize
 | Проверки, роли и повторное ревью | [Порядок работы](../../../src/skills/sdd-apply-legacy/flows/execute-parallel.md), [политика ревью](../../../src/skills/sdd-apply-legacy/references/review-policy.md) и [события](../../../src/cli/internal/legacy/apply/event.go) |
 | Перенос и восстановление | [Обработка конфликтов](../../../src/skills/sdd-apply-legacy/references/worktree-recovery.md), [приёмка](../../../src/cli/formats/legacy/apply/events/accept.md) и [панель](../../../src/cli/internal/legacy/apply/dashboard_test.go) |
 
-[Карточка функции](../../../memory/FEATURE-MAP.md#выполнение-плана)
+[Карточка функции](../../../memory/FEATURE-MAP.md#выполнение-плана-прежнего-формата)

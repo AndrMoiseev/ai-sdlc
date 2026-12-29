@@ -709,7 +709,7 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Именованный аспект независимого ревью со своей областью оценки и результатом.
 - **Example**: В `sdd-spec` используются `consistency` и `simplicity`, в `sdd-apply` — `quality` и `requirements`.
-- **Source**: [линзы документов](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/reviews.py), [линзы исполнения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/review_policy.py).
+- **Source**: [линзы документов](../src/skills/sdd-spec/references/review.md), [линзы исполнения](../src/skills/sdd-apply/references/review.md).
 
 ### Матрица сравнения
 
@@ -874,9 +874,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Разрешение на выполнение
 
-- **Definition**: Явное поручение пользователя реализовать план, переданное в `sdd-apply-legacy` как `instruction` с фактическим текстом и источником.
+- **Definition**: Явное поручение пользователя реализовать определённый план. Оркестратор передаёт текст поручения и его границы в поле `instruction` операции `sdd skill apply start`.
 - **NOT**: Утверждение комплекта или принятие контрольной точки.
-- **Source**: [поручение пользователя](../src/skills/sdd-spec/references/handoff.md), [поля instruction](../src/skills/sdd-apply-legacy/references/api-start.md#common-inputs).
+- **Source**: [поручение пользователя](../src/skills/sdd-spec/references/handoff.md), [начало реализации](../src/cli/formats/apply/README.md#план-и-решения).
 
 ### Ревью
 
