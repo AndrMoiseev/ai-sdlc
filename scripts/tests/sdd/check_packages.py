@@ -22,7 +22,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "src/skills"
-PACKAGES = ("sdd-setup", "sdd-spec", "sdd-apply-legacy", "sdd-architect", "sdd-shared")
+PACKAGES = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-architect", "sdd-shared")
 MARKDOWN = MarkdownIt()
 
 
@@ -58,7 +58,7 @@ def check_package(root):
     meta = frontmatter(entry)
     assert meta["name"] == root.name and 0 < len(meta["description"]) <= 1024, entry
     assert list(root.rglob("SKILL.md")) == [entry], entry
-    if root.name in {"sdd-setup", "sdd-spec", "sdd-apply-legacy", "sdd-architect"}:
+    if root.name in {"sdd-setup", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-architect"}:
         assert meta["disable-model-invocation"] is True, entry
         policy = yaml.safe_load(read(root / "agents/openai.yaml"))["policy"]
         assert policy["allow_implicit_invocation"] is False, root
@@ -165,14 +165,33 @@ def local_skills(deps):
             if isinstance(dep, dict) and dep.get("path", "").startswith("../../src/skills/")}
 
 
+def check_apply(root):
+    core = yaml.safe_load(read(ROOT / "packages/aisdlc-core/apm.yml"))
+    for name in (root.name, "sdd-code-design"):
+        assert core["dependencies"]["apm"].count({"path": f"../../src/skills/{name}"}) == 1, name
+    interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
+    assert f"${root.name}" in interface["default_prompt"].split()
+    assert read(root / "README.md").strip()
+    assert not list(root.rglob("*.py")), root
+
+    # The reviewer resolves this sibling from the installed skill directory,
+    # irrespective of the working directory of the task being reviewed.
+    design = "../sdd-code-design/SKILL.md"
+    assert f"`{design}`" in read(root / "references/review.md")
+    assert (root / design).is_file()
+
+
 def check_apply_legacy(root):
     assert json.loads(read(root / "evals/evals.json"))["skill_name"] == root.name
     interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
     assert f"${root.name}" in interface["default_prompt"].split()
     assert json.loads(read(root / "schemas/event.schema.json"))["type"] == "object"
     runner = runpy.run_path(str(root / "evals/run_refactoring_tests.py"))
-    core = yaml.safe_load(read(ROOT / "packages/aisdlc-core/apm.yml"))
-    assert set(runner["PACKAGES"]) == local_skills(core["dependencies"]["apm"])
+    # The frozen control predates the new skill. Check its own inventory
+    # independently of the current core manifest checked by check_shared.
+    assert set(runner["PACKAGES"]) == {
+        "sdd-shared", "sdd-setup", "sdd-architect", "sdd-spec", "sdd-apply-legacy", "sdd-code-design",
+    }
 
     fixture = json.loads(read(root / "evals/explorer-fixtures.json"))
     assert fixture["behavioral_result"] == fixture["control"]["behavioral_result"] == "not_run"
@@ -219,6 +238,7 @@ def check_shared(root):
         assert {"path": "../../src/skills/sdd-shared"} in deps and {"path": "../../src/skills/sdd-setup"} in deps, bundle
         if bundle == "aisdlc-core":
             skills = local_skills(deps)
+            assert skills == {*PACKAGES, "sdd-code-design"}, skills
             assert skills <= snippets, skills - snippets
     schema = json.loads(read(root / "schemas/settings.schema.json"))["properties"]
     example = json.loads(read(root / "templates/settings.example.json"))
@@ -249,7 +269,7 @@ def check_architect(root):
 def check_resources(name):
     root = SKILLS / name
     check_package(root)
-    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply-legacy": check_apply_legacy,
+    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply": check_apply, "sdd-apply-legacy": check_apply_legacy,
               "sdd-shared": check_shared, "sdd-architect": check_architect}
     if name in checks:
         checks[name](root)

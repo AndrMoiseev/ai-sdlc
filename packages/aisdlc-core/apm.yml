@@ -8,6 +8,7 @@ dependencies:
     - path: ../../src/skills/sdd-setup
     - path: ../../src/skills/sdd-architect
     - path: ../../src/skills/sdd-spec
+    - path: ../../src/skills/sdd-apply
     - path: ../../src/skills/sdd-apply-legacy
     - path: ../../src/skills/sdd-code-design
     - CodeAlive-AI/ai-driven-development/skills/ubiquitous-language

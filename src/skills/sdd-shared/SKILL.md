@@ -1,6 +1,6 @@
 ---
 name: sdd-shared
-description: Shared SDD document formats, CLI contracts, reusable role instructions and Herdr session profiles. Use when sdd-setup, sdd-spec, sdd-architect or sdd-apply-legacy needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
+description: Shared SDD document formats, CLI contracts, reusable role instructions and Herdr session profiles. Use when sdd-setup, sdd-spec, sdd-architect, sdd-apply or sdd-apply-legacy needs these resources, or when explicitly inspecting the shared SDD API. Do not use for starting planning, project setup or implementation workflows.
 ---
 
 # SDD Shared

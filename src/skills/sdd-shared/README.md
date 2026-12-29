@@ -8,6 +8,8 @@ keeping user decisions with the workflow that requested them.
 investigates refactoring opportunities.
 [sdd-spec](https://github.com/AndrMoiseev/ai-sdlc/blob/main/src/skills/sdd-spec/README.md)
 plans a focused change against the working code using its own document format.
+[sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/main/src/skills/sdd-apply/README.md)
+executes that plan in isolated Git worktrees and records evidence in the same process log.
 In an audit, the architect synthesizes findings and compares solutions. In
 `sdd-spec`, the agent in the user's session writes the documents and maintains
 the state and decision journal. Explorer gathers facts or runs assigned checks.
