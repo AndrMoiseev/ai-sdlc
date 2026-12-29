@@ -344,9 +344,9 @@ func Inspect(project, kind, id string) map[string]any {
 }
 
 func Run(name string, args []string, stdout, stderr io.Writer) int {
-	fs := flag.NewFlagSet("sdd skill shared "+name, flag.ContinueOnError)
+	fs := flag.NewFlagSet("sdd checkpoint "+name, flag.ContinueOnError)
 	fs.SetOutput(stderr)
-	q := request{project: ".", op: strings.TrimSuffix(name, "-checkpoint")}
+	q := request{project: ".", op: name}
 	for key, target := range map[string]*string{"work-kind": &q.kind, "change": &q.id, "expected-head": &q.head, "expected-accepted": &q.old, "message": &q.message} {
 		fs.StringVar(target, key, "", key)
 	}

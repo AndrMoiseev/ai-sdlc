@@ -2,7 +2,7 @@
 
 Read before registering or running checks, freezing a candidate, or assessing
 evidence. Use installed event help for exact fields and the
-[legacy evidence contract](../../sdd-shared/legacy/apply.md#check-evidence-and-summaries)
+[legacy evidence contract](execution.md#check-evidence-and-summaries)
 for stored summaries and raw reports.
 
 ## Check registry

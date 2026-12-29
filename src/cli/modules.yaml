@@ -40,6 +40,7 @@ modules:
     kind: service
   release:
     purpose: Проверяет и обновляет версии CLI и пакета скиллов, запускает обновление проектных хуков.
+    allowedDependencies: [childprocess, mise]
   session:
     purpose: Ведёт сессии агентов в Herdr и передаёт им поручения.
     allowedDependencies: [agent, childprocess, spec]

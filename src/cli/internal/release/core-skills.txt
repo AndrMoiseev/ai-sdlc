@@ -1,0 +1,6 @@
+sdd-setup
+sdd-architect
+sdd-spec
+sdd-apply
+sdd-apply-legacy
+sdd-code-design

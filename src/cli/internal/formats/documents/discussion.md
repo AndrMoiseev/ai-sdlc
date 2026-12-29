@@ -1,8 +1,8 @@
 # Формат обсуждения и восстановления
 
-Читай вместе с [общей основой](document-format.md) при обсуждении, записи
+Читай вместе с общей основой (`mise exec -- sdd documents --instructions format`) при обсуждении, записи
 checkpoint и resume. При проверке сохранённых отчётов или USER-разрешений
-добавь [формат ревью и согласований](document-format-review.md).
+добавь формат ревью и согласований (`mise exec -- sdd documents --instructions review`).
 
 ## State и вопросы
 

@@ -2,6 +2,6 @@
 
 Путь от каталога работы — `questions.md`. Формат версии 1 с `document_type: questions`. Каждая запись `question` имеет ID `Q`, текст, `blocking` и `status`. Для закрытого вопроса в `resolution` укажите основание решения.
 
-[Правила формата](../../../skills/sdd-shared/references/document-format-discussion.md).
+[Правила формата](../../internal/formats/documents/discussion.md).
 
 [Все форматы SDD CLI](../../formats.md).

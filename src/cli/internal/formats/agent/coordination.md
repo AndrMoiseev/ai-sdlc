@@ -43,10 +43,9 @@ or cancels the assignment; resume dependent writing only under the current assig
 Include this messaging rule in worker assignments: send the result, a blocker,
 or a request for a needed decision; return required reports and evidence in full.
 Use the recorded Herdr address and save the worker’s complete report or artifact references.
-For [sdd-apply assignments](subagents.md#sdd-apply-assignments), wait through
-`sdd skill apply observe` with `assignment` and `wait_ms`. Respect the nearest
-active deadline. For other pending assignments, wait through
-`sdd agent wait-session --timeout 10m ADDRESS` within the remaining time budget.
+Use the workflow's own waiting operation when it tracks assignments.
+For direct dispatch, follow `mise exec -- sdd agent --instructions sessions`
+and wait through `sdd agent wait-session --timeout 10m ADDRESS` within the remaining time budget.
 Inspect a concrete delivery problem or an interrupted operation. Handle user
 instructions promptly and reconcile a timed-out send before further dispatch.
 
@@ -57,11 +56,9 @@ evidence, approvals and final response requirements.
 
 ## Explorer evidence
 
-For direct research in `sdd-spec`, the orchestrator assigns the question, reads
-the [recorded report by assignment ID](subagents.md#dispatch-and-recovery) and
-preserves the findings, primary sources and limits in the change.
-For file-based explorer work, hand off the saved assignment and actual result references
-under [the explorer contract](explorer.md). At the step defined by the calling
+For direct research, preserve the recorded report, primary sources and limits
+with the assignment. For file-based explorer work, hand off the saved assignment and actual result references
+under the contract from `mise exec -- sdd agent --instructions assignment`. At the step defined by the calling
 workflow, the orchestrator forwards the machine summary, current basis and primary
 evidence references to the assigned assessor. Explorer conversation is not evidence
 for that assessment. The assessor opens needed raw artifacts. Reading an artifact

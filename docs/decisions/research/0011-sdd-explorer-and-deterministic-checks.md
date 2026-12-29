@@ -186,7 +186,7 @@ Explorer выглядит подходящим направлением для �
 Зафиксированное направление: одна роль explorer с двумя видами поручений; все детерминированные запуски передаются ей; verifier сохраняет содержательную проверку; движок сохраняет первичные результаты и применяет условия процесса. Детали контрактов и измерение выигрыша остаются предметом следующего этапа.
 
 [token-research]: 0007-sdd-spec-apply-token-efficiency.md
-[subagents]: ../../../src/skills/sdd-shared/references/subagents.md
+[subagents]: ../../../src/cli/internal/formats/agent/sessions.md
 [role-catalog]: ../../../skills/sdd-shared/scripts/sdd_shared/subagents.py
 [verifier]: ../../../skills/sdd-apply/agents/verifier.md
 [verification-code]: ../../../skills/sdd-apply/scripts/lib/verification.py

@@ -1,6 +1,6 @@
 # Explorer
 
-Read the [assignment contract](../references/explorer.md) and your saved assignment.
+Read the assignment contract (`mise exec -- sdd agent --instructions assignment`) and your saved assignment.
 Work within its read scope and allowed artifact outputs. Report an absent input,
 unavailable capability or contradictory scope before starting dependent work.
 
@@ -21,4 +21,4 @@ Return the assignment identity, source basis and actual artifact references in t
 assigned result form. Stop on a permission failure or exhausted limit and report
 it to the orchestrator. Write only the allowed result artifacts. Preserve sources,
 normative documents, settings and check registries. Follow the shared
-[coordination rules](../references/coordination.md) when reporting or handing off work.
+coordination rules (`mise exec -- sdd agent --instructions coordination`) when reporting or handing off work.

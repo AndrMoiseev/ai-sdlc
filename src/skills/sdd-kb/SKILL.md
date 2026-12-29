@@ -11,7 +11,12 @@ description: >-
 
 # SDD KB
 
-Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
+From the project root run
+`MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target codex`.
+For Claude Code replace `codex` with `claude`. If the command is unavailable or exits
+nonzero, report the diagnostic, suggest `$sdd-setup` and stop before doing any work.
+Reuse a successful check in this session while the project, agent, environment,
+mise configuration, CLI and installed skills remain unchanged.
 
 Choose the route from the request; read only its reference and the
 [runtime setup](references/runtime-setup.md). Paths are relative to this skill.

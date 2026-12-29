@@ -6,19 +6,21 @@
 
 ## От роли к терминалу
 
-[Общий контракт sdd-shared](../../../src/skills/sdd-shared/references/subagents.md)
+[Инструкция CLI по сессиям](../../../src/cli/internal/formats/agent/sessions.md)
 различает роль, профиль запуска и сессию. Роль задаёт работу исполнителя.
 Профиль выбирает CLI и параметры. Сессия хранит контекст конкретного работника
 между поручениями. Два независимых рецензента могут использовать один профиль,
 при этом у каждого свой терминал и собственная история. На схеме показан
-прямой запуск через `sdd agent open-session`.
+прямой запуск через `sdd agent open-session`. Общие правила доступны через
+`sdd agent --instructions coordination sessions`. [Привязки ролей](../../../src/cli/internal/formats/setup/profiles.md)
+и пример настроек выдаёт [`sdd skill setup --instructions`](../../../src/cli/commands.md#skill-setup).
 
 ```mermaid
 flowchart TD
     setup["sdd-setup"] --> user["Личные профили"]
     setup --> project["Профили проекта"]
     role["Роль в поручении"] --> binding["CLI · имя профиля"]
-    binding --> resolve["resolve-agent"]
+    binding --> resolve["sdd agent resolve"]
     user --> resolve
     project --> resolve
     defaults["Встроенные параметры"] --> resolve
@@ -32,7 +34,7 @@ flowchart TD
    за профилями. В [аудите](architecture-audit.md) исследователь использует
    роль `sdd-spec.explorer`. Она же участвует в [подготовке спецификации](specification.md).
    При [работе с прежним форматом](execution.md) роль `sdd-apply-legacy.explorer` использует
-   тот же профиль `sdd-explorer`. В [legacy](../../../src/skills/sdd-shared/legacy/apply.md#execution-roles)
+   тот же профиль `sdd-explorer`. В [legacy](../../../src/skills/sdd-apply-legacy/references/execution.md#execution-roles)
    вынесены роли прежнего инструмента. Профили запуска независимы от скиллов.
 2. Для каждого профиля [CLI](../../../src/cli/internal/agent/session.go) ищет первую явную запись в `subagents.profiles`
    сначала в `~/.sdd/settings.json`, затем в `.sdd/settings.json` проекта
@@ -86,7 +88,7 @@ CLI выбирает профиль в исходном проекте и чер
 `high`. При реальном запуске указывают наблюдаемые параметры родителя.
 
 ```sh
-mise exec -- sdd skill shared resolve-agent --role sdd-spec.explorer --parent-model gpt-6 --parent-effort high
+mise exec -- sdd agent resolve --role sdd-spec.explorer --parent-model gpt-6 --parent-effort high
 ```
 
 При встроенных настройках `result.definition.source` равен `default`,
@@ -113,7 +115,7 @@ mise exec -- sdd skill shared resolve-agent --role sdd-spec.explorer --parent-mo
 
 | Изменение | Где проверить последствия |
 |---|---|
-| Новая роль или смена профиля | Встроенная таблица, [схема настроек](../../../src/skills/sdd-shared/schemas/settings.schema.json), [выбор роли](../../../src/cli/internal/agent/command_test.go) и скиллы, которые используют общий профиль |
+| Новая роль или смена профиля | Встроенная таблица, [схема настроек](../../../src/cli/internal/formats/setup/schema.json), [выбор роли](../../../src/cli/internal/agent/command_test.go) и скиллы, которые используют общий профиль |
 | Порядок выбора или запись настроек | [Инспекция и применение](../../../src/cli/internal/setup/profiles_test.go), [сверка при регистрации](../../../src/cli/internal/agent/selection.go) |
 | Доставка и возобновление | [Контракт команд](../../../src/cli/commands.md#agent), [тесты сессий](../../../src/cli/internal/session/session_test.go) и сохранение адреса вызывающим скиллом |
 | Отчёт из дерева задачи | [Операции реализации](../../../src/cli/formats/apply/README.md), проверка роли и терминала, [общая история изменения](process-log.md#как-прочитать-подготовку-и-реализацию-вместе) |

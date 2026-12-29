@@ -10,7 +10,7 @@ import (
 )
 
 func Run(command string, args []string, stdout, stderr io.Writer) int {
-	usage := "Usage: sdd skill shared " + command + " --request FILE"
+	usage := "Usage: sdd agent " + command + " --request FILE"
 	if len(args) == 1 && (args[0] == "--help" || args[0] == "-h") {
 		fmt.Fprintf(stdout, "%s\nJSON fields: assignment, capabilities\n", usage)
 		return 0

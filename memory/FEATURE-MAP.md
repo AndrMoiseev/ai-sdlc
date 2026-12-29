@@ -77,7 +77,7 @@ Herdr собирает унаследованные разрешения под 
 | Участник | Что делает |
 |---|---|
 | [sdd-architect](../src/skills/sdd-architect/references/workflow.md) | Определяет область сбора, проверяет свидетельства и предлагает идеи изменения границ. |
-| [sdd-shared](../src/skills/sdd-shared/references/subagents.md) | Описывает отдельные сессии исследователей и архитекторов. |
+| [Инструкции CLI по сессиям](../src/cli/internal/formats/agent/sessions.md) | Описывают отдельные сессии исследователей и архитекторов. |
 | [CLI · skill architect](../src/cli/internal/architect/) | Проверяет конфигурацию, собирает метрики, формирует очередь и проверяет публикацию. |
 
 **Где искать результат.** `collect-metrics` сохраняет `collection.json` и выборки
@@ -123,7 +123,7 @@ Herdr собирает унаследованные разрешения под 
 | [sdd-spec](../src/skills/sdd-spec/references/trace.md) и [CLI · spec](../src/cli/internal/spec/process.go) | Автор передаёт решения и ход работы именованными операциями. CLI восстанавливает состояние для автора и Herdr. |
 | [CLI · processlog](../src/cli/internal/processlog/log.go) | Ведёт одну таблицу в `~/.sdd/events.db`. У событий одной операции общий `action_id`. |
 | [CLI · apply](../src/cli/internal/apply/) | Восстанавливает [выполнение плана](#выполнение-плана) по событиям `sdd-apply`. По запросу истории показывает также события `sdd-spec` в порядке записи. |
-| [sdd-shared](../src/skills/sdd-shared/references/subagents.md) и [CLI · agent](../src/cli/internal/spec/agents.go) | Связывают исполнителя и номер поручения до отправки. Отдельно сохраняют подтверждение доставки и исходный отчёт. |
+| [Инструкции CLI по сессиям](../src/cli/internal/formats/agent/sessions.md) и [CLI · agent](../src/cli/internal/spec/agents.go) | Связывают исполнителя и номер поручения до отправки. Отдельно сохраняют подтверждение доставки и исходный отчёт. |
 | [Хуки проекта](../.codex/hooks.json) и [CLI · hook codex](../src/cli/internal/spec/hook.go) | После [установки](#установка-и-обновление-sdd) и подтверждения через `/hooks` Codex вызывает CLI. По активной сессии автора или исполнителя CLI добавляет технические события без содержимого команд и переписки. |
 
 **Что остаётся в Git.** Рядом с Markdown хранится `decisions.jsonl` с содержательными
@@ -166,7 +166,7 @@ Herdr собирает унаследованные разрешения под 
 | [sdd-spec](../src/skills/sdd-spec/references/handoff.md) и [CLI · spec](../src/cli/internal/spec/plan.go) | Подтверждают готовность в исходной рабочей копии и передают проверенную редакцию плана. |
 | [sdd-apply](../src/skills/sdd-apply/SKILL.md) | Оркестратор распределяет независимые задачи, определяет полный набор проверок, разрешает конфликты в дереве задачи и отвечает за итог. |
 | [CLI · apply](../src/cli/internal/apply/) | Восстанавливает актуальный план из [журнала](#журнал-процесса-и-хуки-codex). Создаёт отдельные деревья Git, запускает проверки и переносит каждую принятую задачу одним коммитом. |
-| [sdd-shared](../src/skills/sdd-shared/references/subagents.md) и [CLI · session](../src/cli/internal/session/) | Связывают [сессии Herdr](#агентские-сессии-и-профили-запуска) с ролями. Исполнитель, два рецензента и судья передают отчёты через `skill apply report`. |
+| [Инструкции CLI по сессиям](../src/cli/internal/formats/agent/sessions.md) и [CLI · session](../src/cli/internal/session/) | Связывают [сессии Herdr](#агентские-сессии-и-профили-запуска) с ролями. Исполнитель, два рецензента и судья передают отчёты через `skill apply report`. |
 | [sdd-code-design](../src/skills/sdd-code-design/SKILL.md) | Рецензент линзы `quality` применяет рекомендации к коду и проверкам. Второй рецензент независимо проверяет соответствие спецификации (`requirements`). |
 | [sdd-setup](../src/skills/sdd-setup/SKILL.md) | По выбору пользователя меняет лимит циклов задачи и таймаут поручения в [проектных настройках](../src/cli/formats/setup/settings.md). |
 
@@ -192,7 +192,7 @@ Herdr собирает унаследованные разрешения под 
 | Участник | Что делает |
 |---|---|
 | [sdd-apply-legacy](../src/skills/sdd-apply-legacy/SKILL.md) | Распределяет задачи по рабочим деревьям, организует независимые проверки, ревью и приёмку. |
-| [sdd-shared](../src/skills/sdd-shared/references/coordination.md) | Задаёт общие правила координации. В [legacy](../src/skills/sdd-shared/legacy/apply.md) описаны роли исполнения и свидетельства проверок. |
+| [Правила координации CLI](../src/cli/internal/formats/agent/coordination.md) | Определяют порядок передачи работы. В [legacy](../src/skills/sdd-apply-legacy/references/execution.md) описаны роли исполнения и свидетельства проверок. |
 | [sdd-code-design](../src/skills/sdd-code-design/SKILL.md) | Даёт исполнителю и рецензенту рекомендации по устройству кода. |
 | [CLI · legacy apply](../src/cli/internal/legacy/apply/) | `initialize` принимает план, `event` применяет переходы и операции Git, `read` возвращает состояние. |
 
@@ -214,8 +214,8 @@ Herdr собирает унаследованные разрешения под 
 | Участник | Что делает |
 |---|---|
 | [sdd-setup](../src/skills/sdd-setup/references/dialogue.md) | Единственный скилл, который меняет `subagents.profiles` в личных или проектных настройках. |
-| [sdd-shared](../src/skills/sdd-shared/references/subagents.md) | Задаёт порядок выбора профиля, отправки поручения и восстановления связи. |
-| [CLI · agent](../src/cli/internal/agent/) и [session](../src/cli/internal/session/) | `resolve-agent` определяет профиль роли, `sdd agent open-session` открывает терминал через `hc`. |
+| [Инструкции CLI по сессиям](../src/cli/internal/formats/agent/sessions.md) | Описывают выбор [профиля](../src/cli/internal/formats/setup/profiles.md), отправку поручения и восстановление связи. |
+| [CLI · agent](../src/cli/internal/agent/) и [session](../src/cli/internal/session/) | `sdd agent resolve` определяет профиль роли, `sdd agent open-session` открывает терминал через `hc`. |
 | [CLI · apply](../src/cli/commands.md#skill-apply) | Для [выполнения плана](#выполнение-плана) команда `assign` открывает сессию в дереве задачи с профилем из исходного проекта. Ответ связывается с этим проектом по поручению и терминалу. |
 
 **Как найти исполнителя.** Для профиля целиком действует приоритет
@@ -254,6 +254,29 @@ Herdr собирает унаследованные разрешения под 
 
 [Устройство функции, пример и проверки](../docs/architecture/features/feedback.md)
 
+## Базовая проверка SDD
+
+Перед началом работы скилл узнаёт, можно ли использовать проектный CLI
+с установленным пакетом. Тот же результат можно получить из корня проекта
+командой [`sdd preflight --target codex` или `--target claude`](../src/cli/commands.md#preflight).
+
+| Участник | Что делает |
+|---|---|
+| Скиллы [aisdlc-core](../packages/aisdlc-core/apm.yml), [sdd-doc](../src/skills/sdd-doc/SKILL.md) и [sdd-kb](../src/skills/sdd-kb/SKILL.md) | Выбирают каталог по агенту через `--target`, запрещают автоустановку mise и ждут кода 0. |
+| [CLI · preflight](../src/cli/internal/release/preflight.go) | Сверяет проектную mise, запущенный бинарник, запись `aisdlc-core` в `apm.lock.yaml` и наличие обязательных скиллов для выбранного агента. |
+| [sdd-setup](../src/skills/sdd-setup/SKILL.md#начни-с-версии-sdd) | При недоступной команде или ошибке сверки определяет путь восстановления. В аудите только сообщает о проблеме. |
+
+**Граница совместимости.** Скилл вызывает проверку до того, как узнает
+версию CLI. Сохраняем оба вызова и смысл кода выхода при смене релиза.
+Диагностику читает человек. До успешной проверки остальные команды
+рабочего процесса недоступны скиллу.
+
+**При изменениях** сверь состав манифеста со [списком CLI](../src/cli/internal/release/core-skills.txt),
+точки входа скиллов и [регрессионные тесты](../src/cli/internal/release/preflight_test.go).
+
+[Устройство и пример расхождения версий](../docs/architecture/features/preflight.md) ·
+[Установка и обновление](#установка-и-обновление-sdd)
+
 ## Установка и обновление SDD
 
 В пользовательском проекте CLI и пакет `aisdlc-core` получают один тег.
@@ -268,6 +291,7 @@ Herdr собирает унаследованные разрешения под 
 | [CLI · herdr install](../src/cli/internal/herdr/install.go) | Разворачивает встроенные моды и сохраняет версию, путь `reader` и контрольные суммы в `.sdd-herdr.json`. |
 
 **Что сверять.** `sdd release update` меняет проектный комплект.
+[Базовая проверка SDD](#базовая-проверка-sdd) сверяет установку для текущего агента.
 `sdd hook status codex` показывает состав проектных хуков. Состояние
 модов показывает `sdd herdr status`. В самой рабочей копии ai-sdlc действует
 [локальная сборка dev](../AGENTS.md#sdd-cli-в-этом-репозитории).

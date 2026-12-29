@@ -148,7 +148,7 @@ GROUP BY project, "change", process_session_id, role;
 |---|---|
 | Нумерация, группировка и повторы | [Контракты CLI](../../decisions/research/0022-sdd-spec-process-log/contracts.md), [сценарий подготовки](../../../src/cli/internal/spec/workflow_test.go), [показ в Herdr](specification.md) |
 | Общая история изменения | [Чтение событий](../../../src/cli/internal/processlog/log.go) и [восстановление реализации](../../../src/cli/internal/apply/) с учётом исходного проекта и скилла |
-| Привязка исполнителя и доставка | [Адаптер Herdr](../../../src/cli/internal/session/hc.go), [проверки сессий](../../../src/cli/internal/session/session_test.go), [правила назначения](../../../src/skills/sdd-shared/references/subagents.md) |
+| Привязка исполнителя и доставка | [Адаптер Herdr](../../../src/cli/internal/session/hc.go), [проверки сессий](../../../src/cli/internal/session/session_test.go), [правила назначения](../../../src/cli/internal/formats/agent/sessions.md) |
 | Данные хука | Фильтр полей, отсутствие текстов, привязка до отправки, передача авторства и пауза в [тестах](../../../src/cli/internal/spec/workflow_test.go) |
 
 [Карточка функции](../../../memory/FEATURE-MAP.md#журнал-процесса-и-хуки-codex)

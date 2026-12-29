@@ -4,6 +4,6 @@
 
 Значение `available` может быть `false` или `null`. В этом случае укажите причину ограничения в `reason`. `validate` возвращает `ready`, `required` и `unavailable`.
 
-[Контракт explorer](../../../skills/sdd-shared/references/explorer.md).
+[Контракт explorer](../../internal/formats/agent/assignment.md).
 
 [Все форматы SDD CLI](../../formats.md).

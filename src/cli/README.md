@@ -18,7 +18,9 @@ mise use 'github:AndrMoiseev/ai-sdlc[version_prefix=sdd-v,prerelease=true]@0.5.0
 
 Для фиксации версии и проверки SHA-256 скачайте `sdd.mise.toml` из выбранного релиза. Сохраните его как `mise.toml` в новом проекте или перенесите таблицу `[tools."github:AndrMoiseev/ai-sdlc"]` в существующую конфигурацию. Затем выполните `mise install`. При обновлении замените таблицу целиком, чтобы обновить версию и контрольные суммы вместе. [Релизы CLI](https://github.com/AndrMoiseev/ai-sdlc/releases) · [GitHub-бэкенд mise](https://mise.jdx.dev/dev-tools/backends/github.html)
 
-Оба способа устанавливают самостоятельный бинарник для выбранной платформы. Скиллы для агентов устанавливаются отдельно через APM.
+CLI и скиллы SDD выпускаются вместе. Для работы в проекте используйте
+[установщик SDD](../../README.md), который подбирает `aisdlc-core` из того же релиза.
+Команда [`preflight`](commands.md#preflight) сверяет установку для выбранного агента.
 
 Для подключения [хуков Codex](commands.md#hook) из установленного CLI выполните в корне проекта `mise exec -- sdd hook install codex` и проверьте команды через `/hooks` в Codex. Шаблон встроен в бинарник. При установке SDD через `install.sh` для Codex этот шаг записи выполняет сам установщик.
 

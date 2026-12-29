@@ -3,8 +3,8 @@
 Explorer is an SDD role for bounded research or checks. A host's built-in agent
 named `explorer` does not establish its tools, permissions or launch capability.
 Use the calling workflow's configured launch route for selection and actual
-launch evidence. For each worker use [Herdr profile selection](subagents.md).
-Give every worker [its role instructions](../agents/explorer.md).
+launch evidence. For each worker use Herdr profile selection (`mise exec -- sdd agent --instructions sessions`).
+Give every worker its role instructions (`mise exec -- sdd agent --instructions explorer`).
 
 ## Before dependent work
 
@@ -22,7 +22,13 @@ reason for unavailable or unknown capabilities.
 | `write_artifacts` | Allowed outputs can be created, written, read and listed by the relevant runtime |
 | `run_command` | Checks only: exact commands and required child processes can run under the current permissions |
 
-Run `mise exec -- sdd skill shared validate-explorer-assignment --request FILE` on the saved JSON object with `assignment` and `capabilities` (the observations keyed by capability). It checks recorded evidence and returns `ready`, `required` and `unavailable`. Exit 0 means ready, 1 reports unavailable capabilities, and 2 reports invalid input or a read error. The caller checks the evidence against the actual
+Keep temporary requests outside the project and skill collections. Pass the
+absolute path of the JSON object with `assignment` and `capabilities` (the
+observations keyed by capability) to
+`mise exec -- sdd agent validate-explorer-assignment --request FILE`.
+The command checks the evidence and returns `ready`, `required` and `unavailable`.
+Exit 0 means ready, 1 reports unavailable capabilities, and 2 reports invalid
+input or a read error. The caller checks the evidence against the actual
 host and stops dependent work when `ready` is false. Preserve the limitation;
 do not simulate the role or switch profiles to bypass a denied operation.
 
@@ -71,6 +77,6 @@ Unknown counts remain null. Neither result type substitutes for a verification
 result, approval or acceptance.
 
 Changed inputs require new check evidence. The calling workflow defines context
-isolation, reuse and replacement under the [coordination contract](coordination.md).
+isolation, reuse and replacement under the coordination contract (`mise exec -- sdd agent --instructions coordination`).
 New assignments, profiles and contexts do not reset repair/retry budgets or a
 whole-suite deadline and do not grant new permissions.

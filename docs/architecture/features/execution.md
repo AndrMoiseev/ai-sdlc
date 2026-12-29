@@ -3,7 +3,7 @@
 План прежнего формата с `state/state.yaml` и `state/journal.jsonl` можно выполнить через
 [`sdd-apply-legacy`](../../../src/skills/sdd-apply-legacy/README.md).
 Скилл, его [команды CLI](../../../src/cli/commands.md#legacy-apply) и
-[контракт исполнения в sdd-shared](../../../src/skills/sdd-shared/legacy/apply.md)
+[контракт исполнения](../../../src/skills/sdd-apply-legacy/references/execution.md)
 [заморожены до удаления](../../../AGENTS.md#legacy).
 
 Можно ли начать независимую задачу, если в другой части плана остался открытый

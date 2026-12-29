@@ -134,7 +134,7 @@ func Resolve(project, role string, opts object) (object, error) {
 }
 
 func Run(_ string, args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet("sdd skill shared resolve-agent", flag.ContinueOnError)
+	flags := flag.NewFlagSet("sdd agent resolve", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	role := flags.String("role", "", "SDD role")
 	model := flags.String("parent-model", "", "Observed parent model for profile inheritance")

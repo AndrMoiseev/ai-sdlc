@@ -15,4 +15,4 @@
 
 Повторная инициализация может архивировать активную работу. Для замены версии есть отдельное [обновление](update.md), для удаления — [снятие установки](uninstall.md).
 
-**Источники SDD** · [проверка окружения](../../../../../src/skills/sdd-shared/references/runtime-setup.md) · [вход в sdd-spec](../../../../../src/skills/sdd-spec/SKILL.md) · [вход в sdd-apply](../../../../../src/skills/sdd-apply/SKILL.md)
+**Источники SDD** · [проверка окружения](../../../../../src/cli/commands.md#preflight) · [вход в sdd-spec](../../../../../src/skills/sdd-spec/SKILL.md) · [вход в sdd-apply](../../../../../src/skills/sdd-apply/SKILL.md)

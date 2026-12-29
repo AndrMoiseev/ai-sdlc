@@ -524,7 +524,7 @@ The inventory includes 117 numbered chapter rules, all 81 entries under chapter 
 
 | Source rule or practice | Case and expectation |
 | --- | --- |
-| Report the missing sibling reference, suggest setup and stop before design work | `69.1`, `69.2`, `69.3` |
+| Report the incomplete SDD installation, suggest setup and stop before design work | `69.1`, `69.2`, `69.3` |
 
 ### Guidelines for selecting material
 

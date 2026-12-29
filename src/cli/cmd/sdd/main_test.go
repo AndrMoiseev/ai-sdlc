@@ -131,10 +131,10 @@ func TestModuleInstructionsExamples(t *testing.T) {
 	}
 }
 
-func TestSharedCheckStages(t *testing.T) {
-	for _, stage := range []string{"documents", "plan"} {
+func TestDocumentCheckStages(t *testing.T) {
+	for command, stage := range map[string]string{"check": "documents", "check-plan": "plan"} {
 		var out, diagnostics bytes.Buffer
-		code := run([]string{"skill", "shared", "check-" + stage, "--change", "!"}, &out, &diagnostics)
+		code := run([]string{"documents", command, "--change", "!"}, &out, &diagnostics)
 		var report struct{ Stage string }
 		if code != 1 || json.Unmarshal(out.Bytes(), &report) != nil || report.Stage != stage {
 			t.Fatalf("%s: code %d, stdout %s, stderr %s", stage, code, &out, &diagnostics)

@@ -1,9 +1,9 @@
 # Документы рефакторинга v1
 
 Читай этот раздел при разборе или проверке документов вида `refactoring` вместе
-с [общей основой](document-format.md). Формат обычного изменения остаётся в
-[нормативных документах](document-format-normative.md) и
-[задачах](document-format-tasks.md).
+с общей основой (`mise exec -- sdd documents --instructions format`). Формат обычного изменения остаётся в
+нормативных документах (`mise exec -- sdd documents --instructions normative`) и
+задачах (`mise exec -- sdd documents --instructions tasks`).
 
 ## Выбор схемы
 
@@ -44,7 +44,7 @@ result с другим result этого design; самоссылки и цик�
 собственную проверку целого, статус дочерних критериев её не заменяет.
 
 У preservation обязателен `source` по прежнему
-[контракту baseline](document-format-normative.md#изменение-baseline): specification
+контракту baseline (`mise exec -- sdd documents --instructions normative`): specification
 с существующими path/requirement либо evidence с baseline_missing=true,
 доступными references, observed и assumptions. Разбитый путь не подтверждает
 отсутствие baseline. Применимость и достаточность свидетельств проверяет агент.
@@ -82,7 +82,7 @@ AC и критериев design уникальны внутри работы. К
 существующей задаче. Task.verification.criteria содержит только локальные AC этой
 задачи и её preserves; объединение проверок покрывает оба набора. ID проверки —
 стабильный slug, уникальный в задаче; полный ключ — `TASK-ID/verification.id`.
-Форма location/run совпадает с [обычным контрактом](document-format-tasks.md).
+Форма location/run совпадает с обычным контрактом (`mise exec -- sdd documents --instructions tasks`).
 
 Для transitional обязательны `until_task` и непустой `replaced_by`. Until_task —
 другая задача, достижимая от владельца по графу последующих зависимых задач.
@@ -123,7 +123,7 @@ until_task/replaced_by не применяются.
 результатом. Готовность пути и реальное выполнение проверяются исполнением.
 Общие проверки описывают критерии результата целиком.
 
-Машинная схема [refactoring.schema.json](../schemas/refactoring.schema.json)
+Машинная схема refactoring.schema.json (`mise exec -- sdd documents --instructions schema`)
 описывает проекцию Document `{meta, records}`. SDD CLI дополнительно
 проверяет междокументные ссылки, графы, покрытие и безопасные пути. Успешная
 структура не доказывает полноту области, сохранение поведения или свежесть итоговых

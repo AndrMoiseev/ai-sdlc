@@ -1,6 +1,6 @@
 # Формат задач и проверок
 
-Читай вместе с [общей основой](document-format.md) для проверки записей в `tasks.md`.
+Читай вместе с общей основой (`mise exec -- sdd documents --instructions format`) для проверки записей в `tasks.md`.
 
 Запись `sdd_record: task` содержит `id`, `number`, `covers`, `depends_on`, `status`
 и `verification`. Каждый AC изменения, включая результат удаления, принадлежит

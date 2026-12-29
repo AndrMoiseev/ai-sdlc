@@ -38,8 +38,6 @@ mise exec -- sdd skill spec open --file sdd/changes/discount/spec.md
 
 ## Условия работы
 
-После [базовых проверок](../../sdd-shared/references/runtime-setup.md#базовые-проверки)
-сверь [версию общего API](../../sdd-shared/references/runtime-setup.md#использование-общего-пакета).
 Из корня проекта проверь `mise exec -- sdd skill spec --help`, доступ к
 источникам, каталогу изменения и локальному журналу `~/.sdd/events.db`.
 Не создавай базу вручную. Для новой работы её подготовит `start`. Если операция недоступна, назови причину
@@ -100,7 +98,8 @@ mise exec -- sdd skill spec open --file sdd/changes/discount/spec.md
 | `sdd-spec.judge` | В ревью есть находки | В отдельной чистой сессии проверить замечания и предлагаемые меры, записать только заключение |
 
 1. Перед запуском проверь `hc` и `HC_TERMINAL_ID` в своём терминале Herdr.
-   Выбери роль по [контракту профилей и сессий](../../sdd-shared/references/subagents.md).
+   Прочитай `mise exec -- sdd agent --instructions coordination sessions`.
+   Определи профиль роли командой `mise exec -- sdd agent resolve --role ROLE`.
    Проверь доступность выбранного CLI. Используй `result.launch.profile`,
    сверь источник и хэш определения с фактическим запуском. Только `sdd-setup`
    меняет настройки профилей.
@@ -109,8 +108,7 @@ mise exec -- sdd skill spec open --file sdd/changes/discount/spec.md
    или `--lens simplicity`. Запусти из корня исходного проекта. CLI привяжет
    `worker_id` и `terminal_address` к подготовке. Профиль сам по себе этой
    привязки не даёт.
-3. По [правилам координации](../../sdd-shared/references/coordination.md)
-   передай через `send-assignment ADDRESS TEXT` задачу, версию материалов,
+3. Передай через `send-assignment ADDRESS TEXT` задачу, версию материалов,
    границы чтения и записи, инструкцию роли и ожидаемую форму `report`.
    Используй абсолютные пути. CLI присвоит `assignment_id` и включит номер
    и команду сдачи отчёта в текст до отправки.

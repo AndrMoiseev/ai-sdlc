@@ -70,7 +70,12 @@ func applyCommands() handler {
 	return group("sdd skill apply", ops)
 }
 
+func runPreflight(_ string, args []string, stdout, stderr io.Writer) int {
+	return release.Preflight(version, args, stdout, stderr)
+}
+
 var root = group("sdd", commands{
+	"preflight": runPreflight,
 	"interview": runInterview,
 	"hook": group("sdd hook", commands{
 		"codex":     runCodexHook,
@@ -84,17 +89,33 @@ var root = group("sdd", commands{
 	"herdr":        group("sdd herdr", commands{"feedback": herdr.Feedback, "install": runHerdr, "status": runHerdr, "uninstall": runHerdr}),
 	"release":      group("sdd release", commands{"check": runRelease, "update": runRelease}),
 	"version":      runVersion,
+	"documents": group("sdd documents", commands{
+		"--instructions": instructions("documents", "format"),
+		"check":          runCheck,
+		"check-plan":     runCheck,
+	}),
+	"checkpoint": group("sdd checkpoint", commands{
+		"--instructions": instructions("checkpoint", "operations"),
+		"inspect":        checkpoint.Run,
+		"initialize":     checkpoint.Run,
+		"accept":         checkpoint.Run,
+		"create":         checkpoint.Run,
+	}),
 	"agent": group("sdd agent", commands{
-		"open-session":        session.Run,
-		"send-assignment":     session.Run,
-		"wait-session":        session.Run,
-		"inspect-session":     session.Run,
-		"interrupt-session":   session.Run,
-		"read-session-result": session.Run,
-		"close-session":       session.Run,
+		"--instructions":               instructions("agent", "coordination"),
+		"resolve":                      agent.Run,
+		"validate-explorer-assignment": explorer.Run,
+		"open-session":                 session.Run,
+		"send-assignment":              session.Run,
+		"wait-session":                 session.Run,
+		"inspect-session":              session.Run,
+		"interrupt-session":            session.Run,
+		"read-session-result":          session.Run,
+		"close-session":                session.Run,
 	}),
 	"skill": group("sdd skill", commands{
 		"setup": group("sdd skill setup", commands{
+			"--instructions":   instructions("setup", "profiles"),
 			"audit-project":    setup.Run,
 			"progress":         setup.Run,
 			"check-jvm-step":   setup.Run,
@@ -129,16 +150,6 @@ var root = group("sdd", commands{
 			"review":   runSpec,
 			"start":    runSpec,
 		}),
-		"shared": group("sdd skill shared", commands{
-			"check-documents":              runCheck,
-			"check-plan":                   runCheck,
-			"resolve-agent":                agent.Run,
-			"validate-explorer-assignment": explorer.Run,
-			"inspect-checkpoint":           checkpoint.Run,
-			"initialize-checkpoint":        checkpoint.Run,
-			"accept-checkpoint":            checkpoint.Run,
-			"create-checkpoint":            checkpoint.Run,
-		}),
 	}),
 })
 
@@ -158,9 +169,12 @@ func runVersion(_ string, args []string, stdout, stderr io.Writer) int {
 }
 
 func runCheck(command string, args []string, stdout, stderr io.Writer) int {
-	stage := strings.TrimPrefix(command, "check-")
-	usage := "Usage: sdd skill shared " + command + " --change ID [--work-kind change|refactoring]"
-	flags := flag.NewFlagSet("sdd skill shared "+command, flag.ContinueOnError)
+	stage := "documents"
+	if command == "check-plan" {
+		stage = "plan"
+	}
+	usage := "Usage: sdd documents " + command + " --change ID [--work-kind change|refactoring]"
+	flags := flag.NewFlagSet("sdd documents "+command, flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	flags.Usage = func() { fmt.Fprintln(flags.Output(), usage) }
 	change := flags.String("change", "", "Change ID")

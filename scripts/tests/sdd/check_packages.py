@@ -22,7 +22,9 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "src/skills"
-PACKAGES = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-architect", "sdd-shared")
+CORE = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-architect", "sdd-code-design")
+PACKAGES = (*CORE, "sdd-doc", "sdd-kb")
+FORMATS = ROOT / "src/cli/internal/formats"
 MARKDOWN = MarkdownIt()
 
 
@@ -187,11 +189,7 @@ def check_apply_legacy(root):
     assert f"${root.name}" in interface["default_prompt"].split()
     assert json.loads(read(root / "schemas/event.schema.json"))["type"] == "object"
     runner = runpy.run_path(str(root / "evals/run_refactoring_tests.py"))
-    # The frozen control predates the new skill. Check its own inventory
-    # independently of the current core manifest checked by check_shared.
-    assert set(runner["PACKAGES"]) == {
-        "sdd-shared", "sdd-setup", "sdd-architect", "sdd-spec", "sdd-apply-legacy", "sdd-code-design",
-    }
+    assert set(runner["PACKAGES"]) == set(CORE)
 
     fixture = json.loads(read(root / "evals/explorer-fixtures.json"))
     assert fixture["behavioral_result"] == fixture["control"]["behavioral_result"] == "not_run"
@@ -212,36 +210,51 @@ def check_apply_legacy(root):
             ast.parse(source, filename=name)
 
 
-def check_shared(root):
-    # Skill authoring and CLI releases can start without an installed SDD CLI.
-    runtime = root / "references/runtime-setup.md"
+def check_preflight():
     for entry in SKILLS.glob("sdd-*/SKILL.md"):
         name = entry.parent.name
+        body = read(entry)
         if name == "sdd-skill-conductor":
-            assert "](references/runtime-setup.md#check-uv)" in read(entry), entry
+            assert "](references/runtime-setup.md#check-uv)" in body, entry
             assert "check-uv" in anchors(entry.parent / "references/runtime-setup.md")
         if name in {"sdd-skill-conductor", "sdd-cli-release"}:
-            assert "../sdd-shared/references/runtime-setup.md" not in read(entry), entry
+            assert "sdd preflight" not in body, entry
             continue
-        relative = "references" if entry.parent == root else "../sdd-shared/references"
-        assert f"]({relative}/runtime-setup.md#базовые-проверки)" in read(entry), entry
-    assert "базовые-проверки" in anchors(runtime)
-    preflight = read(runtime).split("## Базовые проверки\n", 1)[1].split("\n## ", 1)[0]
-    snippets = set(re.findall(r"`([^`\n]+)`", preflight))
-    commands = {s for s in snippets if s.startswith(("mise ", "uv ", "sdd ", "apm ", "git "))}
-    assert commands == {"mise ls --current --json", "mise exec -- sdd version"}, commands
-    assert {"apm.lock.yaml", "packages/aisdlc-core", "resolved_ref", "sdd-v<версия>", "SKILL.md"} <= snippets
-    assert snippets.isdisjoint({"resolved_commit", "deployed_file_hashes"})
+        command = "MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target codex"
+        assert command in body and "`claude`" in body, entry
     packages = ROOT / "packages"
+    expected = read(ROOT / "src/cli/internal/release/core-skills.txt").split()
+    assert set(expected) == set(CORE) and len(expected) == len(CORE)
     for bundle in ("aisdlc-core", "aisdlc-skills"):
         deps = yaml.safe_load(read(packages / bundle / "apm.yml"))["dependencies"]["apm"]
-        assert {"path": "../../src/skills/sdd-shared"} in deps and {"path": "../../src/skills/sdd-setup"} in deps, bundle
-        if bundle == "aisdlc-core":
-            skills = local_skills(deps)
-            assert skills == {*PACKAGES, "sdd-code-design"}, skills
-            assert skills <= snippets, skills - snippets
-    schema = json.loads(read(root / "schemas/settings.schema.json"))["properties"]
-    example = json.loads(read(root / "templates/settings.example.json"))
+        names = local_skills(deps)
+        assert names == (set(CORE) if bundle == "aisdlc-core" else {"sdd-setup", "sdd-skill-conductor"}), names
+
+
+def check_document_schema():
+    schema = json.loads((FORMATS / "documents/schema.json").read_bytes())
+    assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+    definitions = schema["$defs"]
+    metadata = definitions["metadata"]["properties"]
+    assert metadata["schema_version"] == {"const": 1}
+    assert metadata["work_kind"] == {"const": "refactoring"}
+    for name in ("criterion", "decision", "task", "acceptance", "verification"):
+        definition = definitions[name]
+        assert {"sdd_record", "id"} <= set(definition["required"])
+        assert set(definition["required"]) <= definition["properties"].keys()
+        assert definition["additionalProperties"] is False
+    task = definitions["task"]
+    assert task["properties"].keys() - set(task["required"]) == {"preservation_reason", "test_changes"}
+    for name in ("taskCheck", "verification"):
+        check = definitions[name]
+        assert set(check["properties"]["execution_kind"]["enum"]) == {"manual", "behavioral", "deterministic"}
+        assert {"$ref": "#/$defs/executionKind"} in check["allOf"]
+    assert definitions["executionKind"]["then"] == {"required": ["execution_kind"]}
+
+
+def check_profiles():
+    schema = json.loads(read(FORMATS / "setup/schema.json"))["properties"]
+    example = json.loads(read(FORMATS / "setup/example.json"))
     assert example["schema_version"] == schema["schema_version"]["const"]
     subagents = schema["subagents"]
     assert subagents["additionalProperties"] is False and set(subagents["properties"]) == {"profiles"}
@@ -251,10 +264,13 @@ def check_shared(root):
     assert set(example["subagents"]) == {"profiles"}
     assert set(example["subagents"]["profiles"]) <= set(profiles)
 
+    bindings = {(role, name) for name, preset in presets.items() for role in preset["roles"]}
+    rows = re.findall(r"`(sdd-[\w.-]+)`\s*\|\s*`(sdd-[\w-]+)`", read(FORMATS / "setup/profiles.md"))
+    assert set(rows) == bindings, bindings ^ set(rows)
     legacy_roles = {(role, name) for name, preset in presets.items()
                     for role in preset["roles"] if role.startswith("sdd-apply-legacy.")}
     documented = set(re.findall(r"`(sdd-apply-legacy\.[\w-]+)`\s*\|\s*`([\w-]+)`",
-                                read(root / "legacy/apply.md")))
+                                read(SKILLS / "sdd-apply-legacy/references/execution.md")))
     assert legacy_roles and documented == legacy_roles, documented ^ legacy_roles
 
 
@@ -269,14 +285,16 @@ def check_architect(root):
 def check_resources(name):
     root = SKILLS / name
     check_package(root)
+    if name == "sdd-setup":
+        check_preflight()
+        check_profiles()
+        check_document_schema()
     checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply": check_apply, "sdd-apply-legacy": check_apply_legacy,
-              "sdd-shared": check_shared, "sdd-architect": check_architect}
+              "sdd-architect": check_architect}
     if name in checks:
         checks[name](root)
-    suites = {"sdd-apply-legacy": "test_package.py",
-              "sdd-shared": "test_contract.py"}
-    if name in suites:
-        for label, test in runpy.run_path(str(root / "tests" / suites[name])).items():
+    if name == "sdd-apply-legacy":
+        for label, test in runpy.run_path(str(root / "tests/test_package.py")).items():
             if label.startswith("test_"):
                 test()
 

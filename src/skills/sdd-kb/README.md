@@ -1,26 +1,11 @@
 # sdd-kb — база знаний проекта
 
-Один скилл для поиска по документации, её обновления и построения карты связей.
-Основан на [Ontoship](https://github.com/vakovalskii/ontoship), но устанавливается
-как самостоятельный скилл. Документы остаются обычными Markdown-файлами в Git.
+Скилл ищет ответы в документации, обновляет её и строит карту связей.
+Документы остаются обычными Markdown-файлами в Git. За основу взят
+[Ontoship](https://github.com/vakovalskii/ontoship).
 
-`SKILL.md` — короткий роутер. Он выбирает внутренний маршрут по запросу пользователя
-и загружает нужную инструкцию. Исходные `kb-search`, `kb-curate` и команды `kb`,
-`kb-map`, `doc`, `onto-doc` объединены внутри. `dev-flow` и команда `ship` исключены.
-
-## Установка
-
-Скопируйте каталог `sdd-kb` целиком в каталог скиллов вашего агента, например
-`.agents/skills/sdd-kb` для проекта Codex или `.claude/skills/sdd-kb` для Claude Code.
-Разместите рядом `sdd-shared` того же релиза для общих проверок среды.
-Сохраните `scripts/`, `references/`, лицензию и файл `gitmark.py.lock`.
-Отдельный плагин Ontoship и другие его скиллы не нужны.
-
-Понадобятся Git и проектная mise с uv и CLI того же релиза, что и скиллы SDD.
-При первом запуске uv установит Python 3.10+ при необходимости и зависимости
-из lock-файла. Среда хранится в пользовательском кэше, а не внутри скилла или
-виртуального окружения проекта. После очистки кэша обычный
-запуск восстановит зависимости; для этого нужен доступ к сети.
+`sdd-kb` пока экспериментальный. Он использует CLI и `aisdlc-core` одного
+релиза. Сам скилл в этот пакет не входит. [Условия запуска](references/runtime-setup.md).
 
 ## Примеры запросов
 
@@ -101,20 +86,7 @@ frontmatter; правила онтологии нужны при структу�
 области запроса показываются в отчёте. Для неизвестных фактов агент отмечает пробелы,
 а не придумывает архитектурные решения. Разработка фич, релизы и деплой в скилл не входят.
 
-## Запуск CLI вручную
-
-Из корня целевого проекта, подставив абсолютный путь установленного скилла:
-
-```text
-mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." index
-mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." search "billing webhook"
-mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." query "type=decision" "status=active"
-mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." lint --strict --json
-mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." map
-```
-
-Полный список: `… gitmark.py --help`. Параметр `--root` идёт перед командой.
-Для обычного использования достаточно естественного запроса к агенту.
+[Как запустить GitMark вручную](references/runtime-setup.md#manual-commands)
 
 Исходная версия, состав и изменения перечислены в [UPSTREAM.md](UPSTREAM.md).
 Код Ontoship распространяется по [MIT](LICENSE).

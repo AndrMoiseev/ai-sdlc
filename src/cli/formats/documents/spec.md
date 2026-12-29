@@ -4,6 +4,6 @@
 
 Поле `capability` в заголовке совпадает с каталогом. На уровне `##` запишите требование `REQ` с операцией `add`, `modify` или `remove`. Для последних двух укажите `source`. Под требованием поместите хотя бы один критерий `AC` уровня `###` с `requirement`, `conditions` и `expected`.
 
-[Правила формата](../../../skills/sdd-shared/references/document-format-normative.md).
+[Правила формата](../../internal/formats/documents/normative.md).
 
 [Все форматы SDD CLI](../../formats.md).

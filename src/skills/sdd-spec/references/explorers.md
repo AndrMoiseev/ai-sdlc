@@ -12,11 +12,11 @@
 1. Выполняй команды из корня исходного проекта в своём терминале Herdr.
    Проверь [условия запуска](roles.md#как-назначить-работу). CLI берёт родителя
    из `HC_TERMINAL_ID` текущей сессии. При наследовании модели передай
-   наблюдаемые параметры этой сессии в обе команды по [правилам профилей](../../sdd-shared/references/subagents.md).
+   наблюдаемые параметры этой сессии в обе команды по правилам `sdd agent --instructions sessions`.
    Между командами возьми `profile` из `result.launch.profile`.
 
    ```sh
-   mise exec -- sdd skill shared resolve-agent --role sdd-spec.explorer --parent-model "$model"
+   mise exec -- sdd agent resolve --role sdd-spec.explorer --parent-model "$model"
    mise exec -- sdd agent open-session --profile "$profile" --role sdd-spec.explorer --parent-model "$model"
    ```
 

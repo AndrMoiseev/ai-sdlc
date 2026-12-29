@@ -7,7 +7,7 @@ disable-model-invocation: true
 # SDD Apply Legacy
 
 This execution tool is frozen until removal. Do not add features to
-`sdd-apply-legacy`, `sdd legacy apply` or the [legacy contract](../sdd-shared/legacy/apply.md).
+`sdd-apply-legacy`, `sdd legacy apply` or the [legacy contract](references/execution.md).
 The freeze does not restrict features in the project plan you execute.
 Read [maintenance and test rules](references/maintenance.md) only when
 working on this tool itself.
@@ -17,7 +17,12 @@ an active `sdd-spec` links directly to this `SKILL.md` and passes the user's exp
 instruction to execute the plan. A request to implement a plan alone does not
 invoke this skill. Follow-up messages can continue the active workflow.
 
-Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
+From the project root run
+`MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target codex`.
+For Claude Code replace `codex` with `claude`. If the command is unavailable or exits
+nonzero, report the diagnostic, suggest `$sdd-setup` and stop before doing any work.
+Reuse a successful check in this session while the project, agent, environment,
+mise configuration, CLI and installed skills remain unchanged.
 
 Before starting or resuming, verify that the user's execution instruction still
 covers this plan. Preserve its text and source. A status request or plan approval
@@ -38,7 +43,7 @@ Resolve the role's fixed profile with the launch settings from the execution's o
 
 ## Coordination and progress
 
-Before coordinating workers, read the [shared coordination contract](../sdd-shared/references/coordination.md).
+Before coordinating workers, read `mise exec -- sdd agent --instructions coordination`.
 
 ## Skill development acceptance
 

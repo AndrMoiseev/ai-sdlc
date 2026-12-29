@@ -1,6 +1,6 @@
 # Project role selection and launch
 
-Before every executor, explorer or reviewer launch read the [execution roles](../../sdd-shared/legacy/apply.md#execution-roles) and the [Herdr session contract](../../sdd-shared/references/subagents.md). The execution's `resolve-agent` operation resolves the role at `basis.project_root`:
+Before every executor, explorer or reviewer launch read the [execution roles](execution.md#execution-roles) and `mise exec -- sdd agent --instructions sessions`. The execution's `resolve-agent` operation resolves the role at `basis.project_root`:
 
 ```json
 {"directory":"<change-root>/execution","kind":"reviewer"}

@@ -30,9 +30,9 @@
 - [Журнал процесса и выгрузка `decisions.jsonl`](../../docs/decisions/research/0022-sdd-spec-process-log/journal.md)
 - [Запросы и результаты операций](../../docs/decisions/research/0022-sdd-spec-process-log/contracts.md) и [команды записи и сверки](commands.md#skill-spec)
 
-### Записи для команд skill shared
+### Записи для команд documents
 
-Следующие форматы с `sdd_record` относятся к [проверкам shared](commands.md#skill-shared).
+Следующие форматы с `sdd_record` относятся к [проверкам документов и плана](commands.md#documents).
 Для планов `sdd-spec` используйте [формат комплекта](#комплект-sdd-spec).
 
 #### Изменение
@@ -83,7 +83,7 @@
 
 - [Поручение explorer — `assignment`](formats/explorer/assignment.md)
 - [Доступные возможности — `capabilities`](formats/explorer/capabilities.md)
-- [Запрос skill shared validate-explorer-assignment](formats/explorer/requests/validate.md)
+- [Запрос agent validate-explorer-assignment](formats/explorer/requests/validate.md)
 
 ## Архитектурный аудит
 

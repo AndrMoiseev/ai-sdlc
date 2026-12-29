@@ -4,6 +4,6 @@
 
 Опишите проблему, ожидаемый результат, границы и влияние изменения. Перечислите затронутые возможности и дайте ссылки на их спецификации.
 
-[Правила формата](../../../skills/sdd-shared/references/document-format-normative.md).
+[Правила формата](../../internal/formats/documents/normative.md).
 
 [Все форматы SDD CLI](../../formats.md).

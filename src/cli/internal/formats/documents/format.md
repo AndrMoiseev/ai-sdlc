@@ -1,13 +1,21 @@
-# Форматы документов для команд sdd skill shared
+# Форматы документов для команд sdd documents
 
-Здесь описаны записи `sdd_record` для команд `check-documents` и `check-plan`.
+Здесь описаны записи `sdd_record` для команд `check` и `check-plan`.
 Для комплекта `sdd-spec` получай состояние через `mise exec -- sdd skill spec read --change ID`.
-В активной сессии автора выполняй `mise exec -- sdd skill spec check --change ID`
+В активной сессии автора выполняй `mise exec -- sdd skill spec check --change ID --stage plan`
 по инструкции самого скилла.
+
+Для проверки из корня проекта выполни
+`mise exec -- sdd documents check --change ID [--work-kind change|refactoring]`.
+Команда `mise exec -- sdd documents check-plan` с теми же аргументами
+дополнительно проверяет задачи, зависимости и покрытие критериев.
+Список версий по виду работы и типу документа выдаёт
+`mise exec -- sdd documents --instructions versions`. При `migration_required`
+сообщи о затронутых документах и остановись. Перенос требует отдельного поручения.
 
 Выбери вид работы до разбора: обычное изменение `change` использует описанные
 ниже нормативные документы v1; `refactoring` использует отдельный
-[формат рефакторинга v1](document-format-refactoring.md). Одинаковый номер версии
+формат рефакторинга v1 (`mise exec -- sdd documents --instructions refactoring`). Одинаковый номер версии
 не объединяет их схемы. Общие правила Markdown, YAML, ID и ограничений разбора
 действуют для обоих видов.
 
@@ -15,11 +23,11 @@
 
 ## Расположение и разбор
 
-Рабочий корень — `sdd/changes/<change-id>/`: proposal.md, design.md, specs/<capability>/spec.md, tasks.md, state.yaml, state.md, decisions.md, questions.md и review/. Capability может иметь несколько kebab-case сегментов через `/`. Proposal и design общие для изменения. См. [формат обсуждения](document-format-discussion.md).
+Рабочий корень — `sdd/changes/<change-id>/`: proposal.md, design.md, specs/<capability>/spec.md, tasks.md, state.yaml, state.md, decisions.md, questions.md и review/. Capability может иметь несколько kebab-case сегментов через `/`. Proposal и design общие для изменения. См. формат обсуждения (`mise exec -- sdd documents --instructions discussion`).
 
 Frontmatter нормативного документа содержит ровно `schema_version: 1`, `document_type` (proposal/spec/design/tasks), `change_id`, `language`; spec дополнительно содержит `capability`, совпадающую с каталогом. Основной текст следует языку проекта, иначе запросу; служебные поля не переводятся. State/review/decisions используют schema_version: 2 и явные work_kind/change_id; summary и questions остаются v1. Версия выбирается по work_kind и document_type. Дополнительные метаданные описаны в разделах формата. State хранит их в отдельном state.yaml; state.md содержит прозу по формату обсуждения. Индекс линз имеет собственный frontmatter.
 
-Машинная запись: заголовок, пустая строка и fenced-блок `yaml` с `sdd_record` и `id`. Уровень заголовка записи — `###`, кроме иерархии требований и критериев в spec по [нормативному формату](document-format-normative.md).
+Машинная запись: заголовок, пустая строка и fenced-блок `yaml` с `sdd_record` и `id`. Уровень заголовка записи — `###`, кроме иерархии требований и критериев в spec по нормативному формату (`mise exec -- sdd documents --instructions normative`).
 
 Текст записи следует за YAML до следующего заголовка записи или заголовка равного либо более высокого уровня.
 
@@ -47,11 +55,11 @@ test_description: >-
 
 | Операция | Дополнительный формат |
 |---|---|
-| Создаёшь, изменяешь или проверяешь proposal/specs/design, в том числе modify/remove baseline | [Нормативные документы](document-format-normative.md) |
-| Переносишь завершённую дельту в текущие спецификации | [Текущие спецификации](current-specifications.md) |
-| Создаёшь, изменяешь или проверяешь tasks, покрытие AC, граф или verification | [Задачи и проверки](document-format-tasks.md) |
-| Обсуждаешь, сохраняешь или восстанавливаешь state, журнал или Q-записи | [Обсуждение и восстановление](document-format-discussion.md) |
-| Готовишь ревью, читаешь отчёты/USER-записи, проверяешь актуальность, разрешение или gate | [Ревью и согласования](document-format-review.md) |
+| Создаёшь, изменяешь или проверяешь proposal/specs/design, в том числе modify/remove baseline | Нормативные документы (`mise exec -- sdd documents --instructions normative`) |
+| Переносишь завершённую дельту в текущие спецификации | Текущие спецификации (`mise exec -- sdd documents --instructions current`) |
+| Создаёшь, изменяешь или проверяешь tasks, покрытие AC, граф или verification | Задачи и проверки (`mise exec -- sdd documents --instructions tasks`) |
+| Обсуждаешь, сохраняешь или восстанавливаешь state, журнал или Q-записи | Обсуждение и восстановление (`mise exec -- sdd documents --instructions discussion`) |
+| Готовишь ревью, читаешь отчёты/USER-записи, проверяешь актуальность, разрешение или gate | Ревью и согласования (`mise exec -- sdd documents --instructions review`) |
 
 При resume читай текущие артефакты и основания действующих поручений по его флоу. Условная загрузка
 справочников сохраняет проверку отмен и источников разрешения без повторного обхода всех исторических версий.

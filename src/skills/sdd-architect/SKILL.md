@@ -6,7 +6,12 @@ disable-model-invocation: true
 
 # SDD Architect
 
-Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
+From the project root run
+`MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target codex`.
+For Claude Code replace `codex` with `claude`. If the command is unavailable or exits
+nonzero, report the diagnostic, suggest `$sdd-setup` and stop before doing any work.
+Reuse a successful check in this session while the project, agent, environment,
+mise configuration, CLI and installed skills remain unchanged.
 
 Run only after an explicit `$sdd-architect`, `/sdd-architect`, or user selection
 of this skill. Follow-up messages continue the selected workflow without another invocation.
@@ -68,7 +73,7 @@ Keep all work files and status in the user's directory. Only `publish-report`
 may add the final `report.md` to the project. It must stand on its own and
 contain no references to personal files, even in plain text or examples.
 Before assigning work read [assignments and context](references/orchestration.md).
-Use the shared [role keys](../sdd-shared/references/subagents.md)
+Use the role keys
 `sdd-spec.explorer` and `sdd-architect.architect` with the
 [audit session contract](references/agent-session.md).
 The orchestrator owns transitions and checks saved results.

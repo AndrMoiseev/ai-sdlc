@@ -4,6 +4,6 @@
 
 Опишите модули, контракты и термины. Для архитектурного решения используйте запись `sdd_record: decision` с идентификатором `DEC` и непустым массивом `requirements` со ссылками на требования.
 
-[Правила формата](../../../skills/sdd-shared/references/document-format-normative.md).
+[Правила формата](../../internal/formats/documents/normative.md).
 
 [Все форматы SDD CLI](../../formats.md).

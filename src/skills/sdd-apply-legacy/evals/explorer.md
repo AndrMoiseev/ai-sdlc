@@ -31,7 +31,7 @@ The sample JUnit reports are synthetic preparation data, never execution evidenc
    A snapshot taken after the Explorer implementation is not the old control.
 2. Prepare the candidate workspace with the matching SDD CLI, project mise
    configuration and APM lockfile. Check the six SDD skills required by the
-   [shared preflight](../../sdd-shared/references/runtime-setup.md#базовые-проверки).
+   [CLI preflight](../SKILL.md).
    The executor and code reviewer need `sdd-code-design`. Keep each arm's
    role definitions and permission controls. Use conductor runtime setup
    for interpreter, external uv directories and actual host capabilities.

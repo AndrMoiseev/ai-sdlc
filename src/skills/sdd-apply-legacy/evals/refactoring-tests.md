@@ -31,7 +31,7 @@ behavior baseline. Use the preserved package bytes for the old arm; do not use
 repository execution history, prior answers or author conversations as fixtures.
 
 The runner's `PACKAGES` lists the six local SDD skills in `aisdlc-core` required
-by the [shared preflight](../../sdd-shared/references/runtime-setup.md#базовые-проверки).
+by the [CLI preflight](../SKILL.md).
 Both the executor and the code reviewer read `sdd-code-design`. Run the conductor
 outside the worker fixtures. Preserve complete source packages. The runner
 omits tests and evals from the runtime copies to keep grading answers private.

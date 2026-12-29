@@ -11,7 +11,7 @@ instruction to execute that plan. Keep the plan unchanged during execution.
 
 Resolve each role through `mise exec -- sdd legacy apply resolve-agent --request FILE`.
 Pass the execution directory and the role's `kind`. Save the result for
-`role_register`. Follow the [shared Herdr session rules](../references/subagents.md)
+`role_register`. Follow the Herdr session rules from `mise exec -- sdd agent --instructions sessions`
 to open the selected profile.
 
 | Kind | Role | Profile |
@@ -21,7 +21,7 @@ to open the selected profile.
 | `reviewer` | `sdd-apply-legacy.reviewer` | `sdd-reviewer` |
 
 Profiles are independent of skills. The explorer shares its profile with
-`sdd-spec.explorer`. Use the [shared assignment format](../references/explorer.md)
+`sdd-spec.explorer`. Use the assignment format from `mise exec -- sdd agent --instructions assignment`
 and obtain the execution basis with `mise exec -- sdd legacy apply read-explorer-basis --request FILE`.
 
 ## Check evidence and summaries

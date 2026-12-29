@@ -11,7 +11,7 @@ SDD CLI фиксирует привязку каждой роли к профи�
 | `sdd-executor` | `sdd-apply-legacy.executor`, `sdd-apply.executor` |
 | `sdd-reviewer` | `sdd-apply-legacy.reviewer`, `sdd-apply.reviewer` |
 
-Профили независимы от скиллов. К [legacy](../../../skills/sdd-shared/legacy/apply.md#execution-roles)
+Профили независимы от скиллов. К [legacy](../../../skills/sdd-apply-legacy/references/execution.md#execution-roles)
 относятся только роли `sdd-apply-legacy.*`. Их профили остаются общими.
 
 Для каждого профиля SDD CLI выбирает первое явное значение в таком порядке.
@@ -53,7 +53,7 @@ Codex запускается в режиме `approve-for-me`.
 массив `args` передаётся буквально, включая пустые строки, пробелы и повторы.
 Если поле пропущено или массив пуст, агент запускается без аргументов.
 
-При отсутствии файла или нарушении [формата профилей](../../../skills/sdd-shared/schemas/settings.schema.json)
+При отсутствии файла или нарушении [формата профилей](../../internal/formats/setup/schema.json)
 CLI пропускает этот уровень. Ошибка в группе `apply` оставляет профили в силе.
 Чтение не изменяет файлы. Ошибка доступа прерывает чтение.
 
@@ -81,4 +81,4 @@ CLI пропускает этот уровень. Ошибка в группе `
 через `sdd-setup` до выдачи поручения. Для снятия явной настройки передайте
 `null` в [запросе](plan-request.md). В файле настроек `null` недопустим.
 
-[Пример настроек](../../../skills/sdd-shared/templates/settings.example.json) · [План записи](plan.md).
+[Пример настроек](../../internal/formats/setup/example.json) · [План записи](plan.md).

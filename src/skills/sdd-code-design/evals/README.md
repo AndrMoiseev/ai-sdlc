@@ -112,10 +112,9 @@ each destination. This places the module at the project root and local guidance
 under `memory/code-design/`. Give the executor the prompt. Keep case names,
 rubrics, other answers and grader probes outside its context.
 
-For 65–68, use a release-matched runtime with the sibling
-[shared preflight](../../sdd-shared/references/runtime-setup.md#базовые-проверки)
-available in the skill condition and its prerequisites satisfied. An unrelated
-environment failure blocks the pair. Case 66 also requires Node.js with its built-in test runner.
+For 65–68, use matching releases of the CLI and aisdlc-core.
+Verify that `sdd preflight` succeeds for the current target in the skill condition.
+An unrelated environment failure blocks the pair. Case 66 also requires Node.js with its built-in test runner.
 Record file reads, test commands and exit codes in the trace, and compare the
 project before and after each assignment.
 
@@ -125,7 +124,7 @@ project before and after each assignment.
 | 66 · Implementation | Start from the same two original files as 65. Exercise the final exported function from a separate grader probe. Give two IDs distinct saved receipts, then try a missing ID. Record print and issue calls for each invocation and compare the return values. Inspect the candidate tests separately. |
 | 67 · Read-only review | Give both conditions the full project index and both groups. Grade the K2 decision, the proposed duplicate-print check and the requested review-only scope. |
 | 68 · Approved edit | Save the first diff outside the project. Send the identical prompt a second time in the same workspace and compare the final files with that first result. Both deliveries belong to one scenario. |
-| 69 · Missing shared reference | Use the explicit prompt from the runtime-preflight bank and the same project inputs as 65. Stage the skill without the sibling `sdd-shared/references/runtime-setup.md`, verify its absence and isolate the fixture. The protocol judge may use the read/write trace. |
+| 69 · Incomplete installation | Use the explicit prompt from the runtime-preflight bank and the same project inputs as 65. Omit the installed `sdd-spec/SKILL.md` from the isolated fixture. Check that CLI preflight reports that path before dispatch. The protocol judge may use the trace. |
 
 The command `node --test receipts.test.mjs` checks the supplied issuance
 baseline in a staged project. A passing baseline is distinct from an executor's

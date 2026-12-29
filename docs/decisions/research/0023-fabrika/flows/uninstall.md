@@ -13,4 +13,4 @@
 
 Критическая развилка — действительное намерение удалить весь комплект. Если требуется только вернуться к обычным правкам, см. [смену работы](recovery.md).
 
-**Источники SDD** · [проверка окружения](../../../../../src/skills/sdd-shared/references/runtime-setup.md) · [вход в sdd-apply](../../../../../src/skills/sdd-apply/SKILL.md)
+**Источники SDD** · [проверка окружения](../../../../../src/cli/commands.md#preflight) · [вход в sdd-apply](../../../../../src/skills/sdd-apply/SKILL.md)

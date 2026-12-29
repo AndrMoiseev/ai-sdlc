@@ -6,7 +6,13 @@ disable-model-invocation: true
 
 # SDD Code Design
 
-Before starting, follow the [shared SDD preflight](../sdd-shared/references/runtime-setup.md#базовые-проверки). If the reference is missing, report it, suggest `$sdd-setup` and stop.
+Use the project root that supplied this skill, even when reviewing a separate
+task worktree. From that root run
+`MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target codex`.
+For Claude Code replace `codex` with `claude`. If the command is unavailable or exits
+nonzero, report the diagnostic, suggest `$sdd-setup` and stop before doing any work.
+Reuse a successful check in this session while the project, agent, environment,
+mise configuration, CLI and installed skills remain unchanged.
 
 Engineering heuristics for sustainable software, based on Mark Seemann's 2021 book and clearly labelled agent-era amendments.
 

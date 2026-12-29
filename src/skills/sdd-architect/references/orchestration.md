@@ -1,10 +1,10 @@
 # Assignments and context
 
 Read this reference before dispatch, continuation or handoff. The orchestrator
-executes the [workflow](workflow.md); shared
-[architect](../../sdd-shared/agents/architect.md) and
-[explorer](../../sdd-shared/agents/explorer.md) instructions define the work and
-its quality. Use the `sdd-architect.architect` and `sdd-spec.explorer` selection
+executes the [workflow](workflow.md). Obtain the instructions for the assigned role
+with `mise exec -- sdd agent --instructions architect` or
+`mise exec -- sdd agent --instructions explorer` and include them in the assignment.
+Use the `sdd-architect.architect` and `sdd-spec.explorer` selection
 keys directly, without loading the `sdd-spec` skill or its authoring workflow.
 Run one assignment at a time. The orchestrator owns dispatch and transitions;
 workers request additional research, checks or decisions through it.
@@ -31,7 +31,7 @@ intact. These are saved workflow records; no additional execution engine is need
 | `report`, `phase`, `role` | Report name; `configuration`, `evidence`, `analysis`, `report` or `publication`; selected shared role key |
 | `objective`, `constraints` | One bounded outcome and the applicable user decisions, required behavior, scope, language and permission limits, with their sources |
 | `assignment` | `id`, `scope`, `basis`, `read_scope`, `outputs`, `limits`; add the explorer fields below for explorer work |
-| `instructions` | Shared role file and only the current assignment's phase instructions and required reference sections |
+| `instructions` | Role instructions from the CLI and only the current assignment's phase instructions and required reference sections |
 | `expected_result` | Assigned artifact paths, completion criterion, required findings and the result fields below |
 
 Use `scope.project` for the established project identity, `scope.work` for this
@@ -42,7 +42,7 @@ Resolve every artifact path before launch. Grant writes to named outputs; all
 product sources, settings and other workers' artifacts remain read-only.
 
 For explorer, `assignment` follows the
-[shared assignment contract](../../sdd-shared/references/explorer.md#assignment):
+contract in `mise exec -- sdd agent --instructions assignment`:
 `kind: research` plus `question`, or `kind: checks` plus `check_ids`, `stage` and
 `registry_revision`. Validate this inner object, not the enclosing request.
 The architect uses the common fields for its authoring scope; it is not an explorer
@@ -192,7 +192,7 @@ links rather than silently dropping them to meet a length preference.
    an output. A result's `writing_stopped` statement accompanies host evidence; an
    unknown writer state blocks a successor. Preserve the completed portion and
    record the next writer's exact outputs under the
-   [single-writer contract](../../sdd-shared/references/coordination.md#writing-and-handoff).
+   single-writer rule in `mise exec -- sdd agent --instructions coordination`.
 4. Check that each reported area has relevant evidence and a broad structural idea.
    Review the [draft](decision-output.md) for personal references and publish
    it through `publish-report` on both routes. Only a full audit continues to

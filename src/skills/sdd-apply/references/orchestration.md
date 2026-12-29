@@ -4,10 +4,9 @@
 
 Работай из корня той копии Git, где `sdd-spec` завершил подготовку плана.
 Замени `editor` в примерах именем изменения из `sdd/changes/`. Проверь
-`mise exec -- sdd skill apply read --help`. Для работы с ролями сверь
-`api_version` 2 в `../sdd-shared/api.json` и прочитай
-`../sdd-shared/references/subagents.md` и `../sdd-shared/references/coordination.md`.
-Разрешай эти пути от каталога установленного `sdd-apply`.
+`mise exec -- sdd skill apply read --help`. До выдачи поручений прочитай
+`mise exec -- sdd agent --instructions coordination`. Используй только
+[операции сессий выполнения плана](sessions.md).
 
 Вызывай `mise exec -- sdd skill apply ОПЕРАЦИЯ --change ID`.
 Передай в stdin один объект JSON в UTF-8. В примерах ниже и в других

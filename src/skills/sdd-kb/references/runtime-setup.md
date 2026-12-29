@@ -1,5 +1,11 @@
 # Runtime setup
 
+This experimental skill is distributed separately from `aisdlc-core`. Use the
+CLI and core package from one release, as checked in the [entry point](../SKILL.md).
+The project needs the complete `sdd-kb` directory, including scripts, references,
+license and lockfile, under `.agents/skills/` for Codex or `.claude/skills/`
+for Claude Code. No other Ontoship skills or plugin are required.
+
 Resolve the skill directory from the loaded `SKILL.md`, and the target repository
 from the user's workspace. Use the repository root as the working directory;
 never run against the skill directory itself. If no Git root exists, use the
@@ -49,3 +55,16 @@ trigram tokenizer disables that search channel. `index` always rebuilds the inde
 `--force` is a compatibility flag. After edits/deletions, rebuild before searching.
 `query`, `lint`, `health` and `map` read Markdown directly. `stat` describes the
 existing index and cannot prove it is fresh.
+
+## Manual commands
+
+From the project root, substitute the installed skill's absolute path.
+Use `--root` before the subcommand. See `gitmark.py --help` for the full list.
+
+```text
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." index
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." search "billing webhook"
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." query "type=decision" "status=active"
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." lint --strict --json
+mise exec -- uv run --locked --script "<skill-dir>/scripts/gitmark.py" --root "." map
+```

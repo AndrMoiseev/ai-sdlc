@@ -2,17 +2,14 @@
 
 ## Installation
 
-Install the aisdlc-core bundle with its sibling SDD skill folders. For manual
-deployment copy the complete bundle. Follow [shared runtime setup](../../sdd-shared/references/runtime-setup.md)
-for API v2 compatibility and CLI availability. Resolve `sdd-shared` only
-as a sibling of the installed `sdd-apply-legacy` directory. If it is missing, stop and
-report the missing critical dependency and its expected path.
+Use the project CLI and aisdlc-core from the same release. Follow the
+[preflight in the skill entry point](../SKILL.md) before execution.
 Keep execution directories when updating. Execution state uses schema version 3;
 older state requires an explicit, backed-up conversion before execution resumes.
 
 ## Preflight and recovery
 
-Check `mise exec -- sdd legacy apply help --operation read-explorer-basis`, Git, the actual host's fresh-context tools, writable project storage and local Git identity before admitting tasks. Resolve the shared instructions from the installed bundle. Missing dependencies or host capabilities produce a concrete blocker.
+Check `mise exec -- sdd legacy apply help --operation read-explorer-basis`, Git, the actual host's fresh-context tools, writable project storage and local Git identity before admitting tasks. Read the coordination and session instructions from the project CLI. Missing dependencies or host capabilities produce a concrete blocker.
 
 Submit each operation as a JSON request:
 
@@ -20,7 +17,7 @@ Submit each operation as a JSON request:
 mise exec -- sdd legacy apply <command> --request "<absolute-request.json>"
 ```
 
-Apply the shared runtime requirements to runtime entry points. Keep worktrees outside
+Pass absolute request paths and keep temporary inputs outside the project and skill collections. Keep worktrees outside
 skill collections and retained reports in the execution directory. Unit tests do
 not replace actual host or browser runs.
 

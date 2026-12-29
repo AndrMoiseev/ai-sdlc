@@ -8,11 +8,12 @@
 mise exec -- sdd skill spec check --change add-export --stage plan
 ```
 
-Из другого каталога используйте `mise -C "<проект>" exec -- sdd …` и передавайте абсолютные пути. Ниже `sdd` обозначает тот же бинарник. Если проект ещё не настроен, см. [установку CLI](README.md#установка-через-mise) и [проверку среды SDD](../skills/sdd-shared/references/runtime-setup.md#базовые-проверки).
+Из другого каталога используйте `mise -C "<проект>" exec -- sdd …` и передавайте абсолютные пути. Ниже `sdd` обозначает тот же бинарник. Если проект ещё не настроен, см. [установку CLI](README.md#установка-через-mise) и [проверку среды SDD](#preflight).
 
 | Задача | Команда |
 |---|---|
 | Версия CLI | [version](#version) |
+| Сверка CLI и установленных скиллов | [preflight](#preflight) |
 | Проверка и обновление SDD в проекте | [release](#release) |
 | Установка, проверка и удаление проектных хуков | [hook](#hook) |
 | Установка, обновление и удаление модов Herdr | [herdr](#herdr) |
@@ -25,11 +26,12 @@ mise exec -- sdd skill spec check --change add-export --stage plan
 | Проверка границ модулей Java | [modules java lint](#modules-java-lint) |
 | Проверка границ модулей Kotlin/JVM | [modules kotlin lint](#modules-kotlin-lint) |
 | Подготовка проекта и настройки | [skill setup](#skill-setup) |
-| Управление агентскими сессиями | [agent](#agent) |
+| Роли, поручения и агентские сессии | [agent](#agent) |
 | Измерения и состояние аудита | [skill architect](#skill-architect) |
 | Подготовка и просмотр спецификации, решения, вопросы и результаты ревью | [skill spec](#skill-spec) |
 | Технические события Codex для активной сессии подготовки | [hook codex](#hook-codex) |
-| Проверка комплекта, роли и контрольные точки | [skill shared](#skill-shared) |
+| Проверка документов и плана с записями `sdd_record` | [documents](#documents) |
+| Контрольные точки Git | [checkpoint](#checkpoint) |
 | Реализация проверенного плана `sdd-spec` в локальной ветке | [skill apply](#skill-apply) |
 | Выполнение плана в `sdd-apply-legacy` | [legacy apply](#legacy-apply) |
 
@@ -42,6 +44,38 @@ mise exec -- sdd version
 ```
 
 Печатает одну строку в stdout. Для сборки с тегом `sdd-v0.5.0-rc.1` это `0.5.0-rc.1`, для обычной локальной сборки — `dev`. Аргументов нет.
+
+## preflight
+
+Запускайте из корня проекта для того агента, в котором работаете.
+
+```sh
+MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target codex
+MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target claude
+```
+
+**Стабильный контракт для скиллов.** Вызов `sdd preflight --target codex`
+или `sdd preflight --target claude` возвращает 0 только при успешной сверке.
+Любой другой код, отсутствие CLI или неизвестная команда останавливают запуск.
+Покажите диагностику и предложите `$sdd-setup`. Текст вывода предназначен
+для человека. Скиллы принимают решение по коду выхода. Обе формы вызова
+и это правило сохраняются с первого релиза команды. Справка `--help`
+не выполняет проверку.
+
+CLI сверяет активную установку в проектной mise, путь и версию запущенного
+бинарника и `resolved_ref` пакета `AndrMoiseev/ai-sdlc/packages/aisdlc-core`
+в `apm.lock.yaml`. Для версии `1.2.3-rc.1` нужен тег `sdd-v1.2.3-rc.1`.
+Затем CLI проверяет `SKILL.md` каждого собственного скилла основного пакета
+в `.agents/skills` для Codex или `.claude/skills` для Claude Code.
+В [рабочей копии ai-sdlc](../../AGENTS.md#sdd-cli-в-этом-репозитории) сборка
+`dev` проверяет путь `scripts/bin/sdd` и локальный пакет `./packages/aisdlc-core`.
+
+В рамках одной сессии результат можно использовать при передаче работы другому
+скиллу. Повторите проверку при смене проекта, агента, среды, настроек mise,
+бинарника или скиллов. `sdd-setup` выполняет её при каждом явном вызове.
+
+Команда работает локально, без установки и изменения проекта. Поиск новых
+релизов выполняется отдельно. [Как устроена сверка и восстановление](../../docs/architecture/features/preflight.md).
 
 ## release
 
@@ -254,6 +288,12 @@ mise exec -- sdd presentation open docs/delivery/presentation.json
 
 ## agent
 
+`sdd agent --instructions` выводит правила координации. Выберите одну или
+несколько тем, например `sdd agent --instructions coordination sessions`.
+Темы `architect` и `explorer` описывают роли, `assignment` задаёт формат
+сохранённого поручения исследователю. Все темы раздела перечисляет
+`sdd agent --instructions --help`.
+
 Команды управляют независимыми сессиями по адресу терминала Herdr. Запускайте их из терминала оркестратора. SDD открывает именованный профиль и находит выбранный для него CLI в `PATH`. [Настройки профилей](formats/setup/settings.md)
 
 ```text
@@ -266,11 +306,23 @@ sdd agent read-session-result ADDRESS
 sdd agent close-session ADDRESS
 ```
 
-Для запуска роли передайте имя профиля из `resolve-agent`. CLI ищет профиль в личных настройках, затем в проекте оркестратора и далее берёт встроенное значение. Флаг `--cwd` задаёт рабочий каталог агента. При наследовании передайте наблюдаемые параметры родителя. Сохраните `result.terminal_address` из [ответа запуска](formats/session/launch.md) в состоянии своей работы. Для всех дальнейших вызовов используйте этот адрес в том же Herdr.
+Для запуска роли передайте имя профиля из `sdd agent resolve`. CLI ищет профиль в личных настройках, затем в проекте оркестратора и далее берёт встроенное значение. Флаг `--cwd` задаёт рабочий каталог агента. При наследовании передайте наблюдаемые параметры родителя. Сохраните `result.terminal_address` из [ответа запуска](formats/session/launch.md) в состоянии своей работы. Для всех дальнейших вызовов используйте этот адрес в том же Herdr.
 
 Если интерактивный CLI работает без статуса Herdr, успешная отправка возвращает `reason: sent` и `ended: false`. Проверьте результат по файлу, указанному в поручении, или по экрану терминала.
 
 Поручение передаётся одним текстовым аргументом и может содержать переводы строк. Например, `sdd agent send-assignment t7 'Прочитай задание в docs/review.md'`. Относительный путь должен быть доступен из рабочего каталога агента. После таймаута отправки проверьте экран и продолжите ожидание по тому же адресу. Интервал ожидания по умолчанию 30 секунд, допустимы значения от 1 мс до 24 часов. Проверяйте завершение по поручению и полученным артефактам. `inspect-session` показывает текущий экран и состояние, `read-session-result` читает доступную историю завершившегося хода. Для точного длинного результата укажите файл в поручении. `interrupt-session` прерывает ход, `close-session` подтверждает завершение указанного терминала. Код 1 означает ошибку операции, код 2 — ошибку аргументов.
+
+### Выбор агента
+
+```text
+sdd agent resolve --role ROLE [--parent-model ID] [--parent-effort LEVEL]
+```
+
+Возвращает профиль, параметры запуска и источники выбора. Для запуска передайте `result.launch.profile` в `sdd agent open-session`. Ненулевой код означает, что зависимый запуск требует исправления.
+
+### Проверка поручения исследователю
+
+`sdd agent validate-explorer-assignment --request FILE` проверяет поручение и доступные возможности среды. Результат содержит `ready`, `required` и `unavailable`. Код 1 означает, что хосту недостаёт возможностей. [Поля запроса и коды выхода](formats/explorer/requests/validate.md).
 
 ### Поручения при подготовке спецификации
 
@@ -335,6 +387,10 @@ CLI распознаёт обработчики по типу `command` и то�
 [Настройка и состав данных](../../docs/architecture/features/process-log.md#как-подключить-хуки-codex).
 
 ## skill setup
+
+`sdd skill setup --instructions profiles` выводит правила выбора профиля
+и привязки ролей. Для JSON Schema запросите тему `schema`, для примера
+настроек запросите `example`. Каждую тему с JSON запрашивайте отдельно.
 
 Подкоманды проверяют проект и управляют его настройками. Код выхода 0 означает, что операция выполнена. Вывод аудита с найденными проблемами тоже даёт 0. Для оценки готовности читайте результат проверки. При ошибке операции CLI возвращает 1 и JSON с сообщением, при неверном синтаксисе — 2 и диагностику в stderr.
 
@@ -719,7 +775,14 @@ printf '%s\n' '{"after":0}' | mise exec -- sdd skill apply read --change editor
 `finish` возвращает проверенный локальный коммит. Публикацию и слияние
 пользователь решает отдельно.
 
-## skill shared
+## documents
+
+`sdd documents --instructions` выводит общую часть формата. Добавьте темы
+по задаче, например `sdd documents --instructions format normative tasks`.
+Для обсуждения, ревью и рефакторинга есть темы `discussion`, `review`
+и `refactoring`. Тема `current` описывает текущие спецификации.
+Для получения JSON запросите отдельно `versions` (версии документов)
+или `schema` (схема рефакторинга).
 
 ### Проверка документов и плана
 
@@ -727,48 +790,38 @@ printf '%s\n' '{"after":0}' | mise exec -- sdd skill apply read --change editor
 проверяет [sdd skill spec check](#skill-spec).
 
 ```text
-sdd skill shared check-documents --change ID [--work-kind change|refactoring]
-sdd skill shared check-plan --change ID [--work-kind change|refactoring]
+sdd documents check --change ID [--work-kind change|refactoring]
+sdd documents check-plan --change ID [--work-kind change|refactoring]
 ```
 
-`check-documents` проверяет структуру документов работы и связи между ними. `check-plan` добавляет проверку задач и зависимостей. По умолчанию CLI ищет `sdd/changes/ID/`, для `--work-kind refactoring` — `sdd/refactoring/ID/`. ID начинается со строчной латинской буквы и состоит из групп строчных букв и цифр, разделённых дефисом, до 64 символов.
+`check` проверяет структуру документов работы и связи между ними. `check-plan` добавляет проверку задач и зависимостей. По умолчанию CLI ищет `sdd/changes/ID/`, для `--work-kind refactoring` — `sdd/refactoring/ID/`. ID начинается со строчной латинской буквы и состоит из групп строчных букв и цифр, разделённых дефисом, до 64 символов.
 
 Код 0 означает успешную структурную проверку. Код 1 означает ошибки в проверяемых данных, код 2 — ошибку вызова, неподдерживаемый или недоступный вход. При получении отчёта читайте `errors` и `warnings`, затем `checkpoint_status`, `discussion_status`, `review_status` и `approval_status`. Для перехода к исполнению требуется отдельное поручение пользователя. [Форматы документов изменения и рефакторинга](formats.md#документы-изменения-и-рефакторинга) · [Отчёт проверки](formats/documents/check-report.md).
 
 ```sh
-sdd skill shared check-documents --change split-storage --work-kind refactoring
+sdd documents check --change split-storage --work-kind refactoring
 ```
 
-### Контрольные точки
+## checkpoint
+
+`sdd checkpoint --instructions` выводит правила работы с контрольными точками Git.
 
 Запускайте из корня рабочего дерева Git. Все четыре операции требуют `--work-kind change|refactoring --change ID`. Начните с чтения фактических `head`, `accepted_commit` и `status`:
 
 ```sh
-sdd skill shared inspect-checkpoint --work-kind change --change add-export
+sdd checkpoint inspect --work-kind change --change add-export
 ```
 
 | Операция | Дополнительные аргументы | Когда применять и что изменится |
 |---|---|---|
-| `inspect-checkpoint` | `[--review-changes]` | Читает HEAD, принятую ссылку и изменения. Флаг добавляет снимок `reviewed_changes` для последующей проверки содержимого. |
-| `initialize-checkpoint` | `--expected-head OID --instruction FILE` | При `initialization_required`, на чистом HEAD, до создания каталога новой работы. Создаёт служебную ссылку на исходный коммит. |
-| `accept-checkpoint` | `--expected-head OID --expected-accepted OID\|null --decision FILE` | По явному решению пользователя принимает указанный чистый HEAD. При отсутствии ссылки передайте буквальное `null`. |
-| `create-checkpoint` | `--expected-head OID --expected-accepted OID --reviewed-changes FILE --instruction FILE --message TEXT` | Фиксирует проверенный набор изменений обычным Git-коммитом с hooks и обновляет принятую ссылку. При пустом наборе оставляет текущий коммит. |
+| `inspect` | `[--review-changes]` | Читает HEAD, принятую ссылку и изменения. Флаг добавляет снимок `reviewed_changes` для последующей проверки содержимого. |
+| `initialize` | `--expected-head OID --instruction FILE` | При `initialization_required`, на чистом HEAD, до создания каталога новой работы. Создаёт служебную ссылку на исходный коммит. |
+| `accept` | `--expected-head OID --expected-accepted OID\|null --decision FILE` | По явному решению пользователя принимает указанный чистый HEAD. При отсутствии ссылки передайте буквальное `null`. |
+| `create` | `--expected-head OID --expected-accepted OID --reviewed-changes FILE --instruction FILE --message TEXT` | Фиксирует проверенный набор изменений обычным Git-коммитом с hooks и обновляет принятую ссылку. При пустом наборе оставляет текущий коммит. |
 
-Для `create-checkpoint` проверьте полный diff и индекс. Сохраните в отдельный файл вложенный объект `reviewed_changes` из `inspect-checkpoint --review-changes`. HEAD должен совпадать с принятой точкой. Обновление ссылки проверяет ожидаемое старое значение. Если коммит создан, а обновление ссылки сорвалось, прочитайте `created_commit`, `ref_updated` и `diagnostics`, затем выполните новый `inspect-checkpoint`. [Поручение](formats/checkpoint/instruction.md) · [Решение о принятии](formats/checkpoint/decision.md) · [Снимок проверенных изменений](formats/checkpoint/reviewed-changes.md) · [Отчёт checkpoint](formats/checkpoint/report.md).
+Для `create` проверьте полный diff и индекс. Сохраните в отдельный файл вложенный объект `reviewed_changes` из `inspect --review-changes`. HEAD должен совпадать с принятой точкой. Обновление ссылки проверяет ожидаемое старое значение. Если коммит создан, а обновление ссылки сорвалось, прочитайте `created_commit`, `ref_updated` и `diagnostics`, затем выполните новый `inspect`. [Поручение](formats/checkpoint/instruction.md) · [Решение о принятии](formats/checkpoint/decision.md) · [Снимок проверенных изменений](formats/checkpoint/reviewed-changes.md) · [Отчёт checkpoint](formats/checkpoint/report.md).
 
-Код 0 у `inspect-checkpoint` означает, что наблюдение удалось, в том числе при `dirty` или `head_mismatch`. Для записи код 1 означает невыполненное условие перехода, 2 — ошибку инструмента или входа.
-
-### Выбор агента
-
-```text
-sdd skill shared resolve-agent --role ROLE [--parent-model ID] [--parent-effort LEVEL]
-```
-
-Возвращает профиль, параметры запуска и источники выбора. Для запуска передайте `result.launch.profile` в `sdd agent open-session`. Ненулевой код означает, что зависимый запуск требует исправления.
-
-### Проверка поручения исследователю
-
-`sdd skill shared validate-explorer-assignment --request FILE` проверяет поручение и доступные возможности среды. Результат содержит `ready`, `required` и `unavailable`. Код 1 означает, что хосту недостаёт возможностей. [Поля запроса и коды выхода](formats/explorer/requests/validate.md).
+Код 0 у `inspect` означает, что наблюдение удалось, в том числе при `dirty` или `head_mismatch`. Для записи код 1 означает невыполненное условие перехода, 2 — ошибку инструмента или входа.
 
 ## Legacy
 

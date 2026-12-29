@@ -16,6 +16,13 @@ installer=$(mktemp) &&
 4. Если установщик обнаружит Herdr App и выбранный релиз содержит моды, он предложит установить их для всех ваших проектов. По умолчанию этот шаг пропускается.
 5. Если установщик показал команду для настройки `PATH`, выполните её в терминале. Откройте проект в новой сессии. В Codex проверьте и подтвердите команду `mise exec -- sdd hook codex` через `/hooks`. Запустите `$sdd-setup` в Codex или `/sdd-setup` в Claude Code.
 
+Чтобы сверить установленный комплект без поиска обновлений, выполните из корня проекта
+[`preflight`](src/cli/commands.md#preflight). Для Claude Code замените `codex` на `claude`.
+
+```sh
+MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target codex
+```
+
 Для проверки приложения и модов отдельно вызовите `$sdd-setup только Herdr` или `/sdd-setup только Herdr`. Сначала скилл сверит версию SDD и предложит доступные обновления. После смены версии продолжите в новой сессии. Установить или обновить [моды из проектного CLI](src/cli/commands.md#herdr) можно командой `mise exec -- sdd herdr install`. Из [вкладки спецификации sdd-spec](src/herdr/README.md#просмотр-спецификации) можно задать вопрос о выбранном фрагменте и продолжить обсуждение в чате агента. Для [показа презентации](src/herdr/README.md#запуск-презентации) есть отдельная вкладка.
 
 Если в проекте есть `modules.yaml`, выберите [стек приложения](src/cli/commands.md#modules) в команде. Например, `mise exec -- sdd modules python lint` проверит импорты, а `mise exec -- sdd modules python open` откроет [схему модулей](src/herdr/README.md#схема-модулей). Для Go, Java и Kotlin/JVM укажите соответственно `go`, `java` или `kotlin` вместо `python`. В Herdr можно переходить внутрь модулей и смотреть, кому разрешено обращаться к их API.
@@ -37,4 +44,5 @@ installer=$(mktemp) &&
 | [Выполнение планов прежнего формата в sdd-apply-legacy](docs/architecture/features/execution.md) | Когда задача готова к запуску и что требуется для её приёмки? |
 | [Агентские сессии и профили запуска](docs/architecture/features/agent-sessions.md) | Как роль получает профиль и как продолжить прерванное поручение? |
 | [Обратная связь из Herdr](docs/architecture/features/feedback.md) | Что попадает в публичное обращение на GitHub и что остаётся на компьютере? |
+| [Базовая проверка SDD](docs/architecture/features/preflight.md) | Почему скилл остановился и как сверить версии CLI и пакета? |
 | [Установка и обновление SDD](docs/architecture/features/installation.md) | Почему после обновления проекта моды могут использовать другую версию CLI? |

@@ -65,6 +65,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Состояние аудита** `AuditState` kind:value
 - **Оценка результата поручения** `AssignmentAssessment` kind:value
 - **База знаний** `KnowledgeBase` kind:concept
+- **Базовая проверка SDD** `Preflight` kind:command
 - **Бенчмарк** `Benchmark` kind:concept
 - **Верификация** `Verification` kind:process
 - **Вид модуля** `ModuleKind` kind:value
@@ -458,13 +459,13 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Сохранённый каталог завершённого изменения с его документами, исследованием и свидетельствами после проверенного переноса требований в текущие спецификации.
 - **NOT**: Текущая спецификация: архив сохраняет дельту и историю её принятия.
-- **Source**: [формат текущих спецификаций](../src/skills/sdd-shared/references/current-specifications.md).
+- **Source**: [формат текущих спецификаций](../src/cli/internal/formats/documents/current.md).
 
 ### Архитектор
 
 - **Definition**: Роль `sdd-architect.architect` в архитектурном аудите. Исследует причины проблем и варианты изменений, готовит порученные материалы.
 - **NOT**: Оркестратор, который ведёт диалог, поручения и состояние работы.
-- **Source**: [поручения в аудите](../src/skills/sdd-architect/references/orchestration.md), [профили ролей](../src/skills/sdd-shared/references/subagents.md).
+- **Source**: [поручения в аудите](../src/skills/sdd-architect/references/orchestration.md), [профили ролей](../src/cli/internal/formats/agent/sessions.md).
 
 ### Архитектурная идея
 
@@ -492,6 +493,12 @@ baseline проверок. Совпадение имён само по себе 
 - **Status**: Понятие текущего эксперимента `sdd-kb`; по уточнению владельца от 2026-11-15 этот скилл пока не используется. Его модель базы знаний не задаёт состав документации для людей или долгосрочной памяти агентов.
 - **NOT**: Поисковый индекс: его можно перестроить из документов.
 - **Source**: [маршруты sdd-kb](../src/skills/sdd-kb/SKILL.md), [загрузка и индексирование документов](../src/skills/sdd-kb/scripts/gitmark.py), уточнение статуса в [карте контекстов](CONTEXT-MAP.md).
+
+### Базовая проверка SDD
+
+- **Definition**: Локальная сверка проектного CLI и пакета `aisdlc-core` перед запуском скилла. Команда `sdd preflight` проверяет комплект для выбранного агента.
+- **Related**: Релиз SDD CLI, Пакет скиллов.
+- **Source**: [Контракт команды](../src/cli/commands.md#preflight).
 
 ### Бенчмарк
 
@@ -648,7 +655,7 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Роль `explorer`, которая выполняет ограниченное исследование либо точно порученные проверки и возвращает наблюдения, ограничения и ссылки на результаты.
 - **NOT**: Рецензент или Исполнитель: исследователь не принимает результат и не выбирает исправления.
-- **Source**: [общий контракт explorer](../src/skills/sdd-shared/references/explorer.md).
+- **Source**: [общий контракт explorer](../src/cli/internal/formats/agent/assignment.md).
 
 ### Карта контекстов
 
@@ -698,7 +705,7 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Запись `sdd_record: criterion` в дизайне рефакторинга, описывающая результат (`purpose: result`) или сохраняемое обязательство (`purpose: preservation`) в указанной области.
 - **NOT**: Локальный критерий приёмки отдельной задачи.
-- **Source**: [критерии design](../src/skills/sdd-shared/references/document-format-refactoring.md), [поля criterion](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/refactoring.py).
+- **Source**: [критерии design](../src/cli/internal/formats/documents/refactoring.md), [поля criterion](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/refactoring.py).
 
 ### Лимит циклов
 
@@ -739,13 +746,13 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Зафиксированная проблема или рекомендация ревью с указанием затронутого места, сути и необходимого результата рассмотрения.
 - **Example**: В ревью документов ID `FIND-…` уникален внутри отчёта, а полный ключ включает запуск и линзу; формат находок исполнения задаёт отдельный контракт.
-- **Source**: [находки документов](../src/skills/sdd-shared/references/document-format-review.md), [review_result исполнения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/api_help.py).
+- **Source**: [находки документов](../src/cli/internal/formats/documents/review.md), [review_result исполнения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/api_help.py).
 
 ### Нормативная запись
 
 - **Definition**: Машиночитаемый элемент SDD-документа, обозначенный `sdd_record` и `id` в YAML-блоке рядом с заголовком и описанный сопровождающим текстом.
 - **NOT**: Любой YAML-пример в Markdown: парсер распознаёт запись по маркеру, допустимому типу и положению.
-- **Source**: [разбор записей](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [общий формат](../src/skills/sdd-shared/references/document-format.md).
+- **Source**: [разбор записей](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/documents.py), [общий формат](../src/cli/internal/formats/documents/format.md).
 
 ### Обзор изменений
 
@@ -788,7 +795,7 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Основной агент, который координирует роли, ведёт диалог с пользователем, сохраняет поручения и решения и контролирует переходы рабочего процесса.
 - **Usage**: В `sdd-spec` сам пишет документы спецификации, фиксирует ход работы через именованные операции CLI. Исследователи, рецензенты и судья работают в отдельных сессиях.
-- **Source**: [координация sdd-spec](../src/skills/sdd-spec/SKILL.md), [общие правила координации](../src/skills/sdd-shared/references/coordination.md).
+- **Source**: [координация sdd-spec](../src/skills/sdd-spec/SKILL.md), [общие правила координации](../src/cli/internal/formats/agent/coordination.md).
 
 ### Основание
 
@@ -826,7 +833,7 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Сохранённое задание `assignment` с идентичностью, видом `research` или `checks`, областью, основанием, разрешёнными источниками, результатами и лимитами.
 - **NOT**: Задача плана: исследование может начаться до появления работы или задачи.
-- **Source**: [валидация assignment](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/explorer.py), [контракт передачи](../src/skills/sdd-shared/references/explorer.md).
+- **Source**: [валидация assignment](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/explorer.py), [контракт передачи](../src/cli/internal/formats/agent/assignment.md).
 
 ### Пошаговое раскрытие
 
@@ -835,7 +842,7 @@ baseline проверок. Совпадение имён само по себе 
 ### Предложение
 
 - **Definition**: Документ `proposal.md`, который формулирует зачем нужна SDD-работа, её цель и область до детализации решения и плана.
-- **Source**: [нормативный формат](../src/skills/sdd-shared/references/document-format-normative.md), [формат рефакторинга](../src/skills/sdd-shared/references/document-format-refactoring.md).
+- **Source**: [нормативный формат](../src/cli/internal/formats/documents/normative.md), [формат рефакторинга](../src/cli/internal/formats/documents/refactoring.md).
 
 ### Презентация
 
@@ -853,7 +860,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: Определённый способ получить свидетельство о критериях через команду или процедуру, с описанием ожидаемого поведения и местом определения проверки.
 - **NOT**: Заключение по критериям: выполнение проверки даёт наблюдения для последующей оценки.
 - **Example**: `execution_kind` различает `deterministic`, `behavioral` и `manual`; необходимость подготовки задаётся через `run.setup_required`.
-- **Source**: [контракт проверки в плане](../src/skills/sdd-shared/references/document-format-tasks.md), [виды исполнения проверок](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/check_kinds.py).
+- **Source**: [контракт проверки в плане](../src/cli/internal/formats/documents/tasks.md), [виды исполнения проверок](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/check_kinds.py).
 
 ### Профиль запуска
 
@@ -882,7 +889,7 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Независимое рассмотрение подготовленного комплекта или результата задачи по выбранным линзам с сохранением отчётов, ограничений и находок.
 - **NOT**: Структурная проверка документа или запуск тестов: ревью оценивает смысл, достаточность и качество результата.
-- **Source**: [формат ревью документов](../src/skills/sdd-shared/references/document-format-review.md), [контракты review_start и review_result](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/api_help.py).
+- **Source**: [формат ревью документов](../src/cli/internal/formats/documents/review.md), [контракты review_start и review_result](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/api_help.py).
 
 ### Реестр проверок
 
@@ -939,7 +946,7 @@ baseline проверок. Совпадение имён само по себе 
 
 - **Definition**: Именованная единица агентского поведения с условиями применения и инструкциями в `SKILL.md`, дополненная необходимыми справочниками, скриптами и ресурсами.
 - **NOT**: Субагент или пакет скиллов: скилл задаёт метод работы, а роль определяет ответственность исполнителя.
-- **Source**: [исходник sdd-shared](../src/skills/sdd-shared/SKILL.md), [упаковка скилла](../src/skills/sdd-skill-conductor/scripts/package_skill.py).
+- **Source**: [исходник sdd-spec](../src/skills/sdd-spec/SKILL.md), [упаковка скилла](../src/skills/sdd-skill-conductor/scripts/package_skill.py).
 
 ### Слайд
 
@@ -1010,7 +1017,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: Документ, описывающий действующее поведение области системы после применённых изменений, по умолчанию в `sdd/specs/<capability>/spec.md`.
 - **NOT**: Спецификация изменения или первоначальный запуск проверок.
 - **Example**: В контексте нормативных документов называется `baseline`; употребление этого имени при выполнении проверок описано в статье «Точка отсчёта».
-- **Source**: [формат текущих спецификаций](../src/skills/sdd-shared/references/current-specifications.md), [разрешение source.path](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/validation.py).
+- **Source**: [формат текущих спецификаций](../src/cli/internal/formats/documents/current.md), [разрешение source.path](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/validation.py).
 
 ### Точка отсчёта
 
@@ -1018,7 +1025,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Usage**: В спецификациях это действующее поведение, относительно которого описывается дельта требований; в исполнении `stage: baseline` и `baseline_checks` фиксируют проверки исходного состояния до правок реализации.
 - **NOT**: Результаты исходных проверок не задают нормативные требования, а текущая спецификация сама по себе не подтверждает состояние тестов.
 - **Related**: Текущая спецификация, Проверка.
-- **Source**: [текущие спецификации](../src/skills/sdd-shared/references/current-specifications.md), [разрешение исходного требования](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/validation.py), [исходные проверки](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/verification.py).
+- **Source**: [текущие спецификации](../src/cli/internal/formats/documents/current.md), [разрешение исходного требования](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-shared/scripts/sdd_shared/validation.py), [исходные проверки](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/verification.py).
 
 ### Требование
 
@@ -1037,9 +1044,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Утверждение комплекта
 
-- **Definition**: Решение пользователя `kind: document_approval` в формате записей `sdd-shared`. Для передачи плана `sdd-spec` такая запись не требуется.
+- **Definition**: Решение пользователя `kind: document_approval` в формате записей `sdd_record`. Для передачи плана `sdd-spec` такая запись не требуется.
 - **NOT**: Разрешение на выполнение: оно должно иметь собственное поручение, даже если оба решения сообщены вместе.
-- **Source**: [document_approval и готовность](../src/skills/sdd-shared/references/document-format-review.md), [условия передачи плана](../src/skills/sdd-spec/references/handoff.md).
+- **Source**: [document_approval и готовность](../src/cli/internal/formats/documents/review.md), [условия передачи плана](../src/skills/sdd-spec/references/handoff.md).
 
 ### Флейвор модуля
 
@@ -1081,7 +1088,7 @@ baseline проверок. Совпадение имён само по себе 
 ## Legacy
 
 - `sdd-apply` → `sdd-apply-legacy` — замороженный [скилл выполнения плана](../src/skills/sdd-apply-legacy/SKILL.md).
-  Прежнее имя встречается в истории. [Роли исполнения](../src/skills/sdd-shared/legacy/apply.md#execution-roles)
+  Прежнее имя встречается в истории. [Роли исполнения](../src/skills/sdd-apply-legacy/references/execution.md#execution-roles)
   получили тот же суффикс в имени скилла. Имена профилей запуска сохранились.
 
 ## Unresolved

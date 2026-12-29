@@ -10,7 +10,8 @@
 [Процесс выпуска](../../../src/skills/sdd-cli-release/SKILL.md) связывает
 тег `sdd-vX.Y.Z` с коммитом. [GitHub Actions](../../../.github/workflows/sdd-cli.yml)
 собирает платформенные архивы, проверяет их и публикует файлы релиза.
-Бинарник содержит [комплект модов](../../../src/herdr/assets.go) и
+Бинарник содержит [общие инструкции и схемы](../../../src/cli/internal/formats/),
+[комплект модов](../../../src/herdr/assets.go) и
 [установщик](../../../src/cli/internal/release/release.go). APM получает
 [манифест aisdlc-core](../../../packages/aisdlc-core/apm.yml) и локальные
 исходники скиллов из репозитория по тому же тегу.
@@ -37,7 +38,10 @@ flowchart TD
 [скрипт](../../../src/cli/internal/release/install.sh) при необходимости
 готовит mise, uv и APM, закрепляет CLI и устанавливает пакет для выбранных
 агентов. Он сверяет версию, запись `packages/aisdlc-core` в `apm.lock.yaml`
-и наличие `sdd-setup/SKILL.md` у каждой цели.
+и наличие `sdd-setup/SKILL.md` у каждой цели. Перед работой скиллы запускают
+[базовую проверку SDD](preflight.md), которая сверяет все обязательные точки
+входа для выбранного агента. При неполной установке `sdd-setup` предлагает
+восстановить комплект через установщик.
 
 При выборе Codex установщик включает в план запись `.codex/hooks.json`.
 После сверки комплекта он вызывает `mise exec -- sdd hook install codex`.
@@ -108,7 +112,7 @@ mise exec -- sdd herdr status
 | Изменение | Где проверить последствия |
 |---|---|
 | Тег, имена архивов или выбор версии | [Сборка и выпуск](../../../src/cli/README.md), установщик, `release check` и `release update` |
-| Состав пакета или целевые агенты | Манифест, [базовые проверки скиллов](../../../src/skills/sdd-shared/references/runtime-setup.md) и [проверка ресурсов](../../../scripts/tests/sdd/check_packages.py) |
+| Состав пакета или целевые агенты | Манифест, [базовые проверки скиллов](../../../src/cli/commands.md#preflight) и [проверка ресурсов](../../../scripts/tests/sdd/check_packages.py) |
 | Набор хуков Codex | [Команды CLI](../../../src/cli/commands.md#hook), [проверки объединения](../../../src/cli/internal/setup/codex_hooks_test.go), план первой установки и обновление уже подключённых хуков |
 | Содержимое модов, версия или путь `reader` | [Сборка комплекта](../../../src/cli/internal/herdr/bundle.go), [тесты установки](../../../src/cli/internal/herdr/install_test.go) и [значения status](../../../src/cli/commands.md#herdr) |
 

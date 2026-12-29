@@ -64,13 +64,13 @@ with the check IDs in the order returned by `result.checks`, the returned regist
 Request the read-only `read-explorer-basis` operation through `mise exec -- sdd legacy apply read-explorer-basis --request <file>` with `directory`, `kind: checks`, the task ID in `task_id` and the check `stage`.
 Use the result unchanged as `assignment.basis`. For research use `kind: research` with the task ID or null for the entire run.
 Registration recomputes the basis and rejects stale assignments. Preserve the shared assignment format
-from [explorer](../../sdd-shared/references/explorer.md).
+from `mise exec -- sdd agent --instructions assignment`.
 
 Launch the resolved `sdd-apply-legacy.explorer` in a waiting state, record the observed
 capabilities under `capabilities.observations`, and register its `assignment`.
 Use `role_id` as assignment `id`, the original project root as `scope.project`,
 change ID as `scope.work`, and the task ID or null as `scope.task`. Pass the
-resulting packet and [explorer instructions](../../sdd-shared/agents/explorer.md).
+resulting packet and the instructions from `mise exec -- sdd agent --instructions explorer`.
 Persist assignments and actual launch evidence through `role_register`, results
 through `role_result`, and check evidence through the existing
 [checks API](api-checks.md) and [execution store](state-storage.md).

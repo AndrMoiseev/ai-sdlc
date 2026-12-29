@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 
 # The shared preflight checks the local SDD skills in aisdlc-core.
 # The conductor runs outside the worker's fixture.
-PACKAGES = ("sdd-shared", "sdd-setup", "sdd-architect", "sdd-spec", "sdd-apply-legacy", "sdd-code-design")
+PACKAGES = ("sdd-setup", "sdd-architect", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-code-design")
 PROJECT_FILES = ("mise.toml", "apm.lock.yaml")
 VARIANTS = ("with_skill", "old_skill", "no_guidance")
 ROLES = ("executor", "reviewer")

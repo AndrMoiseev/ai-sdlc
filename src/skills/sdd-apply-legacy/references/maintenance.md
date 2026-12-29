@@ -1,7 +1,7 @@
 # Maintaining sdd-apply-legacy
 
 Do not add functionality to this skill, its roles, the `sdd legacy apply`
-commands or the [legacy contract](../../sdd-shared/legacy/apply.md).
+commands or the [legacy contract](execution.md).
 Develop the replacement separately so these components can be removed together.
 
 From the repository root, run the package check with its locked dependencies

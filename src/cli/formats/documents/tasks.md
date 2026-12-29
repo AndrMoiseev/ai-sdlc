@@ -4,6 +4,6 @@
 
 Для каждой записи `task` укажите стабильный `TASK-ID`, номер, зависимости `depends_on`, статус, `covers` и `verification`. Каждый критерий `AC` закрепляется за одной задачей.
 
-[Правила формата](../../../skills/sdd-shared/references/document-format-tasks.md).
+[Правила формата](../../internal/formats/documents/tasks.md).
 
 [Все форматы SDD CLI](../../formats.md).

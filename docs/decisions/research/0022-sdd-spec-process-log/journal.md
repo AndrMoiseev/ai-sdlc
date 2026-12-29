@@ -129,7 +129,7 @@ Git, включая `decisions.jsonl`. Если версия совпадает,
 
 ## Поручения через Herdr
 
-Порядок запуска берём из [контракта агентских сессий](../../../../src/skills/sdd-shared/references/subagents.md).
+Порядок запуска берём из [контракта агентских сессий](../../../../src/cli/internal/formats/agent/sessions.md).
 При подготовке спецификации действуют следующие параметры `mise exec -- sdd agent`.
 
 - `open-session --profile NAME --role ROLE` связывает запуск с процессом автора.

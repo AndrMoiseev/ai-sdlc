@@ -4,6 +4,6 @@
 
 Задача описывает область (`scope`), вклад (`contributes_to`), сохраняемые свойства (`preserves`) и собственные проверки. Локальные записи `acceptance` привязаны к `TASK-ID`. Записи `verification` с ID `CHECK` проверяют результат рефакторинга целиком.
 
-[Правила формата](../../../skills/sdd-shared/references/document-format-refactoring.md) · [Проекция документа в JSON](refactoring-schema.md).
+[Правила формата](../../internal/formats/documents/refactoring.md) · [Проекция документа в JSON](refactoring-schema.md).
 
 [Все форматы SDD CLI](../../formats.md).

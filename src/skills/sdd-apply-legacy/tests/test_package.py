@@ -14,4 +14,5 @@ def test_review_lenses_and_explorer_handoff():
     assert "verification_result" in flow and "lens_id: code" in flow
     assert "`criterion_id`" in verification and "`check_request`" in verification
     assert "read-object" in verification
-    assert (ROOT.parent / "sdd-shared/agents/explorer.md").is_file()
+    coordination = (ROOT / "references/role-coordination.md").read_text(encoding="utf-8")
+    assert "sdd agent --instructions explorer" in coordination

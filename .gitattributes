@@ -14,7 +14,6 @@
 /.agents/skills/sdd-doc/** text=auto eol=lf
 /.agents/skills/sdd-spec/** text=auto eol=lf
 /.agents/skills/sdd-apply-legacy/** text=auto eol=lf
-/.agents/skills/sdd-shared/** text=auto eol=lf
 /.agents/skills/sdd-architect/** text=auto eol=lf
 /.agents/skills/sdd-skill-conductor/** text=auto eol=lf
 /.agents/skills/humanizer-ru/** text=auto eol=lf
