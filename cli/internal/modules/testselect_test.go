@@ -74,6 +74,7 @@ func TestSelectTestsPaths(t *testing.T) {
 		"app/src/main/kotlin/com/shop/legacy/util/Bar.kt",
 		"docs/examples/shop.md",
 		"app/src/main/kotlin/com/other/Outside.kt",
+		"app/src/main/resources/shop.conf",
 	}, true)
 	if !slices.Equal(selection.Changed, []string{"catalog", "common", "sales"}) {
 		t.Fatalf("changed: %s", selection.Changed)
@@ -85,6 +86,30 @@ func TestSelectTestsPaths(t *testing.T) {
 	}
 	if !slices.Equal(selection.Unowned, []string{"legacy"}) {
 		t.Fatalf("unowned: %s", selection.Unowned)
+	}
+	// Files under a source root without an owning module stay outside
+	// the selection, are reported and switch it to the full suite.
+	if !slices.Equal(selection.Unmatched, []string{
+		"app/src/main/kotlin/com/other/Outside.kt",
+		"app/src/main/resources/shop.conf",
+	}) {
+		t.Fatalf("unmatched: %s", selection.Unmatched)
+	}
+	if !selection.Full || len(selection.Patterns) != 0 {
+		t.Fatalf("full: %+v", selection)
+	}
+}
+
+func TestSelectTestsConfigChangeRunsEverything(t *testing.T) {
+	selection := selectTests(t, nil, []string{"app/src/main/resources/shop.conf"}, true)
+	if len(selection.Changed) != 0 || len(selection.Unowned) != 0 {
+		t.Fatalf("modules: %+v", selection)
+	}
+	if !slices.Equal(selection.Unmatched, []string{"app/src/main/resources/shop.conf"}) {
+		t.Fatalf("unmatched: %s", selection.Unmatched)
+	}
+	if !selection.Full || len(selection.Patterns) != 0 {
+		t.Fatalf("full: %+v", selection)
 	}
 }
 

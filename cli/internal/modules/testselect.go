@@ -24,9 +24,11 @@ import (
 type TestSelection struct {
 	BasePackage string   `json:"basePackage"`
 	Source      string   `json:"source"`
+	Full        bool     `json:"full"`       // The diff touches files outside module code: run the whole suite.
 	Changed     []string `json:"changed"`    // Top-level module names.
 	Dependents  []string `json:"dependents"` // Transitive, without the changed modules.
 	Unowned     []string `json:"unowned"`    // Package segments under the base without a module.
+	Unmatched   []string `json:"unmatched"`  // Changed files under a source root, outside module code.
 	Patterns    []string `json:"patterns"`
 	Skipped     []string `json:"skipped"` // Selected packages without matching test classes.
 }
@@ -145,7 +147,7 @@ func sourcePackage(path string) (string, bool) {
 // classes. The second result lists unknown module names.
 func (d *Declaration) SelectTests(source string, named, paths []string, dependents bool, hasTests func(pkg string) bool) (TestSelection, []string) {
 	selection := TestSelection{BasePackage: d.base, Source: source,
-		Changed: []string{}, Dependents: []string{}, Unowned: []string{}, Patterns: []string{}, Skipped: []string{}}
+		Changed: []string{}, Dependents: []string{}, Unowned: []string{}, Unmatched: []string{}, Patterns: []string{}, Skipped: []string{}}
 	byName := d.moduleByName()
 	changed := make(map[*module]bool)
 	exact := make(map[*module]bool)
@@ -160,9 +162,17 @@ func (d *Declaration) SelectTests(source string, named, paths []string, dependen
 		exact[m] = true
 	}
 	unowned := make(map[string]bool)
+	unmatched := make(map[string]bool)
 	for _, path := range paths {
 		pkg, ok := sourcePackage(path)
 		if !ok || pkg == d.base || !containsPackage(d.base, pkg) {
+			// A file under a source root that no module owns — for example a
+			// resource configuration — stays outside the selection. Report it
+			// instead of failing silently: the caller decides whether to run
+			// the full suite.
+			if normalized := strings.ReplaceAll(path, "\\", "/"); strings.Contains(normalized, "/src/") {
+				unmatched[normalized] = true
+			}
 			continue
 		}
 		if owner := packageOwner(d.packages, pkg); owner != nil {
@@ -248,6 +258,19 @@ func (d *Declaration) SelectTests(source string, named, paths []string, dependen
 	for _, segment := range segments {
 		selection.Unowned = append(selection.Unowned, segment)
 		pattern(d.base+"."+segment, segment)
+	}
+	unmatchedPaths := make([]string, 0, len(unmatched))
+	for path := range unmatched {
+		unmatchedPaths = append(unmatchedPaths, path)
+	}
+	slices.Sort(unmatchedPaths)
+	selection.Unmatched = unmatchedPaths
+	// Files outside module code can affect anything — a resource configuration,
+	// for example, belongs to no module. The whole suite runs instead of a
+	// selection that would look verified without being one.
+	if len(unmatchedPaths) > 0 {
+		selection.Full = true
+		selection.Patterns = []string{}
 	}
 	return selection, nil
 }
@@ -335,8 +358,12 @@ func TestSelectCommand(_ string, args []string, stdout, stderr io.Writer) int {
 			strings.Join(unknown, ", "), strings.Join(declaration.RootNames(), ", "))
 		return 2
 	}
-	// Explicit patterns are the policy of the calling side, not module facts.
-	selection.Patterns = append(selection.Patterns, extraTests...)
+	if selection.Full {
+		fmt.Fprintln(stderr, "Внимание: дифф содержит файлы вне кода модулей (например, конфигурацию) — вместо выборки запускается полный прогон.")
+	} else {
+		// Explicit patterns are the policy of the calling side, not module facts.
+		selection.Patterns = append(selection.Patterns, extraTests...)
+	}
 
 	if *task != "" {
 		wrapper := filepath.Join(root, gradle.Wrapper)
@@ -344,15 +371,17 @@ func TestSelectCommand(_ string, args []string, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "Gradle Wrapper %s отсутствует в %s\n", gradle.Wrapper, root)
 			return 2
 		}
-		if len(selection.Patterns) == 0 {
+		if !selection.Full && len(selection.Patterns) == 0 {
 			fmt.Fprintf(stdout, "Нет паттернов для запуска задачи %s.\n", *task)
 			return 0
 		}
 		argv := []string{"--console=plain", *task}
 		var listed strings.Builder
-		for _, pattern := range selection.Patterns {
-			argv = append(argv, "--tests", pattern)
-			fmt.Fprintf(&listed, " --tests '%s'", pattern)
+		if !selection.Full {
+			for _, pattern := range selection.Patterns {
+				argv = append(argv, "--tests", pattern)
+				fmt.Fprintf(&listed, " --tests '%s'", pattern)
+			}
 		}
 		if *printCommand {
 			fmt.Fprintf(stdout, "$ ./%s --console=plain %s%s\n", gradle.Wrapper, *task, listed.String())
@@ -416,6 +445,14 @@ func (s TestSelection) writeText(out io.Writer) error {
 		}
 		if len(s.Skipped) > 0 {
 			fmt.Fprintf(&text, "без тестов, пропущено: %s\n", strings.Join(s.Skipped, ", "))
+		}
+	}
+	if len(s.Unmatched) > 0 {
+		shown := s.Unmatched
+		if len(shown) > 8 {
+			fmt.Fprintf(&text, "вне кода модулей: %s (+%d ещё)\n", strings.Join(shown[:8], ", "), len(shown)-8)
+		} else {
+			fmt.Fprintf(&text, "вне кода модулей: %s\n", strings.Join(shown, ", "))
 		}
 	}
 	var listed strings.Builder
