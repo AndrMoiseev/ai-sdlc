@@ -72,7 +72,7 @@ and the [continuation state](references/continuation.md#save-continuation-state)
 Keep all work files and status in the user's directory. Only `publish-report`
 may add the final `report.md` to the project. It must stand on its own and
 contain no references to personal files, even in plain text or examples.
-Before assigning work read [assignments and context](references/orchestration.md).
+Before the first assignment read [assignments and context](references/orchestration.md).
 Use the role keys
 `sdd-spec.explorer` and `sdd-architect.architect` with the
 [audit session contract](references/agent-session.md).

@@ -23,7 +23,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "src/skills"
 CORE = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-architect", "sdd-code-design")
-PACKAGES = (*CORE, "sdd-doc", "sdd-kb")
+PACKAGES = (*CORE, "sdd-skill-conductor", "sdd-doc", "sdd-kb")
 FORMATS = ROOT / "src/cli/internal/formats"
 MARKDOWN = MarkdownIt()
 

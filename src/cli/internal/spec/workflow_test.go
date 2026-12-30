@@ -22,6 +22,9 @@ func TestNamedRequests(t *testing.T) {
 		{"ask --change orders", `{"text":null}`},
 		{"decide --change orders", `{"decisions":[{"id":"J-1"}]}`},
 		{"read --change orders --events --review R-1", ""}, {"read --change orders --link spec.md", ""},
+		{"read --change orders --links --event J-1", ""}, {"read --change orders --links --events", ""},
+		{"read --change orders --links --review R-1", ""}, {"read --change orders --links --assignment A-1", ""},
+		{"read --file spec.md --link spec.md --links", ""}, {"read --change orders --links --after 0", ""},
 		{"read --file spec.md --change orders", ""}, {"read --change orders --after 0", ""},
 		{"check --change orders --stage invalid", ""}, {"report --change orders", "{}"},
 		{"review start --change orders", `{"request":"review","scope":"plan","findings":[]}`},
@@ -166,6 +169,9 @@ func TestPreparation(t *testing.T) {
 	if ok("read", "")["history_available"] != false {
 		t.Fatal("unexpected local history")
 	}
+	if links := ok("read --links", ""); links["state"] != nil || links["history_available"] != false || !reflect.DeepEqual(links["sections"], []any{}) {
+		t.Fatal("unexpected draft", links)
+	}
 	if _, err := os.Stat(filepath.Join(home, ".sdd")); !os.IsNotExist(err) {
 		t.Fatal("reading created local storage")
 	}
@@ -223,6 +229,9 @@ func TestPreparation(t *testing.T) {
 	if len(reply["event_ids"].([]any)) != 4 || state()["status"] != "active" || ok("read", "")["warnings"] == nil {
 		t.Fatal(reply)
 	}
+	if links := ok("read --links", ""); links["warnings"] == nil || links["event_count"] != float64(3) {
+		t.Fatal("lost projection warning or local decisions", links)
+	}
 	history := events()
 	batch := history[n:]
 	cursor := fmt.Sprintf("read --events --after %.0f", history[n-1].(object)["id"])
@@ -252,6 +261,16 @@ func TestPreparation(t *testing.T) {
 		t.Fatal(state())
 	}
 	must(os.WriteFile(doc, example()["spec.md"], 0600))
+	links := ok("read --links", "")
+	if !reflect.DeepEqual(links, ok("read --file "+doc+" --links", "")) || !reflect.DeepEqual(links["state"], state()) ||
+		links["event_summaries"] != nil || links["changes"] != nil || links["history_available"] != true {
+		t.Fatal("inconsistent decision links", links)
+	}
+	sections := links["sections"].([]any)
+	if len(sections) != 3 || !reflect.DeepEqual(sections[0].(object)["events"], []any{"J-1"}) ||
+		!reflect.DeepEqual(sections[2].(object)["events"], []any{}) || sections[0].(object)["parts"] != nil {
+		t.Fatal("expected compact links for all sections", sections)
+	}
 	for _, stage := range stages[1:] {
 		ok("check", "")
 		ok("progress", fmt.Sprintf(`{"progress":"ready","next_step":"continue","next_stage":%q}`, stage))
@@ -302,6 +321,9 @@ func TestPreparation(t *testing.T) {
 			run("start", "{}", "conflict")
 			t.Setenv("HC_TERMINAL_ID", address)
 			run("read --review R-1", "", "conflict")
+			if view := ok("read --links", "")["state"].(object); view["review"] != nil || len(view["agents"].([]any)) != 0 || !reflect.DeepEqual(view, state()) {
+				t.Fatal("reviewer received privileged state", view)
+			}
 			if i == 1 {
 				run("read --assignment A-1", "", "conflict")
 			}
@@ -340,6 +362,9 @@ func TestPreparation(t *testing.T) {
 		t.Fatal(got)
 	}
 	must(os.WriteFile(doc, []byte("# Incomplete"), 0600))
+	if draft := ok("read --links", "")["sections"].([]any); len(draft) != 1 || draft[0].(object)["title"] != "Incomplete" {
+		t.Fatal("stale sections after editing the draft", draft)
+	}
 	run("finish", finish, "check_failed")
 	if state()["status"] != "active" {
 		t.Fatal(state())
@@ -391,9 +416,14 @@ func TestPreparation(t *testing.T) {
 	closeCall := AgentAction{}
 	must(closeCall.Before("close-session", terminalWorker, "t4", explorer.Session, ""))
 	must(closeCall.Observed("worker_closed", object{}))
+	current := ok("read --links", "")
 	t.Setenv("HOME", t.TempDir())
 	if view := ok("read --file "+doc, ""); view["state"] != nil || view["history_available"] != false {
 		t.Fatal(view)
+	}
+	if view := ok("read --links", ""); view["state"] != nil || view["history_available"] != false ||
+		!reflect.DeepEqual(view["sections"], current["sections"]) || !reflect.DeepEqual(view["question_events"], current["question_events"]) {
+		t.Fatal("lost document links or projected questions without local history", view)
 	}
 	if history := ok("read --event J-2", "")["history"].([]any); len(history) != 2 {
 		t.Fatal(history)

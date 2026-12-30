@@ -262,7 +262,7 @@ func (s *state) reserve(t *task, a *assignment, limits agent.ApplySettings, now 
 }
 
 func (c *command) materials(t *task, a *assignment) object {
-	data := object{"task": t.PlanTask, "revision": a.Revision, "role": a.Role, "assignment": a.ID, "cycle": a.Cycle, "criteria": c.plan.Criteria, "checks_id": t.Checks, "checks": c.checks[t.Checks]}
+	data := object{"task": t.PlanTask, "revision": a.Revision, "role": a.Role, "assignment": a, "cycle": a.Cycle, "criteria": c.plan.Criteria, "checks_id": t.Checks, "checks": c.checks[t.Checks]}
 	if a.Role == executor {
 		data["remaining_seconds"] = a.remaining(time.Now()).Seconds()
 	} else {
@@ -293,17 +293,18 @@ func (c *command) materials(t *task, a *assignment) object {
 }
 
 func (c *command) message(t *task, a *assignment) string {
-	data := encode(c.materials(t, a))
 	cli := "sdd"
 	if _, err := os.Stat(filepath.Join(t.Worktree, "mise.toml")); err == nil {
 		cli = "mise exec -- sdd"
 	}
-	// Herdr accepts the message as one argv element. Large plans and reports
-	// remain available through the same role-scoped reader.
-	if len(data)+len(a.Text) > 64<<10 {
-		return fmt.Sprintf("Assignment %s for %s (%s). Work only in %s. Read the full instructions and materials with printf '%%s\\n' '{}' | %s skill apply read --change %s. Submit JSON via %s skill apply report --change %s.", a.ID, t.ID, a.Role, t.Worktree, cli, c.Change, cli, c.Change)
-	}
-	return fmt.Sprintf("%s\nWork only in %s. Submit JSON via %s skill apply report --change %s from that directory.\n%s", a.Text, t.Worktree, cli, c.Change, data)
+	// Keep the assignment and role-specific materials in the authorized reader.
+	return fmt.Sprintf("Assignment %s for %s (%s). Work only in %s. "+
+		"Before doing any work, run\n"+
+		"printf '%%s\\n' '{}' | %s skill apply read --change %s\n"+
+		"Stop if the read fails or result.assignment.assignment does not match this assignment. "+
+		"Follow result.assignment.text and use the returned materials. "+
+		"Submit JSON via %s skill apply report --change %s.",
+		a.ID, t.ID, a.Role, t.Worktree, cli, c.Change, cli, c.Change)
 }
 
 func (c *command) assign(t *task) (any, error) {

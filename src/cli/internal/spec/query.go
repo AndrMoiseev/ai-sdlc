@@ -124,7 +124,7 @@ func (cmd command) read() (any, error) {
 	if boundary != nil {
 		state["decision_ids"] = boundary.decisionIDs
 	}
-	if cmd.file == "" {
+	if cmd.file == "" && !cmd.links {
 		result := object{"history_available": available, "state": state}
 		if len(warnings) > 0 {
 			result["warnings"] = warnings
@@ -141,6 +141,9 @@ func (cmd command) read() (any, error) {
 	}
 	view.HistoryAvailable, view.State = available, state
 	view.Warnings = append(view.Warnings, warnings...)
+	if cmd.links {
+		return view.decisionLinks(), nil
+	}
 	return view, nil
 }
 

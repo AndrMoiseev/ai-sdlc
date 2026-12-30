@@ -316,6 +316,32 @@ func TestReadLinksWithoutProcessFiles(t *testing.T) {
 		context.Basis != nil || !strings.Contains(context.Parts[0].Markdown, "yaml trace") {
 		t.Fatalf("example, metadata or criteria in wrong part: %+v", view.Sections)
 	}
+	wantLinks := []sectionLinks{
+		{File: "spec.md", ID: req.ID, Title: req.Title, Events: []string{"J-1"}},
+		{File: "spec.md", ID: task.ID, Title: task.Title, Events: []string{}},
+		{File: "design.md", ID: dec.ID, Title: dec.Title, Events: []string{}},
+		{File: "context.md", Title: context.Title, Events: []string{}},
+	}
+	if got := view.decisionLinks().Sections; !reflect.DeepEqual(got, wantLinks) {
+		t.Fatalf("examples or context counted as decision links: %+v", got)
+	}
+}
+
+func TestDecisionLinksKeepDraftWarnings(t *testing.T) {
+	content := map[string][]byte{
+		"spec.md":   []byte(exportIntro + "```yaml trace\nevents: [J-1\n```\n"),
+		"design.md": []byte(strings.Replace(design, "sources: [writer.go]", "events: [J-1, J-2]", 1)),
+	}
+	view, err := readSpec(content, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	links := view.decisionLinks()
+	if len(links.Warnings) != 1 || !reflect.DeepEqual(links.Warnings, view.Warnings) ||
+		len(links.Sections) != 2 || !reflect.DeepEqual(links.Sections[0].Events, []string{}) ||
+		!reflect.DeepEqual(links.Sections[1].Events, []string{"J-1", "J-2"}) {
+		t.Fatalf("expected warning and remaining links, got %+v", links)
+	}
 }
 
 func TestReadDraftWithoutMisleadingHistory(t *testing.T) {

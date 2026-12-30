@@ -93,7 +93,7 @@ type command struct {
 	op, version                                  string
 	key                                          processlog.Key
 	file, event, link, review, assignment, stage string
-	events                                       bool
+	events, links                                bool
 	after                                        int64
 	input                                        any
 	caller                                       caller
@@ -118,6 +118,7 @@ func (cmd *command) parse(args []string, stdin io.Reader) error {
 	case "read":
 		flags.StringVar(&cmd.event, "event", "", "decision history J-N")
 		flags.StringVar(&cmd.link, "link", "", "preview a project link with --file")
+		flags.BoolVar(&cmd.links, "links", false, "list sections and their decision event IDs")
 		flags.StringVar(&cmd.review, "review", "", "review R-N")
 		flags.StringVar(&cmd.assignment, "assignment", "", "assignment A-N")
 		flags.BoolVar(&cmd.events, "events", false, "all events in ascending order")
@@ -153,7 +154,7 @@ func (cmd *command) parse(args []string, stdin io.Reader) error {
 		case "open":
 			args = "--file PATH"
 		case "read":
-			args = "(--change ID | --file PATH) [--event J-N | --review R-N | --assignment A-N | --events [--after N] | --link TARGET]"
+			args = "(--change ID | --file PATH) [--links | --event J-N | --review R-N | --assignment A-N | --events [--after N] | --link TARGET]"
 		case "check":
 			args += " [--stage STAGE]"
 		case "report":
@@ -192,7 +193,7 @@ func (cmd *command) parse(args []string, stdin io.Reader) error {
 		return invalid("expected J-N, R-N or A-N")
 	}
 	selectors := 0
-	for _, v := range []bool{cmd.event != "", cmd.link != "", cmd.review != "", cmd.assignment != "", cmd.events} {
+	for _, v := range []bool{cmd.event != "", cmd.link != "", cmd.review != "", cmd.assignment != "", cmd.events, cmd.links} {
 		if v {
 			selectors++
 		}

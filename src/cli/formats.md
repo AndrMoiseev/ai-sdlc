@@ -25,8 +25,8 @@
 
 - [Один документ](../skills/sdd-spec/templates/compact/spec.md) или [спецификация](../skills/sdd-spec/templates/split/spec.md), [дизайн](../skills/sdd-spec/templates/split/design.md) и [план](../skills/sdd-spec/templates/split/tasks.md)
 - [Ограничения и допущения](../skills/sdd-spec/references/conditions.md) и [пример исследования в `context.md`](../skills/sdd-spec/templates/split/context.md)
-- [Состав технического решения](../skills/sdd-spec/references/design.md), [индекс `changes`](../skills/sdd-spec/references/trace.md#индекс-изменений) и [пример с контрактами и расчётом хранения](../skills/sdd-spec/templates/background/design.md)
-- [Журнал решений, состояние и ссылки на критерии](../skills/sdd-spec/references/trace.md)
+- [Состав технического решения](../skills/sdd-spec/references/design.md), [индекс `changes`](../skills/sdd-spec/references/changes.md#индекс-изменений) и [пример с контрактами и расчётом хранения](../skills/sdd-spec/templates/background/design.md)
+- [Журнал решений](../skills/sdd-spec/references/decisions.md), [состояние](../skills/sdd-spec/references/trace.md) и [ссылки на критерии](../skills/sdd-spec/references/document-links.md#устойчивые-ссылки)
 - [Журнал процесса и выгрузка `decisions.jsonl`](../../docs/decisions/research/0022-sdd-spec-process-log/journal.md)
 - [Запросы и результаты операций](../../docs/decisions/research/0022-sdd-spec-process-log/contracts.md) и [команды записи и сверки](commands.md#skill-spec)
 

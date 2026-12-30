@@ -9,7 +9,7 @@
    соответствующего workspace, а для независимых пакетов повтори проверку.
    Если TypeSpec ещё не используется, проверь корень проекта.
 2. Выполни `mise exec -- sdd skill setup inspect-typespec --package-dir <каталог>`
-   по [интерфейсу CLI](api.md). Запиши версию Node.js, объявление
+   по [описанию команды](#inspect-typespec). Запиши версию Node.js, объявление
    зависимости и фактическую версию компилятора. По статусу выбери действие.
 
 | Статус | Действие |
@@ -44,3 +44,18 @@
 
 [TypeSpec и пакетные менеджеры](https://typespec.io/docs/handbook/package-manager/) ·
 [Воспроизводимость зависимостей](https://typespec.io/docs/handbook/reproducibility/)
+
+## inspect-typespec
+
+После настройки mise соблюдай [общие правила вывода](api.md).
+
+```text
+mise exec -- sdd skill setup inspect-typespec --package-dir "api" --output "<workspace>/typespec.json"
+```
+
+По умолчанию проверяется корень проекта. В каталоге пакета команда проверяет
+происхождение Node.js из проектной mise и сверяет вывод `--version` с точной
+версией проекта. Затем сверяет объявление зависимости и
+вывод локального компилятора `tsp --version`. Поиск учитывает общий
+`node_modules` в пределах проекта. Результат содержит `status` и доступные
+свидетельства: `node_version`, `declaration`, `version` или `error`.

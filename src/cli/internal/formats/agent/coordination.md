@@ -44,8 +44,9 @@ Include this messaging rule in worker assignments: send the result, a blocker,
 or a request for a needed decision; return required reports and evidence in full.
 Use the recorded Herdr address and save the worker’s complete report or artifact references.
 Use the workflow's own waiting operation when it tracks assignments.
-For direct dispatch, follow `mise exec -- sdd agent --instructions sessions`
-and wait through `sdd agent wait-session --timeout 10m ADDRESS` within the remaining time budget.
+For direct dispatch, follow `sessions`. If missing, get it with
+`mise exec -- sdd agent --instructions sessions`.
+Wait through `sdd agent wait-session --timeout 10m ADDRESS` within the remaining time budget.
 Inspect a concrete delivery problem or an interrupted operation. Handle user
 instructions promptly and reconcile a timed-out send before further dispatch.
 

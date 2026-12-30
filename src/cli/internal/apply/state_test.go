@@ -209,33 +209,88 @@ func TestStrictInputAndStructuredSuccess(t *testing.T) {
 	}
 }
 
-func TestLongAssignmentUsesPrivateReader(t *testing.T) {
+func TestAssignmentUsesPrivateReader(t *testing.T) {
 	s, item := testState()
 	item.Current = &candidate{ID: 8, Reports: map[string]int64{quality: 11}}
 	s.events[11] = processlog.Event{ID: 11, Type: "report_received", Data: encode(fact{Result: encode(report{Outcome: "submitted", Text: "other lens private response"})})}
-	a := &assignment{ID: "review-2", Process: s.process, Worker: "worker", Address: "terminal", DeliveredAt: time.Now(), assignmentRequest: assignmentRequest{Role: reviewer, Task: item.ID, Lens: requirements, Candidate: 8, Text: strings.Repeat("material ", 10000)}}
+	a := &assignment{ID: "review-2", Process: s.process, Worker: "worker", Address: "terminal", DeliveredAt: time.Now(), assignmentRequest: assignmentRequest{Role: reviewer, Task: item.ID, Lens: requirements, Candidate: 8}}
 	s.assignments[a.ID] = a
 	c := command{state: s, input: input{Op: "read", Project: item.Worktree, Change: "orders", Raw: encode(object{})}, who: identity{terminal: a.Address, worker: a.Worker}}
-	if msg := c.message(item, a); !strings.Contains(msg, "skill apply read --change orders") || len(msg) > 2048 {
-		t.Fatal("oversized assignment argument")
-	}
-	result, err := c.read()
-	if err != nil {
-		t.Fatal(err)
-	}
-	data := string(encode(result))
-	if !strings.Contains(data, a.Text) || strings.Contains(data, "other lens private response") {
-		t.Fatal("wrong scope for reviewer")
+	for _, instruction := range []string{"Check the acceptance criteria.", strings.Repeat("material ", 10000)} {
+		a.Text = instruction
+		msg := c.message(item, a)
+		for _, want := range []string{a.ID, item.ID, a.Role, item.Worktree, "printf '%s\\n' '{}' | ", "skill apply read --change orders", "result.assignment.text", "skill apply report --change orders"} {
+			if !strings.Contains(msg, want) {
+				t.Errorf("missing %q in worker message", want)
+			}
+		}
+		if len(msg) > 2048 || strings.Contains(msg, instruction) || strings.Contains(msg, "AC-args-1") {
+			t.Fatal("worker message includes assignment materials")
+		}
+		result, err := c.read()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data := encode(result)
+		var read struct {
+			Assignment assignment        `json:"assignment"`
+			Criteria   map[string]string `json:"criteria"`
+		}
+		if err := json.Unmarshal(data, &read); err != nil {
+			t.Fatal(err)
+		}
+		if read.Assignment.ID != a.ID || read.Assignment.Text != instruction || read.Assignment.Lens != requirements ||
+			read.Criteria["AC-args-1"] != "Keep empty arguments." || strings.Contains(string(data), "other lens private response") {
+			t.Fatal("wrong scope for reviewer")
+		}
 	}
 	c.Raw = encode(object{"after": 0})
 	if _, err := c.read(); err == nil {
 		t.Fatal("worker read whole journal")
 	}
+	c.Raw = encode(object{})
+	c.who.terminal = "other-terminal"
+	if _, err := c.read(); err == nil {
+		t.Fatal("read from a foreign terminal")
+	}
+	c.who.terminal = a.Address
+	a.Closed = true
+	if _, err := c.read(); err == nil {
+		t.Fatal("read after assignment was closed")
+	}
+	a.Closed = false
 	c.Project = "/another"
-	if c.authorizeWorker() == nil {
+	if _, err := c.read(); err == nil {
 		t.Fatal("worker outside assigned worktree")
 	}
 }
+
+func TestExecutorReadsCurrentChecksAndTime(t *testing.T) {
+	s, item := testState()
+	start := time.Now().Add(-2 * time.Minute)
+	a := &assignment{ID: "executor-1", Process: s.process, Worker: "worker", Address: "terminal",
+		assignmentRequest: assignmentRequest{Task: item.ID, Role: executor, Text: "Preserve empty arguments."},
+		Revision:          s.plan.Revision, DeliveredAt: start, TimeoutMinutes: 10}
+	s.assignments[a.ID], item.Executor = a, a.ID
+	c := command{state: s, input: input{Op: "read", Project: item.Worktree, Raw: encode(object{})}, who: identity{terminal: a.Address, worker: a.Worker}}
+	// Simulate two observations without sleeping or relying on wall-clock precision.
+	for _, id := range []int64{3, 4} {
+		item.Checks = id
+		s.checks[id] = &checkList{Scope: "full regression"}
+		elapsed := time.Duration(id-2) * 30 * time.Second
+		a.PausedAt = start.Add(elapsed)
+		result, err := c.read()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data := result.(object)
+		if data["checks_id"] != id || data["checks"] != s.checks[id] || data["revision"] != s.plan.Revision ||
+			data["remaining_seconds"] != (10*time.Minute-elapsed).Seconds() || data["reports"] != nil {
+			t.Fatalf("stale executor materials for checks %d", id)
+		}
+	}
+}
+
 func TestDeadlineAndEvidenceBelongToOneCandidate(t *testing.T) {
 	s, item := testState()
 	v := &candidate{ID: 4, Checks: item.Checks, Run: 6}

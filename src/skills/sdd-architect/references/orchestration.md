@@ -1,9 +1,17 @@
 # Assignments and context
 
-Read this reference before dispatch, continuation or handoff. The orchestrator
-executes the [workflow](workflow.md). Obtain the instructions for the assigned role
-with `mise exec -- sdd agent --instructions architect` or
-`mise exec -- sdd agent --instructions explorer` and include them in the assignment.
+The orchestrator follows the [workflow](workflow.md). Use this reference for
+dispatch, continuation and handoff. Before assigning a role for the first time,
+get its instructions with `mise exec -- sdd agent --instructions architect` or
+`mise exec -- sdd agent --instructions explorer`. Include the complete role
+instructions and applicable phase rules in each new worker's assignment.
+
+Reuse this reference and the `architect`, `explorer`, `assignment`, `coordination`
+and `sessions` topics as long as their text is in your own context and the CLI
+and skill are unchanged. Request only the missing topics when needed.
+After a CLI or skill change, repeat preflight and obtain the current rules.
+Check the current scope, evidence and launch settings on each dispatch.
+
 Use the `sdd-architect.architect` and `sdd-spec.explorer` selection
 keys directly, without loading the `sdd-spec` skill or its authoring workflow.
 Run one assignment at a time. The orchestrator owns dispatch and transitions;
@@ -41,8 +49,8 @@ Preserve exact user conditions and source fields when shortening a request.
 Resolve every artifact path before launch. Grant writes to named outputs; all
 product sources, settings and other workers' artifacts remain read-only.
 
-For explorer, `assignment` follows the
-contract in `mise exec -- sdd agent --instructions assignment`:
+For an explorer, use the contract from
+`mise exec -- sdd agent --instructions assignment`. The `assignment` contains
 `kind: research` plus `question`, or `kind: checks` plus `check_ids`, `stage` and
 `registry_revision`. Validate this inner object, not the enclosing request.
 The architect uses the common fields for its authoring scope; it is not an explorer
@@ -192,7 +200,7 @@ links rather than silently dropping them to meet a length preference.
    an output. A result's `writing_stopped` statement accompanies host evidence; an
    unknown writer state blocks a successor. Preserve the completed portion and
    record the next writer's exact outputs under the
-   single-writer rule in `mise exec -- sdd agent --instructions coordination`.
+   single-writer rule from the `coordination` topic.
 4. Check that each reported area has relevant evidence and a broad structural idea.
    Review the [draft](decision-output.md) for personal references and publish
    it through `publish-report` on both routes. Only a full audit continues to

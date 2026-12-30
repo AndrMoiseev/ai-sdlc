@@ -14,14 +14,45 @@ import (
 
 // Spec is a reading view, including drafts. It does not establish completeness.
 type Spec struct {
-	Sections         []section         `json:"sections"`
-	Changes          ChangeOverview    `json:"changes,omitempty"`
+	Sections []section      `json:"sections"`
+	Changes  ChangeOverview `json:"changes,omitempty"`
+	readingState
+	EventSummaries map[string]string `json:"event_summaries,omitempty"`
+}
+
+type readingState struct {
 	HistoryAvailable bool              `json:"history_available"`
 	State            object            `json:"state"`
 	EventCount       int               `json:"event_count,omitempty"`
-	EventSummaries   map[string]string `json:"event_summaries,omitempty"`
 	QuestionEvents   map[string]string `json:"question_events,omitempty"`
 	Warnings         []string          `json:"warnings,omitempty"`
+}
+
+// DecisionLinks includes every readable section, even without a basis or local history.
+type DecisionLinks struct {
+	Sections []sectionLinks `json:"sections"`
+	readingState
+}
+
+type sectionLinks struct {
+	File   string   `json:"file"`
+	ID     string   `json:"id,omitempty"`
+	Title  string   `json:"title"`
+	Events []string `json:"events"`
+}
+
+func (s *Spec) decisionLinks() DecisionLinks {
+	links := DecisionLinks{Sections: make([]sectionLinks, 0, len(s.Sections)), readingState: s.readingState}
+	for _, section := range s.Sections {
+		events := []string{}
+		if section.Basis != nil && len(section.Basis.Events) != 0 {
+			events = section.Basis.Events
+		}
+		links.Sections = append(links.Sections, sectionLinks{
+			File: section.File, ID: section.ID, Title: section.Title, Events: events,
+		})
+	}
+	return links
 }
 
 type section struct {

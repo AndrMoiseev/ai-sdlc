@@ -208,7 +208,7 @@ func writeReply(out, diag io.Writer, result any, ids []int64, err error) int {
 
 var help = map[string]string{
 	"start":    "Explicit instruction and action_id. Start a ready plan or resume it in this chat.",
-	"read":     "{} or {after: event number}. Reconstruct plan, work, questions and pending operations.",
+	"read":     "{} for current status or the assigned worker's own instructions and materials. Only the orchestrator may supply {after: event number} to include history.",
 	"hold":     "action_id, tasks, reason. Pause affected tasks and descendants.",
 	"answer":   "action_id, question, tasks, answer, kind, reason. Clarify, require revision, or authorize another cycle.",
 	"sync":     "action_id, assessments. Reconcile a newly checked plan with tasks in the journal.",

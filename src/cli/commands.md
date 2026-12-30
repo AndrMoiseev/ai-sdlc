@@ -447,7 +447,7 @@ sdd skill setup check-jvm-step jdk|gradle|junit6|jacoco|archunit
 
 `audit-project` читает настройки, вызывает проектные инструменты и собирает наблюдения в `requirements`. Общую готовность показывает `compliant`. Выберите по одному варианту для JVM, ktlint и detekt. Укажите версию JDK из сборки, например `--jvm temurin-21`. Один `--jvm` фиксирует, что версия пока неизвестна. `--build-root` задаёт каталог вложенной сборки относительно корня проекта.
 
-Повторяйте аргументы наблюдений для каждой области. У JUnit и ArchUnit передайте обнаруженную версию и основание, у ktlint, detekt и JaCoCo — область, статус и свидетельство. Например, `--ktlint :app satisfied "CI выполнил :app:ktlintCheck"`. `--jacoco-module` перечисляет модули, для которых ожидается покрытие. `check-jvm-step` проверяет один шаг и возвращает его `status`. Для JUnit и ArchUnit используйте `--observation`, для JDK — `--jdk`. [Требования и значения наблюдений](../skills/sdd-setup/references/api.md).
+Повторяйте аргументы наблюдений для каждой области. У JUnit и ArchUnit передайте обнаруженную версию и основание, у ktlint, detekt и JaCoCo — область, статус и свидетельство. Например, `--ktlint :app satisfied "CI выполнил :app:ktlintCheck"`. `--jacoco-module` перечисляет модули, для которых ожидается покрытие. `check-jvm-step` проверяет один шаг и возвращает его `status`. Для JUnit и ArchUnit используйте `--observation`, для JDK — `--jdk`. [Проверка шага JVM](../skills/sdd-setup/references/check-jvm-step.md) и [значения наблюдений для аудита](../skills/sdd-setup/references/audit-project.md).
 
 ```sh
 sdd skill setup audit-project --no-jvm --no-ktlint --no-detekt
@@ -554,7 +554,7 @@ sdd skill architect write-audit-state --report-dir AUDIT [--input FILE]
 
 ```text
 start --change ID
-read (--change ID | --file PATH) [--event J-N | --review R-N | --assignment A-N | --events [--after N] | --link URL]
+read (--change ID | --file PATH) [--links | --event J-N | --review R-N | --assignment A-N | --events [--after N] | --link URL]
 ask --change ID
 decide --change ID
 progress --change ID
@@ -612,6 +612,24 @@ mise exec -- sdd skill spec read --change add-export
 `--assignment` выдаёт поручение с исходным отчётом, `--review` — ревью с отчётами
 и итогами, `--events` — события после указанного номера SQLite в порядке записи.
 Для каждого дополнительного запроса выберите один селектор.
+
+Для [связей разделов с решениями](../skills/sdd-spec/references/decision-links.md)
+добавьте `--links` к чтению изменения или файла.
+
+```sh
+mise exec -- sdd skill spec read --change add-export --links
+mise exec -- sdd skill spec read --file sdd/changes/add-export/spec.md --links
+```
+
+`result.sections` перечисляет все прочитанные разделы в порядке документов.
+У каждого есть `file`, `title`, при наличии `id` и массив `events` из
+`basis.events`. Раздел без таких ссылок получает `events: []`.
+Команда сохраняет `state`, `history_available` и те же предупреждения,
+число событий и связи с вопросами (`warnings`, `event_count`,
+`question_events`), что и полное чтение. Содержимое разделов, сводка
+изменений и тексты решений в выборку не входят. Для дословного ответа
+запросите `--event J-N`. Для просмотра цели ссылки у файла есть отдельный
+селектор `--link URL`.
 
 Для [просмотра в Herdr](../herdr/README.md#просмотр-спецификации) укажите путь к корневому файлу изменения.
 
@@ -707,7 +725,7 @@ mise exec -- sdd skill spec open --file sdd/changes/add-export/spec.md
 считается ошибкой. Если сеть, ограничения доступа или лимит времени помешали
 проверке, адрес попадает в `link_warnings`. Проверка локальных ссылок работает и без сети.
 
-Запишите основания и связи в одном [блоке `yaml trace`](../skills/sdd-spec/references/trace.md#связи-в-markdown)
+Запишите основания и связи в одном [блоке `yaml trace`](../skills/sdd-spec/references/document-links.md#связи-в-markdown)
 внутри соответствующего раздела Markdown. Обозначьте [ограничения и допущения](../skills/sdd-spec/references/conditions.md)
 отдельными заголовками в `spec.md`. Оба вида разделов необязательны.
 С этапа `brief` у каждого из них должен быть вводный абзац.
@@ -749,7 +767,7 @@ mise exec -- sdd skill spec open --file sdd/changes/add-export/spec.md
 сразу после заголовка. С этапа `acceptance` каждое требование, включая родителя,
 должно иметь собственный критерий. Запишите критерии до первого вложенного
 требования. С этапа `design` каждому решению, включая вложенные, нужны
-вводный абзац и непустой [индекс изменений](../skills/sdd-spec/references/trace.md#индекс-изменений)
+вводный абзац и непустой [индекс изменений](../skills/sdd-spec/references/changes.md#индекс-изменений)
 в его блоке `yaml trace`. Например, для обработчика почтовых копий
 
 ```yaml
@@ -769,8 +787,8 @@ changes:
 решениях. За [сравнение с работающим кодом](../skills/sdd-spec/references/design.md),
 полноту контрактов и достоверность расчётов отвечает автор.
 
-В `read` исходный индекс доступен в `sections[].basis.changes`. Команды
-`read` и `check` также выводят общий `changes` по области и имени объекта.
+В полном ответе `read --file PATH` исходный индекс доступен в
+`sections[].basis.changes`. Полное чтение и `check` также выводят общий `changes` по области и имени объекта.
 Например, `changes.modules.export` содержит `operation: "modified"` и массив
 `decisions` со всеми участвующими `DEC-…` в порядке документа. При расхождении
 между решениями `read` сохраняет разделы, выдаёт `warnings` и опускает сводку.
@@ -794,8 +812,14 @@ changes:
 `run` в дереве своей задачи. В stdin передайте один объект JSON.
 
 ```sh
-printf '%s\n' '{"after":0}' | mise exec -- sdd skill apply read --change editor
+printf '%s\n' '{}' | mise exec -- sdd skill apply read --change editor
 ```
+
+Для статуса оркестратору достаточно `{}`. При восстановлении
+`{"after":0}` добавляет всю историю, положительный номер ограничивает
+её последующими событиями. Участник в терминале задачи передаёт только
+`{}` и получает своё поручение и доступные роли материалы. Порядок
+чтения описан в [контракте поручений](formats/apply/README.md#поручения-и-проверка).
 
 | Этап | Операции |
 |---|---|

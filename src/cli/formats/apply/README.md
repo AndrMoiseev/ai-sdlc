@@ -37,11 +37,12 @@
 просмотра без передачи прав вызывайте `read`.
 
 ```sh
-printf '%s\n' '{"after":0}' | mise exec -- sdd skill apply read --change editor
+printf '%s\n' '{}' | mise exec -- sdd skill apply read --change editor
 ```
 
-Вход `{}` возвращает текущее представление. Номер `after` добавляет
-`events` с бо́льшими номерами по обоим скиллам. Основание `basis` ссылается
+Вход `{}` возвращает текущее представление. Для восстановления истории
+оркестратор передаёт `{"after":0}`. Номер `after` ограничивает только
+`events` и оставляет события с бо́льшими номерами по обоим скиллам. Основание `basis` ссылается
 на событие плана, `revision` на коммит спецификации, `check_id` на её
 проверку, `base` на исходный коммит кода. `branch` появляется при подготовке
 первого дерева. У задачи в `tasks` есть `id`, `title`, `description`,
@@ -61,6 +62,18 @@ printf '%s\n' '{"after":0}' | mise exec -- sdd skill apply read --change editor
 [Примеры решений и сверки редакций](../../../skills/sdd-apply/references/orchestration.md#вопросы-и-ответы).
 
 ## Поручения и проверка
+
+`assign` отправляет в терминал номер поручения, задачу, роль, каталог
+и команды чтения и сдачи. Получатель в своём дереве вызывает `read`
+с `{}`. CLI проверяет терминал, работника, сессию процесса, дерево
+и активность поручения. При отказе или чужом номере работу не начинают.
+
+Первое успешное чтение даёт `result.assignment.assignment` с номером
+и `result.assignment.text` с текстом. Проверьте доставку, роль и редакцию.
+Исполнителю доступны `remaining_seconds` и условия проверок. Перед каждым
+прогоном он ещё раз сверяет их через `read`. Рецензент получает версию,
+план и материалы проверки по своей линзе. Оба заключения вместе и ссылки
+на находки получает судья. Для рабочих сессий параметр `after` недоступен.
 
 | Операция | Поля и смысл |
 |---|---|
@@ -82,13 +95,14 @@ printf '%s\n' '{"after":0}' | mise exec -- sdd skill apply read --change editor
 - Для `sdd-apply.executor` передайте `reason` из `initial`, `continue`,
   `correction`, `timeout` или `loop`. Исполнитель сдаёт
   [свидетельства по критериям](../../../skills/sdd-apply/references/executor.md#сдача).
-- Для `sdd-apply.reviewer` укажите `candidate` и одну `lens` из `quality`
-  и `requirements`. В `findings` каждая находка содержит `location`,
+- Для `sdd-apply.reviewer` укажите `candidate` и одну `lens` из
+  [quality](../../../skills/sdd-apply/references/quality.md) и
+  [requirements](../../../skills/sdd-apply/references/requirements.md). В `findings` каждая находка содержит `location`,
   `basis`, `effect` и при необходимости `suggestion`.
 - Для `sdd-apply.judge` укажите `candidate`. В `verdicts` каждое решение
   содержит `findings` со ссылками вида `93/0`, `decision` и `reason`.
   Нумерация внутри отчёта начинается с нуля. У каждой находки одно
-  [решение судьи](../../../skills/sdd-apply/references/review.md#судья).
+  [решение судьи](../../../skills/sdd-apply/references/judge.md).
 
 ## Ветка и итоговая приёмка
 

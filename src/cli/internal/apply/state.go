@@ -286,10 +286,7 @@ func (c *command) read() (any, error) {
 			if err := c.authorizeWorker(); err != nil {
 				return nil, err
 			}
-			t := c.tasks[a.Task]
-			data := c.materials(t, a)
-			data["assignment"] = a
-			return data, nil
+			return c.materials(c.tasks[a.Task], a), nil
 		}
 		return nil, conflict("unknown worker")
 	}
