@@ -226,7 +226,7 @@ func (c *command) align(t *task) (any, error) {
 		return c.finish("conflict_detected", a, nil)
 	}
 	a.Conflicts = []string{}
-	a.Review = !identical || q.Review
+	a.Review = !identical || q.Review || (v.Tree != tree || a.Base != v.Base) && c.hasTestReports(t.Checks)
 	if v.Tree != tree || a.Base != v.Base || a.Review {
 		v.ID, v.Run, v.Confirmed = 0, 0, 0
 		v.Base, v.Tree = a.Base, tree

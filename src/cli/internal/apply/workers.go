@@ -284,6 +284,16 @@ func (c *command) materials(t *task, a *assignment) object {
 		data["submission"] = c.reportAt(t.Current.Submission)
 		data["confirmation"] = c.events[t.Current.Confirmed]
 		data["regression"] = c.runs[t.Current.Run]
+		// The exact edits are already stored once as the run's request.
+		// Reviewers need those inputs to judge the relevance of a mutation.
+		if event, ok := c.events[t.Current.Run]; ok {
+			if action := c.actions[event.ActionID]; action != nil {
+				var q runRequest
+				if json.Unmarshal(action.Request, &q) == nil && len(q.Targets) > 0 {
+					data["targets"] = q.Targets
+				}
+			}
+		}
 		if a.Role == judge {
 			data["findings"], _ = c.findings(t.Current)
 			data["reports"] = object{quality: c.reportAt(t.Current.Reports[quality]), requirements: c.reportAt(t.Current.Reports[requirements])}

@@ -829,6 +829,10 @@ printf '%s\n' '{}' | mise exec -- sdd skill apply read --change editor
 | Совмещение и коммит задачи | `align`, `transfer` |
 | Приёмка ветки и исправления | `accept`, `add-task`, `finish` |
 
+Через `checks` укажите [формат отчёта тестов](formats/apply/README.md#результаты-тестов)
+и необходимость сравнения с основой. Через `run.targets` свяжите тест
+с критерием и при необходимости укажите мутацию.
+
 [Форматы запросов, ответов и повторов](formats/apply/README.md).
 Команды используют общий [журнал процесса](../../docs/architecture/features/process-log.md).
 `finish` возвращает проверенный локальный коммит. Публикацию и слияние

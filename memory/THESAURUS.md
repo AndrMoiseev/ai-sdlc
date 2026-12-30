@@ -108,6 +108,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Линза** `Lens` kind:value
 - **Матрица сравнения** `ComparisonMatrix` kind:value
 - **Мод Herdr** `HerdrMod` kind:entity
+- **Мутация** `Mutation` kind:value
 - **Настройки пользователя** `UserSettings` kind:value
 - **Настройки проекта** `ProjectSettings` kind:value
 - **Находка** `Finding` kind:entity
@@ -116,6 +117,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Обновление памяти проекта** `ProjectMemoryUpdate` kind:process
 - **Обратная связь** `Feedback` kind:value
 - **Общий модуль** `SharedModule` kind:concept
+- **Отчёт о тестах** `TestReport` kind:value
 - **Ограничение** `Constraint` kind:entity
 - **Ожидание сценария** `Expectation` kind:value
 - **Оркестратор** `Orchestrator` kind:role
@@ -138,6 +140,7 @@ baseline проверок. Совпадение имён само по себе 
 - **Ревью** `Review` kind:process
 - **Реестр проверок** `CheckRegistry` kind:entity
 - **Рефакторинг** `Refactoring` kind:process
+- **Результат теста** `TestResult` kind:value
 - **Рецензент** `Reviewer` kind:role
 - **Решение пользователя** `UserDecision` kind:entity
 - **Свидетельство** `Evidence` kind:value
@@ -869,6 +872,21 @@ baseline проверок. Совпадение имён само по себе 
 - **Definition**: Переход исполнения `accept`, подтверждающий интегрированный результат задачи после проверки сохранённых свидетельств, заключения и целостности переноса.
 - **NOT**: Утверждение комплекта, успешная команда или отметка `done` в плане.
 - **Source**: [операции commit и accept](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/api_help.py), [состояния задач](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/state.py).
+
+### Мутация
+
+- **Definition**: Намеренная замена одного фрагмента реализации в изолированной копии проверяемой версии. Проверяет чувствительность выбранного теста к нарушению конкретного критерия.
+- **Source**: [выполнение плана](../src/cli/formats/apply/README.md).
+
+### Отчёт о тестах
+
+- **Definition**: Структурированные результаты тестов одной команды, собранные CLI для конкретного запуска. Успешное завершение процесса само по себе не подтверждает выполнение тестов.
+- **Source**: [выполнение плана](../src/cli/formats/apply/README.md).
+
+### Результат теста
+
+- **Definition**: Исход выполнения именованного теста в наборе, включая конкретный вариант входа. Для подтверждения критерия важны также команда и проверенная версия.
+- **Source**: [выполнение плана](../src/cli/formats/apply/README.md).
 
 ### Проверка
 

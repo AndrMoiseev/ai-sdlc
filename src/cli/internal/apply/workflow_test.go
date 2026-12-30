@@ -61,7 +61,23 @@ func TestCheckedPlanToLocalDelivery(t *testing.T) {
 		plan("check", "")
 		plan("progress", fmt.Sprintf(`{"progress":"ready","next_step":"continue","next_stage":%q}`, stage))
 	}
-	git("add", "sdd")
+	// Only this existing end-to-end fixture can distinguish the base, the
+	// uncommitted candidate and a mutation in a separate checkout, and prove
+	// that the XML never becomes part of the persisted events.
+	const adapter = `set -eu
+test "$1" = "$SDD_REPORT_DIR"
+case "$(cat orders)" in
+base) status=0; body='<testcase name="old"/>' ;;
+'all rows') status=0; body='<testcase name="export"/>' ;;
+'one row') status=1; body='<testcase name="export"><failure/></testcase>' ;;
+*) exit 2 ;;
+esac
+printf '<testsuite name="writer">%s<testcase name="unselected-private-case"/></testsuite>' "$body" > "$1/result.xml"
+exit "$status"
+`
+	must(os.WriteFile("adapter.sh", []byte(adapter), 0600))
+	must(os.WriteFile("orders", []byte("base\n"), 0600))
+	git("add", "sdd", "adapter.sh", "orders")
 	git("commit", "-qm", "Prepare plan")
 	plan("check", "")
 	plan("finish", `{"status":"completed","summary":"Done","requirements_complete":true,"assessment":"All criteria"}`)
@@ -157,8 +173,15 @@ func TestCheckedPlanToLocalDelivery(t *testing.T) {
 		t.Fatal("declaration-only command confirmed imports", err)
 	}
 	must(attempt.commit())
-	call("checks", `{"action_id":"full","sources":["CI lint"],"scope":"full","commands":[{"argv":["printf","%s%s","{\"check\":\"all checks\"}",""],"cwd":".","conditions":[],"success":{"check":"all checks"}}]}`, 0)
-	regression := worker("run", "e", object{})
+	call("checks", `{"action_id":"full","sources":["CI lint"],"scope":"full","commands":[{"argv":["printf","%s%s","{\"check\":\"all checks\"}",""],"cwd":".","conditions":[],"success":{"check":"all checks"}},{"argv":["sh","adapter.sh","{report_dir}"],"cwd":".","conditions":[],"success":{},"report":{"format":"junit-xml","compare":true}}]}`, 0)
+	target := object{"command": 1, "criterion": "AC-export-1", "suite": "writer", "test": "export", "mutation": object{"file": "orders", "find": "all rows", "replace": "one row"}}
+	regression := worker("run", "e", object{"targets": []object{target}})
+	var summaries []testSummary
+	must(json.Unmarshal(encode(regression["tests"]), &summaries))
+	if len(summaries) != 1 || summaries[0].Passed != 2 || len(summaries[0].Selected) != 1 || summaries[0].Selected[0].Mutation != "caught" ||
+		!summaries[0].Comparison.needsReview() || summaries[0].Comparison.Missing != 1 || summaries[0].Comparison.Added != 1 {
+		t.Fatal("missing evidence from experiment", regression)
+	}
 	version := int64(regression["candidate"].(float64))
 	run := int64(regression["run"].(float64))
 	worker("report", "e", object{"candidate": version, "outcome": "submitted", "text": "all rows exported", "evidence": []object{{"criterion": "AC-export-1", "expected": "all", "observed": "all", "conditions": "test data", "confirmed": true, "run": run}}})
@@ -169,8 +192,28 @@ func TestCheckedPlanToLocalDelivery(t *testing.T) {
 	for _, lens := range []string{quality, requirements} {
 		launch(reviewer, lens, lens, version)
 	}
+	// Reconstruct the reviewer's materials from SQLite after the temporary
+	// reports are gone. The edit must come from the original run request.
+	reader := fresh("read", quality)
+	reader.Project, reader.Raw = dir, encode(object{})
+	reader.who = identity{worker: "worker-" + quality, terminal: "term-" + quality}
+	materials, err := reader.read()
+	must(err)
+	must(reader.commit())
+	var review struct {
+		Targets    []object  `json:"targets"`
+		Regression runResult `json:"regression"`
+	}
+	must(json.Unmarshal(encode(materials), &review))
+	if !bytes.Equal(encode(review.Targets), encode([]object{target})) || !bytes.Equal(encode(review.Regression.Tests), encode(summaries)) {
+		t.Fatal("reviewer lost mutation or test summary")
+	}
 	for _, lens := range []string{quality, requirements} {
-		worker("report", lens, object{"candidate": version, "outcome": "submitted", "text": "reviewed", "findings": []finding{}})
+		body := object{"candidate": version, "outcome": "submitted", "text": "reviewed", "findings": []finding{}}
+		if lens == quality {
+			body["test_changes"] = []object{{"command": 1, "reason": "old was renamed to export, both rows checked"}}
+		}
+		worker("report", lens, body)
 		closeWorker(lens)
 	}
 	call("align", align, 0)
@@ -189,6 +232,9 @@ func TestCheckedPlanToLocalDelivery(t *testing.T) {
 	accepted := call("accept", accept, 0)
 	call("finish", fmt.Sprintf(`{"action_id":"finish","acceptance":%.0f}`, accepted["acceptance"]), 0)
 	view := call("read", `{"after":0}`, 0)
+	if data := string(encode(view)); strings.Contains(data, "unselected-private-case") || strings.Contains(data, "sdd-reports-") || !strings.Contains(data, `"mutation":"caught"`) {
+		t.Fatal("journal lost selected evidence or retained intermediate reports")
+	}
 	events := view["events"].([]any)
 	if view["delivered"] != true || events[0].(object)["skill"] != "sdd-spec" || events[len(events)-1].(object)["type"] != "plan_delivered" {
 		t.Fatal("lost shared history")

@@ -101,10 +101,13 @@ func (s *state) reduce(t *task, e processlog.Event, f fact, at time.Time) error 
 		}
 		for _, v := range s.tasks {
 			if (t == nil || t == v) && v.Commit == "" {
-				v.Checks = e.ID
 				if v.Current != nil {
+					if v.Current.Submission != 0 && s.hasTestReports(v.Checks) {
+						v.Current.NeedEvidence = true
+					}
 					v.Current.Confirmed = 0
 				}
+				v.Checks = e.ID
 			}
 		}
 	case "tree_prepared":
@@ -124,6 +127,12 @@ func (s *state) reduce(t *task, e processlog.Event, f fact, at time.Time) error 
 		r.Run = e.ID
 		s.runs[e.ID] = &r
 		if t.Current != nil {
+			// A fresh comparison or experiment can change the review even
+			// without a source edit (e.g. a test now skipped by the runner).
+			if t.Current.Submission != 0 && s.hasTestReports(t.Checks) {
+				t.Current.NeedEvidence = true
+				t.Current.Reports = map[string]int64{}
+			}
 			t.Current.Run = e.ID
 			t.Current.Confirmed = 0
 		}
@@ -173,6 +182,17 @@ func (s *state) reduce(t *task, e processlog.Event, f fact, at time.Time) error 
 		return fmt.Errorf("unrecognized fact %s", e.Type)
 	}
 	return nil
+}
+
+func (s *state) hasTestReports(checks int64) bool {
+	if list := s.checks[checks]; list != nil {
+		for _, cmd := range list.Commands {
+			if cmd.Report != nil {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (s *state) dependenciesReady(t *task) bool {

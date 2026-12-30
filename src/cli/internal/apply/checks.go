@@ -27,6 +27,7 @@ type checkCommand struct {
 	Cwd        string                     `json:"cwd"`
 	Conditions []string                   `json:"conditions"`
 	Success    map[string]json.RawMessage `json:"success"`
+	Report     *testReport                `json:"report,omitempty"`
 }
 
 func (list checkList) validate() error {
@@ -41,6 +42,16 @@ func (list checkList) validate() error {
 	for i, cmd := range list.Commands {
 		if len(cmd.Argv) == 0 || blank(cmd.Argv[0]) || !filepath.IsLocal(cmd.Cwd) || cmd.Conditions == nil || cmd.Success == nil {
 			return invalid("command %d requires argv, local cwd, conditions and success", i)
+		}
+		if cmd.Report != nil {
+			if len(cmd.Success) != 0 {
+				return invalid("command %d cannot combine test reports with success predicates", i)
+			}
+			switch cmd.Report.Format {
+			case "go-json", "sdd-json", "junit-xml":
+			default:
+				return invalid("command %d: unknown test report format %q", i, cmd.Report.Format)
+			}
 		}
 		for _, a := range cmd.Argv {
 			if strings.ContainsRune(a, 0) {
@@ -103,23 +114,26 @@ func (cmd checkCommand) directory(tree string) (string, error) {
 }
 
 type commandResult struct {
-	Run        int64     `json:"run"`
-	Candidate  int64     `json:"candidate"`
-	Index      int       `json:"index"`
-	Argv       []string  `json:"argv"`
-	Cwd        string    `json:"cwd"`
-	Started    time.Time `json:"started_at"`
-	Outcome    string    `json:"outcome,omitempty"`
-	Exit       *int      `json:"exit_code,omitempty"`
-	Evidence   string    `json:"evidence,omitempty"`
-	Conditions []string  `json:"conditions"`
-	Passed     bool      `json:"passed"`
+	Run         int64        `json:"run"`
+	Candidate   int64        `json:"candidate"`
+	Index       int          `json:"index"`
+	Argv        []string     `json:"argv"`
+	Cwd         string       `json:"cwd"`
+	Started     time.Time    `json:"started_at"`
+	Outcome     string       `json:"outcome,omitempty"`
+	Exit        *int         `json:"exit_code,omitempty"`
+	Evidence    string       `json:"evidence,omitempty"`
+	Conditions  []string     `json:"conditions"`
+	Passed      bool         `json:"passed"`
+	Tests       []testResult `json:"-"` // In memory only. The journal stores the selected evidence.
+	ReportError string       `json:"report_error,omitempty"`
 }
 type runResult struct {
 	Run       int64           `json:"run"`
 	Candidate int64           `json:"candidate"`
 	Checks    int64           `json:"checks"`
 	Commands  []commandResult `json:"commands"`
+	Tests     []testSummary   `json:"tests,omitempty"`
 	Passed    bool            `json:"passed"`
 	finished  bool
 }
@@ -133,15 +147,20 @@ type confirmation struct {
 }
 
 // For ordinary output keep only a short diagnostic
-// tail. Structured success predicates require one complete JSON document.
+// tail. Structured predicates and test reports require the complete output.
 type capture struct {
 	limit     int
 	data      []byte
 	truncated bool
+	complete  bool
 }
 
 func (b *capture) Write(p []byte) (int, error) {
 	n := len(p)
+	if b.complete && (b.truncated || n > b.limit-len(b.data)) {
+		b.truncated = true
+		return n, nil
+	}
 	if n >= b.limit {
 		b.truncated = b.truncated || n > b.limit || len(b.data) > 0
 		b.data = append(b.data[:0], p[n-b.limit:]...)
@@ -203,14 +222,34 @@ func canonicalOutput(data []byte) (map[string]json.RawMessage, error) {
 	return fields, nil
 }
 
-func (cmd checkCommand) execute(ctx context.Context, r *commandResult) {
+func (cmd checkCommand) execute(ctx context.Context, r *commandResult, root string) {
 	var stdout, stderr capture
 	stdout.limit, stderr.limit = 2048, 2048
-	if len(cmd.Success) > 0 {
-		stdout.limit = 16 << 20
+	if len(cmd.Success) > 0 || cmd.Report != nil && cmd.Report.Format != "junit-xml" {
+		stdout.limit, stdout.complete = checkOutputLimit, true
 	}
 	p := exec.CommandContext(ctx, cmd.Argv[0], cmd.Argv[1:]...)
 	p.Dir = r.Cwd
+	if cmd.Report != nil {
+		p.Env = withoutGitEnvironment(p.Environ())
+		stderr.limit = 512
+	}
+	var reports reportDirectory
+	if cmd.Report != nil && cmd.Report.Format == "junit-xml" {
+		var err error
+		reports, err = prepareReports(p, root)
+		if err != nil {
+			r.Outcome = "failed_to_start"
+			r.ReportError, r.Evidence = err.Error(), err.Error()
+			return
+		}
+		defer func() {
+			if err := os.RemoveAll(reports.path); err != nil {
+				r.Passed = false
+				r.ReportError = fmt.Sprintf("remove test reports: %.450s", err)
+			}
+		}()
+	}
 	p.Stdout, p.Stderr = &stdout, &stderr
 	childprocess.Configure(p)
 	p.WaitDelay = 2 * time.Second
@@ -233,8 +272,18 @@ func (cmd checkCommand) execute(ctx context.Context, r *commandResult) {
 	code := p.ProcessState.ExitCode()
 	r.Exit = &code
 	r.Outcome = "exited"
-	observed, matchErr := cmd.match(stdout)
+	var observed string
+	var matchErr error
+	if cmd.Report == nil {
+		observed, matchErr = cmd.match(stdout)
+	} else {
+		tests, reportErr := cmd.Report.read(ctx, stdout, reports)
+		matchErr = r.recordTests(tests, reportErr)
+	}
 	r.Passed = err == nil && code == 0 && matchErr == nil
+	if cmd.Report != nil && r.Passed {
+		return // A successful test report only contributes to the run summary.
+	}
 	if issue := errors.Join(err, matchErr); issue != nil {
 		observed = issue.Error() + "\n" + observed
 	}

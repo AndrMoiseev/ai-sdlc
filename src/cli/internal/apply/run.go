@@ -8,7 +8,8 @@ import (
 
 type runRequest struct {
 	request
-	Checks int64 `json:"checks"`
+	Checks  int64        `json:"checks"`
+	Targets []testTarget `json:"targets,omitempty"`
 }
 
 func (c *command) canRun(t *task, checks int64) error {
@@ -50,6 +51,9 @@ func (c *command) run(t *task) (any, error) {
 	if err = c.canRun(t, q.Checks); err != nil {
 		return nil, err
 	}
+	if err = c.validateTargets(q); err != nil {
+		return nil, err
+	}
 	tree, paths, err := gitSnapshot(c.key.Project, t.gitWorktree)
 	if err != nil {
 		return nil, err
@@ -79,11 +83,21 @@ func (c *command) run(t *task) (any, error) {
 		if err = c.canRun(c.tasks[c.Task], q.Checks); err != nil {
 			break
 		}
-		result, err := c.runOne(i, cmd, q.Checks)
+		var targets []testTarget
+		for _, target := range q.Targets {
+			if *target.Command == i {
+				targets = append(targets, target)
+			}
+		}
+		var summary testSummary
+		result, err := c.runOne(i, cmd, q.Checks, targets, &summary)
 		if err != nil {
 			return nil, err
 		}
 		r.Commands = append(r.Commands, result)
+		if cmd.Report != nil {
+			r.Tests = append(r.Tests, summary)
+		}
 		if !result.Passed {
 			break
 		}
@@ -102,7 +116,8 @@ func (c *command) run(t *task) (any, error) {
 	return c.finish("run_finished", r, err)
 }
 
-func (c *command) runOne(i int, cmd checkCommand, checks int64) (commandResult, error) {
+func (c *command) runOne(i int, cmd checkCommand, checks int64, targets []testTarget, summary *testSummary) (commandResult, error) {
+	summary.Command = i
 	r := commandResult{Run: c.tasks[c.Task].Current.Run, Candidate: c.tasks[c.Task].Current.ID, Index: i, Argv: cmd.Argv, Started: time.Now().UTC(), Conditions: []string{}}
 	for _, condition := range cmd.Conditions {
 		r.Conditions = append(r.Conditions, "verify: "+condition)
@@ -119,8 +134,9 @@ func (c *command) runOne(i int, cmd checkCommand, checks int64) (commandResult, 
 		r.Outcome = "failed_to_start"
 		r.Evidence = dirErr.Error()
 	} else {
-		c.supervise(cmd, &r, checks)
+		c.supervise(cmd, &r, checks, targets, summary)
 	}
+	r.Tests = nil
 	if err := c.begin(); err != nil {
 		return r, err
 	}
@@ -133,7 +149,7 @@ func (c *command) runOne(i int, cmd checkCommand, checks int64) (commandResult, 
 
 // No SQLite writer is held while a child runs. Each poll also checks the
 // deadline, even when the journal has received no new events.
-func (c *command) supervise(cmd checkCommand, r *commandResult, checks int64) {
+func (c *command) supervise(cmd checkCommand, r *commandResult, checks int64, targets []testTarget, summary *testSummary) {
 	ctx, cancel := context.WithCancel(context.Background())
 	if a := c.assignments[c.Assignment]; a != nil {
 		timer := time.AfterFunc(max(0, a.remaining(time.Now())), cancel)
@@ -141,7 +157,27 @@ func (c *command) supervise(cmd checkCommand, r *commandResult, checks int64) {
 	}
 	defer cancel()
 	done := make(chan struct{})
-	go func() { defer close(done); cmd.execute(ctx, r) }()
+	// The polling goroutine reconstructs state. Only pass immutable inputs
+	// across this boundary, even for the baseline and the mutated copies.
+	task := c.tasks[c.Task]
+	w, tree := task.gitWorktree, task.Current.Tree
+	go func() {
+		defer close(done)
+		cmd.execute(ctx, r, w.Worktree)
+		if cmd.Report == nil {
+			return
+		}
+		*summary = summarizeTests(r, targets)
+		if r.Passed {
+			if err := cmd.verifyTests(ctx, w, tree, r, summary, targets); err != nil {
+				r.Passed = false
+				r.Evidence = err.Error()
+				if len(r.Evidence) > 1024 {
+					r.Evidence = r.Evidence[:1024]
+				}
+			}
+		}
+	}()
 	ticker := time.NewTicker(200 * time.Millisecond)
 	defer ticker.Stop()
 	for {

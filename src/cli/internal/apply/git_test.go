@@ -1,6 +1,7 @@
 package apply
 
 import (
+	"context"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -46,6 +47,9 @@ func TestGitTaskTransfer(t *testing.T) {
 	write(root, ".gitignore", "*.tmp\n")
 	write(root, "commands", "start\n")
 	write(root, "remove", "obsolete\n")
+	check(os.Mkdir(filepath.Join(root, "links"), 0755))
+	check(os.Symlink("../commands", filepath.Join(root, "links", "commands")))
+	check(os.Symlink("links/commands", filepath.Join(root, "alias")))
 	run(root, "add", ".")
 	run(root, "commit", "-m", "initial")
 	base, err := gitHead(root)
@@ -85,6 +89,39 @@ func TestGitTaskTransfer(t *testing.T) {
 	if !reflect.DeepEqual(paths, []string{"commands", "new\nfile", "remove"}) || treeA == treeB {
 		t.Fatalf("snapshot paths = %q, trees %s and %s", paths, treeA, treeB)
 	}
+	// Only a real Git snapshot distinguishes the candidate (including an
+	// untracked file) from HEAD, the index and subsequent edits in the worktree.
+	write(a.Worktree, "commands", "later edit\n")
+	replacement := "mutated"
+	edit := mutation{File: "commands", Find: "start", Replace: &replacement}
+	var experiment string
+	check(withExperimentTree(context.Background(), a.Worktree, treeA, &edit, func(dir string) error {
+		experiment = dir
+		if read(dir, "alias") != "mutated\nA\n" || read(dir, "new\nfile") != "A\n" {
+			t.Fatal("mutation used working files or lost the new file")
+		}
+		for _, name := range []string{".git", "ignored.tmp", "remove"} {
+			if _, err := os.Lstat(filepath.Join(dir, name)); !os.IsNotExist(err) {
+				t.Fatalf("unexpected experiment path %q", name)
+			}
+		}
+		write(dir, "output.tmp", "generated")
+		return nil
+	}))
+	if _, err := os.Stat(experiment); !os.IsNotExist(err) || read(a.Worktree, "commands") != "later edit\n" {
+		t.Fatal("experiment retained its checkout or changed the original")
+	}
+	err = withExperimentTree(context.Background(), a.Worktree, base, nil, func(dir string) error {
+		if read(dir, "commands") != "start\n" {
+			t.Fatal("baseline did not use the original commit")
+		}
+		write(dir, "commands", "unverified\n")
+		return nil
+	})
+	if err == nil {
+		t.Fatal("accepted results after the command rewrote a source file")
+	}
+	write(a.Worktree, "commands", "start\nA\n")
 	if staged := run(a.Worktree, "diff", "--cached", "--name-only"); staged != "" {
 		t.Fatalf("snapshot changed task index: %s", staged)
 	}

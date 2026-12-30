@@ -34,39 +34,77 @@ type verdict struct {
 	Decision string   `json:"decision"`
 	Reason   string   `json:"reason"`
 }
+type testChangeReview struct {
+	Command *int   `json:"command"`
+	Reason  string `json:"reason"`
+}
 type report struct {
 	request
-	Candidate int64      `json:"candidate,omitempty"`
-	Outcome   string     `json:"outcome"`
-	Text      string     `json:"text"`
-	Evidence  []evidence `json:"evidence,omitempty"`
-	Findings  []finding  `json:"findings,omitempty"`
-	Verdicts  []verdict  `json:"verdicts,omitempty"`
+	Candidate   int64              `json:"candidate,omitempty"`
+	Outcome     string             `json:"outcome"`
+	Text        string             `json:"text"`
+	Evidence    []evidence         `json:"evidence,omitempty"`
+	Findings    []finding          `json:"findings,omitempty"`
+	Verdicts    []verdict          `json:"verdicts,omitempty"`
+	TestChanges []testChangeReview `json:"test_changes,omitempty"`
 }
 
 func (s *state) evidenceFor(t *task, list []evidence, complete bool) error {
-	seen := map[string]bool{}
+	runs := map[string]int64{}
 	for _, v := range list {
-		if seen[v.Criterion] || s.plan.Criteria[v.Criterion] == "" || blank(v.Conditions) || blank(v.Expected) || blank(v.Observed) || v.Confirmed == nil {
+		if _, seen := runs[v.Criterion]; seen || s.plan.Criteria[v.Criterion] == "" || blank(v.Conditions) || blank(v.Expected) || blank(v.Observed) || v.Confirmed == nil {
 			return invalid("missing, duplicate or incomplete evidence for %q", v.Criterion)
 		}
 		if !*v.Confirmed {
 			return notReady("unconfirmed criterion %s", v.Criterion)
 		}
-		seen[v.Criterion] = true
+		runs[v.Criterion] = v.Run
 		if v.Run != 0 {
 			r := s.runs[v.Run]
-			if r == nil || t.Current == nil || r.Candidate != t.Current.ID || !r.finished || !r.Passed {
+			if r == nil || t.Current == nil || r.Candidate != t.Current.ID || t.Current.Run != v.Run || !r.finished || !r.Passed {
 				return notReady("run %d does not confirm this candidate", v.Run)
 			}
 		}
 	}
-	if complete {
-		for _, id := range t.Covers {
-			if !seen[id] {
-				return notReady("missing evidence for %s", id)
+	if !complete {
+		return nil
+	}
+	for _, id := range t.Covers {
+		if _, seen := runs[id]; !seen {
+			return notReady("missing evidence for %s", id)
+		}
+	}
+	// A manual observation cannot replace a named test in the current run.
+	if t.Current == nil || s.runs[t.Current.Run] == nil {
+		return nil
+	}
+	for _, summary := range s.runs[t.Current.Run].Tests {
+		for _, target := range summary.Selected {
+			if runs[target.Criterion] != t.Current.Run {
+				return notReady("provide evidence from run %d for selected test of %s", t.Current.Run, target.Criterion)
 			}
 		}
+	}
+	return nil
+}
+
+func (r *runResult) checkTestChanges(reviews []testChangeReview) error {
+	pending := make(map[int]bool)
+	if r != nil {
+		for _, summary := range r.Tests {
+			if summary.Comparison.needsReview() {
+				pending[summary.Command] = true
+			}
+		}
+	}
+	for _, review := range reviews {
+		if review.Command == nil || !pending[*review.Command] || blank(review.Reason) {
+			return invalid("test_changes requires a unique affected command and reason")
+		}
+		delete(pending, *review.Command)
+	}
+	for index := range pending {
+		return notReady("quality review must address missing or newly skipped tests of command %d", index)
 	}
 	return nil
 }
@@ -148,6 +186,9 @@ func (s *state) reviewed(v *candidate) error {
 }
 
 func (s *state) validateReport(t *task, a *assignment, r report, now time.Time) error {
+	if r.TestChanges != nil && (a.Role != reviewer || a.Lens != quality || r.Outcome != "submitted") {
+		return invalid("test_changes belongs to the submitted quality review")
+	}
 	if blank(r.Text) || r.Outcome != "submitted" && r.Outcome != "blocked" {
 		return invalid("expected outcome and substantive text")
 	}
@@ -174,6 +215,11 @@ func (s *state) validateReport(t *task, a *assignment, r report, now time.Time) 
 		}
 		return s.evidenceFor(t, r.Evidence, true)
 	case reviewer:
+		if a.Lens == quality {
+			if err := s.runs[v.Run].checkTestChanges(r.TestChanges); err != nil {
+				return err
+			}
+		}
 		if r.Evidence != nil || r.Verdicts != nil || r.Findings == nil {
 			return invalid("expected findings array")
 		}
