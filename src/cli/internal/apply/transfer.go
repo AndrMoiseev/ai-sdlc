@@ -160,12 +160,30 @@ func (c *command) gate(t *task, id int64) error {
 	if v == nil || v.ID != id || v.Checks != t.Checks || t.Correction {
 		return notReady("wrong candidate, changed regression or mandatory fixes")
 	}
-	if err := c.requireClosed(t); err != nil {
+	var idle *assignment
+	if c.Op == "align" {
+		idle = c.waitingReviewer(t)
+	}
+	if err := c.closedExcept(t, idle); err != nil {
 		return err
 	}
 	run := c.runs[v.Run]
 	if run == nil || !run.finished || !run.Passed || run.Candidate != v.ID || run.Checks != t.Checks {
 		return notReady("no matching complete regression")
+	}
+	b, err := c.approvedBrief(t)
+	if err != nil {
+		return err
+	}
+	if err := b.checkResults(run); err != nil {
+		return err
+	}
+	a := c.assignments[c.events[v.Reports[requirements]].AssignmentID]
+	if a == nil || a.Candidate != v.ID && !v.Aligned {
+		return notReady("missing requirements review for this brief")
+	}
+	if err := c.checkReviewer(t, a); err != nil {
+		return err
 	}
 	return c.reviewed(v)
 }

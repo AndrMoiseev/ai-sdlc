@@ -92,13 +92,11 @@ func TestGitTaskTransfer(t *testing.T) {
 	// Only a real Git snapshot distinguishes the candidate (including an
 	// untracked file) from HEAD, the index and subsequent edits in the worktree.
 	write(a.Worktree, "commands", "later edit\n")
-	replacement := "mutated"
-	edit := mutation{File: "commands", Find: "start", Replace: &replacement}
 	var experiment string
-	check(withExperimentTree(context.Background(), a.Worktree, treeA, &edit, func(dir string) error {
+	check(withExperimentTree(context.Background(), a.Worktree, treeA, func(dir string) error {
 		experiment = dir
-		if read(dir, "alias") != "mutated\nA\n" || read(dir, "new\nfile") != "A\n" {
-			t.Fatal("mutation used working files or lost the new file")
+		if read(dir, "alias") != "start\nA\n" || read(dir, "new\nfile") != "A\n" {
+			t.Fatal("snapshot used working files or lost the new file")
 		}
 		for _, name := range []string{".git", "ignored.tmp", "remove"} {
 			if _, err := os.Lstat(filepath.Join(dir, name)); !os.IsNotExist(err) {
@@ -111,7 +109,7 @@ func TestGitTaskTransfer(t *testing.T) {
 	if _, err := os.Stat(experiment); !os.IsNotExist(err) || read(a.Worktree, "commands") != "later edit\n" {
 		t.Fatal("experiment retained its checkout or changed the original")
 	}
-	err = withExperimentTree(context.Background(), a.Worktree, base, nil, func(dir string) error {
+	err = withExperimentTree(context.Background(), a.Worktree, base, func(dir string) error {
 		if read(dir, "commands") != "start\n" {
 			t.Fatal("baseline did not use the original commit")
 		}

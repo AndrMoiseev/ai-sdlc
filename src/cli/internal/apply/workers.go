@@ -22,6 +22,7 @@ type assignmentRequest struct {
 	Text         string `json:"text"`
 	Reason       string `json:"reason,omitempty"`
 	Lens         string `json:"lens,omitempty"`
+	BriefID      int64  `json:"brief_id,omitempty"`
 	Candidate    int64  `json:"candidate,omitempty"`
 	Previous     string `json:"previous,omitempty"`
 	ParentModel  string `json:"parent_model,omitempty"`
@@ -29,27 +30,30 @@ type assignmentRequest struct {
 }
 type assignment struct {
 	assignmentRequest
-	ID             string        `json:"assignment"`
-	Worker         string        `json:"worker_id"`
-	Address        string        `json:"address,omitempty"`
-	Process        string        `json:"process_session_id"`
-	Profile        agent.Profile `json:"profile"`
-	Revision       string        `json:"revision"`
-	Cycle          int           `json:"cycle"`
-	MaxCycles      int           `json:"max_cycles,omitempty"`
-	LimitSource    string        `json:"max_cycles_source,omitempty"`
-	TimeoutMinutes int           `json:"timeout_minutes,omitempty"`
-	TimeoutSource  string        `json:"timeout_minutes_source,omitempty"`
-	Spent          time.Duration `json:"previous_ns,omitempty"`
-	DeliveredAt    time.Time     `json:"delivered_at"`
-	SubmittedAt    time.Time     `json:"submitted_at"`
-	StoppedAt      time.Time     `json:"stopped_at"`
-	PausedAt       time.Time     `json:"paused_at"`
-	Paused         time.Duration `json:"paused_ns,omitempty"`
-	Closing        bool          `json:"closing,omitempty"`
-	Closed         bool          `json:"closed,omitempty"`
-	Report         *report       `json:"report,omitempty"`
-	ReportID       int64         `json:"report_id,omitempty"`
+	ID             string           `json:"assignment"`
+	Worker         string           `json:"worker_id"`
+	Address        string           `json:"address,omitempty"`
+	Process        string           `json:"process_session_id"`
+	Profile        agent.Profile    `json:"profile"`
+	Revision       string           `json:"revision"`
+	TestWorktree   *gitWorktree     `json:"test_worktree,omitempty"`
+	Mutations      []mutationResult `json:"mutations,omitempty"`
+	InputTree      string           `json:"input_tree,omitempty"`
+	Cycle          int              `json:"cycle"`
+	MaxCycles      int              `json:"max_cycles,omitempty"`
+	LimitSource    string           `json:"max_cycles_source,omitempty"`
+	TimeoutMinutes int              `json:"timeout_minutes,omitempty"`
+	TimeoutSource  string           `json:"timeout_minutes_source,omitempty"`
+	Spent          time.Duration    `json:"previous_ns,omitempty"`
+	DeliveredAt    time.Time        `json:"delivered_at"`
+	SubmittedAt    time.Time        `json:"submitted_at"`
+	StoppedAt      time.Time        `json:"stopped_at"`
+	PausedAt       time.Time        `json:"paused_at"`
+	Paused         time.Duration    `json:"paused_ns,omitempty"`
+	Closing        bool             `json:"closing,omitempty"`
+	Closed         bool             `json:"closed,omitempty"`
+	Report         *report          `json:"report,omitempty"`
+	ReportID       int64            `json:"report_id,omitempty"`
 }
 
 func (a *assignment) worker() session.Worker {
@@ -78,6 +82,15 @@ func (s *state) workerEvent(t *task, e processlog.Event, at time.Time, data json
 		}
 		if a != nil || next.ID != e.AssignmentID || next.Worker != e.WorkerID {
 			return fmt.Errorf("invalid worker reservation")
+		}
+		if next.Role == reviewer && next.Lens == requirements && next.Candidate != 0 {
+			prev := s.waitingReviewer(t)
+			if prev == nil || next.Previous != prev.ID || prev.Worker != next.Worker || prev.Address != next.Address || next.BriefID != prev.BriefID {
+				return fmt.Errorf("code review not bound to original brief reviewer")
+			}
+			// Retire just the previous assignment. Its terminal stays open.
+			prev.Closed, prev.StoppedAt = true, at
+			t.Brief.Reviewer = next.ID
 		}
 		s.assignments[next.ID] = &next
 		t.Assignments = append(t.Assignments, next.ID)
@@ -116,7 +129,7 @@ func (s *state) workerEvent(t *task, e processlog.Event, at time.Time, data json
 		}
 	case "worker_closing":
 		a.Closing = true
-	case "assignment_failed", "worker_closed":
+	case "assignment_failed", "worker_closed", "worker_revoked":
 		a.StoppedAt = at
 		a.Closed = true
 		a.Closing = false
@@ -139,8 +152,18 @@ func (c *command) authorizeWorker() error {
 		return conflict("inactive or foreign assignment")
 	}
 	t := c.tasks[a.Task]
-	if t.Worktree != c.Project || t.Commit != "" || t.Retired {
+	if a.directory(t) != c.Project || t.Commit != "" || t.Retired {
 		return conflict("use the assigned task worktree")
+	}
+	if a.Role == reviewer && a.Lens == requirements && !a.reviewsBrief() {
+		if err := c.checkReviewer(t, a); err != nil {
+			return err
+		}
+		approval := c.events[t.Brief.Approval]
+		if approval.SessionID != "" && approval.SessionID != c.who.session ||
+			approval.ThreadID != "" && approval.ThreadID != c.who.thread {
+			return conflict("the agent session that approved the brief has changed")
+		}
 	}
 	if a.DeliveredAt.IsZero() {
 		intent := c.actions[a.Action]
@@ -162,8 +185,12 @@ func (c *command) authorizeWorker() error {
 }
 
 func (s *state) requireClosed(t *task) error {
+	return s.closedExcept(t, nil)
+}
+
+func (s *state) closedExcept(t *task, idle *assignment) error {
 	for _, id := range t.Assignments {
-		if !s.assignments[id].Closed {
+		if a := s.assignments[id]; a != idle && !a.Closed {
 			return notReady("close assignment %s first", id)
 		}
 	}
@@ -179,6 +206,22 @@ func (s *state) reserve(t *task, a *assignment, limits agent.ApplySettings, now 
 		return conflict("unrelated previous assignment")
 	}
 	a.Cycle = t.Cycle
+	if a.preparesBrief() {
+		return s.reservePreparation(t, a)
+	}
+	if _, err := s.approvedBrief(t); err != nil {
+		return err
+	}
+	if a.Role == reviewer && a.Lens == requirements {
+		if err := s.bindReviewer(t, a); err != nil {
+			return err
+		}
+	} else {
+		if a.BriefID != 0 && a.BriefID != t.Brief.ID {
+			return conflict("stale brief")
+		}
+		a.BriefID = t.Brief.ID
+	}
 	if a.Role != executor {
 		v := t.Current
 		if a.Reason != "" || v == nil || v.Confirmed == 0 || v.Submission == 0 || v.Checks != t.Checks || v.NeedEvidence || a.Candidate != v.ID || t.Correction {
@@ -186,14 +229,14 @@ func (s *state) reserve(t *task, a *assignment, limits agent.ApplySettings, now 
 		}
 		for _, id := range t.Assignments {
 			other := s.assignments[id]
-			if !other.Closed && (other.Role == executor || other.Role == a.Role && other.Lens == a.Lens) {
+			if !other.Closed && other != s.waitingReviewer(t) && (other.preparesBrief() || other.Role == executor || other.Role == a.Role && other.Lens == a.Lens) {
 				return conflict("close assignment %s first", id)
 			}
 		}
 		switch a.Role {
 		case reviewer:
-			if a.Lens != quality && a.Lens != requirements {
-				return invalid("expected quality or requirements lens")
+			if a.Lens != quality && a.Lens != requirements && a.Lens != tests {
+				return invalid("expected quality, tests or requirements lens")
 			}
 			if v.Reports[a.Lens] != 0 {
 				return conflict("review already submitted")
@@ -214,7 +257,11 @@ func (s *state) reserve(t *task, a *assignment, limits agent.ApplySettings, now 
 		}
 		return nil
 	}
-	if err := s.requireClosed(t); err != nil {
+	idle := s.waitingReviewer(t)
+	if idle == nil {
+		return notReady("review the brief in an available session before execution")
+	}
+	if err := s.closedExcept(t, idle); err != nil {
 		return err
 	}
 	if a.Lens != "" || a.Candidate != 0 || a.Previous != t.Executor {
@@ -261,11 +308,14 @@ func (s *state) reserve(t *task, a *assignment, limits agent.ApplySettings, now 
 	return nil
 }
 
-func (c *command) materials(t *task, a *assignment) object {
-	data := object{"task": t.PlanTask, "revision": a.Revision, "role": a.Role, "assignment": a, "cycle": a.Cycle, "criteria": c.plan.Criteria, "checks_id": t.Checks, "checks": c.checks[t.Checks]}
-	if a.Role == executor {
-		data["remaining_seconds"] = a.remaining(time.Now()).Seconds()
-	} else {
+func (c *command) materials(t *task, a *assignment) (object, error) {
+	data := object{"task": t.PlanTask, "revision": a.Revision, "role": a.Role, "assignment": a, "cycle": a.Cycle, "checks_id": t.Checks, "checks": c.checks[t.Checks], "base": t.Base, "lens": a.Lens}
+	if a.preparesBrief() {
+		sources, err := c.briefSources()
+		if err != nil {
+			return nil, err
+		}
+		data["brief_sources"], data["criteria"] = sources, c.plan.Criteria
 		var tasks []spec.PlanTask
 		for _, id := range c.order {
 			if !c.tasks[id].Retired {
@@ -273,19 +323,46 @@ func (c *command) materials(t *task, a *assignment) object {
 			}
 		}
 		data["plan"] = tasks
+		deps := object{}
+		for _, id := range t.DependsOn {
+			dep := c.tasks[id]
+			deps[id] = object{"commit": dep.Commit, "transfer": dep.Transfer}
+		}
+		data["predecessors"] = deps
+		if b := t.Brief; b != nil {
+			doc, err := b.read()
+			if err != nil && a.Role != briefAuthor {
+				return nil, err
+			}
+			data["brief"], data["brief_id"] = doc, b.ID
+			if b.Returned != 0 {
+				data["brief_review"] = c.reportAt(b.Returned)
+			}
+		}
+		return data, nil
+	}
+	doc, err := c.approvedBrief(t)
+	if err != nil {
+		return nil, err
+	}
+	criteria := make(map[string]string)
+	for _, e := range doc.Evidence {
+		criteria[e.Criterion] = c.plan.Criteria[e.Criterion]
+	}
+	data["brief"], data["brief_id"], data["criteria"] = doc, t.Brief.ID, criteria
+	if a.Role == executor {
+		data["remaining_seconds"] = a.remaining(time.Now()).Seconds()
+	} else {
 		if t.Current == nil || a.Candidate != t.Current.ID {
-			return data
+			return nil, conflict("assignment belongs to an obsolete candidate")
 		}
 		data["paths"] = t.Current.Paths
-		data["base"] = t.Current.Base
 		data["tree"] = t.Current.Tree
-		data["lens"] = a.Lens
 		data["candidate"] = a.Candidate
 		data["submission"] = c.reportAt(t.Current.Submission)
 		data["confirmation"] = c.events[t.Current.Confirmed]
 		data["regression"] = c.runs[t.Current.Run]
-		// The exact edits are already stored once as the run's request.
-		// Reviewers need those inputs to judge the relevance of a mutation.
+		// Selected tests stay attached to their original regression.
 		if event, ok := c.events[t.Current.Run]; ok {
 			if action := c.actions[event.ActionID]; action != nil {
 				var q runRequest
@@ -296,15 +373,22 @@ func (c *command) materials(t *task, a *assignment) object {
 		}
 		if a.Role == judge {
 			data["findings"], _ = c.findings(t.Current)
-			data["reports"] = object{quality: c.reportAt(t.Current.Reports[quality]), requirements: c.reportAt(t.Current.Reports[requirements])}
+			reports := object{}
+			for _, lens := range reviewLenses {
+				reports[lens] = c.reportAt(t.Current.Reports[lens])
+			}
+			data["reports"] = reports
+			if testReview := c.assignments[c.events[t.Current.Reports[tests]].AssignmentID]; testReview != nil {
+				data["mutations"] = testReview.Mutations
+			}
 		}
 	}
-	return data
+	return data, nil
 }
 
 func (c *command) message(t *task, a *assignment) string {
 	cli := "sdd"
-	if _, err := os.Stat(filepath.Join(t.Worktree, "mise.toml")); err == nil {
+	if _, err := os.Stat(filepath.Join(a.directory(t), "mise.toml")); err == nil {
 		cli = "mise exec -- sdd"
 	}
 	// Keep the assignment and role-specific materials in the authorized reader.
@@ -314,7 +398,7 @@ func (c *command) message(t *task, a *assignment) string {
 		"Stop if the read fails or result.assignment.assignment does not match this assignment. "+
 		"Follow result.assignment.text and use the returned materials. "+
 		"Submit JSON via %s skill apply report --change %s.",
-		a.ID, t.ID, a.Role, t.Worktree, cli, c.Change, cli, c.Change)
+		a.ID, t.ID, a.Role, a.directory(t), cli, c.Change, cli, c.Change)
 }
 
 func (c *command) assign(t *task) (any, error) {
@@ -339,14 +423,29 @@ func (c *command) assign(t *task) (any, error) {
 	if err = c.reserve(t, a, limits, time.Now()); err != nil {
 		return nil, err
 	}
-	if q.Role == executor {
+	if q.Role == executor || a.preparesBrief() {
 		if head, err := gitOwnedHead(c.Project, t.gitWorktree); err != nil || head != t.Base {
 			return nil, conflict("verify ownership and detached HEAD of %s before assigning work", t.Worktree)
+		}
+		if a.preparesBrief() {
+			a.InputTree, _, err = gitSnapshot(c.key.Project, t.gitWorktree)
+			if err != nil {
+				return nil, err
+			}
 		}
 	} else {
 		if err = c.checkFiles(t); err != nil {
 			return nil, err
 		}
+	}
+	if a.Address != "" {
+		// Reuse the approving agent, including its profile, process and context.
+		// Persist the new binding before sending the follow-up to that address.
+		c.Assignment = a.ID
+		if _, err = c.append("assignment_requested", a, false, nil); err != nil {
+			return nil, err
+		}
+		return c.send(t, a)
 	}
 	opts := object{}
 	if q.ParentModel != "" {
@@ -360,6 +459,11 @@ func (c *command) assign(t *task) (any, error) {
 		return nil, err
 	}
 	a.Profile = resolved["launch"].(agent.Profile)
+	if a.reviewsTests() {
+		if err := a.planTestTree(c.Project, t); err != nil {
+			return nil, err
+		}
+	}
 	c.Assignment = a.ID
 	if _, err = c.append("assignment_requested", a, false, nil); err != nil {
 		return nil, err
@@ -367,12 +471,22 @@ func (c *command) assign(t *task) (any, error) {
 	if err = c.commit(); err != nil {
 		return nil, err
 	}
-	address, launchErr := a.worker().Open(c.Project, t.Worktree, a.Profile)
+	if a.reviewsTests() {
+		if prepErr := a.prepareTestTree(c.Project, t); prepErr != nil {
+			if err = c.begin(); err != nil {
+				return nil, err
+			}
+			return c.finish("assignment_failed", object{"assignment": a.ID, "test_worktree": a.TestWorktree}, prepErr)
+		}
+	}
+	address, launchErr := a.worker().Open(c.Project, a.directory(t), a.Profile)
 	if err = c.begin(); err != nil {
 		return nil, err
 	}
 	if launchErr != nil && !errors.Is(launchErr, session.ErrLaunchUnknown) {
-		return c.finish("assignment_failed", object{"assignment": a.ID}, launchErr)
+		result := object{"assignment": a.ID}
+		a.releaseTestTree(c.Project, result)
+		return c.finish("assignment_failed", result, launchErr)
 	}
 	if address != "" {
 		if _, err = c.append("worker_started", object{"address": address}, false, nil); err != nil {

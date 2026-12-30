@@ -8,7 +8,7 @@ SDD CLI фиксирует привязку каждой роли к профи�
 | `sdd-explorer` | `sdd-spec.explorer`, `sdd-apply-legacy.explorer` |
 | `sdd-spec-reviewer` | `sdd-spec.reviewer` |
 | `sdd-judge` | `sdd-spec.judge`, `sdd-apply.judge` |
-| `sdd-executor` | `sdd-apply-legacy.executor`, `sdd-apply.executor` |
+| `sdd-executor` | `sdd-apply-legacy.executor`, `sdd-apply.brief-author`, `sdd-apply.executor` |
 | `sdd-reviewer` | `sdd-apply-legacy.reviewer`, `sdd-apply.reviewer` |
 
 Профили независимы от скиллов. К [legacy](../../../skills/sdd-apply-legacy/references/execution.md#execution-roles)

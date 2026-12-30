@@ -99,7 +99,7 @@ func gitIsAncestor(root, ancestor, commit string) (bool, error) {
 	return err == nil, err
 }
 
-func gitPlan(root, branch, base string) (gitWorktree, error) {
+func newWorktree(root string) (gitWorktree, error) {
 	var w gitWorktree
 	temp, err := filepath.EvalSymlinks(os.TempDir())
 	if err != nil {
@@ -111,13 +111,20 @@ func gitPlan(root, branch, base string) (gitWorktree, error) {
 	}
 	id := hex.EncodeToString(token[:])
 	w.Worktree = filepath.Join(temp, "sdd-apply-"+id)
+	w.Branch = gitBranchPrefix + id
 	if err := w.checkLocation(root); err != nil {
 		return w, err
 	}
+	return w, nil
+}
+
+func gitPlan(root, branch, base string) (gitWorktree, error) {
+	w, err := newWorktree(root)
+	if err != nil {
+		return w, err
+	}
 	w.Base = base
-	if branch == "" {
-		w.Branch = gitBranchPrefix + id
-	} else {
+	if branch != "" {
 		w.Branch = branch
 		w.Base, err = gitBranchHead(root, branch)
 		if err != nil {
@@ -267,6 +274,10 @@ func gitRemove(root string, w gitWorktree, commit string) error {
 	if err := gitRequireClean(w); err != nil {
 		return err
 	}
+	return gitUnlockAndRemove(root, w)
+}
+
+func gitUnlockAndRemove(root string, w gitWorktree) error {
 	if _, err := gitRun(root, "worktree", "unlock", w.Worktree); err != nil {
 		return err
 	}

@@ -13,6 +13,7 @@ func TestFixedRoleProfiles(t *testing.T) {
 		"sdd-apply-legacy.explorer": "sdd-explorer",
 		"sdd-spec.reviewer":         "sdd-spec-reviewer",
 		"sdd-spec.judge":            "sdd-judge",
+		"sdd-apply.brief-author":    "sdd-executor",
 		"sdd-apply.executor":        "sdd-executor",
 		"sdd-apply.reviewer":        "sdd-reviewer",
 		"sdd-apply.judge":           "sdd-judge",

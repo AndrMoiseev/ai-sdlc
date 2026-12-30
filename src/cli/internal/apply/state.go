@@ -29,23 +29,24 @@ type state struct {
 type task struct {
 	spec.PlanTask
 	gitWorktree
-	Added       bool       `json:"added,omitempty"`
-	Origin      int64      `json:"origin"`
-	Cycle       int        `json:"cycle"`
-	MaxCycles   int        `json:"max_cycles,omitempty"`
-	LimitSource string     `json:"limit_source,omitempty"`
-	Extra       int        `json:"authorized_cycle,omitempty"`
-	Checks      int64      `json:"checks,omitempty"`
-	Current     *candidate `json:"candidate,omitempty"`
-	Assignments []string   `json:"assignments,omitempty"`
-	Executor    string     `json:"executor,omitempty"`
-	Transfer    int64      `json:"transfer,omitempty"`
-	Commit      string     `json:"commit,omitempty"`
-	Conflict    int64      `json:"conflict,omitempty"`
-	Paths       []string   `json:"conflicting_paths,omitempty"`
-	Retired     bool       `json:"retired,omitempty"`
-	Step        string     `json:"step"`
-	Correction  bool       `json:"correction,omitempty"`
+	Added       bool         `json:"added,omitempty"`
+	Origin      int64        `json:"origin"`
+	Cycle       int          `json:"cycle"`
+	MaxCycles   int          `json:"max_cycles,omitempty"`
+	LimitSource string       `json:"limit_source,omitempty"`
+	Extra       int          `json:"authorized_cycle,omitempty"`
+	Checks      int64        `json:"checks,omitempty"`
+	Brief       *briefRecord `json:"brief,omitempty"`
+	Current     *candidate   `json:"candidate,omitempty"`
+	Assignments []string     `json:"assignments,omitempty"`
+	Executor    string       `json:"executor,omitempty"`
+	Transfer    int64        `json:"transfer,omitempty"`
+	Commit      string       `json:"commit,omitempty"`
+	Conflict    int64        `json:"conflict,omitempty"`
+	Paths       []string     `json:"conflicting_paths,omitempty"`
+	Retired     bool         `json:"retired,omitempty"`
+	Step        string       `json:"step"`
+	Correction  bool         `json:"correction,omitempty"`
 }
 type candidate struct {
 	ID           int64            `json:"candidate"`
@@ -115,8 +116,10 @@ func (s *state) reduce(t *task, e processlog.Event, f fact, at time.Time) error 
 			return err
 		}
 		s.branch = t.Branch
-	case "worker_observed", "worker_closing", "assignment_requested", "worker_started", "assignment_delivered", "worker_closed", "report_received", "assignment_failed":
+	case "worker_observed", "worker_closing", "assignment_requested", "worker_started", "assignment_delivered", "worker_closed", "worker_revoked", "report_received", "assignment_failed":
 		return s.workerEvent(t, e, at, data)
+	case "mutation_finished":
+		return s.recordMutation(t, e, data)
 	case "candidate_recorded", "candidate_aligned", "conflict_detected":
 		return t.versionEvent(e.Type, e.ID, data)
 	case "run_started":
@@ -127,7 +130,7 @@ func (s *state) reduce(t *task, e processlog.Event, f fact, at time.Time) error 
 		r.Run = e.ID
 		s.runs[e.ID] = &r
 		if t.Current != nil {
-			// A fresh comparison or experiment can change the review even
+			// A fresh comparison can change the review even
 			// without a source edit (e.g. a test now skipped by the runner).
 			if t.Current.Submission != 0 && s.hasTestReports(t.Checks) {
 				t.Current.NeedEvidence = true
@@ -221,8 +224,14 @@ func (s *state) step(t *task) string {
 		return "prepare"
 	case t.Conflict != 0:
 		return "resolve_conflict"
+	case t.Brief == nil || t.Brief.Returned != 0:
+		return "brief"
+	case t.Brief.Approval == 0:
+		return "brief_review"
 	case s.questionVerdict(t):
 		return "question"
+	case s.needsBriefReviewer(t):
+		return "brief_review"
 	case t.Correction:
 		return "correction"
 	case t.Executor == "":
@@ -248,8 +257,10 @@ func (s *state) step(t *task) string {
 	if v.NeedEvidence {
 		return "evidence"
 	}
-	if len(v.Reports) < 2 {
-		return "review"
+	for _, lens := range reviewLenses {
+		if v.Reports[lens] == 0 {
+			return "review"
+		}
 	}
 	if err := s.reviewed(v); err != nil {
 		return "judge"
@@ -299,14 +310,14 @@ func (c *command) read() (any, error) {
 			return nil, conflict("workers cannot read shared history")
 		}
 		for _, a := range c.assignments {
-			if a.Worker != c.who.worker {
+			if a.Worker != c.who.worker || a.Closed {
 				continue
 			}
 			c.Assignment, c.Task = a.ID, a.Task
 			if err := c.authorizeWorker(); err != nil {
 				return nil, err
 			}
-			return c.materials(c.tasks[a.Task], a), nil
+			return c.materials(c.tasks[a.Task], a)
 		}
 		return nil, conflict("unknown worker")
 	}

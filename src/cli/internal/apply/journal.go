@@ -2,6 +2,7 @@ package apply
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -79,7 +80,7 @@ func (i input) execute() (any, []int64, error) {
 	if err = c.identify(); err != nil {
 		return nil, nil, err
 	}
-	if c.Op == "prepare" || c.Op == "align" || c.Op == "transfer" {
+	if c.Op == "mutate" || c.Op == "prepare" || c.Op == "align" || c.Op == "transfer" {
 		f, e := lockGit(c.Project)
 		if e != nil {
 			return nil, nil, e
@@ -113,12 +114,12 @@ func (c *command) identify() error {
 		}
 	}
 	if c.who.worker == "" {
-		if c.Op == "report" || c.Assignment != "" && c.Op == "run" {
+		if c.Op == "mutate" || c.Op == "report" || c.Assignment != "" && c.Op == "run" {
 			return conflict("assigned terminal required")
 		}
 		return nil
 	}
-	if c.Op != "report" && c.Op != "run" && c.Op != "read" {
+	if c.Op != "report" && c.Op != "mutate" && c.Op != "run" && c.Op != "read" {
 		return conflict("worker cannot operate as orchestrator")
 	}
 	if c.who.terminal == "" {
@@ -217,10 +218,19 @@ func (s *state) consume(e processlog.Event) error {
 	return s.reduce(t, e, f, now)
 }
 
+// A report is already the event's result. Only a fingerprint of its exact
+// request is needed for retry identity, including an externalized brief.
+func (c *command) journalRequest() json.RawMessage {
+	if c.Op == "report" || c.Op == "mutate" {
+		return encode(object{"sha256": fmt.Sprintf("%x", sha256.Sum256(c.Raw))})
+	}
+	return c.Raw
+}
+
 func (c *command) append(kind string, result any, done bool, cause error) (int64, error) {
 	f := fact{Op: c.Op, Task: c.Task, Basis: c.basis, Result: encode(result), Done: done, Error: problem(cause)}
 	if c.actions[c.Action] == nil {
-		f.Request = c.Raw
+		f.Request = c.journalRequest()
 	}
 	ctx := processlog.Context{Key: c.key, ProcessSessionID: c.process, Stage: "implementation", Role: "orchestrator", SessionID: c.who.session, ThreadID: c.who.thread, ToolUseID: os.Getenv("CODEX_TOOL_CALL_ID")}
 	if t := c.tasks[c.Task]; t != nil {
@@ -274,6 +284,13 @@ func (c *command) reply(a *action) (any, error) {
 		}
 	case "report":
 		return object{"report": a.ID}, nil
+	case "mutate":
+		var m mutationResult
+		if err := json.Unmarshal(a.Result, &m); err != nil {
+			return nil, err
+		}
+		m.ID = a.ID
+		return m, nil
 	case "align":
 		return c.alignedResult(a)
 	}
@@ -318,7 +335,7 @@ func (c *command) dispatch() (any, error) {
 	}
 	a := c.actions[c.Action]
 	if a != nil {
-		if a.Op != c.Op || !bytes.Equal(a.Request, c.Raw) {
+		if a.Op != c.Op || !bytes.Equal(a.Request, c.journalRequest()) {
 			return nil, conflict("action_id already used with different input")
 		}
 		if a.Done {
@@ -369,6 +386,8 @@ func (c *command) dispatch() (any, error) {
 		return c.assign(t)
 	case "run":
 		return c.run(t)
+	case "mutate":
+		return c.mutate(t)
 	case "align":
 		return c.align(t)
 	case "transfer":
@@ -400,7 +419,7 @@ func (c *command) guardPending() error {
 		if a.Task != c.Task || c.Op == "observe" || c.Op == "close" || c.Op == "report" && a.Op == "assign" {
 			continue
 		}
-		if a.Op == "assign" && c.Op == "run" {
+		if a.Op == "assign" && (c.Op == "run" || c.Op == "mutate") {
 			continue
 		}
 		if a.Op == "assign" && c.Op == "assign" && c.Task != "" {

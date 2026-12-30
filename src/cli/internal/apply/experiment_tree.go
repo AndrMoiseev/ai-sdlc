@@ -93,18 +93,7 @@ func experimentLink(name, target string) bool {
 		filepath.IsLocal(filepath.Join(filepath.Dir(name), target))
 }
 
-func (file *experimentFile) write(path string, source io.Reader, edit *mutation) error {
-	if edit != nil && file.path == edit.File {
-		data, err := io.ReadAll(source)
-		if err != nil {
-			return err
-		}
-		changed, err := edit.editText(data)
-		if err != nil {
-			return err
-		}
-		source = bytes.NewReader(changed)
-	}
+func (file *experimentFile) write(path string, source io.Reader) error {
 	out, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, file.mode)
 	if err != nil {
 		return err
@@ -115,7 +104,7 @@ func (file *experimentFile) write(path string, source io.Reader, edit *mutation)
 	return errors.Join(err, out.Close())
 }
 
-func writeExperimentFiles(ctx context.Context, input io.Reader, dir string, files []experimentFile, edit *mutation) error {
+func writeExperimentFiles(ctx context.Context, input io.Reader, dir string, files []experimentFile) error {
 	reader := bufio.NewReader(input)
 	links := make(map[string]string)
 	for i := range files {
@@ -144,7 +133,7 @@ func writeExperimentFiles(ctx context.Context, input io.Reader, dir string, file
 			}
 			links[path] = string(data)
 			file.digest = sha256.Sum256(data)
-		} else if err := file.write(path, source, edit); err != nil {
+		} else if err := file.write(path, source); err != nil {
 			return err
 		}
 		if b, err := reader.ReadByte(); err != nil || b != '\n' {
@@ -216,14 +205,9 @@ func verifyExperimentFiles(ctx context.Context, dir string, files []experimentFi
 	return nil
 }
 
-func withExperimentTree(ctx context.Context, repo, revision string, edit *mutation, run func(dir string) error) (err error) {
+func withExperimentTree(ctx context.Context, repo, revision string, run func(dir string) error) (err error) {
 	if !gitOID(revision) || !filepath.IsAbs(repo) {
 		return invalid("expected absolute worktree and full Git object ID")
-	}
-	if edit != nil {
-		if err := edit.validateEdit(); err != nil {
-			return err
-		}
 	}
 	dir, err := temporaryCheckDir(repo, "sdd-experiment-")
 	if err != nil {
@@ -234,7 +218,7 @@ func withExperimentTree(ctx context.Context, repo, revision string, edit *mutati
 	if err != nil {
 		return fmt.Errorf("list experiment tree: %w", err)
 	}
-	files, err := experimentFiles(string(listing), edit)
+	files, err := experimentFiles(string(listing), nil)
 	if err != nil {
 		return err
 	}
@@ -251,7 +235,7 @@ func withExperimentTree(ctx context.Context, repo, revision string, edit *mutati
 	if err := cmd.Start(); err != nil {
 		return err
 	}
-	err = writeExperimentFiles(ctx, blobs, dir, files, edit)
+	err = writeExperimentFiles(ctx, blobs, dir, files)
 	blobs.Close()
 	if err = errors.Join(err, cmd.Wait(), ctx.Err()); err != nil {
 		return err

@@ -33,7 +33,7 @@ func (c *command) canRun(t *task, checks int64) error {
 		if c.author != c.who.author || t.Current == nil || t.Current.Submission == 0 {
 			return notReady("orchestrator runs need an existing submission")
 		}
-		if err := c.requireClosed(t); err != nil {
+		if err := c.closedExcept(t, c.waitingReviewer(t)); err != nil {
 			return err
 		}
 	}
@@ -52,6 +52,13 @@ func (c *command) run(t *task) (any, error) {
 		return nil, err
 	}
 	if err = c.validateTargets(q); err != nil {
+		return nil, err
+	}
+	b, err := c.approvedBrief(t)
+	if err != nil {
+		return nil, err
+	}
+	if err = b.requireTargets(q.Targets); err != nil {
 		return nil, err
 	}
 	tree, paths, err := gitSnapshot(c.key.Project, t.gitWorktree)
@@ -156,20 +163,18 @@ func (c *command) supervise(cmd checkCommand, r *commandResult, checks int64, ta
 		defer timer.Stop()
 	}
 	defer cancel()
-	done := make(chan struct{})
 	// The polling goroutine reconstructs state. Only pass immutable inputs
-	// across this boundary, even for the baseline and the mutated copies.
+	// across this boundary, including the comparison with the baseline.
 	task := c.tasks[c.Task]
-	w, tree := task.gitWorktree, task.Current.Tree
-	go func() {
-		defer close(done)
+	w := task.gitWorktree
+	err := c.watch(cancel, func() {
 		cmd.execute(ctx, r, w.Worktree)
 		if cmd.Report == nil {
 			return
 		}
 		*summary = summarizeTests(r, targets)
 		if r.Passed {
-			if err := cmd.verifyTests(ctx, w, tree, r, summary, targets); err != nil {
+			if err := cmd.verifyTests(ctx, w, r, summary); err != nil {
 				r.Passed = false
 				r.Evidence = err.Error()
 				if len(r.Evidence) > 1024 {
@@ -177,21 +182,36 @@ func (c *command) supervise(cmd checkCommand, r *commandResult, checks int64, ta
 				}
 			}
 		}
+	}, func() error {
+		if c.actions[c.Action].Done {
+			return conflict("revoked")
+		}
+		return c.canRun(c.tasks[c.Task], checks)
+	})
+	if err != nil {
+		r.Outcome = "interrupted"
+		r.Exit = nil
+		r.Passed = false
+		r.Evidence = err.Error()
+	}
+}
+
+func (c *command) watch(cancel context.CancelFunc, work func(), active func() error) error {
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		work()
 	}()
 	ticker := time.NewTicker(200 * time.Millisecond)
 	defer ticker.Stop()
 	for {
 		select {
 		case <-done:
-			return
+			return nil
 		case <-ticker.C:
 			err := c.begin()
 			if err == nil {
-				if c.actions[c.Action].Done {
-					err = conflict("revoked")
-				} else {
-					err = c.canRun(c.tasks[c.Task], checks)
-				}
+				err = active()
 				if commitErr := c.commit(); err == nil {
 					err = commitErr
 				}
@@ -199,11 +219,7 @@ func (c *command) supervise(cmd checkCommand, r *commandResult, checks int64, ta
 			if err != nil {
 				cancel()
 				<-done
-				r.Outcome = "interrupted"
-				r.Exit = nil
-				r.Passed = false
-				r.Evidence = err.Error()
-				return
+				return err
 			}
 		}
 	}

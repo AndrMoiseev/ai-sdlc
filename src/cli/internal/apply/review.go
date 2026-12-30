@@ -12,8 +12,11 @@ const (
 	reviewer     = "sdd-apply.reviewer"
 	judge        = "sdd-apply.judge"
 	quality      = "quality"
+	tests        = "tests"
 	requirements = "requirements"
 )
+
+var reviewLenses = [...]string{requirements, quality, tests}
 
 type evidence struct {
 	Criterion  string `json:"criterion"`
@@ -24,6 +27,7 @@ type evidence struct {
 	Run        int64  `json:"run,omitempty"`
 }
 type finding struct {
+	Mutation   int64  `json:"mutation,omitempty"`
 	Location   string `json:"location"`
 	Basis      string `json:"basis"`
 	Effect     string `json:"effect"`
@@ -40,13 +44,18 @@ type testChangeReview struct {
 }
 type report struct {
 	request
-	Candidate   int64              `json:"candidate,omitempty"`
-	Outcome     string             `json:"outcome"`
-	Text        string             `json:"text"`
-	Evidence    []evidence         `json:"evidence,omitempty"`
-	Findings    []finding          `json:"findings,omitempty"`
-	Verdicts    []verdict          `json:"verdicts,omitempty"`
-	TestChanges []testChangeReview `json:"test_changes,omitempty"`
+	Brief        *taskBrief           `json:"brief,omitempty"`
+	BriefID      int64                `json:"brief_id,omitempty"`
+	BriefDigest  string               `json:"brief_digest,omitempty"`
+	Candidate    int64                `json:"candidate,omitempty"`
+	Outcome      string               `json:"outcome"`
+	Text         string               `json:"text"`
+	Evidence     []evidence           `json:"evidence,omitempty"`
+	Findings     []finding            `json:"findings,omitempty"`
+	Verdicts     []verdict            `json:"verdicts,omitempty"`
+	MutationSkip string               `json:"mutation_skip,omitempty"`
+	Equivalent   []equivalentMutation `json:"equivalent,omitempty"`
+	TestChanges  []testChangeReview   `json:"test_changes,omitempty"`
 }
 
 func (s *state) evidenceFor(t *task, list []evidence, complete bool) error {
@@ -69,16 +78,27 @@ func (s *state) evidenceFor(t *task, list []evidence, complete bool) error {
 	if !complete {
 		return nil
 	}
-	for _, id := range t.Covers {
-		if _, seen := runs[id]; !seen {
-			return notReady("missing evidence for %s", id)
+	b, err := s.approvedBrief(t)
+	if err != nil {
+		return err
+	}
+	for _, e := range b.Evidence {
+		if _, seen := runs[e.Criterion]; !seen {
+			return notReady("missing evidence for %s", e.Criterion)
 		}
 	}
 	// A manual observation cannot replace a named test in the current run.
-	if t.Current == nil || s.runs[t.Current.Run] == nil {
-		return nil
+	if t.Current == nil {
+		return notReady("missing candidate")
 	}
-	for _, summary := range s.runs[t.Current.Run].Tests {
+	run := s.runs[t.Current.Run]
+	if run == nil {
+		return notReady("missing run")
+	}
+	if err := b.checkResults(run); err != nil {
+		return err
+	}
+	for _, summary := range run.Tests {
 		for _, target := range summary.Selected {
 			if runs[target.Criterion] != t.Current.Run {
 				return notReady("provide evidence from run %d for selected test of %s", t.Current.Run, target.Criterion)
@@ -104,7 +124,7 @@ func (r *runResult) checkTestChanges(reviews []testChangeReview) error {
 		delete(pending, *review.Command)
 	}
 	for index := range pending {
-		return notReady("quality review must address missing or newly skipped tests of command %d", index)
+		return notReady("tests review must address missing or newly skipped tests of command %d", index)
 	}
 	return nil
 }
@@ -124,7 +144,7 @@ func (s *state) reportAt(id int64) *report {
 
 func (s *state) findings(v *candidate) (map[string]finding, error) {
 	all := map[string]finding{}
-	for _, lens := range []string{quality, requirements} {
+	for _, lens := range reviewLenses {
 		id := v.Reports[lens]
 		r := s.reportAt(id)
 		if r == nil {
@@ -186,8 +206,18 @@ func (s *state) reviewed(v *candidate) error {
 }
 
 func (s *state) validateReport(t *task, a *assignment, r report, now time.Time) error {
-	if r.TestChanges != nil && (a.Role != reviewer || a.Lens != quality || r.Outcome != "submitted") {
-		return invalid("test_changes belongs to the submitted quality review")
+	if r.BriefDigest != "" || r.Brief != nil && (a.Role != briefAuthor || r.Outcome != "submitted") || r.BriefID != 0 && !a.reviewsBrief() {
+		return invalid("brief belongs to its author and brief_id to its initial review")
+	}
+	if !a.reviewsTests() || r.Outcome != "submitted" {
+		if r.TestChanges != nil || r.MutationSkip != "" || r.Equivalent != nil {
+			return invalid("only the tests reviewer can submit test_changes, mutation_skip or equivalent")
+		}
+		for _, f := range r.Findings {
+			if f.Mutation != 0 {
+				return invalid("mutation evidence belongs to tests review")
+			}
+		}
 	}
 	if blank(r.Text) || r.Outcome != "submitted" && r.Outcome != "blocked" {
 		return invalid("expected outcome and substantive text")
@@ -197,6 +227,21 @@ func (s *state) validateReport(t *task, a *assignment, r report, now time.Time) 
 			return invalid("blocked reports use text to describe the obstacle")
 		}
 		return nil
+	}
+	if a.preparesBrief() {
+		if r.Candidate != 0 || r.Verdicts != nil || r.Evidence != nil || a.Revision != s.plan.Revision {
+			return invalid("brief preparation must use the current revision without implementation results")
+		}
+		if a.Role == briefAuthor {
+			if r.Brief == nil || r.Findings != nil {
+				return invalid("expected a brief without findings")
+			}
+			return nil
+		}
+		if t.Brief == nil || r.BriefID != t.Brief.ID || r.BriefID != a.BriefID || t.Brief.Revision != a.Revision {
+			return conflict("review must identify the current brief")
+		}
+		return validateFindings(r.Findings)
 	}
 	v := t.Current
 	if v == nil || r.Candidate != v.ID || a.Role != executor && a.Candidate != v.ID {
@@ -215,24 +260,40 @@ func (s *state) validateReport(t *task, a *assignment, r report, now time.Time) 
 		}
 		return s.evidenceFor(t, r.Evidence, true)
 	case reviewer:
-		if a.Lens == quality {
+		if a.Lens == requirements {
+			if err := s.checkReviewer(t, a); err != nil {
+				return err
+			}
+		}
+		if a.reviewsTests() {
+			if err := a.checkMutations(v, r); err != nil {
+				return err
+			}
 			if err := s.runs[v.Run].checkTestChanges(r.TestChanges); err != nil {
 				return err
 			}
 		}
-		if r.Evidence != nil || r.Verdicts != nil || r.Findings == nil {
+		if r.Evidence != nil || r.Verdicts != nil {
 			return invalid("expected findings array")
 		}
-		for _, f := range r.Findings {
-			if blank(f.Location) || blank(f.Basis) || blank(f.Effect) {
-				return invalid("each finding needs location, basis and effect")
-			}
-		}
+		return validateFindings(r.Findings)
 	case judge:
 		if r.Findings != nil || r.Evidence != nil || r.Verdicts == nil {
 			return invalid("expected verdicts array")
 		}
 		return s.checkVerdicts(v, r.Verdicts)
+	}
+	return nil
+}
+
+func validateFindings(findings []finding) error {
+	if findings == nil {
+		return invalid("expected findings array")
+	}
+	for _, f := range findings {
+		if blank(f.Location) || blank(f.Basis) || blank(f.Effect) {
+			return invalid("each finding needs location, basis and effect")
+		}
 	}
 	return nil
 }
@@ -243,6 +304,13 @@ func (c *command) report(t *task) (any, error) {
 		return nil, err
 	}
 	a := c.assignments[r.Assignment]
+	if a.reviewsTests() {
+		lock, err := lockGit(c.Project)
+		if err != nil {
+			return nil, err
+		}
+		defer lock.Close()
+	}
 	if a.ReportID != 0 && a.Report.Outcome == "submitted" {
 		return nil, conflict("report already received")
 	}
@@ -252,14 +320,27 @@ func (c *command) report(t *task) (any, error) {
 	received := time.Now().UTC()
 	err = c.validateReport(t, a, r, received)
 	if err == nil && r.Outcome == "submitted" {
-		err = c.checkFiles(t)
+		if a.preparesBrief() {
+			err = c.checkPreparation(t, a, &r)
+		} else {
+			err = c.checkFiles(t)
+			if err == nil && a.reviewsTests() {
+				err = a.checkTestTree(c.key.Project, t)
+			}
+		}
+	}
+	var result any = c.Raw
+	if r.Brief != nil || r.BriefDigest != "" {
+		// Keep only the reference, including on rejected submissions.
+		r.Brief = nil
+		result = r
 	}
 	if err != nil {
 		// Preserve the original submission and its rejection for later analysis.
-		return c.finish("report_rejected", c.Raw, err)
+		return c.finish("report_rejected", result, err)
 	}
 	c.occurred = received.Format(time.RFC3339Nano)
-	return c.finish("report_received", c.Raw, nil)
+	return c.finish("report_received", result, nil)
 }
 
 func (s *state) acceptReport(t *task, a *assignment, id int64, r report) error {
@@ -267,6 +348,9 @@ func (s *state) acceptReport(t *task, a *assignment, id int64, r report) error {
 	a.Report = &r
 	if r.Outcome == "blocked" {
 		return nil
+	}
+	if a.preparesBrief() {
+		return s.acceptPreparation(t, a, id, r)
 	}
 	v := t.Current
 	if v == nil || v.ID != r.Candidate {

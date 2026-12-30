@@ -3,6 +3,6 @@
   "sdd-explorer": {"roles": ["sdd-spec.explorer", "sdd-apply-legacy.explorer"], "profile": {"cli": "codex", "model": null, "effort": null}},
   "sdd-spec-reviewer": {"roles": ["sdd-spec.reviewer"], "profile": {"cli": "codex", "model": "gpt-6.1-sol", "effort": "high"}},
   "sdd-judge": {"roles": ["sdd-spec.judge", "sdd-apply.judge"], "profile": {"cli": "codex", "model": "gpt-6-astra", "effort": "high"}},
-  "sdd-executor": {"roles": ["sdd-apply-legacy.executor", "sdd-apply.executor"], "profile": {"cli": "codex", "model": "gpt-6.1-sol", "effort": "high"}},
+  "sdd-executor": {"roles": ["sdd-apply-legacy.executor", "sdd-apply.brief-author", "sdd-apply.executor"], "profile": {"cli": "codex", "model": "gpt-6.1-sol", "effort": "high"}},
   "sdd-reviewer": {"roles": ["sdd-apply-legacy.reviewer", "sdd-apply.reviewer"], "profile": {"cli": "codex", "model": "gpt-6-astra", "effort": "high"}}
 }

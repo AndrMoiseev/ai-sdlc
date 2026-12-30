@@ -1,6 +1,7 @@
 package apply
 
 import (
+	"os"
 	"time"
 )
 
@@ -37,9 +38,16 @@ func (c *command) control(t *task) (any, error) {
 	q, err := decode[struct {
 		request
 		Reason string `json:"reason"`
+		Lost   bool   `json:"lost,omitempty"`
 	}](c.Raw)
 	if err != nil {
 		return nil, err
+	}
+	if q.Lost {
+		if blank(q.Reason) || !(a.Role == briefAuthor || a.Role == reviewer && a.Lens == requirements) {
+			return nil, invalid("lost requires a reason and a read-only brief author or requirements reviewer")
+		}
+		return c.revokeLost(a)
 	}
 	if blank(q.Reason) || a.Address == "" {
 		return nil, invalid("reason and confirmed address required, observe first")
@@ -65,6 +73,18 @@ func (c *command) control(t *task) (any, error) {
 		if err = c.commit(); err != nil {
 			return nil, err
 		}
+		if a.reviewsTests() && a.TestWorktree != nil {
+			// The mutation handler observes Closing and restores its edit
+			// before releasing this worktree lock.
+			lock, lockErr := lockGit(a.TestWorktree.Worktree)
+			if lockErr == nil {
+				defer lock.Close()
+				break
+			}
+			if !os.IsNotExist(lockErr) {
+				running = true
+			}
+		}
 		if !running {
 			break
 		}
@@ -88,6 +108,7 @@ func (c *command) control(t *task) (any, error) {
 		}
 	}
 	out := object{"assignment": a.ID, "closed": true}
+	a.releaseTestTree(c.Project, out)
 	if a.Role == executor {
 		if tree, paths, err := gitSnapshot(c.Project, t.gitWorktree); err == nil {
 			out["tree"] = tree
@@ -97,6 +118,20 @@ func (c *command) control(t *task) (any, error) {
 		}
 	}
 	return c.finish("worker_closed", out, nil)
+}
+
+// A vanished read-only terminal cannot acknowledge close. Revoke its access
+// without claiming that Herdr stopped a process or touching a reused address.
+func (c *command) revokeLost(a *assignment) (any, error) {
+	for id, p := range c.actions {
+		if p.Done || c.events[p.ID].AssignmentID != a.ID || (p.Op != "assign" && p.Op != "close") {
+			continue
+		}
+		if err := c.settle(id, "operation_failed", object{"assignment": a.ID}, conflict("lost worker revoked")); err != nil {
+			return nil, err
+		}
+	}
+	return c.finish("worker_revoked", object{"assignment": a.ID, "revoked": true, "terminal_closed": false}, nil)
 }
 
 func (s *state) pendingRun(id string) bool {

@@ -1,6 +1,7 @@
 package spec
 
 import (
+	"encoding/hex"
 	"fmt"
 	"os/exec"
 	"strings"
@@ -45,7 +46,20 @@ func ReadPlan(db processlog.Reader, project, change string) (*CheckedPlan, error
 		return nil, fmt.Errorf("plan %s not ready: %s", change, reason)
 	}
 	revision := *p.check.Version.Commit
-	prefix := "sdd/changes/" + change + "/"
+	content, err := p.committedDocuments(revision)
+	if err != nil {
+		return nil, err
+	}
+	plan, err := extractPlan(content)
+	if err != nil {
+		return nil, err
+	}
+	plan.Revision, plan.CheckID = revision, p.check.ID
+	return plan, nil
+}
+
+func (p *preparation) committedDocuments(revision string) (map[string][]byte, error) {
+	prefix := "sdd/changes/" + p.key.Change + "/"
 	names, err := p.git("ls-tree", "--name-only", revision, "--", prefix)
 	if err != nil {
 		return nil, err
@@ -56,20 +70,60 @@ func ReadPlan(db processlog.Reader, project, change string) (*CheckedPlan, error
 			continue
 		}
 		cmd := exec.Command("git", "show", revision+":"+prefix+file)
-		cmd.Dir = project
+		cmd.Dir = p.key.Project
 		blob, err := cmd.Output()
 		if err != nil {
 			return nil, err
 		}
 		content[file] = blob
 	}
-	// The projection can be empty for a plan without recorded decisions.
-	plan, err := extractPlan(content)
+	return content, nil
+}
+
+// PlanSources is a reading index for a task brief. Keep it out of CheckedPlan
+// so replaying the execution journal never copies all section titles.
+type PlanSources struct {
+	Requirements    map[string]string `json:"requirements"`
+	Decisions       map[string]string `json:"decisions"`
+	CriterionOwners map[string]string `json:"criterion_owners"`
+}
+
+// ReadPlanSources reads the immutable revision previously obtained by ReadPlan.
+// The task worktree can contain unrelated or newer drafts.
+func ReadPlanSources(project, change, revision string) (*PlanSources, error) {
+	if _, err := hex.DecodeString(revision); err != nil || (len(revision) != 40 && len(revision) != 64) || !ValidChange(change) {
+		return nil, invalid("expected change ID and full plan commit")
+	}
+	p := preparation{key: processlog.Key{Project: project, Change: change}}
+	content, err := p.committedDocuments(revision)
 	if err != nil {
 		return nil, err
 	}
-	plan.Revision, plan.CheckID = revision, p.check.ID
-	return plan, nil
+	view, err := readSpec(content, nil)
+	if err != nil {
+		return nil, err
+	}
+	return view.planSources(), nil
+}
+
+func (s *Spec) planSources() *PlanSources {
+	index := &PlanSources{
+		Requirements: map[string]string{}, Decisions: map[string]string{}, CriterionOwners: map[string]string{},
+	}
+	for _, section := range s.Sections {
+		switch {
+		case strings.HasPrefix(section.ID, "REQ-"):
+			index.Requirements[section.ID] = section.Title
+			for _, part := range section.Parts {
+				if part.Acceptance != "" {
+					index.CriterionOwners[part.Acceptance] = section.ID
+				}
+			}
+		case strings.HasPrefix(section.ID, "DEC-"):
+			index.Decisions[section.ID] = section.Title
+		}
+	}
+	return index
 }
 
 func extractPlan(content map[string][]byte) (*CheckedPlan, error) {

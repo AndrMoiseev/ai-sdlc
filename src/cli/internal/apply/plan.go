@@ -261,7 +261,7 @@ func (s *state) validateRevision(p *spec.CheckedPlan, as []assessment) error {
 		if changed && !seen[id] {
 			return notReady("assess changed task %s against the new revision", id)
 		}
-		if (changed || seen[id]) && t.Commit == "" {
+		if (changed || seen[id] || t.Brief != nil || t.Worktree != "") && t.Commit == "" {
 			for _, a := range s.assignments {
 				if a.Task == id && !a.Closed {
 					return notReady("close active session %s before changing its basis", a.ID)
@@ -290,6 +290,11 @@ func (s *state) install(b basisRecord, id int64, at time.Time) {
 		}
 	}
 	for name, t := range s.tasks {
+		// Even identical task text may depend on a changed decision or
+		// requirement outside covers. New editions require a fresh brief.
+		if t.Commit == "" && t.Brief != nil && t.Brief.Revision != p.Revision {
+			t.Brief, t.Current, t.Correction = nil, nil, t.Executor != ""
+		}
 		if t.Added {
 			for _, ac := range t.Covers {
 				if p.Criteria[ac] == "" {

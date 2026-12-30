@@ -271,6 +271,14 @@ func TestReadSectionsAndCoverage(t *testing.T) {
 		if len(spec.Sections) != 5 || spec.Sections[0].Title != "Заказы" || spec.Sections[4].ID != "" {
 			t.Fatalf("unexpected sections: %+v", spec.Sections)
 		}
+		want := &PlanSources{
+			Requirements:    map[string]string{"REQ-export": "Add export"},
+			Decisions:       map[string]string{"DEC-file": "Write a file"},
+			CriterionOwners: map[string]string{"AC-export-1": "REQ-export", "AC-export-3": "REQ-export"},
+		}
+		if got := spec.planSources(); !reflect.DeepEqual(got, want) {
+			t.Fatalf("plan sources include an example or a retired criterion: %+v", got)
+		}
 		r := spec.Sections[1]
 		if r.ID != "REQ-export" || len(r.Parts) != 4 || len(r.Anchors) != 1 ||
 			r.Parts[1].Markdown != "Returns all rows." || r.Parts[3].Acceptance != "" ||

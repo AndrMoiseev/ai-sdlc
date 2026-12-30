@@ -2,18 +2,18 @@ package apply
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
-	"slices"
+	"sort"
 )
 
 // A target refers to a test in one command, not to the process exit status.
 type testTarget struct {
-	Criterion string    `json:"criterion"`
-	Command   *int      `json:"command"`
-	Suite     string    `json:"suite"`
-	Test      string    `json:"test"`
-	Mutation  *mutation `json:"mutation,omitempty"`
+	Criterion string `json:"criterion"`
+	Command   *int   `json:"command"`
+	Suite     string `json:"suite"`
+	Test      string `json:"test"`
 }
 
 type mutation struct {
@@ -32,11 +32,6 @@ func (s *state) validateTargets(q runRequest) error {
 		if s.plan.Criteria[target.Criterion] == "" || blank(target.Test) || blank(target.Suite) {
 			return invalid("target requires an active criterion, suite and test")
 		}
-		if target.Mutation != nil {
-			if err := target.Mutation.validateEdit(); err != nil {
-				return err
-			}
-		}
 		key := string(encode(target))
 		if seen[key] {
 			return invalid("duplicate test target for %s", target.Criterion)
@@ -49,6 +44,7 @@ func (s *state) validateTargets(q runRequest) error {
 // Only this projection survives the run. Raw reports and the two full sets of
 // names are needed during comparison, never for replaying the journal.
 type testSummary struct {
+	Digest     string          `json:"digest"`
 	Command    int             `json:"command"`
 	Passed     int             `json:"passed"`
 	Skipped    int             `json:"skipped"`
@@ -62,7 +58,6 @@ type testSummary struct {
 type selectedTest struct {
 	Criterion string `json:"criterion"`
 	testResult
-	Mutation string `json:"mutation,omitempty"`
 }
 
 type testComparison struct {
@@ -119,8 +114,21 @@ func compareTests(before, after []testResult) *testComparison {
 	return d
 }
 
+// Compare the control with the original run without retaining every test name.
+func testDigest(rows []testResult) string {
+	ordered := append([]testResult(nil), rows...)
+	sort.Slice(ordered, func(i, j int) bool {
+		a, b := ordered[i], ordered[j]
+		if a.Suite != b.Suite {
+			return a.Suite < b.Suite
+		}
+		return a.Test < b.Test
+	})
+	return fmt.Sprintf("%x", sha256.Sum256(encode(ordered)))
+}
+
 func summarizeTests(r *commandResult, targets []testTarget) testSummary {
-	s := testSummary{Command: r.Index}
+	s := testSummary{Command: r.Index, Digest: testDigest(r.Tests)}
 	for _, row := range r.Tests {
 		switch row.Outcome {
 		case "passed":
@@ -142,9 +150,6 @@ func summarizeTests(r *commandResult, targets []testTarget) testSummary {
 			status = "missing"
 		}
 		selected := selectedTest{Criterion: target.Criterion, testResult: testResult{Suite: target.Suite, Test: target.Test, Outcome: status}}
-		if target.Mutation != nil {
-			selected.Mutation = "not_run"
-		}
 		s.Selected = append(s.Selected, selected)
 	}
 	return s
@@ -159,11 +164,10 @@ func (s *testSummary) checkSelected() error {
 	return nil
 }
 
-// Run exactly the configured command in a fresh copy. No new command or
-// filter comes from the agent proposing a mutation.
-func (cmd checkCommand) experiment(ctx context.Context, w gitWorktree, revision string, edit *mutation) (commandResult, error) {
+// Repeat the registered command on the baseline without changing a checkout.
+func (cmd checkCommand) baseline(ctx context.Context, w gitWorktree) (commandResult, error) {
 	var result commandResult
-	err := withExperimentTree(ctx, w.Worktree, revision, edit, func(root string) error {
+	err := withExperimentTree(ctx, w.Worktree, w.Base, func(root string) error {
 		dir, err := cmd.directory(root)
 		if err != nil {
 			return err
@@ -202,18 +206,18 @@ func mutationOutcome(clean testOutcomes, changed commandResult, target testKey) 
 	if detected && *changed.Exit == 1 {
 		return "caught", nil
 	}
-	if !detected && changed.Passed {
-		return "survived", errors.New("test passed with the mutation")
+	if !detected && changed.Passed && *changed.Exit == 0 {
+		return "survived", nil
 	}
 	return "invalid", fmt.Errorf("inconsistent test result and exit code %d", *changed.Exit)
 }
 
-func (cmd checkCommand) verifyTests(ctx context.Context, w gitWorktree, tree string, r *commandResult, summary *testSummary, targets []testTarget) error {
+func (cmd checkCommand) verifyTests(ctx context.Context, w gitWorktree, r *commandResult, summary *testSummary) error {
 	if err := summary.checkSelected(); err != nil {
 		return err
 	}
 	if cmd.Report.Compare {
-		base, err := cmd.experiment(ctx, w, w.Base, nil)
+		base, err := cmd.baseline(ctx, w)
 		if err != nil {
 			return fmt.Errorf("cannot compare with base: %w", err)
 		}
@@ -222,46 +226,5 @@ func (cmd checkCommand) verifyTests(ctx context.Context, w gitWorktree, tree str
 		}
 		summary.Comparison = compareTests(base.Tests, r.Tests)
 	}
-	if !slices.ContainsFunc(targets, func(t testTarget) bool { return t.Mutation != nil }) {
-		return nil
-	}
-
-	// Check for differences introduced by isolation (ignored dependencies,
-	// missing Git metadata, etc.) before attributing a failure to a mutation.
-	control, err := cmd.experiment(ctx, w, tree, nil)
-	if err != nil {
-		return fmt.Errorf("mutation control: %w", err)
-	}
-	original := outcomes(r.Tests)
-	if !control.Passed || !sameTests(original, control.Tests) {
-		return errors.New("isolated control did not reproduce the successful test results")
-	}
-	for i, t := range targets {
-		if t.Mutation == nil {
-			continue
-		}
-		result, err := cmd.experiment(ctx, w, tree, t.Mutation)
-		if err != nil {
-			summary.Selected[i].Mutation = "invalid"
-			return fmt.Errorf("mutation for %s: %w", t.Criterion, err)
-		}
-		outcome, err := mutationOutcome(original, result, testKey{t.Suite, t.Test})
-		summary.Selected[i].Mutation = outcome
-		if err != nil {
-			return fmt.Errorf("%s: mutation %s for %s/%s: %w", t.Criterion, outcome, t.Suite, t.Test, err)
-		}
-	}
 	return nil
-}
-
-func sameTests(want testOutcomes, tests []testResult) bool {
-	if len(want) != len(tests) {
-		return false
-	}
-	for _, row := range tests {
-		if want[testKey{row.Suite, row.Test}] != row.Outcome {
-			return false
-		}
-	}
-	return true
 }

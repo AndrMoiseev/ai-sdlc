@@ -18,6 +18,13 @@ func testState() (*state, *task) {
 	v := s.tasks["TASK-args"]
 	v.Worktree = "/task"
 	v.Checks = 3
+	// Most state tests start at the execution stage with a reviewed brief.
+	v.Brief = &briefRecord{ID: 1, Revision: p.Revision, Approval: 2, Reviewer: "brief-review", document: &taskBrief{
+		Evidence: []briefEvidence{{Criterion: "AC-args-1", Required: []string{"observation"}}},
+	}}
+	s.assignments["brief-review"] = &assignment{ID: "brief-review", Worker: "worker", Address: "terminal", SubmittedAt: time.Unix(1, 0),
+		assignmentRequest: assignmentRequest{Task: v.ID, Role: reviewer, Lens: requirements, BriefID: 1}}
+	s.events[2] = processlog.Event{Context: processlog.Context{AssignmentID: "brief-review"}}
 	return s, v
 }
 
@@ -83,7 +90,7 @@ func TestIndependentReviewAndJudgment(t *testing.T) {
 		r.Text = "observed"
 		r.Candidate = v.ID
 		s.events[id] = processlog.Event{ID: id, Type: "report_received", Data: encode(fact{Result: encode(r)})}
-		if err := s.acceptReport(task, &assignment{assignmentRequest: assignmentRequest{Role: role, Lens: lens}}, id, r); err != nil {
+		if err := s.acceptReport(task, &assignment{assignmentRequest: assignmentRequest{Role: role, Lens: lens, Candidate: v.ID}}, id, r); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -92,6 +99,10 @@ func TestIndependentReviewAndJudgment(t *testing.T) {
 		t.Fatal("one lens sufficed")
 	}
 	add(16, reviewer, requirements, report{Findings: []finding{problem}})
+	if _, err := s.findings(v); err == nil {
+		t.Fatal("test review skipped")
+	}
+	add(21, reviewer, tests, report{Findings: []finding{problem}})
 	if s.reviewed(v) == nil {
 		t.Fatal("missing judge")
 	}
@@ -100,7 +111,7 @@ func TestIndependentReviewAndJudgment(t *testing.T) {
 			t.Fatalf("invalid grouping %v", ids)
 		}
 	}
-	d := verdict{[]string{"15/0", "16/0"}, "question", "The scope depends on user input"}
+	d := verdict{[]string{"15/0", "16/0", "21/0"}, "question", "The scope depends on user input"}
 	if err := s.checkVerdicts(v, []verdict{d}); err != nil {
 		t.Fatal(err)
 	}
@@ -214,6 +225,9 @@ func TestAssignmentUsesPrivateReader(t *testing.T) {
 	item.Current = &candidate{ID: 8, Reports: map[string]int64{quality: 11}}
 	s.events[11] = processlog.Event{ID: 11, Type: "report_received", Data: encode(fact{Result: encode(report{Outcome: "submitted", Text: "other lens private response"})})}
 	a := &assignment{ID: "review-2", Process: s.process, Worker: "worker", Address: "terminal", DeliveredAt: time.Now(), assignmentRequest: assignmentRequest{Role: reviewer, Task: item.ID, Lens: requirements, Candidate: 8}}
+	a.BriefID, item.Brief.Reviewer = item.Brief.ID, a.ID
+	s.assignments["brief-review"].Closed = true
+	s.plan.Criteria["AC-other-1"] = "irrelevant task criterion"
 	s.assignments[a.ID] = a
 	c := command{state: s, input: input{Op: "read", Project: item.Worktree, Change: "orders", Raw: encode(object{})}, who: identity{terminal: a.Address, worker: a.Worker}}
 	for _, instruction := range []string{"Check the acceptance criteria.", strings.Repeat("material ", 10000)} {
@@ -240,7 +254,7 @@ func TestAssignmentUsesPrivateReader(t *testing.T) {
 			t.Fatal(err)
 		}
 		if read.Assignment.ID != a.ID || read.Assignment.Text != instruction || read.Assignment.Lens != requirements ||
-			read.Criteria["AC-args-1"] != "Keep empty arguments." || strings.Contains(string(data), "other lens private response") {
+			read.Criteria["AC-args-1"] != "Keep empty arguments." || len(read.Criteria) != 1 || result.(object)["plan"] != nil || strings.Contains(string(data), "other lens private response") {
 			t.Fatal("wrong scope for reviewer")
 		}
 	}
@@ -268,7 +282,7 @@ func TestAssignmentUsesPrivateReader(t *testing.T) {
 func TestExecutorReadsCurrentChecksAndTime(t *testing.T) {
 	s, item := testState()
 	start := time.Now().Add(-2 * time.Minute)
-	a := &assignment{ID: "executor-1", Process: s.process, Worker: "worker", Address: "terminal",
+	a := &assignment{ID: "executor-1", Process: s.process, Worker: "executor-worker", Address: "executor-terminal",
 		assignmentRequest: assignmentRequest{Task: item.ID, Role: executor, Text: "Preserve empty arguments."},
 		Revision:          s.plan.Revision, DeliveredAt: start, TimeoutMinutes: 10}
 	s.assignments[a.ID], item.Executor = a, a.ID

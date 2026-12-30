@@ -21,6 +21,7 @@ writes a file. Use `sdd-setup` to review any invalid level.
 | `sdd-spec.explorer` | `sdd-explorer` |
 | `sdd-spec.reviewer` | `sdd-spec-reviewer` |
 | `sdd-spec.judge` | `sdd-judge` |
+| `sdd-apply.brief-author` | `sdd-executor` |
 | `sdd-apply.executor` | `sdd-executor` |
 | `sdd-apply.reviewer` | `sdd-reviewer` |
 | `sdd-apply.judge` | `sdd-judge` |
