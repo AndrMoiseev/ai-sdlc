@@ -17,4 +17,4 @@
 
 **Особенность ветки ревью изменений.** В описанном возврате из `interface-review` предел и вердикт относятся только к новым проблемам и регрессиям. Давние дефекты учитываются отдельно. Это условная ветка контракта с отсутствующей зависимостью.
 
-В SDD см. [простоту решения](../../../../../src/skills/sdd-spec/references/plan.md), [разбор находок](../../../../../src/skills/sdd-apply/references/review.md) и [спецификацию исполнения](../../../../../sdd/changes/sdd-apply/spec.md).
+В SDD см. [простоту решения](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md), [разбор находок](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) и [спецификацию исполнения](../../../../../sdd/changes/sdd-apply/spec.md).

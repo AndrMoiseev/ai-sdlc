@@ -16,4 +16,4 @@
 
 Повтор перед выпуском не симметричен [CI](git-ci.md). В `ship` модель защищена проверкой актуальности входов без повторного запуска TLC, зато команды `Done when` выполняются заново. Живой процесс с правильным номером версии ещё не доказывает, что пользователь может выполнить действие.
 
-**Источники SDD** · [дизайн](../../../../../src/skills/sdd-spec/references/design.md) · [регрессия](../../../../../src/skills/sdd-apply/references/checks.md) · [перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+**Источники SDD** · [дизайн](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) · [регрессия](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

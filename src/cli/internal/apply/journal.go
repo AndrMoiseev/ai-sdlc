@@ -73,7 +73,7 @@ func (i input) execute() (any, []int64, error) {
 		return nil, nil, err
 	}
 	if db == nil {
-		return nil, nil, notReady("no local journal: use the original sdd-spec project")
+		return nil, nil, notReady("no local journal: use the working copy where the plan was prepared")
 	}
 	defer db.Close()
 	c.db = db

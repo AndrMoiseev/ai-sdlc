@@ -16,4 +16,4 @@
 
 Проверка полей не доказывает реальность лимита у провайдера. В полном варианте скрипт сверяет коды и хеши логов репетиций. Смысл восстановленных данных оценивает оператор. Далее — [выкладка](post-release.md).
 
-**Источники SDD** · [этапы подготовки](../../../../../src/skills/sdd-spec/references/workflow.md) · [дизайн](../../../../../src/skills/sdd-spec/references/design.md) · [решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [регрессия](../../../../../src/skills/sdd-apply/references/checks.md)
+**Источники SDD** · [этапы подготовки](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/workflow.md) · [дизайн](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) · [решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [регрессия](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md)

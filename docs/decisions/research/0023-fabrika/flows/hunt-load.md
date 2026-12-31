@@ -17,4 +17,4 @@
 
 **Различающий пример.** После открытия главной страницы переход в раздел может сработать за счёт предварительной загрузки. Прямая ссылка на тот же раздел в чистом сеансе проверяет независимый путь.
 
-В SDD см. [критерии и сценарии](../../../../../src/skills/sdd-spec/references/documents.md), [полную регрессию](../../../../../src/skills/sdd-apply/references/checks.md) и [исполнителя](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [критерии и сценарии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md), [полную регрессию](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) и [исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

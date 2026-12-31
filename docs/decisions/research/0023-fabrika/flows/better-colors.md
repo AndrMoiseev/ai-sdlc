@@ -15,4 +15,4 @@
 
 **Различающий пример.** Измерить одну и ту же надпись на сплошной подложке и на реальном полупрозрачном слое над изображением. Расхождение выявляет неверный объект измерения.
 
-В SDD см. [проверку предпосылок](../../../../../src/skills/sdd-spec/references/conditions.md) и [доказательства результата](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [проверку предпосылок](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) и [доказательства результата](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

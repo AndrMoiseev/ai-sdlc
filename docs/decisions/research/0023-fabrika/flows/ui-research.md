@@ -16,4 +16,4 @@
 
 **Практический вывод.** Полезно указывать, измерено ли поведение, прочитано в коде, описано производителем или видно только на снимке. Длительность перехода по статичному снимку подтвердить нельзя.
 
-В SDD см. [поиск фактов](../../../../../src/skills/sdd-spec/references/explorers.md), [выбор решения](../../../../../src/skills/sdd-spec/references/plan.md) и [передачу плана](../../../../../src/skills/sdd-spec/references/handoff.md).
+В SDD см. [поиск фактов](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/explorers.md), [выбор решения](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) и [передачу плана](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/handoff.md).

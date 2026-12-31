@@ -14,4 +14,4 @@
 
 **Практический вывод.** Для выбора виртуализации важны размеры списка и доступность нужной строки. Название рекомендованного пакета само по себе не задаёт критерий приёмки.
 
-В SDD см. [обоснование проекта решения](../../../../../src/skills/sdd-spec/references/plan.md) и [полномочия исполнителя](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [обоснование проекта решения](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) и [полномочия исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

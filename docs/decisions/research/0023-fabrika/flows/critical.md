@@ -14,4 +14,4 @@
 
 Сигнал детектора зависит от лексики и масок. Отсутствие срабатывания не доказывает безопасность правки. См. [путь от теста до независимой приёмки](quality.md) и [проверку в CI](git-ci.md).
 
-**Источники SDD** · [требования и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [регрессия](../../../../../src/skills/sdd-apply/references/checks.md) · [ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+**Источники SDD** · [требования и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [регрессия](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

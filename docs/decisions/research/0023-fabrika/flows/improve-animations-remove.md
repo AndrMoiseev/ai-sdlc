@@ -15,4 +15,4 @@
 
 **Различающий пример.** Удалить переход появления и проверить, что элемент виден и фокус перемещается сразу. Отсутствие имени анимации в коде не доказывает сохранность этих свойств.
 
-В SDD см. [анализ последствий](../../../../../src/skills/sdd-spec/references/design.md) и [проверку исполнения](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [анализ последствий](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) и [проверку исполнения](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

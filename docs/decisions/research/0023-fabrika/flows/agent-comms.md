@@ -15,4 +15,4 @@
 
 У Fabrika `release T1` освобождает занятую задачу. Для выкладки используется `ship`. Разделение работы и конкурирующие решения описаны в [swarm](swarm.md) и [arena](arena.md).
 
-**Источники SDD** · [распределение задач](../../../../../src/skills/sdd-apply/references/orchestration.md) · [сессии участников](../../../../../src/skills/sdd-apply/references/sessions.md) · [ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [восстановление](../../../../../src/skills/sdd-apply/references/recovery.md)
+**Источники SDD** · [распределение задач](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/orchestration.md) · [сессии участников](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/sessions.md) · [ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [восстановление](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/recovery.md)

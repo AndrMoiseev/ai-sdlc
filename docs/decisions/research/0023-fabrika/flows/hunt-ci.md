@@ -17,4 +17,4 @@
 
 **Что стоит перенять.** Если ускорение основано на фильтре, намеренно сломать поведение за границей изменённого файла. Проверка должна попасть в запуск и упасть именно по ожидаемой причине.
 
-В SDD см. [допущения](../../../../../src/skills/sdd-spec/references/conditions.md), [проверку состава регрессии](../../../../../src/skills/sdd-apply/references/checks.md) и [линзу качества](../../../../../src/skills/sdd-apply/references/review.md).
+В SDD см. [допущения](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md), [проверку состава регрессии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) и [линзу качества](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md).

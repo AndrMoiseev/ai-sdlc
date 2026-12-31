@@ -15,4 +15,4 @@
 
 **Ограничение методики.** В разделе `Do Not Flag` есть широкое исключение для путей, требующих входа в систему. Для SDD при наличии требования о разграничении прав уже вошедших пользователей это условие нельзя считать доказательством соблюдения требования. Потребуется самостоятельный критерий доступа.
 
-[Изменения в дизайне](../../../../../src/skills/sdd-spec/references/design.md) · [Ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [Требования к sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md)
+[Изменения в дизайне](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) · [Ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Требования к sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md)

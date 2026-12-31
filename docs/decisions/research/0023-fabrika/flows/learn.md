@@ -15,4 +15,4 @@
 
 **Проверяемый результат.** Устранение одной ошибки подтверждает конкретный тест. Для урока полезно показать, что защита ловит ту же ошибку и в другом месте. Текстовое напоминание этого не доказывает.
 
-[План и критерии](../../../../../src/skills/sdd-spec/references/plan.md) · [Работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md) · [Ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [Проверки и подтверждение](../../../../../src/skills/sdd-apply/references/checks.md)
+[План и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) · [Ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Проверки и подтверждение](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md)

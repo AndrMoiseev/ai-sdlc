@@ -50,10 +50,10 @@ func TestLinksInAllChangeMarkdown(t *testing.T) {
 
 func TestExampleLinksUseTheirOwnFileEvenWhenIDsCoincide(t *testing.T) {
 	const change = "sdd/changes/x"
-	const other = "src/skills/sdd-spec/templates/compact/spec.md"
+	const other = "src/skills/sdd-change/templates/compact/spec.md"
 	content := example()
 	content["spec.md"] = append(content["spec.md"], []byte(
-		"\n> **Иллюстративный пример из скилла sdd-spec**\n>\n> [`TASK-file`](../../../"+other+"#TASK-file)\n")...)
+		"\n> **Иллюстративный пример из скилла sdd-change**\n>\n> [`TASK-file`](../../../"+other+"#TASK-file)\n")...)
 	report := mustCheck(t, content, "plan")
 	project := fstest.MapFS{
 		change + "/spec.md": {Data: content["spec.md"]},

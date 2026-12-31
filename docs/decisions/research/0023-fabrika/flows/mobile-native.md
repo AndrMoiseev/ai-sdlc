@@ -15,4 +15,4 @@
 
 **Практический вывод.** Размер окна и способ ввода стоит задавать отдельно. Узкое окно на компьютере воспроизводит геометрию, но не доказывает поведение сенсорной прокрутки.
 
-В SDD см. [условия и допущения](../../../../../src/skills/sdd-spec/references/conditions.md) и [отчёт по критериям](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [условия и допущения](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) и [отчёт по критериям](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

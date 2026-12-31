@@ -15,4 +15,4 @@
 
 Для логической ошибки сама рекомендация `hunt` о десяти процентах не определяет знаменатель. Без согласованной метрики честный вывод здесь — какие ошибки удалось воспроизвести и какую часть проекта успели проверить.
 
-[Проверка оснований](../../../../../src/skills/sdd-spec/references/conditions.md) · [Требования и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [Спецификация sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md) · [Итоговая приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+[Проверка оснований](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [Требования и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [Спецификация sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md) · [Итоговая приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

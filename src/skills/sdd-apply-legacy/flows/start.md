@@ -5,7 +5,7 @@ Read [start API](../references/api-start.md) and the installed operation help.
 1. Select the change in `sdd/changes/`. Look for task headings in `spec.md`
    or `tasks.md` and the state in `state/state.yaml`. Resolve ambiguous
    matches with the user. If `execution/state.json` exists, [resume](resume.md).
-2. Follow the [handoff](../../sdd-spec/references/handoff.md) for direct calls
+2. Follow the [handoff](../references/api-start.md#sdd-spec) for direct calls
    and handoffs alike. Stop if `state/state.yaml` is missing or a conflicting
    root `state.yaml` exists. Run `sdd skill spec check --change <id> --stage plan`.
 3. Verify the user's actual instruction to execute **this** plan and record

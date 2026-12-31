@@ -15,4 +15,4 @@
 
 **Пример расхождения.** Доступная с клавиатуры кнопка без имени проходит первый путь и проваливает второй. Один скриншот не подтверждает оба результата.
 
-В SDD см. [сценарии приёмки](../../../../../src/skills/sdd-spec/references/documents.md) и [проверку качества тестов](../../../../../src/skills/sdd-apply/references/review.md).
+В SDD см. [сценарии приёмки](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) и [проверку качества тестов](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md).

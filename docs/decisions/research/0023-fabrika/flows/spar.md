@@ -16,4 +16,4 @@
 
 Практический приём для ревью `DEC` — назвать один факт, при котором автор отказался бы от своего варианта. Для проверки деталей принятого плана есть [grilling](grilling.md).
 
-[Проверка оснований](../../../../../src/skills/sdd-spec/references/conditions.md) · [Решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [Ревью спецификации](../../../../../src/skills/sdd-spec/references/review.md) · [Порядок работы sdd-apply](../../../../../src/skills/sdd-apply/SKILL.md)
+[Проверка оснований](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [Решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Ревью спецификации](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/review.md) · [Порядок работы sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/SKILL.md)

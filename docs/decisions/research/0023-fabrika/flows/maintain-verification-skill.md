@@ -17,4 +17,4 @@
 
 **Ключевой вопрос при расхождении.** Если функция обещана действующим требованием, исчезновение её из приложения нельзя исправить удалением сценария из карты. Для SDD основанием различия служат действующие требования и решения.
 
-[Сценарии и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [Ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [Перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+[Сценарии и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [Ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

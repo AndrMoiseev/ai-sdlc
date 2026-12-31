@@ -34,4 +34,4 @@
 
 Открывающийся HTML показывает, как ведёт себя предложенная модель. Для вывода о работе продукта нужно повторить тот же сценарий на реализации.
 
-[Проверка оснований](../../../../../src/skills/sdd-spec/references/conditions.md) · [Требования и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [Подтверждение проверок](../../../../../src/skills/sdd-apply/references/checks.md)
+[Проверка оснований](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [Требования и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [Подтверждение проверок](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md)

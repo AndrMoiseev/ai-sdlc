@@ -27,10 +27,12 @@
 |---|---|
 | 0 | Операция выполнена |
 | 2 | `invalid_request`, проверьте формат запроса |
-| 1 | `not_ready`, `conflict`, `external_failed` или `reconcile`. В последнем случае сверяйте уже возможный эффект по [инструкции восстановления](../../../skills/sdd-apply/references/recovery.md) |
+| 1 | `not_ready`, `conflict`, `external_failed` или `reconcile`. В последнем случае сверяйте уже возможный эффект по [инструкции восстановления](../../../skills/sdd-change/references/apply/recovery.md) |
 
 ## План и решения
 
+Перед первым `start` и переходом на новую редакцию через `sync` оркестратор
+[спрашивает пользователя о запуске](../../../skills/sdd-change/references/apply/orchestration.md#подтверждение-реализации).
 `start` получает строку `instruction` с поручением пользователя. При первом
 вызове CLI читает последний готовый комплект из проверенного коммита Git.
 В новом чате `start` закрепляет продолжение за новым оркестратором. Для
@@ -42,7 +44,7 @@ printf '%s\n' '{}' | mise exec -- sdd skill apply read --change editor
 
 Вход `{}` возвращает текущее представление. Для восстановления истории
 оркестратор передаёт `{"after":0}`. Номер `after` ограничивает только
-`events` и оставляет события с бо́льшими номерами по обоим скиллам. Основание `basis` ссылается
+`events`. В списке остаются события подготовки и выполнения с бо́льшими номерами. Основание `basis` ссылается
 на событие плана, `revision` на коммит спецификации, `check_id` на её
 проверку, `base` на исходный коммит кода. `branch` появляется при подготовке
 первого дерева. У задачи в `tasks` есть `id`, `title`, `description`,
@@ -59,7 +61,7 @@ printf '%s\n' '{}' | mise exec -- sdd skill apply read --change editor
 | `sync` | `assessments` с полями `task`, `reason` и `retain` для затронутых задач. `retain` перечисляет номера фактов, применимость которых проверена заново |
 | `prepare` | `task`. Результат содержит локальную ветку `branch`, исходный коммит `base` и абсолютный путь `worktree` |
 
-[Примеры решений и сверки редакций](../../../skills/sdd-apply/references/orchestration.md#вопросы-и-ответы).
+[Примеры решений и сверки редакций](../../../skills/sdd-change/references/apply/orchestration.md#вопросы-и-ответы).
 
 ## Поручения и проверка
 
@@ -95,7 +97,7 @@ CLI выдаёт `result.brief`, `result.brief_id` и относящиеся к 
 запуск требует нулевого кода выхода. При пустом `success` без `report` stdout может
 иметь любой формат. Для проверки полей нужен один объект JSON до 16 МиБ.
 Краткий вывод сохраняется в истории. Исключите секреты из команд и вывода.
-[Пример полного набора и подтверждения](../../../skills/sdd-apply/references/checks.md).
+[Пример полного набора и подтверждения](../../../skills/sdd-change/references/apply/checks.md).
 
 ## Бриф задачи
 
@@ -107,7 +109,7 @@ CLI выдаёт `result.brief`, `result.brief_id` и относящиеся к 
 ### Постановка
 
 Назначьте через `assign` роль `sdd-apply.brief-author`. В `text` укажите
-путь к [инструкции постановщика](../../../skills/sdd-apply/references/brief-author.md)
+путь к [инструкции постановщика](../../../skills/sdd-change/references/apply/brief-author.md)
 и задачу. Постановщик работает на чтение,
 изучает проверенную редакцию спецификации, план и результаты предшественников.
 В ответе `read` для каждого предшественника в `predecessors` указаны
@@ -186,7 +188,7 @@ CLI выдаёт `result.brief`, `result.brief_id` и относящиеся к 
 {
   "action_id": "discount-check-brief", "task": "TASK-discount",
   "role": "sdd-apply.reviewer", "lens": "requirements", "brief_id": 59,
-  "text": "Прочитай /work/shop/.agents/skills/sdd-apply/references/requirements.md. Проверь бриф по полной спецификации и плану."
+  "text": "Прочитай /work/shop/.agents/skills/sdd-change/references/apply/requirements.md. Проверь бриф по полной спецификации и плану."
 }
 ```
 
@@ -213,13 +215,13 @@ CLI выдаёт `result.brief`, `result.brief_id` и относящиеся к 
 
 - Для `sdd-apply.executor` передайте `reason` из `initial`, `continue`,
   `correction`, `timeout` или `loop`. Исполнитель сдаёт
-  [свидетельства](../../../skills/sdd-apply/references/executor.md#сдача)
+  [свидетельства](../../../skills/sdd-change/references/apply/executor.md#сдача)
   по каждому обязательству из `brief.evidence`, включая добавленные сверх `covers`.
 - Назначьте три независимых поручения `sdd-apply.reviewer` для одного
   `candidate`. В каждом укажите одну `lens`. Обязательны
-  [quality](../../../skills/sdd-apply/references/quality.md) для кода,
-  [tests](../../../skills/sdd-apply/references/tests.md) для тестов и
-  [requirements](../../../skills/sdd-apply/references/requirements.md)
+  [quality](../../../skills/sdd-change/references/apply/quality.md) для кода,
+  [tests](../../../skills/sdd-change/references/apply/tests.md) для тестов и
+  [requirements](../../../skills/sdd-change/references/apply/requirements.md)
   для соответствия брифу.
   В `assign` для `requirements` добавьте `brief_id`, опустите `previous`,
   `parent_model` и `parent_effort`.
@@ -230,7 +232,7 @@ CLI выдаёт `result.brief`, `result.brief_id` и относящиеся к 
 - Для `sdd-apply.judge` укажите `candidate`. В `verdicts` каждое решение
   содержит `findings` со ссылками вида `93/0`, `decision` и `reason`.
   Нумерация внутри отчёта начинается с нуля. У каждой находки одно
-  [решение судьи](../../../skills/sdd-apply/references/judge.md).
+  [решение судьи](../../../skills/sdd-change/references/apply/judge.md).
 
 Например, так рецензент брифа 59 получает через `assign` версию 81 для
 проверки реализации.
@@ -388,7 +390,7 @@ CLI повторяет команду в дереве ревью. Имена и 
 провести обязательный эксперимент сообщите о препятствии через `blocked`.
 
 Если нет выбранных тестов и применимого опыта, в заключении
-нужно обоснование `mutation_skip`. См. [правила ревью тестов](../../../skills/sdd-apply/references/tests.md)
+нужно обоснование `mutation_skip`. См. [правила ревью тестов](../../../skills/sdd-change/references/apply/tests.md)
 для команд без отчётов и недоступных условий.
 
 Не меняйте индекс и ветки. Перед сдачей восстановите снимок. После
@@ -429,7 +431,7 @@ CLI удаляет копию основы и каталоги XML после р
 Он связывает один коммит задачи с локальной веткой. Когда дерево нельзя
 безопасно удалить, в ответе видны `retained` и `reason`.
 
-Для `passed` по `INV` CLI сверяет [правило и все контрпримеры](../../../skills/sdd-apply/references/invariants.md#заключительная-задача)
+Для `passed` по `INV` CLI сверяет [правило и все контрпримеры](../../../skills/sdd-change/references/apply/invariants.md#заключительная-задача)
 в `sdd/invariants/<INV-id>.md` итогового коммита с проверенной редакцией.
 Идентификаторы деревьев `sdd/models/<Name>/` должны совпадать с планом.
 При расхождении можно записать `failed` и добавить исправление. Полноту
@@ -443,4 +445,4 @@ CLI удаляет копию основы и каталоги XML после р
 появляется только в журнале. После повторной приёмки передайте её номер
 в `finish`. Ответ содержит `branch`, `commit`, `revision`, `tasks` и `results`.
 
-[Примеры совмещения, исправления и передачи](../../../skills/sdd-apply/references/transfer.md).
+[Примеры совмещения, исправления и передачи](../../../skills/sdd-change/references/apply/transfer.md).

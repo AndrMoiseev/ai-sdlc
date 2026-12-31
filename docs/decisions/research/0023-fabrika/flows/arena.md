@@ -15,4 +15,4 @@
 
 Практическая параллель — сравнить две формы интерфейса модуля до фиксации `DEC`. Делать из двух линз ревью соревнование нельзя, они проверяют разные свойства одного решения.
 
-**Источники SDD** · [решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+**Источники SDD** · [решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

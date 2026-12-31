@@ -20,4 +20,4 @@
 
 Полезное различие для длинного изменения — «вопрос уже известен, но заблокирован» и «пока нельзя даже поставить вопрос». Только первый получает собственную зависимость.
 
-[Этапы и пересмотр](../../../../../src/skills/sdd-spec/references/workflow.md) · [Журнал и связи](../../../../../src/skills/sdd-spec/references/trace.md) · [Поручение исследователю](../../../../../src/skills/sdd-spec/references/explorers.md) · [Распределение задач и выбор пользователя](../../../../../src/skills/sdd-apply/references/orchestration.md)
+[Этапы и пересмотр](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/workflow.md) · [Журнал и связи](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/trace.md) · [Поручение исследователю](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/explorers.md) · [Распределение задач и выбор пользователя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/orchestration.md)

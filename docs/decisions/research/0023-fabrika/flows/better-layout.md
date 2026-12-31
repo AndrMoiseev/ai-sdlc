@@ -15,4 +15,4 @@
 
 **Пример проверки.** Открыть боковую панель с длинным переводом на широком экране. Полная ширина окна может скрыть потерю кнопки внутри узкого контейнера.
 
-В SDD см. [критерии](../../../../../src/skills/sdd-spec/references/documents.md) и [проверки в дереве задачи](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) и [проверки в дереве задачи](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

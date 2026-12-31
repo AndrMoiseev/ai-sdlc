@@ -15,4 +15,4 @@
 
 **Пример.** Если после касания зависает подсветка и мешает дальнейшей работе, замечание получает приоритет перед точностью радиуса того же элемента.
 
-В SDD см. [критерии](../../../../../src/skills/sdd-spec/references/documents.md) и [оценку замечаний](../../../../../src/skills/sdd-apply/references/review.md).
+В SDD см. [критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) и [оценку замечаний](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md).

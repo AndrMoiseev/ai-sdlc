@@ -16,4 +16,4 @@
 
 Например, переход с точного кода ошибки на любое исключение может оставить один тест и одно утверждение. Эвристика не гарантирует обнаружение каждой такой потери. [Охота за лишними тестами](hunt-tests.md) добавляет отдельную проверку перед удалением.
 
-**Источники SDD** · [требования и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [регрессия](../../../../../src/skills/sdd-apply/references/checks.md) · [ревью и судья](../../../../../src/skills/sdd-apply/references/review.md)
+**Источники SDD** · [требования и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [регрессия](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md)

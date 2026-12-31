@@ -12,4 +12,4 @@
 
 Существующий таймаут можно прочитать в коде. Чтобы назвать его обоснованным нагрузкой, нужна запись о замере или решении. Отсутствие такой записи тоже результат исследования.
 
-[Проверка оснований](../../../../../src/skills/sdd-spec/references/conditions.md) · [Журнал и связи](../../../../../src/skills/sdd-spec/references/trace.md) · [Работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md)
+[Проверка оснований](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [Журнал и связи](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/trace.md) · [Работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md)

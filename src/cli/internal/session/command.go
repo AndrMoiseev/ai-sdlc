@@ -23,7 +23,7 @@ func Run(op string, args []string, stdout, stderr io.Writer) int {
 	switch op {
 	case "open-session":
 		syntax = " --profile NAME [--role ROLE [--review R-N] [--lens LENS]] [--cwd DIR] [--parent-model ID] [--parent-effort LEVEL]"
-		flags.StringVar(&call.Role, "role", "", "bind a sdd-spec worker to the active process")
+		flags.StringVar(&call.Role, "role", "", "bind a specification worker to the active process")
 		flags.StringVar(&call.Review, "review", "", "review ID for a reviewer or judge")
 		flags.StringVar(&call.Lens, "lens", "", "consistency or simplicity")
 		flags.StringVar(&profile, "profile", "", "Agent launch profile")

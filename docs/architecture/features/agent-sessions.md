@@ -15,7 +15,7 @@
 `sdd agent --instructions coordination sessions`. [Привязки ролей](../../../src/cli/internal/formats/setup/profiles.md)
 и пример настроек выдаёт [`sdd skill setup --instructions`](../../../src/cli/commands.md#skill-setup).
 
-В `sdd-spec` и `sdd-architect` автор или оркестратор запрашивает общие
+При подготовке спецификации в `sdd-change` и аудите в `sdd-architect` агент запрашивает общие
 темы перед первым поручением. В своём контексте он использует их повторно
 и запрашивает утраченные темы по мере необходимости. При смене CLI
 повторяет preflight и получает актуальные инструкции. Перед каждым
@@ -72,7 +72,7 @@ flowchart TD
 
 ## Кто получает поручение при выполнении плана
 
-В [sdd-apply](apply.md) оркестратор вызывает [`skill apply assign`](../../../src/cli/commands.md#skill-apply).
+При [выполнении плана](apply.md) в `sdd-change` оркестратор вызывает [`skill apply assign`](../../../src/cli/commands.md#skill-apply).
 CLI выбирает профиль в исходном проекте и через тот же адаптер Herdr
 запускает агента в назначенном дереве Git. В первом сообщении CLI указывает задачу,
 роль, номер поручения, каталог и команды `read` и `report`. Текст поручения

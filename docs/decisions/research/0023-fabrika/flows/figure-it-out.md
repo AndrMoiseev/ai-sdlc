@@ -17,4 +17,4 @@
 
 Здесь можно выбирать порядок и строгость на ходу. В SDD проверенный план меняется через предусмотренный процесс пересмотра. Пропуск ревью для механической задачи из этого сравнения не следует.
 
-[Решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [Спецификация sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md) · [Ревью кода](../../../../../src/skills/sdd-apply/references/review.md) · [Итоговая приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+[Решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Спецификация sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md) · [Ревью кода](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Итоговая приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

@@ -16,4 +16,4 @@
 
 Ветви отличаются даже при одинаковом диффе. Безусловная формула «CI повторно запускает всё» здесь неверна. Например, [подготовка к поставке](post-release.md) повторяет команды готовности, но пропускает дорогой повтор TLC при неизменных входах.
 
-**Источники SDD** · [регрессия](../../../../../src/skills/sdd-apply/references/checks.md) · [работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md) · [перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+**Источники SDD** · [регрессия](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) · [перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

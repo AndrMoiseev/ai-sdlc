@@ -13,4 +13,4 @@
 
 Для передачи ответственности в работающей группе дополнительно существует [agent-comms](agent-comms.md). Сама записка не меняет владельца файлов.
 
-**Источники SDD** · [передача плана](../../../../../src/skills/sdd-spec/references/handoff.md) · [сессии участников](../../../../../src/skills/sdd-apply/references/sessions.md) · [восстановление](../../../../../src/skills/sdd-apply/references/recovery.md)
+**Источники SDD** · [передача плана](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/handoff.md) · [сессии участников](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/sessions.md) · [восстановление](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/recovery.md)

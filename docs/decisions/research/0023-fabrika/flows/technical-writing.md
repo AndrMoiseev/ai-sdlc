@@ -15,4 +15,4 @@
 
 Например, при описании переименования поля полезно назвать конкретного потребителя и показать, как он обнаруживает несовместимость. Читатель сможет проверить и последствие, и причину решения.
 
-[Требования и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [Описание дизайна](../../../../../src/skills/sdd-spec/references/design.md) · [Итоговая приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+[Требования и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [Описание дизайна](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) · [Итоговая приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

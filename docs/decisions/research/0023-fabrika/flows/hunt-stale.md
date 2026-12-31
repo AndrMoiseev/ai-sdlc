@@ -16,4 +16,4 @@
 
 Для трекера ключевое доказательство — актуальная причина каждой операции и новый снимок состояния. Медиана трёх прогонов программы и отдельная ветка на исправление из общего цикла здесь не имеют прямого объекта. Специального определения десятипроцентного выигрыша для задач нет.
 
-[Порядок работы sdd-spec](../../../../../src/skills/sdd-spec/SKILL.md) · [Порядок работы sdd-apply](../../../../../src/skills/sdd-apply/SKILL.md) · [Итоговая приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+[Порядок работы sdd-spec](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/SKILL.md) · [Порядок работы sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/SKILL.md) · [Итоговая приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

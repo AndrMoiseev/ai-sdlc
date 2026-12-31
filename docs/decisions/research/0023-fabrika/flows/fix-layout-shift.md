@@ -17,4 +17,4 @@
 
 **Практический вывод.** В отчёте полезно отделить наблюдаемый сдвиг от его причины. Баннер может передвинуть кнопку, хотя сам код кнопки не менялся.
 
-В SDD см. [требования к плану](../../../../../src/skills/sdd-spec/references/plan.md), [локальные проверки](../../../../../src/skills/sdd-apply/references/executor.md) и [полный прогон](../../../../../src/skills/sdd-apply/references/checks.md).
+В SDD см. [требования к плану](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md), [локальные проверки](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) и [полный прогон](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md).

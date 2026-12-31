@@ -15,4 +15,4 @@
 
 **Чем полезно разделение.** Полностью соблюдённый стиль не свидетельствует о выполнении требования. У SDD разделение дополнено решением о дальнейшей работе. В `sdd-spec` собственное ревью документов запускают только по запросу.
 
-[Ревью спецификации](../../../../../src/skills/sdd-spec/references/review.md) · [Ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [Требования к sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md)
+[Ревью спецификации](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/review.md) · [Ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Требования к sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md)

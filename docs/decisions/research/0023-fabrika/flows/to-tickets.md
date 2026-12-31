@@ -17,4 +17,4 @@
 
 [Команда проверки задач](https://github.com/smixs/fabrika/blob/9dac1da2d85372b9afd3702b7ef1d3345fb660e2/bin/df#L1049-L1059) читает одну таблицу и ищет номера обещаний в `Done`. Если ограничиться отдельными файлами на каждую задачу, план не пройдёт проверку.
 
-[Решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [Распределение задач и выбор пользователя](../../../../../src/skills/sdd-apply/references/orchestration.md) · [Подтверждение проверок](../../../../../src/skills/sdd-apply/references/checks.md) · [Спецификация sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md)
+[Решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Распределение задач и выбор пользователя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/orchestration.md) · [Подтверждение проверок](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [Спецификация sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md)

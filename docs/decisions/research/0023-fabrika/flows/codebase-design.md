@@ -17,4 +17,4 @@
 
 Уменьшение числа проверок при таком рефакторинге заслуживает отдельного объяснения. В Fabrika флаги разбирает [приёмка](acceptance.md). Удаление прослойки само по себе ещё не показывает сохранность поведения.
 
-[Описание дизайна](../../../../../src/skills/sdd-spec/references/design.md) · [Решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [Работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md) · [Ревью кода](../../../../../src/skills/sdd-apply/references/review.md)
+[Описание дизайна](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) · [Решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) · [Ревью кода](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md)

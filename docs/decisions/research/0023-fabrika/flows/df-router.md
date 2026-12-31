@@ -17,4 +17,4 @@
 
 Выбор маршрута делает агент. `PLAN` задаёт проверяемые этапы уже выбранной работы. Метки `big` и `screen` сами по себе не создают новую работу. Отдельно действуют [Git и CI](git-ci.md).
 
-**Источники SDD** · [этапы подготовки](../../../../../src/skills/sdd-spec/references/workflow.md) · [передача плана](../../../../../src/skills/sdd-spec/references/handoff.md) · [распределение задач](../../../../../src/skills/sdd-apply/references/orchestration.md) · [восстановление](../../../../../src/skills/sdd-apply/references/recovery.md)
+**Источники SDD** · [этапы подготовки](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/workflow.md) · [передача плана](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/handoff.md) · [распределение задач](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/orchestration.md) · [восстановление](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/recovery.md)

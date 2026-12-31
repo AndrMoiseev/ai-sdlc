@@ -79,7 +79,7 @@ func TestReadOnlyLinksExistingTargets(t *testing.T) {
 
 func TestReadIllustrationIsSeparateFromPlan(t *testing.T) {
 	const title = "Иллюстративный пример из учебного плана"
-	const path = "../../../src/skills/sdd-spec/templates/split/tasks.md#task-file"
+	const path = "../../../src/skills/sdd-change/templates/split/tasks.md#task-file"
 	content := example()
 	quote := "> **" + title + "**\n>\n> `TASK-file`, `J-1`, `AC-export-1`, `AC-demo-1`.\n" +
 		"> [`TASK-file`](" + path + ")\n>\n> ## TASK-demo. Example\n>\n> - `AC-1` Ignored.\n\n"

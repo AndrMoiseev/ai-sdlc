@@ -13,7 +13,7 @@ After a CLI or skill change, repeat preflight and obtain the current rules.
 Check the current scope, evidence and launch settings on each dispatch.
 
 Use the `sdd-architect.architect` and `sdd-spec.explorer` selection
-keys directly, without loading the `sdd-spec` skill or its authoring workflow.
+keys directly, without loading the `sdd-change` skill or its authoring workflow.
 Run one assignment at a time. The orchestrator owns dispatch and transitions;
 workers request additional research, checks or decisions through it.
 Project settings remain read-only for the orchestrator and all workers.

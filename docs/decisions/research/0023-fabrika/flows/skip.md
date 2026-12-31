@@ -14,4 +14,4 @@
 
 В `mode` значение `N` означает отсутствие самой проверки в данном случае. Для этого решения слова человека не нужны. См. [матрицу режимов](README.md) и [повторную проверку](git-ci.md).
 
-**Источники SDD** · [этапы подготовки](../../../../../src/skills/sdd-spec/references/workflow.md) · [решения и журнал](../../../../../src/skills/sdd-spec/references/trace.md) · [перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+**Источники SDD** · [этапы подготовки](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/workflow.md) · [решения и журнал](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/trace.md) · [перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

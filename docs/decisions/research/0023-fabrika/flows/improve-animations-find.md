@@ -15,4 +15,4 @@
 
 **Пробел комплекта.** Вариант передачи реализации в `emil-design-eng` назван в источнике, но в этой ревизии Fabrika такого скилла нет. Подготовка плана описана внутри доступного `improve-animations`.
 
-В SDD см. [границы подготовки](../../../../../src/skills/sdd-spec/SKILL.md) и [условия передачи в реализацию](../../../../../src/skills/sdd-spec/references/handoff.md).
+В SDD см. [границы подготовки](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/SKILL.md) и [условия передачи в реализацию](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/handoff.md).

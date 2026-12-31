@@ -22,7 +22,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "src/skills"
-CORE = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-architect", "sdd-code-design")
+CORE = ("sdd-setup", "sdd-change", "sdd-apply-legacy", "sdd-architect", "sdd-code-design")
 PACKAGES = (*CORE, "sdd-skill-conductor", "sdd-doc", "sdd-kb")
 FORMATS = ROOT / "src/cli/internal/formats"
 MARKDOWN = MarkdownIt()
@@ -60,7 +60,7 @@ def check_package(root):
     meta = frontmatter(entry)
     assert meta["name"] == root.name and 0 < len(meta["description"]) <= 1024, entry
     assert list(root.rglob("SKILL.md")) == [entry], entry
-    if root.name in {"sdd-setup", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-architect"}:
+    if root.name in {"sdd-setup", "sdd-change", "sdd-apply-legacy", "sdd-architect"}:
         assert meta["disable-model-invocation"] is True, entry
         policy = yaml.safe_load(read(root / "agents/openai.yaml"))["policy"]
         assert policy["allow_implicit_invocation"] is False, root
@@ -99,22 +99,38 @@ def check_package(root):
                 assert (root / name).is_file(), (evaluations, name)
 
 
-def check_spec(root):
-    manifest = yaml.safe_load(read(ROOT / "packages/aisdlc-core/apm.yml"))
-    assert manifest["dependencies"]["apm"].count({"path": "../../src/skills/sdd-spec"}) == 1
-    entry = root / "SKILL.md"
-    assert "`mise exec -- sdd interview --instructions`" in read(entry), entry
-    assert json.loads(read(root / "evals/evals.json"))["skill_name"] == root.name
+def check_change(root):
+    core = yaml.safe_load(read(ROOT / "packages/aisdlc-core/apm.yml"))
+    for name in (root.name, "sdd-code-design"):
+        assert core["dependencies"]["apm"].count({"path": f"../../src/skills/{name}"}) == 1, name
     interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
     assert f"${root.name}" in interface["default_prompt"].split()
+    assert read(root / "README.md").strip()
+    assert not list(root.rglob("*.py")), root
+
+    entry = read(root / "SKILL.md")
+    spec = root / "references/spec"
+    apply = root / "references/apply"
+    assert "`mise exec -- sdd interview --instructions`" in read(spec / "index.md")
+    cases = root / "evals/evals.json"
+    assert json.loads(read(cases))["skill_name"] == root.name
     profiles = json.loads(read(SKILLS.parent / "cli/internal/agent/defaults.json"))
-    roles = {role for profile in profiles.values() for role in profile["roles"]
-             if role.startswith("sdd-spec.")}
-    role_names = re.compile(r"\bsdd-spec\.[a-z]+\b")
-    assert roles == {f"{root.name}.{role}" for role in ("explorer", "architect", "reviewer", "judge")}
-    assert set(role_names.findall(read(root / "references/roles.md"))) == roles
-    for path in (entry, *root.glob("references/*.md"), root / "evals/evals.json"):
-        assert set(role_names.findall(read(path))) <= roles, path
+    roles = {role for profile in profiles.values() for role in profile["roles"]}
+    names = re.compile(r"\bsdd-(?:spec|apply|change)\.[a-z-]+\b")
+    for folder, table, prefix in ((spec, "roles.md", "sdd-spec."), (apply, "sessions.md", "sdd-apply.")):
+        assert f"](references/{folder.name}/index.md)" in entry
+        expected = {role for role in roles if role.startswith(prefix)}
+        assert expected and set(names.findall(read(folder / table))) == expected, table
+    for path in (*root.rglob("*.md"), cases):
+        assert set(names.findall(read(path))) <= roles, path
+
+    confirmation = "orchestration.md#подтверждение-реализации"
+    for path in (root / "SKILL.md", spec / "handoff.md", apply / "index.md", apply / "recovery.md"):
+        assert confirmation in read(path), path
+    # The reviewer resolves this sibling from the installed skill root.
+    design = "../sdd-code-design/SKILL.md"
+    assert f"`{design}`" in read(apply / "review.md")
+    assert (root / design).is_file()
 
 
 def check_setup(root):
@@ -167,29 +183,16 @@ def local_skills(deps):
             if isinstance(dep, dict) and dep.get("path", "").startswith("../../src/skills/")}
 
 
-def check_apply(root):
-    core = yaml.safe_load(read(ROOT / "packages/aisdlc-core/apm.yml"))
-    for name in (root.name, "sdd-code-design"):
-        assert core["dependencies"]["apm"].count({"path": f"../../src/skills/{name}"}) == 1, name
-    interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
-    assert f"${root.name}" in interface["default_prompt"].split()
-    assert read(root / "README.md").strip()
-    assert not list(root.rglob("*.py")), root
-
-    # The reviewer resolves this sibling from the installed skill directory,
-    # irrespective of the working directory of the task being reviewed.
-    design = "../sdd-code-design/SKILL.md"
-    assert f"`{design}`" in read(root / "references/review.md")
-    assert (root / design).is_file()
-
-
 def check_apply_legacy(root):
     assert json.loads(read(root / "evals/evals.json"))["skill_name"] == root.name
     interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
     assert f"${root.name}" in interface["default_prompt"].split()
     assert json.loads(read(root / "schemas/event.schema.json"))["type"] == "object"
     runner = runpy.run_path(str(root / "evals/run_refactoring_tests.py"))
-    assert set(runner["PACKAGES"]) == set(CORE)
+    # The legacy comparison uses a frozen control, independent of the current bundle.
+    assert set(runner["PACKAGES"]) == {
+        "sdd-setup", "sdd-architect", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-code-design"
+    }
 
     fixture = json.loads(read(root / "evals/explorer-fixtures.json"))
     assert fixture["behavioral_result"] == fixture["control"]["behavioral_result"] == "not_run"
@@ -287,7 +290,7 @@ def check_resources(name):
         check_preflight()
         check_profiles()
         check_document_schema()
-    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply": check_apply, "sdd-apply-legacy": check_apply_legacy,
+    checks = {"sdd-setup": check_setup, "sdd-change": check_change, "sdd-apply-legacy": check_apply_legacy,
               "sdd-architect": check_architect}
     if name in checks:
         checks[name](root)

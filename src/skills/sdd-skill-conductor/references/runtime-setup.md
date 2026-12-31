@@ -81,14 +81,14 @@ this check. Keep dependency versions identical between baseline and candidate;
 only the skill under test differs. A no-skill control can declare an empty inventory.
 
 Save a JSON fixture manifest outside the executor's context. List required files
-relative to the fixture root. For example, an sdd-spec scenario that edits Russian
+relative to the fixture root. For example, an sdd-change scenario that edits Russian
 documents needs its humanizer dependency even when it does not generate diagrams:
 
 ```json
 {
   "schema_version": 1,
   "required_files": [
-    ".agents/skills/sdd-spec/SKILL.md",
+    ".agents/skills/sdd-change/SKILL.md",
     ".agents/skills/humanizer-ru/SKILL.md",
     ".agents/skills/humanizer-ru/references/patterns.md",
     ".agents/skills/humanizer-ru/scripts/lint.py"

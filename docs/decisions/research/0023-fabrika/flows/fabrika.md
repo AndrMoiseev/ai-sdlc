@@ -18,4 +18,4 @@
 
 Если `.df/df` отсутствует, [установку](install.md) решает человек. Если он есть, но молчит, нужен `doctor`. Объяснение само по себе не запускает ни установку, ни изменение. Для остальных запросов служит [карта специализаций](README.md).
 
-**Источники SDD** · [вход в sdd-spec](../../../../../src/skills/sdd-spec/SKILL.md) · [вход в sdd-apply](../../../../../src/skills/sdd-apply/SKILL.md) · [регрессия](../../../../../src/skills/sdd-apply/references/checks.md) · [ревью и судья](../../../../../src/skills/sdd-apply/references/review.md)
+**Источники SDD** · [вход в sdd-spec](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/SKILL.md) · [вход в sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/SKILL.md) · [регрессия](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md)

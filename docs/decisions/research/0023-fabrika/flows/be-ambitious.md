@@ -16,4 +16,4 @@
 
 Для ускорения экспорта полезно заранее зафиксировать один набор данных и допустимую память. Иначе отношение двух времён может отражать разницу входов.
 
-[Проверка оснований](../../../../../src/skills/sdd-spec/references/conditions.md) · [Решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [Работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md)
+[Проверка оснований](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [Решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md)

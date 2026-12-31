@@ -205,7 +205,7 @@ func (h hcAdapter) operate(op, address, message string, timeout time.Duration, c
 	process, _ := t.process()
 	if process == "" || op == "inspect-session" || op == "read-session-result" {
 		if call != nil && call.Previous != "" {
-			return nil, errors.New("--previous requires an assigned sdd-spec worker")
+			return nil, errors.New("--previous requires an assigned specification worker")
 		}
 		return h.operateTerminal(t, op, message, timeout)
 	}

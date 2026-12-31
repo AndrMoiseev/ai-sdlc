@@ -15,4 +15,4 @@
 
 **Разница с [code-review](code-review.md).** Здесь модели независимо ищут расхождения с одной целью. Выигрывает каждый повторяемый пример, даже если его заметил один участник.
 
-[План и критерии](../../../../../src/skills/sdd-spec/references/plan.md) · [Ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [Ревью спецификации](../../../../../src/skills/sdd-spec/references/review.md)
+[План и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Ревью спецификации](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/review.md)

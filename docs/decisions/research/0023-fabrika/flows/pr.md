@@ -14,4 +14,4 @@
 
 Готовый текст можно получить из решения, подтверждений и [анализа последствий](blast-radius.md). Публикация остаётся отдельным действием пользователя в процессе SDD.
 
-[Описание дизайна](../../../../../src/skills/sdd-spec/references/design.md) · [Работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md) · [Итоговая приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+[Описание дизайна](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) · [Работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) · [Итоговая приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

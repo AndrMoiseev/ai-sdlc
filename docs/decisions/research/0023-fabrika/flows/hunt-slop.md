@@ -17,4 +17,4 @@
 
 Убедительный пример для этой охоты — реальное падение теста с нулевым кодом внешнего скрипта. Исправление подтверждает повтор опыта с ошибочным кодом выхода внешней команды. Простого поиска подозрительной конструкции недостаточно.
 
-[Проверка оснований](../../../../../src/skills/sdd-spec/references/conditions.md) · [Подтверждение проверок](../../../../../src/skills/sdd-apply/references/checks.md) · [Ревью кода](../../../../../src/skills/sdd-apply/references/review.md) · [Итоговая приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+[Проверка оснований](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [Подтверждение проверок](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [Ревью кода](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Итоговая приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

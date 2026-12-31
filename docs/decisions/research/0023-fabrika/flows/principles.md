@@ -19,4 +19,4 @@
 
 Например, [figure-it-out](figure-it-out.md) ссылается на несколько принципов в разных фазах. Обязательность шага нужно искать и в вызывающем сценарии.
 
-[Проектирование кода](../../../../../src/skills/sdd-code-design/SKILL.md) · [Решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [Спецификация sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md) · [Подтверждение проверок](../../../../../src/skills/sdd-apply/references/checks.md)
+[Проектирование кода](../../../../../src/skills/sdd-code-design/SKILL.md) · [Решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Спецификация sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md) · [Подтверждение проверок](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md)

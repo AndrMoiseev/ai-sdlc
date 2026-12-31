@@ -15,4 +15,4 @@
 
 `accept` здесь не имеет смысла одноимённой операции SDD. У Fabrika это признание происхождения изменений или ложного сигнала о секрете. В SDD так записывают результат проверки итоговой версии.
 
-**Источники SDD** · [распределение задач](../../../../../src/skills/sdd-apply/references/orchestration.md) · [восстановление](../../../../../src/skills/sdd-apply/references/recovery.md) · [перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+**Источники SDD** · [распределение задач](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/orchestration.md) · [восстановление](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/recovery.md) · [перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

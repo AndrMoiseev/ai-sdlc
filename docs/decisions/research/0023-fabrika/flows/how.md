@@ -12,4 +12,4 @@
 
 Результат — объяснение, с которым инженер может начать работу. Отдельной карты, коммита или проектного решения скилл не требует.
 
-[Порядок работы sdd-spec](../../../../../src/skills/sdd-spec/SKILL.md) · [Поручение исследователю](../../../../../src/skills/sdd-spec/references/explorers.md) · [Работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md)
+[Порядок работы sdd-spec](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/SKILL.md) · [Поручение исследователю](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/explorers.md) · [Работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md)

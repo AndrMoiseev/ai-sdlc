@@ -16,4 +16,4 @@
 
 **Граница доказательства.** Переключатель помогает увидеть дефект. Для автоматической регрессии ещё нужна проверка, например что меню остаётся видимым и доступным при длинном адресе.
 
-В SDD см. [поля и изменения](../../../../../src/skills/sdd-spec/references/design.md) и [проверки исполнителя](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [поля и изменения](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) и [проверки исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

@@ -16,4 +16,4 @@
 
 В одной рабочей копии при параллельных командах автор может остаться неизвестным. Контроль по путям и снимкам состояния не даёт полной изоляции. [Отдельные деревья](agent-comms.md) уменьшают неопределённость.
 
-**Источники SDD** · [решения и журнал](../../../../../src/skills/sdd-spec/references/trace.md) · [распределение задач](../../../../../src/skills/sdd-apply/references/orchestration.md) · [восстановление](../../../../../src/skills/sdd-apply/references/recovery.md)
+**Источники SDD** · [решения и журнал](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/trace.md) · [распределение задач](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/orchestration.md) · [восстановление](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/recovery.md)

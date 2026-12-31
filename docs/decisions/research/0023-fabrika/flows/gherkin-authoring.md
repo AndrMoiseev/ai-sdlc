@@ -15,4 +15,4 @@
 
 **Риск при автоматизации.** Cucumber сопоставляет определения по тексту шага без `Given`, `When` и `Then`. Сценарии, различающиеся только этими словами, могут обращаться к одному определению. При ревью полезно проверить, что фактический шаг наблюдает требуемое состояние.
 
-[Сценарии и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [План и критерии](../../../../../src/skills/sdd-spec/references/plan.md) · [Проверки и подтверждение](../../../../../src/skills/sdd-apply/references/checks.md)
+[Сценарии и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [План и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Проверки и подтверждение](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md)

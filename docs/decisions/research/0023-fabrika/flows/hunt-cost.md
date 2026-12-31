@@ -16,4 +16,4 @@
 
 **Различающий пример.** После заполнения кэша отозвать разрешение и повторить чтение. Снижение числа запросов при устаревшей авторизации не удовлетворяет условию сохранения результата.
 
-В SDD см. [принятие решений](../../../../../src/skills/sdd-spec/references/conditions.md) и [проверку покрытых критериев](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [принятие решений](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) и [проверку покрытых критериев](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

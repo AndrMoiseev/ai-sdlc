@@ -37,4 +37,4 @@
 
 В маршруте перестройки каждый из семи этапов завершается отдельным коммитом и показом изменений. Новые формулировки и удаления требуют согласования. Для проверки проектного контекста [df-router](df-router.md) использует часть этих материалов вместе с результатами [domain-modeling](domain-modeling.md). Полная реорганизация проекта для этой проверки не требуется.
 
-[Проверка оснований](../../../../../src/skills/sdd-spec/references/conditions.md) · [Этапы и пересмотр](../../../../../src/skills/sdd-spec/references/workflow.md) · [Порядок работы sdd-apply](../../../../../src/skills/sdd-apply/SKILL.md)
+[Проверка оснований](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [Этапы и пересмотр](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/workflow.md) · [Порядок работы sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/SKILL.md)

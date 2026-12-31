@@ -15,4 +15,4 @@
 
 При первом выпуске может отсутствовать старая версия для сравнения. Даже успешно выполненная команда возврата не восстанавливает внешние эффекты. Для подготовки см. [площадку](hosting.md) и [миграцию](data-migration.md).
 
-**Источники SDD** · [дизайн](../../../../../src/skills/sdd-spec/references/design.md) · [восстановление](../../../../../src/skills/sdd-apply/references/recovery.md) · [перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+**Источники SDD** · [дизайн](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) · [восстановление](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/recovery.md) · [перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

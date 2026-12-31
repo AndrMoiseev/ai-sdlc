@@ -13,4 +13,4 @@
 
 Выход — выбранная форма. Отдельный обязательный файл архитектора здесь не задан. Устройство точки замены подробно раскрывает [codebase-design](codebase-design.md).
 
-[Решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [Описание дизайна](../../../../../src/skills/sdd-spec/references/design.md) · [Проектирование кода](../../../../../src/skills/sdd-code-design/SKILL.md) · [Ревью кода](../../../../../src/skills/sdd-apply/references/review.md)
+[Решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Описание дизайна](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/design.md) · [Проектирование кода](../../../../../src/skills/sdd-code-design/SKILL.md) · [Ревью кода](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md)

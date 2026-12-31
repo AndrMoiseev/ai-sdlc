@@ -15,4 +15,4 @@
 
 Не все команды используют правило последней реплики. [Удаление комплекта](uninstall.md) имеет собственную проверку. Для суждения о происхождении команды важны [ограничения распознавания источника](https://github.com/smixs/fabrika/blob/9dac1da2d85372b9afd3702b7ef1d3345fb660e2/LIMITS.md).
 
-**Источники SDD** · [решения и журнал](../../../../../src/skills/sdd-spec/references/trace.md) · [передача плана](../../../../../src/skills/sdd-spec/references/handoff.md) · [распределение задач](../../../../../src/skills/sdd-apply/references/orchestration.md)
+**Источники SDD** · [решения и журнал](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/trace.md) · [передача плана](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/handoff.md) · [распределение задач](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/orchestration.md)

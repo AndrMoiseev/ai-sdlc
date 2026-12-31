@@ -15,4 +15,4 @@
 
 Разбор сигнала в индексе и устранение последствий реальной публикации — разные результаты. Детектор перед коммитом не охватывает переписку и все внешние каналы.
 
-**Источники SDD** · [требования и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md) · [ревью и судья](../../../../../src/skills/sdd-apply/references/review.md)
+**Источники SDD** · [требования и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) · [ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md)

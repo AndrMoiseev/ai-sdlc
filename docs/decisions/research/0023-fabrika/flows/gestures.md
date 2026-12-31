@@ -15,4 +15,4 @@
 
 **Различающий пример.** Перетащить карточку за порог и резко вернуть палец назад. Реализация только по расстоянию закроет карточку вопреки последнему движению.
 
-В SDD см. [сценарии и критерии](../../../../../src/skills/sdd-spec/references/documents.md) и [дополнительные примеры исполнителя](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [сценарии и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) и [дополнительные примеры исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

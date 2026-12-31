@@ -656,7 +656,7 @@ test('link captions stay readable in criterion previews, selections and question
 test('an illustration keeps its own source and cannot become the selected criterion or a local task', () => {
   const data = example();
   const title = 'Иллюстративный пример из учебного плана';
-  const path = '../../../src/skills/sdd-spec/templates/split/tasks.md#TASK-export';
+  const path = '../../../src/skills/sdd-change/templates/split/tasks.md#TASK-export';
   const part = {example: title, markdown: '[Период в учебном плане](' + path + ')'};
   data.sections[2].parts.splice(1, 0, part);
   const spec = new Spec(data), nav = new Navigation(spec);

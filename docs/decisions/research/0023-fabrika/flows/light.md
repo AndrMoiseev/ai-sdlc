@@ -13,4 +13,4 @@
 
 Ориентир в 200 строк из маршрутизатора не равен автоматическому запрету. Код вычисляет `big`, но `PLAN` не превращает `light` в `new`. Также `light` не требует записи `run test` для каждого обычного коммита.
 
-**Источники SDD** · [этапы подготовки](../../../../../src/skills/sdd-spec/references/workflow.md) · [работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md) · [ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+**Источники SDD** · [этапы подготовки](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/workflow.md) · [работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) · [ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

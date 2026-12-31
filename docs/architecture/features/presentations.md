@@ -10,7 +10,7 @@
 Подготовить презентацию можно в любом проекте. Агент получает правила формата
 через [`sdd presentation --instructions`](../../../src/cli/commands.md#presentation).
 Для чтения справки достаточно CLI. Если пользователь попросил представить
-[спецификацию](specification.md), [скилл sdd-spec](../../../src/skills/sdd-spec/references/presentation.md)
+[спецификацию](specification.md), [скилл sdd-change](../../../src/skills/sdd-change/references/spec/presentation.md)
 выбирает материал готовой части и сохраняет комплект в
 `sdd/changes/<id>/presentation/`. Показ слайдов не переводит спецификацию
 на следующий этап и не разрешает реализацию.

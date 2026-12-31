@@ -16,4 +16,4 @@
 
 **Пример различия.** Сообщение «Не удалось сохранить» сообщает об отказе. Чтобы проверить восстановление, нужно увидеть доступное действие и убедиться, что повтор действительно возможен.
 
-В SDD см. [полноту сценариев](../../../../../src/skills/sdd-spec/references/documents.md) и [решения исполнителя](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [полноту сценариев](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) и [решения исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

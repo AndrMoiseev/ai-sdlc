@@ -14,4 +14,4 @@
 
 **Граница применимости.** Порядок «коммит, затем проверка» из короткой инструкции не универсален. Для денег, доступа и персональных данных хук сверяет содержимое индекса с принятой версией до коммита. В режиме `light` команда проверки кода и тестов `df check 9` недоступна.
 
-[Передача плана](../../../../../src/skills/sdd-spec/references/handoff.md) · [Работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md) · [Перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+[Передача плана](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/handoff.md) · [Работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) · [Перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

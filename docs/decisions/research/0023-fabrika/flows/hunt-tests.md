@@ -17,4 +17,4 @@
 
 Исходное задание просит один PR с замерами. Общее правило `hunt` выделяет отдельную ветку и коммит на находку. Способ свести эти ветки в один PR не описан. Для оценки силы тестов полезен [эксперимент на SDD CLI](../fabrika.md#эксперимент-на-нашем-коде).
 
-[Работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md) · [Подтверждение проверок](../../../../../src/skills/sdd-apply/references/checks.md) · [Ревью кода](../../../../../src/skills/sdd-apply/references/review.md) · [Итоговая приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+[Работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) · [Подтверждение проверок](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [Ревью кода](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Итоговая приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

@@ -17,4 +17,4 @@
 
 **Граница проверки.** При локальной проверке макета `df` сверяет актуальность текста, согласие и время реплики. Заголовок PNG допускает ширину 1×, 2× или 3×. Скрипт не оценивает содержимое снимка и не требует пару `after` этой функцией. За визуальную проверку отвечает агент.
 
-В SDD см. [интервью](../../../../../src/skills/sdd-spec/SKILL.md), [критерии](../../../../../src/skills/sdd-spec/references/documents.md) и [сдачу задачи](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [интервью](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/SKILL.md), [критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) и [сдачу задачи](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

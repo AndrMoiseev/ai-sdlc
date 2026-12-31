@@ -17,4 +17,4 @@
 
 **Показательный отказ.** Сокращение времени отдельного запроса с одной секунды до 100 мс подтверждает десятикратное ускорение запроса. Для вывода обо всём сценарии нужно измерить его целиком.
 
-В SDD см. [условия приёмки](../../../../../src/skills/sdd-spec/references/documents.md), [работу исполнителя](../../../../../src/skills/sdd-apply/references/executor.md) и [границы передачи](../../../../../sdd/changes/sdd-apply/spec.md).
+В SDD см. [условия приёмки](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md), [работу исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md) и [границы передачи](../../../../../sdd/changes/sdd-apply/spec.md).

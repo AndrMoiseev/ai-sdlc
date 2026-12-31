@@ -15,4 +15,4 @@
 
 **Предел заключения.** Отчёт должен раскрывать предположения о том, когда монтируется элемент и чем прерывается движение. По одному описанию стилей этот контекст часто неизвестен.
 
-В SDD см. [проверку допущений](../../../../../src/skills/sdd-spec/references/conditions.md) и [разбор замечаний](../../../../../src/skills/sdd-apply/references/review.md).
+В SDD см. [проверку допущений](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) и [разбор замечаний](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md).

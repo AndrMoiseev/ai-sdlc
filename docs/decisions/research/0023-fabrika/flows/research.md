@@ -13,4 +13,4 @@
 
 В [wayfinder](wayfinder.md) у исследования появляется дополнительный получатель — обсуждение, которое ждёт факта. В `sdd-apply` факт, меняющий спецификацию, требует пересмотра и синхронизации плана. Сам отчёт план не меняет.
 
-[Поручение исследователю](../../../../../src/skills/sdd-spec/references/explorers.md) · [Проверка оснований](../../../../../src/skills/sdd-spec/references/conditions.md) · [Распределение задач и выбор пользователя](../../../../../src/skills/sdd-apply/references/orchestration.md)
+[Поручение исследователю](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/explorers.md) · [Проверка оснований](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [Распределение задач и выбор пользователя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/orchestration.md)

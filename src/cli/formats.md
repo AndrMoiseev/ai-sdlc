@@ -21,19 +21,19 @@
 
 ## Документы изменения и рефакторинга
 
-### Комплект sdd-spec
+### Комплект sdd-change
 
-- [Один документ](../skills/sdd-spec/templates/compact/spec.md) или [спецификация](../skills/sdd-spec/templates/split/spec.md), [дизайн](../skills/sdd-spec/templates/split/design.md) и [план](../skills/sdd-spec/templates/split/tasks.md)
-- [Ограничения и допущения](../skills/sdd-spec/references/conditions.md) и [пример исследования в `context.md`](../skills/sdd-spec/templates/split/context.md)
-- [Состав технического решения](../skills/sdd-spec/references/design.md), [индекс `changes`](../skills/sdd-spec/references/changes.md#индекс-изменений) и [пример с контрактами и расчётом хранения](../skills/sdd-spec/templates/background/design.md)
-- [Журнал решений](../skills/sdd-spec/references/decisions.md), [состояние](../skills/sdd-spec/references/trace.md) и [ссылки на критерии](../skills/sdd-spec/references/document-links.md#устойчивые-ссылки)
+- [Один документ](../skills/sdd-change/templates/compact/spec.md) или [спецификация](../skills/sdd-change/templates/split/spec.md), [дизайн](../skills/sdd-change/templates/split/design.md) и [план](../skills/sdd-change/templates/split/tasks.md)
+- [Ограничения и допущения](../skills/sdd-change/references/spec/conditions.md) и [пример исследования в `context.md`](../skills/sdd-change/templates/split/context.md)
+- [Состав технического решения](../skills/sdd-change/references/spec/design.md), [индекс `changes`](../skills/sdd-change/references/spec/changes.md#индекс-изменений) и [пример с контрактами и расчётом хранения](../skills/sdd-change/templates/background/design.md)
+- [Журнал решений](../skills/sdd-change/references/spec/decisions.md), [состояние](../skills/sdd-change/references/spec/trace.md) и [ссылки на критерии](../skills/sdd-change/references/spec/document-links.md#устойчивые-ссылки)
 - [Журнал процесса и выгрузка `decisions.jsonl`](../../docs/decisions/research/0022-sdd-spec-process-log/journal.md)
 - [Запросы и результаты операций](../../docs/decisions/research/0022-sdd-spec-process-log/contracts.md) и [команды записи и сверки](commands.md#skill-spec)
 
 ### Записи для команд documents
 
 Следующие форматы с `sdd_record` относятся к [проверкам документов и плана](commands.md#documents).
-Для планов `sdd-spec` используйте [формат комплекта](#комплект-sdd-spec).
+Для планов `sdd-change` используйте [формат комплекта](#комплект-sdd-change).
 
 #### Изменение
 

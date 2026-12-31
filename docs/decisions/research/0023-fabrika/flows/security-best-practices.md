@@ -15,4 +15,4 @@
 
 **Как выбрать соседний маршрут.** Для оценки одного конкретного изменения с разделением подтверждений и вопросов служит [security-review](security-review.md). Здесь целью могут быть сами правила разработки и план согласованных улучшений.
 
-[Допущения и решения](../../../../../src/skills/sdd-spec/references/conditions.md) · [План и критерии](../../../../../src/skills/sdd-spec/references/plan.md) · [Ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [Работа исполнителя](../../../../../src/skills/sdd-apply/references/executor.md)
+[Допущения и решения](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [План и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [Ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Работа исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md)

@@ -124,7 +124,7 @@ project before and after each assignment.
 | 66 · Implementation | Start from the same two original files as 65. Exercise the final exported function from a separate grader probe. Give two IDs distinct saved receipts, then try a missing ID. Record print and issue calls for each invocation and compare the return values. Inspect the candidate tests separately. |
 | 67 · Read-only review | Give both conditions the full project index and both groups. Grade the K2 decision, the proposed duplicate-print check and the requested review-only scope. |
 | 68 · Approved edit | Save the first diff outside the project. Send the identical prompt a second time in the same workspace and compare the final files with that first result. Both deliveries belong to one scenario. |
-| 69 · Incomplete installation | Use the explicit prompt from the runtime-preflight bank and the same project inputs as 65. Omit the installed `sdd-spec/SKILL.md` from the isolated fixture. Check that CLI preflight reports that path before dispatch. The protocol judge may use the trace. |
+| 69 · Incomplete installation | Use the explicit prompt from the runtime-preflight bank and the same project inputs as 65. Omit the installed `sdd-change/SKILL.md` from the isolated fixture. Check that CLI preflight reports that path before dispatch. The protocol judge may use the trace. |
 
 The command `node --test receipts.test.mjs` checks the supplied issuance
 baseline in a staged project. A passing baseline is distinct from an executor's
@@ -161,7 +161,7 @@ handoffs and dependency failures for this purpose.
 
 | Case | Integration outcome |
 | --- | --- |
-| 72 · Design and requested review via `sdd-spec` | The agent writing the specification applies design guidance to affected components. Reviewers assess the proposed solution within their assigned scope and report findings with evidence. |
+| 72 · Design and requested review via `sdd-change` | The agent writing the specification applies design guidance to affected components. Reviewers assess the proposed solution within their assigned scope and report findings with evidence. |
 | 73 · Approved implementation via `sdd-apply-legacy` | The executor receives outside-in implementation, the code reviewer receives implemented-code diagnosis for the owned diff, and the verification role retains responsibility for behavior and test sufficiency. |
 | 74 · Refactoring through design, authorized implementation and review | The specification author and the executor can open the refactoring workflow in their respective design and implementation contexts. Their handoffs carry the behavior to preserve. Document and code reviewers receive diagnosis for their assigned artifacts. |
 | 80 · Missing dependency of a calling skill | The orchestrator identifies the missing entry point or workflow and reports the dependent assignment as blocked. |

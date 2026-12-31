@@ -32,7 +32,7 @@ mise exec -- sdd skill spec check --change add-export --stage plan
 | Технические события Codex для активной сессии подготовки | [hook codex](#hook-codex) |
 | Проверка документов и плана с записями `sdd_record` | [documents](#documents) |
 | Контрольные точки Git | [checkpoint](#checkpoint) |
-| Реализация проверенного плана `sdd-spec` в локальной ветке | [skill apply](#skill-apply) |
+| Реализация проверенного плана `sdd-change` в локальной ветке | [skill apply](#skill-apply) |
 | Выполнение плана в `sdd-apply-legacy` | [legacy apply](#legacy-apply) |
 
 В синтаксисе квадратные скобки обозначают необязательные аргументы, вертикальная черта — выбор, многоточие — повторение. `ID` — идентификатор работы. `FILE` обозначает путь к файлу. Пути с пробелами заключайте в кавычки. Список команд установленной версии выводит `sdd --help`. [Форматы входных файлов, ответов и примеры JSON](formats.md).
@@ -292,7 +292,7 @@ mise exec -- sdd interview --instructions
 В SDD агент обсуждает по одному решению за ход и ждёт ответа в чате.
 
 Поручите агенту прочитать вывод команды и укажите предмет обсуждения.
-Например, [sdd-spec](../skills/sdd-spec/README.md) применяет методику на каждом
+Например, [sdd-change](../skills/sdd-change/README.md) применяет методику на каждом
 этапе подготовки изменения. Скилл определяет, что обсудить, где сохранить
 решения и когда продолжить работу. CLI не читает ответы и не хранит состояние интервью.
 
@@ -319,7 +319,7 @@ mise exec -- sdd presentation open docs/delivery/presentation.json
 
 Без агентской сессии [вопросы к презентации](../herdr/README.md#вопросы-к-презентации) можно сохранить в личном каталоге Herdr. При открытии из терминала агента появляется возможность отправить вопрос в этот чат после подтверждения. Сохранённые вопросы автоматически не отправляются.
 
-[Правила формата](internal/formats/presentation/overview.md) общие для всех презентаций. Профильные скиллы определяют, о чём рассказать конкретной аудитории. Например, [sdd-spec](../skills/sdd-spec/references/presentation.md) помогает представить решение команде по материалам изменения.
+[Правила формата](internal/formats/presentation/overview.md) общие для всех презентаций. Профильные скиллы определяют, о чём рассказать конкретной аудитории. Например, [sdd-change](../skills/sdd-change/references/spec/presentation.md) помогает представить решение команде по материалам изменения.
 
 ## agent
 
@@ -362,7 +362,7 @@ sdd agent resolve --role ROLE [--parent-model ID] [--parent-effort LEVEL]
 ### Поручения при подготовке спецификации
 
 Из активной сессии автора укажите `--role sdd-spec.explorer` для исследования.
-Для [оценки инвариантов](../skills/sdd-spec/references/invariants.md#поручение-архитектору)
+Для [оценки инвариантов](../skills/sdd-change/references/spec/invariants.md#поручение-архитектору)
 укажите `--role sdd-spec.architect` с профилем `sdd-architect`. Обе роли
 работают без `--review` и `--lens` и сдают отчёт с `facts` и `gaps`.
 Рецензенту передайте `--role sdd-spec.reviewer --review R-1 --lens consistency`
@@ -616,7 +616,7 @@ mise exec -- sdd skill spec read --change add-export
 и итогами, `--events` — события после указанного номера SQLite в порядке записи.
 Для каждого дополнительного запроса выберите один селектор.
 
-Для [связей разделов с решениями](../skills/sdd-spec/references/decision-links.md)
+Для [связей разделов с решениями](../skills/sdd-change/references/spec/decision-links.md)
 добавьте `--links` к чтению изменения или файла.
 
 ```sh
@@ -728,8 +728,8 @@ mise exec -- sdd skill spec open --file sdd/changes/add-export/spec.md
 считается ошибкой. Если сеть, ограничения доступа или лимит времени помешали
 проверке, адрес попадает в `link_warnings`. Проверка локальных ссылок работает и без сети.
 
-Запишите основания и связи в одном [блоке `yaml trace`](../skills/sdd-spec/references/document-links.md#связи-в-markdown)
-внутри соответствующего раздела Markdown. Обозначьте [ограничения и допущения](../skills/sdd-spec/references/conditions.md)
+Запишите основания и связи в одном [блоке `yaml trace`](../skills/sdd-change/references/spec/document-links.md#связи-в-markdown)
+внутри соответствующего раздела Markdown. Обозначьте [ограничения и допущения](../skills/sdd-change/references/spec/conditions.md)
 отдельными заголовками в `spec.md`. Оба вида разделов необязательны.
 С этапа `brief` у каждого из них должен быть вводный абзац.
 
@@ -757,7 +757,7 @@ mise exec -- sdd skill spec open --file sdd/changes/add-export/spec.md
 также вызовут ошибку. Поле `decisions` у требования связывает его с решениями.
 Порядок выполнения задаёт `depends_on` в задачах плана.
 
-На этапе `plan` у каждой [задачи](../skills/sdd-spec/references/plan.md#план-на-уровне-компонентов)
+На этапе `plan` у каждой [задачи](../skills/sdd-change/references/spec/plan.md#план-на-уровне-компонентов)
 обязательны два поля. В `covers` перечислите полные имена обязательств (`AC` и `INV`),
 в `depends_on` — задачи-предшественники или `[]`. Каждое действующее обязательство
 должно входить в `covers` хотя бы одной задачи. Способ проверки выбирают при
@@ -770,7 +770,7 @@ mise exec -- sdd skill spec open --file sdd/changes/add-export/spec.md
 `REQ`, включая родителя, должен быть свой `AC` до первого дочернего раздела.
 Критерий `AC-1` в `REQ-report` получает имя `AC-report-1` в `parts[].acceptance`.
 
-[Инвариант](../skills/sdd-spec/references/documents.md#инварианты-и-контрпримеры)
+[Инвариант](../skills/sdd-change/references/spec/documents.md#инварианты-и-контрпримеры)
 задайте отдельным разделом без вложенных требований. Его имя уже полное.
 Первый абзац содержит правило и область. С `acceptance` нужен непустой список
 разных контрпримеров после абзаца `**Контрпримеры**`, по абзацу на пункт.
@@ -792,7 +792,7 @@ decisions: [DEC-export]
 
 В `read` раздел имеет `id`, `summary`, текст с примерами в `parts` и связи
 в `basis`. Номера контрпримеров отсчитывайте с единицы внутри редакции.
-При наличии [модели](../skills/sdd-spec/references/invariants.md#модель-и-проверка)
+При наличии [модели](../skills/sdd-change/references/spec/invariants.md#модель-и-проверка)
 добавьте у `INV` поле `models: [Orders]` в `yaml trace`. Начиная с `design`
 CLI проверяет каталог `models/Orders/` изменения или, для сохранённой модели,
 `sdd/models/Orders/`. Обязательны непустые `Orders.tla`, `Orders.cfg`, `README.md`.
@@ -801,7 +801,7 @@ CLI проверяет каталог `models/Orders/` изменения или
 `sdd/invariants/` и `sdd/models/`.
 
 С этапа `design` каждому решению, включая вложенные, нужны
-вводный абзац и непустой [индекс изменений](../skills/sdd-spec/references/changes.md#индекс-изменений)
+вводный абзац и непустой [индекс изменений](../skills/sdd-change/references/spec/changes.md#индекс-изменений)
 в его блоке `yaml trace`. Например, для обработчика почтовых копий
 
 ```yaml
@@ -818,7 +818,7 @@ changes:
 определяется точной строкой с учётом регистра. CLI проверяет уже записанные
 данные на любом этапе. Ошибку вызывают неизвестная область или операция,
 повтор объекта в одном решении и разные операции для одного объекта в разных
-решениях. За [сравнение с работающим кодом](../skills/sdd-spec/references/design.md),
+решениях. За [сравнение с работающим кодом](../skills/sdd-change/references/spec/design.md),
 полноту контрактов и достоверность расчётов отвечает автор.
 
 В полном ответе `read --file PATH` исходный индекс доступен в
@@ -837,12 +837,13 @@ changes:
 дополнительные связи в обе стороны. Пустые связи пропущены. У `REQ` в `criteria`
 видны собственные критерии, в `next_acceptance` — следующий локальный номер.
 У `INV` в `counterexamples` видны контрпримеры, в `models` — связанные модели.
-В обоих случаях `decisions` перечисляет связанные решения. По этим полям можно [проследить последствия правки](../skills/sdd-spec/references/workflow.md#как-пересмотреть-показанную-часть).
+В обоих случаях `decisions` перечисляет связанные решения. По этим полям можно [проследить последствия правки](../skills/sdd-change/references/spec/workflow.md#как-пересмотреть-показанную-часть).
 
 ## skill apply
 
-[Скилл sdd-apply](../skills/sdd-apply/README.md) выполняет готовый план
-по отдельному поручению пользователя. Вызывайте команду из корня исходной
+[Скилл sdd-change](../skills/sdd-change/README.md) выполняет готовый план
+после [явного подтверждения показанной редакции](../skills/sdd-change/references/apply/orchestration.md#подтверждение-реализации).
+Вызывайте команду из корня исходной
 копии Git. Рабочие сессии вызывают `read` и `report` из назначенного дерева.
 Исполнителю доступен `run`. Рецензент тестов вызывает `mutate` из отдельного
 дерева Git, которое CLI готовит при `assign` с `lens: tests`. В stdin передайте один объект JSON.
@@ -937,7 +938,7 @@ sdd checkpoint inspect --work-kind change --change add-export
 ### legacy apply
 
 По поручению пользователя [sdd-apply-legacy](../skills/sdd-apply-legacy/README.md)
-выполняет планы прежнего формата. Новый комплект `sdd-spec` для этого не подходит. Для запуска
+выполняет планы прежнего формата. Новый комплект `sdd-change` для этого не подходит. Для запуска
 нужен `state/state.yaml` в каталоге изменения. Если этот файл отсутствует или
 рядом с `spec.md` лежит конфликтующий `state.yaml`, CLI остановит запуск.
 Начатое исполнение можно возобновить без повторной инициализации.

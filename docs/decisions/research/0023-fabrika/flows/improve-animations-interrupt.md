@@ -15,4 +15,4 @@
 
 **Различающий пример.** Сделать пять быстрых переключений и дождаться старого таймера. Интерфейс должен сохранить результат пятого действия и после окончания всех переходов.
 
-В SDD см. [сценарии](../../../../../src/skills/sdd-spec/references/documents.md) и [доказательства по критериям](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [сценарии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) и [доказательства по критериям](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

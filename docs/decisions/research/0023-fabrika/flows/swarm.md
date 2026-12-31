@@ -15,4 +15,4 @@
 
 Для исследования двух причин задержки существенен охват обеих. Для соревнования на одном замере существенна одинаковая методика. Это разные условия остановки даже при том же числе агентов.
 
-**Источники SDD** · [решения и план](../../../../../src/skills/sdd-spec/references/plan.md) · [распределение задач](../../../../../src/skills/sdd-apply/references/orchestration.md) · [регрессия](../../../../../src/skills/sdd-apply/references/checks.md) · [перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md)
+**Источники SDD** · [решения и план](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/plan.md) · [распределение задач](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/orchestration.md) · [регрессия](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md)

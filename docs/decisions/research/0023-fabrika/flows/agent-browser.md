@@ -14,4 +14,4 @@
 
 **Предел источника.** Файл упоминает снимки дерева доступности и ссылки вида `@eN`, но не фиксирует последовательность команд после загрузки руководства. Для повторяемой приёмки стоит записать версию CLI, исходное состояние, взаимодействия и наблюдаемый результат.
 
-В SDD см. [проверки и прогон](../../../../../src/skills/sdd-apply/references/checks.md) и [отчёт исполнителя](../../../../../src/skills/sdd-apply/references/executor.md).
+В SDD см. [проверки и прогон](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) и [отчёт исполнителя](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/executor.md).

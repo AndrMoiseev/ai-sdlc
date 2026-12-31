@@ -43,7 +43,7 @@ func ReadPlan(db processlog.Reader, project, change string) (*CheckedPlan, error
 	}
 	if ready, reason := p.readiness(); ready != true {
 		if reason == "" {
-			reason = "finish and check this plan in the original working copy through sdd-spec"
+			reason = "finish and check this plan in the original working copy through sdd-change"
 		}
 		return nil, fmt.Errorf("plan %s not ready: %s", change, reason)
 	}

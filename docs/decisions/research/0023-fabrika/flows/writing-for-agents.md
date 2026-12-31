@@ -16,4 +16,4 @@
 
 В самой Fabrika есть важная оговорка. Руководство по механике разделяет ручной и автоматический вызов, а [df-router](df-router.md) предлагает читать файл скрытого скилла напрямую. Ссылка на текст инструкции ещё не доказывает запуск отдельного агента.
 
-[Порядок работы sdd-spec](../../../../../src/skills/sdd-spec/SKILL.md) · [Требования и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [Порядок работы sdd-apply](../../../../../src/skills/sdd-apply/SKILL.md) · [Передача плана](../../../../../src/skills/sdd-spec/references/handoff.md)
+[Порядок работы sdd-spec](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/SKILL.md) · [Требования и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [Порядок работы sdd-apply](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/SKILL.md) · [Передача плана](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/handoff.md)

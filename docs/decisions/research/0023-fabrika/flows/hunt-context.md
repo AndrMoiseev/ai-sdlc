@@ -16,4 +16,4 @@
 
 Если агент не открыл файл, сначала стоит проверить условие перехода по ссылке. Опыт с невидимой инструкцией не различит полезную и бесполезную формулировки. Этот случай разобран в [writing-for-agents](writing-for-agents.md).
 
-[Проверка оснований](../../../../../src/skills/sdd-spec/references/conditions.md) · [Требования и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [Подтверждение проверок](../../../../../src/skills/sdd-apply/references/checks.md) · [Ревью кода](../../../../../src/skills/sdd-apply/references/review.md)
+[Проверка оснований](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) · [Требования и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [Подтверждение проверок](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md) · [Ревью кода](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md)

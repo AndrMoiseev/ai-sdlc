@@ -21,4 +21,4 @@
 
 **Что проверяет `df`.** Программа проверяет оформление находок и решений, ответы на флаги, личность принимающего по данным хука и запускает команды `Done when`. Она предупреждает о слабой независимости при общем инструменте или неизвестном авторе. Она не устанавливает, правильно ли рассчитан ущерб и пробовал ли рецензент все сценарии.
 
-[Сценарии и критерии](../../../../../src/skills/sdd-spec/references/documents.md) · [Ревью и судья](../../../../../src/skills/sdd-apply/references/review.md) · [Перенос и приёмка](../../../../../src/skills/sdd-apply/references/transfer.md) · [Требования к sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md)
+[Сценарии и критерии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/documents.md) · [Ревью и судья](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md) · [Перенос и приёмка](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/transfer.md) · [Требования к sdd-apply](../../../../../sdd/changes/sdd-apply/spec.md)

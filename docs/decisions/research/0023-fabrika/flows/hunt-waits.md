@@ -16,4 +16,4 @@
 
 **Различающий пример.** При замене опроса уведомлением проверить завершение операции до подписки наблюдателя. Быстрый обычный случай не выявит потерянного сигнала.
 
-В SDD см. [журнал процесса](../../../../architecture/features/process-log.md), [требования к возобновлению работы](../../../../../sdd/changes/sdd-apply/spec.md) и [границу полной регрессии](../../../../../src/skills/sdd-apply/references/checks.md).
+В SDD см. [журнал процесса](../../../../architecture/features/process-log.md), [требования к возобновлению работы](../../../../../sdd/changes/sdd-apply/spec.md) и [границу полной регрессии](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md).

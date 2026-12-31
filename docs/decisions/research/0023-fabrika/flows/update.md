@@ -13,4 +13,4 @@
 
 Результат — обновлённый комплект с отчётом о пропусках. В отличие от [инициализации](install.md), `cmd_update` не заводит новую предметную работу.
 
-**Источники SDD** · [проверка окружения](../../../../../src/cli/commands.md#preflight) · [восстановление](../../../../../src/skills/sdd-apply/references/recovery.md)
+**Источники SDD** · [проверка окружения](../../../../../src/cli/commands.md#preflight) · [восстановление](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/recovery.md)

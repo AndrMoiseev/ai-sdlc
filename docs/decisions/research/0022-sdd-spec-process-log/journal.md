@@ -30,7 +30,7 @@
 | `project`, `change`, `skill` | Канонический абсолютный путь исходной копии, ID изменения и `sdd-spec` |
 | `process_session_id` | UUID интервала от начала или продолжения подготовки до завершения, паузы или смены привязки |
 | `stage` | Этап на момент факта. Для открытия этапа указывают новый, для завершения — прежний |
-| `role`, `worker_id?`, `assignment_id?` | `orchestrator` или [роль SDD](../../../../src/skills/sdd-spec/references/roles.md#как-назначить-работу), имя исполнителя Herdr, номер поручения |
+| `role`, `worker_id?`, `assignment_id?` | `orchestrator` или [роль SDD](../../../../src/skills/sdd-change/references/spec/roles.md#как-назначить-работу), имя исполнителя Herdr, номер поручения |
 | `session_id?`, `thread_id?`, `turn_id?`, `tool_use_id?` | Наблюдаемые идентификаторы Codex. Только строки, без догадок по рабочему каталогу или тексту |
 | `source`, `type` | `spec`, `agent` или `codex` и имя факта из таблиц ниже |
 | `data` | JSON объекта с данными факта. При отсутствии дополнительных данных — `{}` |

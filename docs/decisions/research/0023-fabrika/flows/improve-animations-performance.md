@@ -15,4 +15,4 @@
 
 **Что стоит перенять.** Записывать одновременно профиль кадров и происходившие в этот момент действия. Задержка при переходе на страницу может исчезнуть в изолированной демонстрации того же компонента.
 
-В SDD см. [обоснование ограничений](../../../../../src/skills/sdd-spec/references/conditions.md) и [проверки](../../../../../src/skills/sdd-apply/references/checks.md).
+В SDD см. [обоснование ограничений](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) и [проверки](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/checks.md).

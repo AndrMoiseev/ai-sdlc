@@ -1,6 +1,0 @@
-interface:
-  display_name: "SDD Apply"
-  short_description: "Реализация проверенного плана sdd-spec в локальной ветке"
-  default_prompt: "Используй $sdd-apply для выполнения или продолжения выбранного плана sdd-spec."
-policy:
-  allow_implicit_invocation: false

@@ -6,7 +6,7 @@ Herdr показывает черновик с первого сохранени
 
 ## Как решение попадает из разговора во вкладку
 
-[Скилл sdd-spec](../../../src/skills/sdd-spec/SKILL.md) ведёт работу в чате
+[Скилл sdd-change](../../../src/skills/sdd-change/references/spec/index.md) ведёт работу в чате
 пользователя. Автор сверяет задачу с работающим кодом, получает методику
 через `sdd interview --instructions` и при начале или возобновлении подготовки
 открывает вкладку командой `sdd skill spec open --file …/spec.md`.
@@ -14,7 +14,7 @@ Herdr показывает черновик с первого сохранени
 
 ```mermaid
 flowchart TD
-    user["Пользователь"] --> author["Автор · sdd-spec"]
+    user["Пользователь"] --> author["Автор · sdd-change"]
     author --> docs["spec.md, дизайн и план"]
     author -->|"start, ask, decide, progress"| cli["SDD CLI"]
     cli --> log["Журнал процесса в SQLite"]
@@ -38,14 +38,14 @@ flowchart TD
 состояние из [журнала процесса](process-log.md). В Git вместе с документами
 попадает `decisions.jsonl` с содержательными решениями и дословными ответами.
 
-В [критериях](../../../src/skills/sdd-spec/references/documents.md#как-проверить-критерии)
+В [критериях](../../../src/skills/sdd-change/references/spec/documents.md#как-проверить-критерии)
 автор задаёт наблюдаемый результат, по которому можно заметить ошибку.
 Например, для включённой границы нужна проверка на самой границе.
 При выполнении плана постановщик указывает в [брифе задачи](apply.md#кто-проверяет-постановку),
 какое доказательство требуется для этого критерия. Исполнитель выбирает
 конкретный тест. Рецензент тестов [проверяет его чувствительность](apply.md#как-проверяют-сами-тесты).
 
-У каждого `REQ` есть собственный критерий (`AC`). [Инвариант](../../../src/skills/sdd-spec/references/documents.md#инварианты-и-контрпримеры)
+У каждого `REQ` есть собственный критерий (`AC`). [Инвариант](../../../src/skills/sdd-change/references/spec/documents.md#инварианты-и-контрпримеры)
 (`INV`) — самостоятельное требование со своим основанием, областью действия
 и контрпримерами. Например, бухгалтер должен скачать файл за день, а в любой
 выгрузке ему разрешено видеть только доступные заказы. Получение чужого
@@ -54,7 +54,7 @@ flowchart TD
 
 Автор проверяет обе стороны до дизайна. [Архитектор](invariants.md)
 оценивает риск, пользователь отдельно решает вопросы моделирования и проверки. При независимом ревью линза
-[согласованности](../../../src/skills/sdd-spec/references/consistency.md)
+[согласованности](../../../src/skills/sdd-change/references/spec/consistency.md)
 ищет недостающие и ошибочные контрпримеры, противоречия и допустимые
 по тексту ошибки. Линза простоты проверяет избыточность ограничений.
 CLI проверяет структуру списка, имена, ссылки и покрытие планом.
@@ -68,7 +68,7 @@ CLI [строит представление](../../../src/cli/internal/spec/que
 появится в `warnings`. Мод отдельно запрашивает цепочку решений через `--event`,
 ревью с оригиналами отчётов через `--review` и фрагмент источника через `--link`.
 
-Для [сверки связей разделов с решениями](../../../src/skills/sdd-spec/references/decision-links.md)
+Для [сверки связей разделов с решениями](../../../src/skills/sdd-change/references/spec/decision-links.md)
 автор и рецензент запрашивают `read --change ID --links`. CLI берёт
 из того же разбора разделы и их `events`, сохраняет состояние,
 предупреждения и границы доступа роли. В выборке видны и разделы без
@@ -85,13 +85,13 @@ CLI [строит представление](../../../src/cli/internal/spec/que
 
 ## Пример с отменой почтовой копии
 
-В [учебном комплекте](../../../src/skills/sdd-spec/templates/split/spec.md)
+В [учебном комплекте](../../../src/skills/sdd-change/templates/split/spec.md)
 бухгалтер получает CSV в браузере. Чтобы понять, почему убрали отправку
 копии по почте, посмотрите связи и прочитайте второе событие из корня репозитория.
 
 ```sh
-mise exec -- sdd skill spec read --file src/skills/sdd-spec/templates/split/spec.md --links
-mise exec -- sdd skill spec read --file src/skills/sdd-spec/templates/split/spec.md --event J-2
+mise exec -- sdd skill spec read --file src/skills/sdd-change/templates/split/spec.md --links
+mise exec -- sdd skill spec read --file src/skills/sdd-change/templates/split/spec.md --event J-2
 ```
 
 В первом ответе `J-2` встречается у `REQ-email` и `DEC-download`. Во втором
@@ -105,11 +105,13 @@ mise exec -- sdd skill spec read --file src/skills/sdd-spec/templates/split/spec
 По просьбе пользователя два рецензента независимо проверяют одну версию,
 замечания разбирает судья в [отдельной сессии](agent-sessions.md).
 Готовую часть можно вынести в [презентацию](presentations.md).
-Для [передачи плана](../../../src/skills/sdd-spec/references/handoff.md)
+Для [передачи плана](../../../src/skills/sdd-change/references/spec/handoff.md)
 автор завершает этап `plan` через `finish`. CLI повторяет проверку, учитывает
 открытые вопросы и незакрытые замечания. При чистой подтверждённой редакции
 `ready` равен `true`. Неподтверждённая редакция даёт `null` с причиной.
-Пользователь отдельно поручает [sdd-apply](apply.md) выполнить готовый план.
+Если пользователь поручил [выполнение плана](apply.md), тот же агент показывает
+проверенную редакцию и запрашивает отдельное подтверждение. По запросу только
+на подготовку агент завершает работу на указанном этапе.
 [ReadPlan](../../../src/cli/internal/spec/plan.go) повторяет проверку готовности
 в исходной рабочей копии. Текст задач, зависимости, обязательства и контрпримеры он берёт
 из проверенного коммита. Из того же коммита `ReadPlanSources` получает
@@ -122,7 +124,7 @@ mise exec -- sdd skill spec read --file src/skills/sdd-spec/templates/split/spec
 
 | Изменение | Где проверить последствия |
 |---|---|
-| Формат документов, этапы и связи | [Правила автора](../../../src/skills/sdd-spec/references/workflow.md), [проверка комплекта](../../../src/cli/internal/spec/check_test.go) и [завершение](../../../src/cli/internal/spec/verification.go) |
+| Формат документов, этапы и связи | [Правила автора](../../../src/skills/sdd-change/references/spec/workflow.md), [проверка комплекта](../../../src/cli/internal/spec/check_test.go) и [завершение](../../../src/cli/internal/spec/verification.go) |
 | Передача и пересмотр плана | [Чтение редакции](../../../src/cli/internal/spec/plan.go), [команды `start` и `sync`](../../../src/cli/formats/apply/README.md) |
 | Журнал или JSON для вкладки | [Чтение событий](../../../src/cli/internal/spec/workflow_test.go), [представление разделов](../../../src/cli/internal/spec/read_test.go) и [тесты просмотра](../../../src/herdr/spec.test.mjs) |
 | Обновление и вопросы | [Наблюдение за файлами](../../../src/herdr/mods/sdd-spec/watch.js), [контекст вопроса](../../../src/herdr/mods/sdd-spec/agent.js) и [открытие вкладки](../../../src/cli/internal/herdr/tab_test.go) |

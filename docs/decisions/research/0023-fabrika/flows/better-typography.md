@@ -15,4 +15,4 @@
 
 **Особенность шкалы.** Скилл относит пропуск точного ориентира, например поля ввода 16 px на iOS, к `MEDIUM` при отсутствии более тяжёлых последствий. Это шкала автора Fabrika.
 
-В SDD см. [основания решений](../../../../../src/skills/sdd-spec/references/conditions.md) и [независимое ревью](../../../../../src/skills/sdd-apply/references/review.md).
+В SDD см. [основания решений](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-spec/references/conditions.md) и [независимое ревью](https://github.com/AndrMoiseev/ai-sdlc/blob/759ef187fb4ac439652291d97212bdd4b5b428e8/src/skills/sdd-apply/references/review.md).
