@@ -127,6 +127,12 @@ func (a *action) choices(actor string, choices []choice) []string {
 	return ids
 }
 
+type decisionJournal struct {
+	last       string
+	decisions  map[string]bool
+	superseded map[string]string
+}
+
 func parseProjection(data []byte) (*decisionJournal, []*decisionEvent, error) {
 	journal := &decisionJournal{decisions: map[string]bool{}, superseded: map[string]string{}}
 	var list []*decisionEvent

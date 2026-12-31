@@ -40,9 +40,8 @@ flowchart TD
 1. [SDD CLI](../../../src/cli/internal/agent/defaults.json) закрепляет роли
    за профилями. В [аудите](architecture-audit.md) исследователь использует
    роль `sdd-spec.explorer`. Она же участвует в [подготовке спецификации](specification.md).
-   При [работе с прежним форматом](execution.md) роль `sdd-apply-legacy.explorer` использует
-   тот же профиль `sdd-explorer`. В [legacy](../../../src/skills/sdd-apply-legacy/references/execution.md#execution-roles)
-   вынесены роли прежнего инструмента. Профили запуска независимы от скиллов.
+   В обоих случаях ей соответствует профиль `sdd-explorer`. Профили запуска
+   независимы от скиллов.
 2. Для каждого профиля [CLI](../../../src/cli/internal/agent/session.go) ищет первую явную запись в `subagents.profiles`
    сначала в `~/.sdd/settings.json`, затем в `.sdd/settings.json` проекта
    оркестратора, затем берёт встроенное значение. Поля разных уровней
@@ -155,7 +154,7 @@ mise exec -- sdd agent resolve --role sdd-spec.explorer --parent-model gpt-6 --p
 | Изменение | Где проверить последствия |
 |---|---|
 | Новая роль или смена профиля | Встроенная таблица, [схема настроек](../../../src/cli/internal/formats/setup/schema.json), [выбор роли](../../../src/cli/internal/agent/command_test.go) и скиллы, которые используют общий профиль |
-| Порядок выбора или запись настроек | [Инспекция и применение](../../../src/cli/internal/setup/profiles_test.go), [сверка при регистрации](../../../src/cli/internal/agent/selection.go) |
+| Порядок выбора или запись настроек | [Инспекция и применение](../../../src/cli/internal/setup/profiles_test.go), [выбор профиля при запуске](../../../src/cli/internal/agent/session.go) |
 | Доставка и возобновление | [Контракт команд](../../../src/cli/commands.md#agent), [тесты сессий](../../../src/cli/internal/session/session_test.go) и сохранение адреса вызывающим скиллом |
 | Отчёт из дерева задачи | [Операции реализации](../../../src/cli/formats/apply/README.md), проверка роли и терминала, [общая история изменения](process-log.md#как-прочитать-подготовку-и-реализацию-вместе) |
 

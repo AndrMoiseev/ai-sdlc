@@ -151,8 +151,8 @@ test('linked files use the resolved extension, preserve the exact excerpt and re
   const t = {...accents({dark: true, font_family: 'Mono'}), foreground: '#EEEEEF'};
   const editors = new CodeEditors({new: options => ({options, release() { this.released = true; }})});
   const source = {
-    url: '../../../src/cli/internal/legacy/apply/inputs.go#L129-L130', path: 'src/cli/internal/legacy/apply/inputs.go',
-    first: 129, last: 130, text: 'func admitSource(basis mapping, head string) error {\n\tproject := str(basis["project_root"])'
+    url: '../../../src/cli/internal/apply/plan.go#L32-L33', path: 'src/cli/internal/apply/plan.go',
+    first: 32, last: 33, text: 'func (c *command) start() (any, error) {\n\tq, err := decode[struct {'
   };
   editors.mount('source', source, t);
   const go = editors.get('source', t);
@@ -634,7 +634,7 @@ test('a click opens a section, previews project text or sends the full web URL t
 });
 
 test('link captions stay readable in criterion previews, selections and questions', () => {
-  const link = '../../../src/cli/internal/legacy/apply/inputs.go#L129-L158';
+  const link = '../../../src/cli/internal/apply/plan.go#L32-L60';
   const part = {acceptance: 'AC-date-range-3', markdown: 'См. [условия запуска](' + link + ').',
     blocks: [{runs: [{text: 'См. '}, {text: 'условия запуска', link}, {text: '.'}]}]};
   const data = example();

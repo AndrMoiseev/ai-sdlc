@@ -1,6 +1,0 @@
-interface:
-  display_name: "SDD Apply Legacy"
-  short_description: "Execute a plan from sdd-spec"
-  default_prompt: "Use $sdd-apply-legacy to execute the plan for the selected change."
-policy:
-  allow_implicit_invocation: false

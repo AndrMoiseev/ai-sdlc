@@ -8,11 +8,11 @@ The shared guidance is based on Mark Seemann's *Code That Fits in Your Head: Heu
 
 Invoke it explicitly with `$sdd-code-design` in Codex or `/sdd-code-design` in Claude Code. A sibling skill can also explicitly instruct the agent to read `../sdd-code-design/SKILL.md`, relative to its own directory, and apply it to a named task. Implicit invocation remains disabled; task relevance or a passing mention alone does not activate it.
 
-[sdd-change](../sdd-change/README.md) applies these heuristics when designing or
-reviewing a software change.
-[sdd-apply-legacy](../sdd-apply-legacy/README.md) uses the feature or refactoring workflow for implementation.
-Both use focused diagnosis in their design or code reviews. Their roles govern
-scope, check execution and acceptance decisions.
+[sdd-change](../sdd-change/README.md) applies these heuristics when designing
+a change and reviewing its specification. During implementation, the
+[quality reviewer](../sdd-change/references/apply/quality.md) diagnoses the
+code within the assigned task. The orchestrator retains responsibility
+for checks and acceptance.
 
 Use it when a task is about:
 

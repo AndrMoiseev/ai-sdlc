@@ -50,23 +50,10 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	}
 	t.Setenv("PATH", project)
 	t.Setenv("HC_TERMINAL_ID", "t1")
-	const role = "sdd-apply-legacy.reviewer"
+	const role = "sdd-apply.reviewer"
 	opts := map[string]any{"parent_model": "parent", "parent_effort": "low"}
 	selection, err := agent.Resolve(project, role, opts)
 	if err != nil {
-		t.Fatal(err)
-	}
-	raw, err := json.Marshal(selection)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var recorded map[string]any
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.UseNumber()
-	if err := decoder.Decode(&recorded); err != nil {
-		t.Fatal(err)
-	}
-	if err := agent.ValidateSelection(recorded, project, role, "herdr"); err != nil {
 		t.Fatal(err)
 	}
 	var worker terminal
@@ -287,9 +274,6 @@ func TestProfileLaunchAndAddressedLifecycle(t *testing.T) {
 	})
 	if err := os.Remove(filepath.Join(home, agent.SettingsPath)); err != nil {
 		t.Fatal(err)
-	}
-	if err := agent.ValidateSelection(recorded, project, role, "herdr"); err == nil {
-		t.Fatal("accepted stale settings after losing the user profile")
 	}
 	p, _, err := agent.ReadProfile(project, "sdd-reviewer", "parent", "low")
 	if err != nil || p.Model != "parent" || p.Effort != "low" {

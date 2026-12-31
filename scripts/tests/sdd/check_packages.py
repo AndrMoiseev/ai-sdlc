@@ -4,13 +4,11 @@
 # ///
 """Check the authored resources of one SDD skill without launching its workflow."""
 import argparse
-import ast
 from configparser import ConfigParser
 from functools import cache
 import json
 from pathlib import Path
 import re
-import runpy
 import sys
 from urllib.parse import unquote, urlsplit
 
@@ -22,7 +20,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 SKILLS = ROOT / "src/skills"
-CORE = ("sdd-setup", "sdd-change", "sdd-apply-legacy", "sdd-architect", "sdd-code-design")
+CORE = ("sdd-setup", "sdd-change", "sdd-architect", "sdd-code-design")
 PACKAGES = (*CORE, "sdd-skill-conductor", "sdd-doc", "sdd-kb")
 FORMATS = ROOT / "src/cli/internal/formats"
 MARKDOWN = MarkdownIt()
@@ -60,7 +58,7 @@ def check_package(root):
     meta = frontmatter(entry)
     assert meta["name"] == root.name and 0 < len(meta["description"]) <= 1024, entry
     assert list(root.rglob("SKILL.md")) == [entry], entry
-    if root.name in {"sdd-setup", "sdd-change", "sdd-apply-legacy", "sdd-architect"}:
+    if root.name in {"sdd-setup", "sdd-change", "sdd-architect"}:
         assert meta["disable-model-invocation"] is True, entry
         policy = yaml.safe_load(read(root / "agents/openai.yaml"))["policy"]
         assert policy["allow_implicit_invocation"] is False, root
@@ -183,36 +181,6 @@ def local_skills(deps):
             if isinstance(dep, dict) and dep.get("path", "").startswith("../../src/skills/")}
 
 
-def check_apply_legacy(root):
-    assert json.loads(read(root / "evals/evals.json"))["skill_name"] == root.name
-    interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
-    assert f"${root.name}" in interface["default_prompt"].split()
-    assert json.loads(read(root / "schemas/event.schema.json"))["type"] == "object"
-    runner = runpy.run_path(str(root / "evals/run_refactoring_tests.py"))
-    # The legacy comparison uses a frozen control, independent of the current bundle.
-    assert set(runner["PACKAGES"]) == {
-        "sdd-setup", "sdd-architect", "sdd-spec", "sdd-apply", "sdd-apply-legacy", "sdd-code-design"
-    }
-
-    fixture = json.loads(read(root / "evals/explorer-fixtures.json"))
-    assert fixture["behavioral_result"] == fixture["control"]["behavioral_result"] == "not_run"
-    assert (root / "evals" / fixture["procedure"]).is_file()
-    common = fixture["common"]
-    check = common["check"]
-    assert check["source"] == "spec.md"
-    assert re.fullmatch(r"AC-[a-z][a-z0-9]*(?:-[a-z0-9]+)*-[1-9][0-9]*", common["criterion"]["id"])
-    assert check["criteria"] == [common["criterion"]["id"]]
-    cases = {case["id"]: case for case in json.loads(read(root / "evals/evals.json"))["evals"]}
-    assert {c["name"] for c in fixture["cases"]} == {"ordinary-success", "verbose-failure", "mandatory-skip"}
-    for case in fixture["cases"]:
-        assert case["prompt"] == cases[case["eval_id"]]["prompt"]
-        assert cases[case["eval_id"]]["files"] == []
-        sources = common["sources"] | case["sources"]
-        assert check["location"] in sources and check["location"] in check["run"]["command"]
-        for name, source in sources.items():
-            ast.parse(source, filename=name)
-
-
 def check_preflight():
     for entry in SKILLS.glob("sdd-*/SKILL.md"):
         name = entry.parent.name
@@ -268,11 +236,6 @@ def check_profiles():
     bindings = {(role, name) for name, preset in presets.items() for role in preset["roles"]}
     rows = re.findall(r"`(sdd-[\w.-]+)`\s*\|\s*`(sdd-[\w-]+)`", read(FORMATS / "setup/profiles.md"))
     assert set(rows) == bindings, bindings ^ set(rows)
-    legacy_roles = {(role, name) for name, preset in presets.items()
-                    for role in preset["roles"] if role.startswith("sdd-apply-legacy.")}
-    documented = set(re.findall(r"`(sdd-apply-legacy\.[\w-]+)`\s*\|\s*`([\w-]+)`",
-                                read(SKILLS / "sdd-apply-legacy/references/execution.md")))
-    assert legacy_roles and documented == legacy_roles, documented ^ legacy_roles
 
 
 def check_architect(root):
@@ -290,14 +253,10 @@ def check_resources(name):
         check_preflight()
         check_profiles()
         check_document_schema()
-    checks = {"sdd-setup": check_setup, "sdd-change": check_change, "sdd-apply-legacy": check_apply_legacy,
+    checks = {"sdd-setup": check_setup, "sdd-change": check_change,
               "sdd-architect": check_architect}
     if name in checks:
         checks[name](root)
-    if name == "sdd-apply-legacy":
-        for label, test in runpy.run_path(str(root / "tests/test_package.py")).items():
-            if label.startswith("test_"):
-                test()
 
 
 if __name__ == "__main__":

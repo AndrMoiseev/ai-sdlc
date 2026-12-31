@@ -26,9 +26,6 @@ writes a file. Use `sdd-setup` to review any invalid level.
 | `sdd-apply.executor` | `sdd-executor` |
 | `sdd-apply.reviewer` | `sdd-reviewer` |
 | `sdd-apply.judge` | `sdd-judge` |
-| `sdd-apply-legacy.executor` | `sdd-executor` |
-| `sdd-apply-legacy.reviewer` | `sdd-reviewer` |
-| `sdd-apply-legacy.explorer` | `sdd-explorer` |
 
 Use `mise exec -- sdd skill setup --instructions example` for an example.
 Inspect the effective values before changing a profile through sdd-setup.

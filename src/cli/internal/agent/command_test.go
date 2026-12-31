@@ -8,18 +8,15 @@ import (
 
 func TestFixedRoleProfiles(t *testing.T) {
 	want := map[string]string{
-		"sdd-architect.architect":   "sdd-architect",
-		"sdd-spec.architect":        "sdd-architect",
-		"sdd-spec.explorer":         "sdd-explorer",
-		"sdd-apply-legacy.explorer": "sdd-explorer",
-		"sdd-spec.reviewer":         "sdd-spec-reviewer",
-		"sdd-spec.judge":            "sdd-judge",
-		"sdd-apply.brief-author":    "sdd-executor",
-		"sdd-apply.executor":        "sdd-executor",
-		"sdd-apply.reviewer":        "sdd-reviewer",
-		"sdd-apply.judge":           "sdd-judge",
-		"sdd-apply-legacy.executor": "sdd-executor",
-		"sdd-apply-legacy.reviewer": "sdd-reviewer",
+		"sdd-architect.architect": "sdd-architect",
+		"sdd-spec.architect":      "sdd-architect",
+		"sdd-spec.explorer":       "sdd-explorer",
+		"sdd-spec.reviewer":       "sdd-spec-reviewer",
+		"sdd-spec.judge":          "sdd-judge",
+		"sdd-apply.brief-author":  "sdd-executor",
+		"sdd-apply.executor":      "sdd-executor",
+		"sdd-apply.reviewer":      "sdd-reviewer",
+		"sdd-apply.judge":         "sdd-judge",
 	}
 	if !maps.Equal(profileByRole, want) {
 		t.Fatal(profileByRole)

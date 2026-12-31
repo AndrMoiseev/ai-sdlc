@@ -5,14 +5,14 @@ SDD CLI фиксирует привязку каждой роли к профи�
 | Профиль | Агентские роли |
 | --- | --- |
 | `sdd-architect` | `sdd-architect.architect`, `sdd-spec.architect` |
-| `sdd-explorer` | `sdd-spec.explorer`, `sdd-apply-legacy.explorer` |
+| `sdd-explorer` | `sdd-spec.explorer` |
 | `sdd-spec-reviewer` | `sdd-spec.reviewer` |
 | `sdd-judge` | `sdd-spec.judge`, `sdd-apply.judge` |
-| `sdd-executor` | `sdd-apply-legacy.executor`, `sdd-apply.brief-author`, `sdd-apply.executor` |
-| `sdd-reviewer` | `sdd-apply-legacy.reviewer`, `sdd-apply.reviewer` |
+| `sdd-executor` | `sdd-apply.brief-author`, `sdd-apply.executor` |
+| `sdd-reviewer` | `sdd-apply.reviewer` |
 
-Профили независимы от скиллов. К [legacy](../../../skills/sdd-apply-legacy/references/execution.md#execution-roles)
-относятся только роли `sdd-apply-legacy.*`. Их профили остаются общими.
+Профили независимы от скиллов. Например, профиль `sdd-architect` используют
+архитекторы и при аудите, и при подготовке спецификации.
 
 Для каждого профиля SDD CLI выбирает первое явное значение в таком порядке.
 

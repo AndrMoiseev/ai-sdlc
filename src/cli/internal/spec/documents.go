@@ -35,15 +35,11 @@ type Report struct {
 	Decisions      map[string]*Relations   `json:"decisions"`
 	Changes        ChangeOverview          `json:"changes,omitempty"`
 	Tasks          []Task                  `json:"tasks"`
-	OpenQuestions  map[string]string       `json:"open_questions"`
 	ByEvent        map[string][]string     `json:"by_event"`
 	BySource       map[string][]string     `json:"by_source,omitempty"`
 	LastEvent      string                  `json:"last_event"`
-	Review         string                  `json:"review,omitempty"`
-	Checks         string                  `json:"checks,omitempty"`
 	LinkWarnings   []string                `json:"link_warnings,omitempty"`
-	journalFile    string
-	targets        map[string]string // Markdown element or criterion ID -> owning file
+	targets        map[string]string       // Markdown element or criterion ID -> owning file
 }
 
 // The brief contains flat lists. Only requirements and decisions can
@@ -300,7 +296,7 @@ func (d *documentSet) checkProse(file string, root ast.Node, source []byte) {
 			if err != nil || u.Scheme != "" {
 				break
 			}
-			journal := path.Clean(u.Path) == d.journalFile
+			journal := path.Clean(u.Path) == journalPath
 			if (u.Path == "" || journal) && eventID.MatchString(u.Fragment) {
 				raw = u.Fragment
 			} else if !journal {

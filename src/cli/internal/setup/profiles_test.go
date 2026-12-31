@@ -64,8 +64,9 @@ func TestSettingsForReconfiguration(t *testing.T) {
 func TestSwitchSharedProfileCLI(t *testing.T) {
 	project, home := resolve(t.TempDir()), resolve(t.TempDir())
 	t.Setenv("HOME", home)
-	const shared = "sdd-explorer"
-	const role = "sdd-apply-legacy.explorer"
+	const shared = "sdd-architect"
+	const role = "sdd-architect.architect"
+	const specRole = "sdd-spec.architect"
 	inspect := func() object {
 		t.Helper()
 		files, err := readProfileFiles(project)
@@ -86,7 +87,7 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Helper()
 		plan := planFor(object{shared: decision})
 		row := asObject(asObject(planSummary(plan)["selected_agents"])[shared])
-		if !slices.Equal(stringsIn(row["roles"]), []string{role, "sdd-spec.explorer"}) ||
+		if !slices.Equal(stringsIn(row["roles"]), []string{role, specRole}) ||
 			row["scope"] != decision["scope"] || len(plan["operations"].([]object)) != writes {
 			t.Fatal(row, plan["operations"])
 		}
@@ -99,9 +100,9 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		t.Helper()
 		snapshot := inspect()
 		roles := asObject(snapshot["roles"])
-		if len(roles) != 12 || roles["sdd-spec.architect"] != "sdd-architect" ||
+		if len(roles) != 9 || roles[specRole] != shared ||
 			roles[role] != shared || roles["sdd-apply.brief-author"] != "sdd-executor" ||
-			roles["sdd-spec.explorer"] != shared || len(asObject(snapshot["agents"])) != 6 {
+			roles["sdd-spec.explorer"] != "sdd-explorer" || len(asObject(snapshot["agents"])) != 6 {
 			t.Fatal(roles)
 		}
 		row := asObject(asObject(snapshot["agents"])[shared])
@@ -141,9 +142,8 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 	if p, _, err := agent.ReadProfile(t.TempDir(), shared, "", ""); err != nil || p.CLI != "my-agent" {
 		t.Fatal(p, err)
 	}
-	var recorded object
-	for _, explorer := range []string{"sdd-spec.explorer", role} {
-		selection, err := agent.Resolve(project, explorer, object{"parent_model": "parent", "parent_effort": "high"})
+	for _, architect := range []string{specRole, role} {
+		selection, err := agent.Resolve(project, architect, object{"parent_model": "parent", "parent_effort": "high"})
 		if err != nil || len(asObject(selection["resolution"])) != 0 {
 			t.Fatal(selection, err)
 		}
@@ -151,19 +151,11 @@ func TestSwitchSharedProfileCLI(t *testing.T) {
 		if p.Name != shared || p.CLI != "my-agent" || !slices.Equal(p.Args, []string{"chat", "--label", "team review", "", "*.md"}) {
 			t.Fatal(p)
 		}
-		raw, err := decodeJSON([]byte(jsonText(selection, false, nil)), nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-		recorded = asObject(raw)
-		if err := agent.ValidateSelection(recorded, project, explorer, "herdr"); err != nil {
-			t.Fatal(err)
-		}
 	}
 	apply(set("user", object{"cli": "my-agent", "args": []string{}}), 1)
 	apply(set("user", object{"cli": "my-agent"}), 0)
-	if err := agent.ValidateSelection(recorded, project, role, "herdr"); err == nil {
-		t.Fatal("registered a worker after its personal launch arguments changed")
+	if p, _, err := agent.ReadProfile(project, shared, "", ""); err != nil || len(p.Args) != 0 {
+		t.Fatal("launch arguments were not cleared", p, err)
 	}
 
 	stale := planFor(object{shared: inherit("user")})

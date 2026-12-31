@@ -456,7 +456,7 @@ baseline проверок. Совпадение имён само по себе 
 ### Агентская роль
 
 - **Definition**: Ответственность агента в конкретном процессе SDD. Для каждой роли SDD CLI фиксирует один профиль запуска.
-- **Example**: Роли `sdd-spec.explorer` и `sdd-apply-legacy.explorer` используют общий профиль `sdd-explorer`.
+- **Example**: Роли `sdd-spec.architect` и `sdd-architect.architect` используют общий профиль `sdd-architect`.
 
 ### Агентская сессия
 
@@ -575,9 +575,9 @@ baseline проверок. Совпадение имён само по себе 
 
 ### Выполнение
 
-- **Definition**: Управляемый запуск реализации согласованного плана в `sdd-apply-legacy`, который хранит задачи, роли, проверки, свидетельства и переходы состояния под собственным `run_id`.
-- **Example**: Состояние запуска имеет статус `active`, `blocked` или `completed` и хранится в каталоге `execution` выбранной работы.
-- **Source**: [состояние исполнения](https://github.com/AndrMoiseev/ai-sdlc/blob/c0e05861362d64f2250e69e6793d43bf29635830/skills/sdd-apply/scripts/lib/state.py), [контракт событий](../src/skills/sdd-apply-legacy/schemas/event.schema.json).
+- **Definition**: Реализация подтверждённой пользователем редакции плана в `sdd-change`. Оркестратор распределяет задачи, проверяет результаты и передаёт пользователю локальную ветку и отчёт.
+- **Example**: После перерыва оркестратор читает журнал процесса и сверяет принятые коммиты перед выдачей оставшихся задач.
+- **Source**: [выполнение плана](../docs/architecture/features/apply.md), [состояние выполнения](../src/cli/internal/apply/state.go).
 
 ### Граф документов
 
@@ -1165,9 +1165,7 @@ baseline проверок. Совпадение имён само по себе 
 
 ## Legacy
 
-- `sdd-apply` → `sdd-apply-legacy` — замороженный [скилл выполнения плана](../src/skills/sdd-apply-legacy/SKILL.md).
-  Прежнее имя встречается в истории. [Роли исполнения](../src/skills/sdd-apply-legacy/references/execution.md#execution-roles)
-  получили тот же суффикс в имени скилла. Имена профилей запуска сохранились.
+- `sdd-apply-legacy` → — (см. [исторический контракт](https://github.com/AndrMoiseev/ai-sdlc/blob/a20396775538722e92e6c5f289cc3f12174a6f70/src/skills/sdd-apply-legacy/references/execution.md)). Исполнитель планов с `state/state.yaml` удалён. Текущие планы выполняет `sdd-change`.
 
 ## Unresolved
 

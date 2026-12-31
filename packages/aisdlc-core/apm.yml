@@ -7,5 +7,4 @@ dependencies:
     - path: ../../src/skills/sdd-setup
     - path: ../../src/skills/sdd-architect
     - path: ../../src/skills/sdd-change
-    - path: ../../src/skills/sdd-apply-legacy
     - path: ../../src/skills/sdd-code-design

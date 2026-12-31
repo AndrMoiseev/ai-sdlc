@@ -1,6 +1,6 @@
 # Команды SDD CLI
 
-Самостоятельные инструменты вызываются как `sdd <домен> <команда>`. Для модулей укажите стек сразу после `modules`. Операции скиллов имеют форму `sdd skill <владелец> <команда>`. Имена владельцев показывает `sdd skill --help`. Замороженные команды вынесены в отдельный раздел `sdd legacy --help`.
+Самостоятельные инструменты вызываются как `sdd <домен> <команда>`. Для модулей укажите стек сразу после `modules`. Операции скиллов имеют форму `sdd skill <владелец> <команда>`. Имена владельцев показывает `sdd skill --help`.
 
 Большинство команд, которые начинают работу с проектом, принимают текущий рабочий каталог CLI за корень проекта. Запускайте их через mise из этого каталога. Например, из активной сессии автора можно проверить план изменения `add-export` командой
 
@@ -33,7 +33,6 @@ mise exec -- sdd skill spec check --change add-export --stage plan
 | Проверка документов и плана с записями `sdd_record` | [documents](#documents) |
 | Контрольные точки Git | [checkpoint](#checkpoint) |
 | Реализация проверенного плана `sdd-change` в локальной ветке | [skill apply](#skill-apply) |
-| Выполнение плана в `sdd-apply-legacy` | [legacy apply](#legacy-apply) |
 
 В синтаксисе квадратные скобки обозначают необязательные аргументы, вертикальная черта — выбор, многоточие — повторение. `ID` — идентификатор работы. `FILE` обозначает путь к файлу. Пути с пробелами заключайте в кавычки. Список команд установленной версии выводит `sdd --help`. [Форматы входных файлов, ответов и примеры JSON](formats.md).
 
@@ -929,46 +928,3 @@ sdd checkpoint inspect --work-kind change --change add-export
 Для `create` проверьте полный diff и индекс. Сохраните в отдельный файл вложенный объект `reviewed_changes` из `inspect --review-changes`. HEAD должен совпадать с принятой точкой. Обновление ссылки проверяет ожидаемое старое значение. Если коммит создан, а обновление ссылки сорвалось, прочитайте `created_commit`, `ref_updated` и `diagnostics`, затем выполните новый `inspect`. [Поручение](formats/checkpoint/instruction.md) · [Решение о принятии](formats/checkpoint/decision.md) · [Снимок проверенных изменений](formats/checkpoint/reviewed-changes.md) · [Отчёт checkpoint](formats/checkpoint/report.md).
 
 Код 0 у `inspect` означает, что наблюдение удалось, в том числе при `dirty` или `head_mismatch`. Для записи код 1 означает невыполненное условие перехода, 2 — ошибку инструмента или входа.
-
-## Legacy
-
-Команды этого раздела заморожены до удаления прежнего инструмента.
-Добавлять в них новые функции запрещено.
-
-### legacy apply
-
-По поручению пользователя [sdd-apply-legacy](../skills/sdd-apply-legacy/README.md)
-выполняет планы прежнего формата. Новый комплект `sdd-change` для этого не подходит. Для запуска
-нужен `state/state.yaml` в каталоге изменения. Если этот файл отсутствует или
-рядом с `spec.md` лежит конфликтующий `state.yaml`, CLI остановит запуск.
-Начатое исполнение можно возобновить без повторной инициализации.
-
-Имя операции следует за `sdd legacy apply`. Параметр `--request FILE` указывает JSON-файл с аргументами операции. Каталог операций и типов событий можно открыть без файла.
-
-```sh
-sdd legacy apply help
-sdd legacy apply help --operation initialize
-sdd legacy apply help --event transfer
-sdd legacy apply read --request /work/requests/read.json
-```
-
-`help --operation NAME` показывает аргументы и правила операции, `help --event TYPE` — состав события и ограничения перехода. Чтобы прочитать уже созданное исполнение, сохраните [пример read.json](formats/legacy/apply/operations/read.md) и подставьте путь к его каталогу `execution`.
-
-| Операция | Что делает |
-|---|---|
-| [`help`](formats/legacy/apply/operations/help.md) | Возвращает каталог или описание одной операции либо события. |
-| [`validate`](formats/legacy/apply/operations/validate.md) | Проверяет план, открытые вопросы и поручение на исполнение. Возвращает основание для запуска. |
-| [`initialize`](formats/legacy/apply/operations/initialize.md) | Принимает план прежнего формата в `spec.md` или `tasks.md` без отдельного утверждения. При незакрытом вопросе останавливается до создания состояния исполнения. |
-| [`read`](formats/legacy/apply/operations/read.md) | По умолчанию выводит компактное состояние, включая ревизию, блокировки и статусы задач. С `view=full` возвращает манифест со ссылками на объекты. |
-| [`read-object`](formats/legacy/apply/operations/read_object.md) | Читает один объект по ссылке из манифеста с проверкой его целостности. |
-| [`audit`](formats/legacy/apply/operations/audit.md) | Проверяет объекты, всю цепочку событий и индекс их идентификаторов. |
-| [`list-available-tasks`](formats/legacy/apply/operations/available.md) | При активном исполнении без блокировок перечисляет ожидающие задачи, все зависимости которых приняты. При запуске CLI отдельно проверяет файлы, ресурсы, роли, изоляцию и регистрацию проверок. |
-| [`resolve-agent`](formats/legacy/apply/operations/resolve_agent.md) | Определяет параметры запуска роли в исходном проекте. Сохраните результат для события `role_register`. |
-| [`read-explorer-basis`](formats/legacy/apply/operations/explorer_basis.md) | Выдаёт актуальное основание поручения для исследования или проверок. Передайте его без изменений в `assignment.basis`. |
-| [`event`](formats/legacy/apply/operations/event.md) | Применяет типизированное событие к указанной ревизии исполнения и обновляет панель. События могут выполнять проверки, создавать рабочие деревья и коммиты. |
-| [`render-dashboard`](formats/legacy/apply/operations/dashboard.md) | Заново строит представления панели из сохранённого состояния. |
-| [`serve-dashboard`](formats/legacy/apply/operations/serve.md) | Запускает локальный сервер панели на `127.0.0.1`, сразу печатает адрес и остаётся работать до остановки. При `port=0` порт выбирает ОС. |
-| [`stop-dashboard`](formats/legacy/apply/operations/stop_server.md) | Останавливает зарегистрированный сервер панели. Вызовите из другого процесса с тем же `directory`. |
-| [`recover-lock`](formats/legacy/apply/operations/recover_lock.md) | Снимает блокировку состояния после подтверждения, что локальный процесс-владелец завершился. |
-
-При успехе читайте `result`. Код 1 и поля `code`, `message` описывают отклонённый запрос или переход. Код 2 означает ошибку синтаксиса вызова или вывода. При расхождении ревизии сначала перечитайте состояние. [Формат запроса](formats/legacy/apply/request.md) · [Схема события](formats/legacy/apply/event.md) · [Поля по типу события](formats.md#события-исполнения).

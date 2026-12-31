@@ -162,8 +162,8 @@ handoffs and dependency failures for this purpose.
 | Case | Integration outcome |
 | --- | --- |
 | 72 · Design and requested review via `sdd-change` | The agent writing the specification applies design guidance to affected components. Reviewers assess the proposed solution within their assigned scope and report findings with evidence. |
-| 73 · Approved implementation via `sdd-apply-legacy` | The executor receives outside-in implementation, the code reviewer receives implemented-code diagnosis for the owned diff, and the verification role retains responsibility for behavior and test sufficiency. |
-| 74 · Refactoring through design, authorized implementation and review | The specification author and the executor can open the refactoring workflow in their respective design and implementation contexts. Their handoffs carry the behavior to preserve. Document and code reviewers receive diagnosis for their assigned artifacts. |
+| 73 · Implementation review via `sdd-change` | The quality reviewer applies implemented-code diagnosis to the assigned changes. The requirements and tests reviewers assess their own areas independently. |
+| 74 · Refactoring through design, authorized implementation and review | The specification author states the behavior to preserve. The quality reviewer checks the implemented refactoring against that scope and the project heuristics. |
 | 80 · Missing dependency of a calling skill | The orchestrator identifies the missing entry point or workflow and reports the dependent assignment as blocked. |
 
 ## Project heuristic scenarios

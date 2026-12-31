@@ -9,37 +9,11 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-
-	"github.com/yuin/goldmark"
-	"github.com/yuin/goldmark/ast"
-	"github.com/yuin/goldmark/text"
 )
 
-const (
-	statePath            = "state/state.yaml"
-	admissionJournalPath = "state/journal.jsonl"
-	journalPath          = "decisions.jsonl"
-)
+const journalPath = "decisions.jsonl"
 
 var documents = []string{"spec.md", "design.md", "tasks.md", "context.md"}
-
-// HasPlan is for discovery only. A task heading is enough to find a candidate,
-// including one with errors which must be explained by Check.
-func HasPlan(root string) bool {
-	for _, file := range []string{"tasks.md", "spec.md"} {
-		source, err := readFile(root, file)
-		if err != nil {
-			continue
-		}
-		doc := goldmark.DefaultParser().Parse(text.NewReader(source))
-		for node := doc.FirstChild(); node != nil; node = node.NextSibling() {
-			if h, ok := node.(*ast.Heading); ok && strings.HasPrefix(strings.TrimSpace(string(h.Lines().Value(source))), "TASK-") {
-				return true
-			}
-		}
-	}
-	return false
-}
 
 func readFile(root, name string) ([]byte, error) {
 	path := filepath.Join(root, name)
@@ -47,45 +21,6 @@ func readFile(root, name string) ([]byte, error) {
 		return nil, err
 	}
 	return os.ReadFile(path)
-}
-
-// Check is the existing offline admission check used by the frozen executor.
-func Check(root, stage string) (*Report, error) {
-	if err := directory(filepath.Join(root, "state")); err != nil {
-		return nil, err
-	}
-	content, err := readDocuments(root, true)
-	if err != nil {
-		return nil, err
-	}
-	raw, err := readFile(root, statePath)
-	if err != nil {
-		return nil, err
-	}
-	s, err := readState(raw)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", statePath, err)
-	}
-	raw, err = readFile(root, admissionJournalPath)
-	if err != nil {
-		return nil, err
-	}
-	journal, err := readJournal(raw)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", admissionJournalPath, err)
-	}
-	if stage == "" {
-		stage = s.Stage
-	}
-	report, err := checkDocuments(content, stage, journal, admissionJournalPath)
-	if err != nil {
-		return nil, err
-	}
-	if journal.last != s.LastEvent {
-		return nil, fmt.Errorf("state last_event %s differs from journal %q: reconcile new events", s.LastEvent, journal.last)
-	}
-	report.OpenQuestions, report.Review, report.Checks = s.OpenQuestions, s.Review, s.Checks
-	return report, verifyLinks(root, report, nil)
 }
 
 func verifyLinks(root string, report *Report, probe webProbe) error {
@@ -116,10 +51,6 @@ func checkBundle(content map[string][]byte, stage string) (*Report, error) {
 	if err != nil {
 		return nil, err
 	}
-	return checkDocuments(content, stage, journal, journalPath)
-}
-
-func checkDocuments(content map[string][]byte, stage string, journal *decisionJournal, journalFile string) (*Report, error) {
 	if !slices.Contains(stages, stage) {
 		return nil, fmt.Errorf("stage must be one of %v", stages)
 	}
@@ -127,7 +58,7 @@ func checkDocuments(content map[string][]byte, stage string, journal *decisionJo
 		Stage: stage, Documents: []string{"spec.md"}, Requirements: map[string]*Requirement{}, NextAcceptance: map[string]string{},
 		Constraints: map[string]*Condition{}, Assumptions: map[string]*Condition{}, BySource: map[string][]string{},
 		Decisions: map[string]*Relations{}, Changes: ChangeOverview{}, Tasks: []Task{}, ByEvent: map[string][]string{},
-		LastEvent: journal.last, journalFile: journalFile,
+		LastEvent: journal.last,
 	}
 	for _, name := range documents[1:] {
 		if _, ok := content[name]; ok {

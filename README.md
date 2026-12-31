@@ -59,7 +59,6 @@ MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight 
 | [Журнал процесса и хуки Codex](docs/architecture/features/process-log.md) | Как продолжить интервью в новом чате и собрать статистику нескольких сессий? |
 | [Интерактивные презентации](docs/architecture/features/presentations.md) | Кто проверяет слайды и где сохраняются вопросы к ним? |
 | [Выполнение плана в sdd-change](docs/architecture/features/apply.md) | Как проверить результат двух независимых задач в одной ветке и продолжить работу в другом чате? |
-| [Выполнение планов прежнего формата в sdd-apply-legacy](docs/architecture/features/execution.md) | Когда задача готова к запуску и что требуется для её приёмки? |
 | [Агентские сессии и профили запуска](docs/architecture/features/agent-sessions.md) | Как роль получает профиль и как продолжить прерванное поручение? |
 | [Обратная связь из Herdr](docs/architecture/features/feedback.md) | Что попадает в публичное обращение на GitHub и что остаётся на компьютере? |
 | [Базовая проверка SDD](docs/architecture/features/preflight.md) | Почему скилл остановился и как сверить версии CLI и пакета? |

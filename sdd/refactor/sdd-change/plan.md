@@ -115,7 +115,7 @@
   фикстуры `check_apply_legacy` от текущего `CORE`. Сверять его с фиксированным
   составом этой фикстуры. Сохранить проверку текущего комплекта по манифесту.
   В `sdd-apply-legacy/README.md` и `flows/start.md` исправить только две ссылки
-  на удаляемый каталог, указав на [описание прежнего формата](../../../src/skills/sdd-apply-legacy/references/api-start.md#sdd-spec).
+  на удаляемый каталог, указав на [описание прежнего формата](https://github.com/AndrMoiseev/ai-sdlc/blob/a20396775538722e92e6c5f289cc3f12174a6f70/src/skills/sdd-apply-legacy/references/api-start.md#sdd-spec).
   Сохранить поведение legacy. Не направлять его на выполнение через `sdd-change`.
 - [x] Обновить действующие инструкции, примеры и пути к шаблонам в README,
   справке CLI, проверках Go и Herdr, материалах `sdd-setup`, `sdd-code-design`

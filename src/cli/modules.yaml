@@ -26,9 +26,6 @@ modules:
   herdr:
     purpose: Управляет модами и вкладками Herdr, собирает отзывы.
     allowedDependencies: [childprocess]
-  legacy.apply:
-    purpose: Выполняет план и принимает задачи для замороженного скилла sdd-apply-legacy.
-    allowedDependencies: [agent, childprocess, explorer, spec]
   mise:
     purpose: Определяет пути и версии инструментов через mise.
     kind: service
