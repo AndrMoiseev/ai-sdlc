@@ -378,6 +378,81 @@ func TestInvalidLinks(t *testing.T) {
 	expectError(t, content, "plan", "cycle")
 }
 
+func TestInvariantsInCheckedPlan(t *testing.T) {
+	const inv = "INV-export-access"
+	const title = "## " + inv + ". Export access\n\n"
+	const rule = "Every export contains only rows of the current account."
+	const label = "**Контрпримеры**\n\n"
+	const cases = "- The export contains another account's row.\n- A retry returns\n  a foreign file `A  B.csv`.\n\n"
+	const trace = "```yaml trace\nsources: [access.go]\ndecisions: [DEC-file]\n```\n\n"
+	const section = title + rule + "\n\n" + trace + label + cases
+	content := example()
+	req := strings.Replace(requirement, "[J-1]", "[J-1]\ndepends_on: ["+inv+"]", 1)
+	source := req + active + section + design + strings.Replace(plan, "AC-export-3]", "AC-export-3, "+inv+"]", 1)
+	content["spec.md"] = []byte(source)
+	rep := mustCheck(t, content, "plan")
+	entry := rep.Requirements[inv]
+	if entry == nil || entry.Parent != "" || len(entry.Criteria) != 0 || !slices.Equal(entry.Dependents, []string{"REQ-export"}) ||
+		!slices.Equal(entry.Decisions, []string{"DEC-file"}) || !slices.Equal(rep.BySource["access.go"], []string{inv}) ||
+		rep.NextAcceptance[inv] != "" || rep.NextAcceptance["REQ-export"] != "AC-4" {
+		t.Fatalf("incorrect invariant trace: %+v", rep)
+	}
+	view, err := readSpec(content, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	index := view.planSources()
+	if index.CriterionOwners[inv] != inv || index.Requirements[inv] != "Export access" || index.CriterionOwners["AC-export-1"] != "REQ-export" {
+		t.Fatalf("wrong sources: %+v", index)
+	}
+	p, err := extractPlan(content)
+	if err != nil || p.Criteria[inv] != rule ||
+		!slices.Equal(p.Counterexamples[inv], []string{"The export contains another account's row.", "A retry returns a foreign file `A  B.csv`."}) {
+		t.Fatalf("incomplete handoff: %+v, %v", p, err)
+	}
+	const project = "# " + inv + ". Access\n\n" + rule + "\n\n" + label + cases
+	if err := p.CheckInvariant(inv, []byte(project)); err != nil {
+		t.Fatal(err)
+	}
+	for _, invalid := range []string{
+		strings.Replace(project, inv, "INV-other", 1), strings.Replace(project, rule, "All rows.", 1),
+		strings.Replace(project, cases, "- Different.\n", 1), project + "Unreviewed exception.", "# " + inv + ". Missing",
+	} {
+		if err := p.CheckInvariant(inv, []byte(invalid)); err == nil {
+			t.Fatalf("accepted a different rule: %s", invalid)
+		}
+	}
+	for _, tc := range []struct{ old, replacement, want string }{
+		{title, "#" + title, "separate"},
+		{title, section + title, "duplicate"},
+		{rule, "", "summary"},
+		{trace, "", "missing basis"},
+		{trace, strings.Replace(trace, "decisions:", "models: [Orders, Orders]\ndecisions:", 1), "duplicate model"},
+		{trace, strings.Replace(trace, "decisions:", "models: [../Orders]\ndecisions:", 1), "invalid"},
+		{req, strings.Replace(req, "events:", "models: [Orders]\nevents:", 1), "models belong"},
+		{trace, strings.Replace(trace, "decisions:", "depends_on: [REQ-export]\ndecisions:", 1), "cycle"},
+		{trace, trace + "- `AC-1` Misplaced.\n\n", "local"},
+		{active, "", "no active AC"},
+		{label, "", "counterexamples"},
+		{cases, "", "counterexample"},
+		{cases, "-\n\n", "counterexample"},
+		{cases, "- Same.\n- Same.\n\n", "counterexample"},
+		{cases, cases + label + cases, "duplicate"},
+		{cases, "- `AC-1` misplaced.\n\n", "counterexample"},
+		{", " + inv, "", "no task covers " + inv},
+		{", " + inv, ", INV-missing", "INV-missing"},
+		{"depends_on: [" + inv, "depends_on: [INV-missing", "INV-missing"},
+	} {
+		content["spec.md"] = []byte(strings.Replace(source, tc.old, tc.replacement, 1))
+		expectError(t, content, "plan", tc.want)
+	}
+	content["spec.md"] = []byte(title + rule + "\n\n" + eventLinks)
+	mustCheck(t, content, "requirements")
+	expectError(t, content, "acceptance", "counterexamples")
+	content["spec.md"] = []byte(section + design + strings.Replace(plan, "AC-export-1, AC-export-3", inv, 1))
+	mustCheck(t, content, "plan")
+}
+
 func TestOptionalTaskVerification(t *testing.T) {
 	const check = "verification:\n  - criteria: [AC-export-1]\n    test_description: Compare exported rows."
 	content := example()

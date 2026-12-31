@@ -145,7 +145,7 @@ func TestMutationDistinguishesSurvivorsFromInvalidExperiments(t *testing.T) {
 		{"failed", "passed", 1, "caught"},
 		{"passed", "passed", 0, "survived"},
 		{"passed", "failed", 1, "invalid"},
-		{"failed", "failed", 1, "invalid"},
+		{"failed", "failed", 1, "caught"},
 		{"failed", "skipped", 1, "invalid"},
 		{"skipped", "passed", 0, "invalid"},
 		{"error", "passed", 1, "invalid"},

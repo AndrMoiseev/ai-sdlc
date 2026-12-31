@@ -18,6 +18,7 @@ writes a file. Use `sdd-setup` to review any invalid level.
 | Role | Profile |
 | --- | --- |
 | `sdd-architect.architect` | `sdd-architect` |
+| `sdd-spec.architect` | `sdd-architect` |
 | `sdd-spec.explorer` | `sdd-explorer` |
 | `sdd-spec.reviewer` | `sdd-spec-reviewer` |
 | `sdd-spec.judge` | `sdd-judge` |

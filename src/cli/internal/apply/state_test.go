@@ -83,14 +83,17 @@ func TestIndependentReviewAndJudgment(t *testing.T) {
 	s, task := testState()
 	v := &candidate{ID: 10, Submission: 13, Run: 11, Confirmed: 14, Checks: 3, Reports: map[string]int64{}}
 	task.Current = v
+	s.runs[v.Run] = &runResult{}
 	problem := finding{Location: "args.go:3", Basis: "AC-args-1", Effect: "loses empty arguments"}
 	add := func(id int64, role, lens string, r report) {
 		t.Helper()
 		r.Outcome = "submitted"
 		r.Text = "observed"
 		r.Candidate = v.ID
-		s.events[id] = processlog.Event{ID: id, Type: "report_received", Data: encode(fact{Result: encode(r)})}
-		if err := s.acceptReport(task, &assignment{assignmentRequest: assignmentRequest{Role: role, Lens: lens, Candidate: v.ID}}, id, r); err != nil {
+		a := &assignment{ID: role + lens, assignmentRequest: assignmentRequest{Role: role, Lens: lens, Candidate: v.ID}}
+		s.assignments[a.ID] = a
+		s.events[id] = processlog.Event{ID: id, Type: "report_received", Context: processlog.Context{AssignmentID: a.ID}, Data: encode(fact{Result: encode(r)})}
+		if err := s.acceptReport(task, a, id, r); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -106,7 +109,7 @@ func TestIndependentReviewAndJudgment(t *testing.T) {
 	if s.reviewed(v) == nil {
 		t.Fatal("missing judge")
 	}
-	for _, ids := range [][]string{nil, {"15/0"}, {"15/0", "15/0", "16/0"}, {"15/0", "16/1"}} {
+	for _, ids := range [][]string{nil, {"15/0"}, {"15/0", "15/0", "16/0", "21/0"}, {"15/0", "16/0", "21/0", "16/1"}} {
 		if s.checkVerdicts(v, []verdict{{ids, "fix", "one defect"}}) == nil {
 			t.Fatalf("invalid grouping %v", ids)
 		}
@@ -130,6 +133,11 @@ func TestIndependentReviewAndJudgment(t *testing.T) {
 	}
 	task.Correction = false
 	d.Decision = "dismiss"
+	s.runs[v.Run].Tests = []testSummary{{Selected: []selectedTest{{Criterion: "AC-args-1", testResult: testResult{"pkg", "args", "passed"}}}}}
+	if s.checkVerdicts(v, []verdict{d}) == nil {
+		t.Fatal("dismissing a finding substituted for a caught mutation")
+	}
+	s.runs[v.Run].Tests = nil
 	add(19, judge, "", report{Verdicts: []verdict{d}})
 	if err := s.reviewed(v); err != nil {
 		t.Fatal(err)

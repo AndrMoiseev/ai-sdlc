@@ -93,6 +93,60 @@ func (a *assignment) checkMutations(v *candidate, r report) error {
 	return nil
 }
 
+// Every selected test must react to a violation of the obligation it claims.
+// For an INV, the selected tests together must also detect each listed case.
+// A reported gap can go to the judge for repair, but cannot count as proof.
+func (s *state) checkMutationCoverage(v *candidate, experiments []mutationResult, gaps []finding) error {
+	run := s.runs[v.Run]
+	if run == nil {
+		return notReady("missing regression for mutation review")
+	}
+	type link struct {
+		criterion string
+		command   int
+		testKey
+	}
+	selected := map[link]bool{}
+	cases := map[string][]bool{}
+	for _, summary := range run.Tests {
+		for _, test := range summary.Selected {
+			selected[link{test.Criterion, summary.Command, testKey{test.Suite, test.Test}}] = false
+			if examples := s.plan.Counterexamples[test.Criterion]; len(examples) > 0 {
+				cases[test.Criterion] = make([]bool, len(examples))
+			}
+		}
+	}
+	for _, m := range experiments {
+		if m.Command == nil || m.Candidate != v.ID || m.Run != v.Run {
+			continue
+		}
+		if m.Outcome != "caught" && !(m.Outcome == "survived" && slices.ContainsFunc(gaps, func(f finding) bool {
+			return f.Mutation == m.ID
+		})) {
+			continue
+		}
+		key := link{m.Criterion, *m.Command, testKey{m.Suite, m.Test}}
+		if _, claimed := selected[key]; !claimed {
+			continue
+		}
+		selected[key] = true
+		if n := m.Mutation.Counterexample; n > 0 && n <= len(cases[m.Criterion]) {
+			cases[m.Criterion][n-1] = true
+		}
+	}
+	for k, covered := range selected {
+		if !covered {
+			return notReady("missing mutation evidence for %s, command %d, %s/%s", k.criterion, k.command, k.suite, k.name)
+		}
+	}
+	for id, coverage := range cases {
+		if i := slices.Index(coverage, false); i >= 0 {
+			return notReady("missing mutation evidence for %s counterexample %d", id, i+1)
+		}
+	}
+	return nil
+}
+
 func (c *command) mutationInputs(t *task, q mutationRequest) (checkCommand, string, error) {
 	a := c.assignments[q.Assignment]
 	v := t.Current
@@ -115,6 +169,9 @@ func (c *command) mutationInputs(t *task, q mutationRequest) (checkCommand, stri
 	}
 	if !slices.ContainsFunc(b.Evidence, func(e briefEvidence) bool { return e.Criterion == q.Criterion }) {
 		return checkCommand{}, "", invalid("criterion outside reviewed brief")
+	}
+	if err = q.Mutation.checkViolation(c.plan.Counterexamples[q.Criterion]); err != nil {
+		return checkCommand{}, "", err
 	}
 	if err = c.checkFiles(t); err != nil {
 		return checkCommand{}, "", err
@@ -221,6 +278,12 @@ func (a *assignment) experiment(ctx context.Context, root string, cmd checkComma
 	result := run()
 	if err = replaceReviewFile(path, changed, original); err != nil {
 		return "invalid", err
+	}
+	if err = a.verifyTestSnapshot(root); err != nil {
+		return "invalid", err
+	}
+	if restored := run(); !restored.Passed || testDigest(restored.Tests) != digest {
+		return "invalid", notReady("restored code did not reproduce the passing control")
 	}
 	return mutationOutcome(clean, result, key)
 }

@@ -62,7 +62,8 @@ func (r agentReport) validate(role string, review *review) error {
 	if (r.Status != "complete" && r.Status != "partial") || r.Text == "" || r.Limitations == nil || r.Status == "partial" && len(r.Limitations) == 0 {
 		return invalid("expected status, text and limitations, with a reason for a partial report")
 	}
-	if (r.Facts != nil) != (role == explorerRole) || (r.Gaps != nil) != (role == explorerRole) ||
+	research := role == explorerRole || role == architectRole
+	if (r.Facts != nil) != research || (r.Gaps != nil) != research ||
 		(r.Findings != nil) != (role == reviewerRole) || (r.Judgments != nil) != (role == judgeRole) {
 		return invalid("report fields do not match role %s", role)
 	}

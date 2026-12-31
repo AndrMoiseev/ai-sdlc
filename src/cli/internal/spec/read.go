@@ -243,7 +243,7 @@ func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) 
 			start := lineStart(lines.At(0).Start)
 			finish(start)
 			current = section{File: file, ID: cursor.id, Title: title, Level: n.Level}
-			if strings.HasPrefix(current.ID, "REQ-") || strings.HasPrefix(current.ID, "DEC-") || isCondition(current.ID) {
+			if isRequirement(current.ID) || strings.HasPrefix(current.ID, "DEC-") || isCondition(current.ID) {
 				current.Summary = string(bytes.TrimSpace(sectionSummary(n, source)))
 			}
 			offset = afterLine(source, lines.At(lines.Len()-1).Start)
@@ -281,16 +281,17 @@ func (s *Spec) document(file string, source []byte, opts ...parser.ParseOption) 
 				}
 				lines := first.Lines()
 				body := strings.TrimSpace(string(lines.Value(source)))
-				match := localAcceptance.FindStringSubmatch(body)
+				match := localCriterion.FindStringSubmatch(body)
 				if match == nil {
 					continue
 				}
+				end := lines.At(lines.Len() - 1).Stop
 				flush(lineStart(lines.At(0).Start))
 				body = strings.TrimSpace(strings.TrimPrefix(body, "`AC-"+match[1]+"`"))
 				current.Parts = append(current.Parts, part{
-					Acceptance: acceptanceID(current.ID, match[1]), Markdown: body,
+					Acceptance: criterionID(current.ID, match[1]), Markdown: body,
 				})
-				offset = lines.At(lines.Len() - 1).Stop
+				offset = end
 			}
 		case *ast.FencedCodeBlock:
 			if file == "context.md" {

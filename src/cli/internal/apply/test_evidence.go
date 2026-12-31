@@ -17,9 +17,21 @@ type testTarget struct {
 }
 
 type mutation struct {
-	File    string  `json:"file"`
-	Find    string  `json:"find"`
-	Replace *string `json:"replace"`
+	Counterexample int     `json:"counterexample,omitempty"`
+	Violation      string  `json:"violation,omitempty"`
+	File           string  `json:"file"`
+	Find           string  `json:"find"`
+	Replace        *string `json:"replace"`
+}
+
+func (m mutation) checkViolation(cases []string) error {
+	if m.Counterexample < 0 || m.Counterexample > len(cases) {
+		return invalid("unknown counterexample %d for this obligation", m.Counterexample)
+	}
+	if (m.Counterexample == 0) == blank(m.Violation) {
+		return invalid("identify one counterexample by number or describe the violation")
+	}
+	return nil
 }
 
 func (s *state) validateTargets(q runRequest) error {
@@ -185,8 +197,8 @@ func (cmd checkCommand) baseline(ctx context.Context, w gitWorktree) (commandRes
 	return result, err
 }
 
-// A failed build, a different failing test or a changed selection cannot
-// establish sensitivity of this test. The reviewer still checks causality.
+// Several tests can detect the same defect. A failure elsewhere alone cannot
+// establish sensitivity of the nominated test. The reviewer checks causality.
 func mutationOutcome(clean testOutcomes, changed commandResult, target testKey) (string, error) {
 	if changed.Outcome != "exited" || changed.Exit == nil || changed.ReportError != "" || clean[target] != "passed" {
 		return "invalid", errors.New("incomplete experiment or control")
@@ -197,8 +209,8 @@ func mutationOutcome(clean testOutcomes, changed commandResult, target testKey) 
 	detected := false
 	for _, row := range changed.Tests {
 		key := testKey{row.Suite, row.Test}
-		if key == target && row.Outcome == "failed" {
-			detected = true
+		if clean[key] == "passed" && row.Outcome == "failed" {
+			detected = detected || key == target
 		} else if row.Outcome != clean[key] {
 			return "invalid", fmt.Errorf("unexpected %s for %s/%s", row.Outcome, row.Suite, row.Test)
 		}

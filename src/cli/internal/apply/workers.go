@@ -316,6 +316,8 @@ func (c *command) materials(t *task, a *assignment) (object, error) {
 			return nil, err
 		}
 		data["brief_sources"], data["criteria"] = sources, c.plan.Criteria
+		data["counterexamples"] = c.plan.Counterexamples
+		data["models"] = c.plan.Models
 		var tasks []spec.PlanTask
 		for _, id := range c.order {
 			if !c.tasks[id].Retired {
@@ -346,10 +348,20 @@ func (c *command) materials(t *task, a *assignment) (object, error) {
 		return nil, err
 	}
 	criteria := make(map[string]string)
+	counterexamples := make(map[string][]string)
+	models := make(map[string]map[string]string)
 	for _, e := range doc.Evidence {
 		criteria[e.Criterion] = c.plan.Criteria[e.Criterion]
+		if cases := c.plan.Counterexamples[e.Criterion]; len(cases) > 0 {
+			counterexamples[e.Criterion] = cases
+			if trees := modelTrees(c.plan, e.Criterion); len(trees) > 0 {
+				models[e.Criterion] = trees
+			}
+		}
 	}
 	data["brief"], data["brief_id"], data["criteria"] = doc, t.Brief.ID, criteria
+	data["counterexamples"] = counterexamples
+	data["model_trees"] = models
 	if a.Role == executor {
 		data["remaining_seconds"] = a.remaining(time.Now()).Seconds()
 	} else {

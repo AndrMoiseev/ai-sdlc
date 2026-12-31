@@ -170,6 +170,11 @@ func (s *state) acceptPreparation(t *task, a *assignment, id int64, r report) er
 }
 
 func (b *taskBrief) requireTargets(targets []testTarget) error {
+	for _, target := range targets {
+		if !slices.ContainsFunc(b.Evidence, func(e briefEvidence) bool { return e.Criterion == target.Criterion }) {
+			return invalid("test target %s outside approved brief", target.Criterion)
+		}
+	}
 	for _, e := range b.Evidence {
 		if !slices.Contains(e.Required, "automated-test") {
 			continue

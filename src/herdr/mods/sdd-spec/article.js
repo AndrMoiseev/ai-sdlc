@@ -120,7 +120,8 @@ export function article(view, target, popup, t) {
   const bar = row(8).flex_wrap().child(text(label, 13, t.accent, 600).truncate());
   if (file && page.id === label && !popup) bar.child(text('·   ' + file, 12, t.muted));
   if (page.condition) bar.child(text('·   ' + page.condition, 13, t.muted, 550));
-  if (page.ancestors?.length === 0)
+  if (id.startsWith('INV-')) bar.child(text('·   Инвариант', 13, t.muted, 550));
+  else if (page.ancestors?.length === 0)
     bar.child(text(requirement ? '·   Основное требование' : '·   Ключевое решение', 13, t.muted, 550));
   if (page.state?.stage) bar.child(text('·   Этап «' + stages[page.state.stage] + '»', 13, t.muted, 550));
   if (event && spec.history.length > 1) bar.child(text('Событие ' + (spec.history.indexOf(event) + 1)
@@ -262,6 +263,7 @@ export function article(view, target, popup, t) {
       'Обзор изменений', () => view.open('design#changes'))));
     body.child(changes);
   }
+  if (id.startsWith('INV-')) relatedSections('Задачи', spec.coverage.get(id));
   if (page.ancestors) {
     relatedSections(requirement ? 'Дочерние требования' : 'Детали решения', page.details, !popup);
     relatedSections('Зависит от', basis?.depends_on);
@@ -274,7 +276,7 @@ export function article(view, target, popup, t) {
   }
   if (task) {
     sectionLinks('Зависит от', task.depends_on);
-    sectionLinks('Критерии приёмки', task.covers);
+    sectionLinks('Критерии и инварианты', task.covers);
     if (task.verification?.length) {
       const checks = block(t, 'Как проверить');
       for (const check of task.verification) {
@@ -287,6 +289,7 @@ export function article(view, target, popup, t) {
   if (basis) {
     paragraph('Что изменится при ошибке', basis.impact);
     paragraph('Как проверить', basis.verification);
+    paragraph('Модели TLA+', basis.models?.join(', '));
     const scenarios = Object.entries(basis.scenarios ?? {});
     if (scenarios.length) {
       const list = block(t, 'Сценарии');

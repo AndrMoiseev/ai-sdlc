@@ -179,6 +179,13 @@ func (s *state) checkVerdicts(v *candidate, decisions []verdict) error {
 	for id := range fs {
 		return notReady("missing verdict for %s", id)
 	}
+	if !slices.ContainsFunc(decisions, func(d verdict) bool { return d.Decision != "dismiss" }) {
+		review := s.assignments[s.events[v.Reports[tests]].AssignmentID]
+		if review == nil || !review.reviewsTests() {
+			return notReady("missing test review assignment")
+		}
+		return s.checkMutationCoverage(v, review.Mutations, nil)
+	}
 	return nil
 }
 
@@ -267,6 +274,9 @@ func (s *state) validateReport(t *task, a *assignment, r report, now time.Time) 
 		}
 		if a.reviewsTests() {
 			if err := a.checkMutations(v, r); err != nil {
+				return err
+			}
+			if err := s.checkMutationCoverage(v, a.Mutations, r.Findings); err != nil {
 				return err
 			}
 			if err := s.runs[v.Run].checkTestChanges(r.TestChanges); err != nil {

@@ -156,6 +156,9 @@ func (c *command) deliver() (any, error) {
 		if err = c.validateAcceptance(q); err != nil {
 			return nil, err
 		}
+		if err := checkProjectRules(c.Project, tip, c.plan, q.Results); err != nil {
+			return nil, err
+		}
 		return c.finish("acceptance_recorded", q, nil)
 	}
 	a, err := c.accepted(c.acceptance)

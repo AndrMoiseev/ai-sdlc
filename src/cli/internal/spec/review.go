@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	reviewerRole = "sdd-spec.reviewer"
-	judgeRole    = "sdd-spec.judge"
-	explorerRole = "sdd-spec.explorer"
+	reviewerRole  = "sdd-spec.reviewer"
+	judgeRole     = "sdd-spec.judge"
+	architectRole = "sdd-spec.architect"
+	explorerRole  = "sdd-spec.explorer"
 )
 
 var lenses = []string{"consistency", "simplicity"}

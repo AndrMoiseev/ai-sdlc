@@ -27,16 +27,21 @@ func (p *preparation) git(args ...string) (string, error) {
 	return strings.TrimSpace(string(out)), err
 }
 
+// A later change to the project rules or models can invalidate a plan even
+// when the change's own Markdown has not moved.
+func (p *preparation) materialPaths() []string {
+	return []string{filepath.Join("sdd", "changes", p.key.Change), "sdd/invariants", "sdd/models"}
+}
+
 func (p *preparation) version(review bool) materialVersion {
 	head, err := p.git("rev-parse", "--verify", "HEAD")
 	var commit *string
 	if err == nil {
 		commit = &head
 	}
-	// An ignored specification or decisions file cannot be recovered from
-	// a commit. Only check ignored files inside this change, not build caches.
-	scope := filepath.Join("sdd", "changes", p.key.Change)
-	changes, err := p.git("status", "--porcelain", "--ignored=matching", "--untracked-files=all", "--", scope)
+	// Ignored files in this scope cannot be recovered from the commit.
+	args := []string{"status", "--porcelain", "--ignored=matching", "--untracked-files=all", "--"}
+	changes, err := p.git(append(args, p.materialPaths()...)...)
 	if review && err == nil && changes == "" {
 		// Review scope is prose. Conservatively include the whole source tree.
 		changes, err = p.git("status", "--porcelain", "--untracked-files=all", "--", ".")
@@ -57,7 +62,8 @@ func (p *preparation) readiness() (any, string) {
 		return false, ""
 	}
 	if !prior.sameCommit(current) {
-		if _, err := p.git("diff", "--quiet", *prior.Commit, "HEAD", "--", filepath.Join("sdd", "changes", p.key.Change)); err != nil {
+		args := []string{"diff", "--quiet", *prior.Commit, "HEAD", "--"}
+		if _, err := p.git(append(args, p.materialPaths()...)...); err != nil {
 			return false, ""
 		}
 	}
@@ -126,12 +132,18 @@ func (p *preparation) verify(stage string, probe webProbe) *verification {
 		content[journalPath] = projection
 		v.report, err = checkBundle(content, stage)
 	}
+	if err == nil && (stage == "design" || stage == "plan") {
+		err = p.checkModels(v.report)
+	}
 	if err == nil {
 		err = verifyLinks(root, v.report, probe)
 		v.Warnings = diagnostics(v.report.LinkWarnings)
-		v.Counts = map[string]int{"requirements": len(v.report.Requirements), "criteria": 0, "tasks": len(v.report.Tasks)}
-		for _, req := range v.report.Requirements {
+		v.Counts = map[string]int{"requirements": len(v.report.Requirements), "criteria": 0, "invariants": 0, "tasks": len(v.report.Tasks)}
+		for id, req := range v.report.Requirements {
 			v.Counts["criteria"] += len(req.Criteria)
+			if elementKind(id) == "INV" {
+				v.Counts["invariants"]++
+			}
 		}
 	}
 	if err != nil {

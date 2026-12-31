@@ -136,7 +136,7 @@ func checkDocuments(content map[string][]byte, stage string, journal *decisionJo
 	}
 	d := documentSet{
 		Report: report, elements: map[string]string{}, trace: map[string]basis{},
-		acceptance: map[string]string{}, planReferences: map[string]string{},
+		obligations: map[string]string{}, planReferences: map[string]string{},
 	}
 	for _, name := range report.Documents {
 		if name == "context.md" {
@@ -159,7 +159,7 @@ func checkDocuments(content map[string][]byte, stage string, journal *decisionJo
 		return nil, err
 	}
 	report.targets = d.elements
-	for ac, requirement := range d.acceptance {
+	for ac, requirement := range d.obligations {
 		report.targets[ac] = d.elements[requirement]
 	}
 	return report, nil
@@ -189,19 +189,19 @@ func (d *documentSet) checkTrace(journal *decisionJournal) error {
 			}
 		}
 		if req := d.Requirements[id]; req != nil {
-			req.Decisions = links.Decisions
+			req.Decisions, req.Models = links.Decisions, links.Models
 		}
 		for scenario, criteria := range links.Scenarios {
 			if blank(scenario) {
 				return fmt.Errorf("%s: expected named scenarios for a requirement", id)
 			}
 			for _, criterion := range criteria {
-				if d.acceptance[criterion] != id {
+				if d.obligations[criterion] != id {
 					return fmt.Errorf("%s: %q refers to invalid criterion %s", id, scenario, criterion)
 				}
 			}
 			if d.atLeast("acceptance") && len(criteria) == 0 {
-				return fmt.Errorf("%s: scenario %q has no acceptance criterion", id, scenario)
+				return fmt.Errorf("%s: scenario %q has no AC", id, scenario)
 			}
 		}
 	}
@@ -216,7 +216,7 @@ func (d *documentSet) checkTrace(journal *decisionJournal) error {
 		return err
 	}
 	if d.atLeast("requirements") && len(d.Requirements) == 0 {
-		return fmt.Errorf("spec.md: no REQ- headings")
+		return fmt.Errorf("spec.md: no REQ- or INV- headings")
 	}
 	if d.atLeast("design") && len(d.Decisions) == 0 {
 		return fmt.Errorf("missing design (DEC- heading)")
@@ -232,8 +232,14 @@ func (d *documentSet) checkTrace(journal *decisionJournal) error {
 				return fmt.Errorf("%s: missing changes in yaml trace", id)
 			}
 		}
-		if req != nil && d.atLeast("acceptance") && len(req.Criteria) == 0 {
-			return fmt.Errorf("%s: no active acceptance criteria", id)
+		if req != nil && d.atLeast("acceptance") {
+			if elementKind(id) == "INV" {
+				if len(req.Counterexamples) == 0 {
+					return fmt.Errorf("%s: missing counterexamples under **Контрпримеры**", id)
+				}
+			} else if len(req.Criteria) == 0 {
+				return fmt.Errorf("%s: no active AC", id)
+			}
 		}
 	}
 	return d.checkRelations()
@@ -367,8 +373,8 @@ func (d *documentSet) checkPlan() error {
 	dependencies := make(map[string][]string)
 	covered := make(map[string]bool)
 	for ref, location := range d.planReferences {
-		if d.acceptance[ref] == "" {
-			return fmt.Errorf("%s: invalid reference %s, use the full name of an active criterion", location, ref)
+		if d.obligations[ref] == "" {
+			return fmt.Errorf("%s: invalid reference %s, use the full name of an active AC or INV", location, ref)
 		}
 	}
 	for _, task := range d.Tasks {
@@ -392,13 +398,13 @@ func (d *documentSet) checkPlan() error {
 			}
 		}
 		for i, id := range task.Covers {
-			if d.acceptance[id] == "" || slices.Contains(task.Covers[:i], id) {
-				return fmt.Errorf("%s: expected unique full references to active criteria, got %s", task.ID, id)
+			if d.obligations[id] == "" || slices.Contains(task.Covers[:i], id) {
+				return fmt.Errorf("%s: expected unique full references to active AC or INV, got %s", task.ID, id)
 			}
 			covered[id] = true
 		}
 	}
-	for id := range d.acceptance {
+	for id := range d.obligations {
 		if ready && !covered[id] {
 			return fmt.Errorf("no task covers %s", id)
 		}

@@ -1,7 +1,7 @@
 import {plainAccents} from './markdown.js';
 
 export const MOD_NAME = 'sdd-spec';
-export const stages = {brief: 'Постановка', requirements: 'Требования', acceptance: 'Критерии приёмки',
+export const stages = {brief: 'Постановка', requirements: 'Требования', acceptance: 'Критерии и контрпримеры',
   design: 'Дизайн', plan: 'План'};
 export const actors = {user: 'Пользователь', orchestrator: 'Агент'};
 export const eventTypes = {decision: 'Решение', revision: 'Пересмотр', cancellation: 'Отмена'};
@@ -22,7 +22,7 @@ export function basisTitle(count) {
 }
 
 export const menu = ['Постановка', 'Требования', 'Дизайн', 'План'];
-const groupByPrefix = {REQ: 'Требования', DEC: 'Дизайн', TASK: 'План'};
+const groupByPrefix = {REQ: 'Требования', INV: 'Требования', DEC: 'Дизайн', TASK: 'План'};
 const conditionNames = {CON: 'Ограничение', ASM: 'Допущение'};
 const groupByFile = {'design.md': 'Дизайн', 'tasks.md': 'План'};
 const areaNames = {
@@ -137,8 +137,8 @@ export class Spec {
       // in the outline, but do not add an obligation or a decision.
       const enclosing = parents.findLast(p => p.label !== p.file);
       if (!id && enclosing?.ancestors) page.group = enclosing.group;
-      if (id?.startsWith('REQ-') || id?.startsWith('DEC-')) {
-        const parent = enclosing?.group === group ? enclosing : undefined;
+      if (prefix === 'REQ' || prefix === 'INV' || prefix === 'DEC') {
+        const parent = prefix !== 'INV' && enclosing?.id.startsWith(prefix + '-') ? enclosing : undefined;
         page.ancestors = parent ? [...parent.ancestors, parent.id] : [];
         page.details = [];
         parent?.details.push(id);
@@ -160,7 +160,7 @@ export class Spec {
       const page = pages[i];
       if (page.file !== 'spec.md' || page.label !== page.file || page.level <= 1 || !page.children.length) continue;
       const groups = new Set(page.children.map(id => this.targets.get(id).page.group));
-      if (groups.size === 1 && !groups.has('Требования')) page.group = groups.values().next().value;
+      if (groups.size === 1 && (!groups.has('Требования') || page.children.every(id => id.startsWith('INV-')))) page.group = groups.values().next().value;
     }
     for (const page of pages) {
       this.groups.get(page.group).push(page);
@@ -286,7 +286,7 @@ function searchText({id, title, indexTitle, label, condition, parts, task, basis
   return [id, title, indexTitle, label, condition, ...parts.map(p => p.acceptance ? targets.get(p.acceptance).search : [p.example, plainAccents(p), p.markdown].join(' ')),
     ...(changeLines ?? []).flatMap(line => [line.title, line.label, ...line.names]),
     task?.covers, task?.depends_on, ...(task?.verification ?? []).flatMap(v => [v.criteria, v.test_description]),
-    basis?.sources, basis?.decisions, basis?.depends_on, basis?.constraints, basis?.assumptions,
+    basis?.sources, basis?.decisions, basis?.models, basis?.depends_on, basis?.constraints, basis?.assumptions,
     basis?.impact, basis?.verification, ...Object.entries(basis?.scenarios ?? {})]
     .join(' ').toLowerCase();
 }

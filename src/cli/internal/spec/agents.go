@@ -183,9 +183,9 @@ func (call *AgentAction) Request(project, workerID string, profile agent.Profile
 			return invalid("profile %s does not match %s", profile.Name, call.Role)
 		}
 		switch call.Role {
-		case explorerRole:
+		case explorerRole, architectRole:
 			if call.Lens != "" || call.Review != "" {
-				return invalid("explorers do not take review or lens")
+				return invalid("explorers and architects do not take review or lens")
 			}
 		case reviewerRole, judgeRole:
 			r := a.review(call.Review)

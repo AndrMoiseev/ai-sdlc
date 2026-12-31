@@ -12,10 +12,12 @@ import (
 // CheckedPlan is immutable input for execution, including the acceptance text.
 // A task ID or a check number on its own says nothing about current readiness.
 type CheckedPlan struct {
-	Revision string            `json:"revision"`
-	CheckID  int64             `json:"check_id"`
-	Tasks    []PlanTask        `json:"tasks"`
-	Criteria map[string]string `json:"criteria"`
+	Revision        string                 `json:"revision"`
+	CheckID         int64                  `json:"check_id"`
+	Tasks           []PlanTask             `json:"tasks"`
+	Criteria        map[string]string      `json:"criteria"`
+	Counterexamples map[string][]string    `json:"counterexamples,omitempty"`
+	Models          map[string]FormalModel `json:"models,omitempty"`
 }
 
 type PlanTask struct {
@@ -55,6 +57,9 @@ func ReadPlan(db processlog.Reader, project, change string) (*CheckedPlan, error
 		return nil, err
 	}
 	plan.Revision, plan.CheckID = revision, p.check.ID
+	if err := p.pinModels(plan); err != nil {
+		return nil, err
+	}
 	return plan, nil
 }
 
@@ -112,8 +117,11 @@ func (s *Spec) planSources() *PlanSources {
 	}
 	for _, section := range s.Sections {
 		switch {
-		case strings.HasPrefix(section.ID, "REQ-"):
+		case isRequirement(section.ID):
 			index.Requirements[section.ID] = section.Title
+			if elementKind(section.ID) == "INV" {
+				index.CriterionOwners[section.ID] = section.ID
+			}
 			for _, part := range section.Parts {
 				if part.Acceptance != "" {
 					index.CriterionOwners[part.Acceptance] = section.ID
@@ -136,8 +144,22 @@ func extractPlan(content map[string][]byte) (*CheckedPlan, error) {
 		return nil, err
 	}
 	descriptions := map[string]string{}
-	plan := &CheckedPlan{Criteria: map[string]string{}}
+	plan := &CheckedPlan{Criteria: map[string]string{}, Counterexamples: map[string][]string{}}
 	for _, s := range view.Sections {
+		if elementKind(s.ID) == "INV" {
+			plan.Criteria[s.ID] = s.Summary
+			req := report.Requirements[s.ID]
+			plan.Counterexamples[s.ID] = req.Counterexamples
+			for _, name := range req.Models {
+				if plan.Models == nil {
+					plan.Models = map[string]FormalModel{}
+				}
+				model := plan.Models[name]
+				model.Invariants = append(model.Invariants, s.ID)
+				plan.Models[name] = model
+			}
+			continue
+		}
 		var parts []string
 		for _, piece := range s.Parts {
 			if piece.Acceptance != "" {

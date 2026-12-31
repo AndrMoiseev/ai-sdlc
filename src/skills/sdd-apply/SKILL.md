@@ -1,7 +1,7 @@
 ---
 name: sdd-apply
 description: >
-  Implementation of a checked sdd-spec plan in a local Git branch with evidence for every acceptance criterion.
+  Implementation of a checked sdd-spec plan in a local Git branch with evidence for every acceptance criterion and invariant.
   Use when the user explicitly selects sdd-apply to execute a plan, resume its implementation or inspect progress.
   Do not use for drafting or revising the specification, unrelated coding tasks or publishing changes.
 disable-model-invocation: true
@@ -37,12 +37,13 @@ disable-model-invocation: true
 
 | Когда | Действие оркестратора |
 |---|---|
+| План затрагивает инварианты или модели | [Сверь правила, решения о TLC и порядок переноса](references/invariants.md) до выдачи задач и при пересмотре |
 | До первого поручения, после перерыва и при изменении проверок | [Определи полную регрессию проекта](references/checks.md) |
 | Освободился исполнитель, получен отчёт или принят коммит | [Сверь зависимости, области правок и общие ресурсы](references/orchestration.md). Сразу поручай независимые задачи параллельно |
 | Дерево задачи готово | [Поручи подготовку и ревью брифа](references/orchestration.md#бриф-задачи). После одобрения выдай задачу исполнителю. Сохрани сессию рецензента требований для ревью кода |
 | Нужно выдать, проверить или остановить поручение | [Управляй сессией через CLI](references/sessions.md). Передай путь к инструкции назначенной роли из таблицы выдачи |
 | Нужен выбор пользователя или получен ответ | [Определи затронутые задачи и запиши решение](references/orchestration.md#вопросы-и-ответы). Продолжай независимую работу |
-| Исполнитель сдал результат | Сверь критерии и [подтверди прогон](references/checks.md). Организуй [три обязательных ревью и разбор замечаний](references/review.md) |
+| Исполнитель сдал результат | Сверь обязательства и [подтверди прогон](references/checks.md). Организуй [три обязательных ревью и разбор замечаний](references/review.md) |
 | Задача прошла ревью | [Совмести и перенеси проверенную версию](references/transfer.md). Сам разрешай конфликты в дереве задачи |
 | Все задачи в ветке | [Проверь итоговый коммит](references/transfer.md#приёмка-всего-плана). При дефекте добавь задачу в журнал и проведи её тем же путём |
 

@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -53,10 +54,33 @@ func TestCheckedPlanToLocalDelivery(t *testing.T) {
 		}
 	}
 	plan("start", `{"assignment":"Export all orders","decisions":[{"type":"decision","context":"Rows","decision":"Export all rows."}]}`)
-	const doc = "## REQ-export. Export orders\n\nExport all orders.\n\n```yaml trace\nevents: [J-1]\n```\n\n- `AC-1` Returns all rows.\n\n" +
+	const doc = "## INV-export-complete. Export integrity\n\nEvery successful export contains all rows.\n\n```yaml trace\nevents: [J-1]\nmodels: [Orders]\n```\n\n**Контрпримеры**\n\n- Only the first row is returned.\n\n" +
 		"## DEC-file. Write a file\n\nReuse the writer.\n\n```yaml trace\nsources: [writer.go]\nchanges: {modules: {modified: [writer]}}\n```\n\n" +
-		"## TASK-file. Update writer\n\nWrite all rows.\n\n```yaml\ncovers: [AC-export-1]\ndepends_on: []\n```\n"
+		"## TASK-file. Update writer\n\nWrite all rows.\n\n```yaml\ncovers: [INV-export-complete]\ndepends_on: []\n```\n"
 	must(os.WriteFile("sdd/changes/orders/spec.md", []byte(doc), 0600))
+	// This existing Git fixture exercises pinning the exact proposed tree, not just a model name.
+	const modelPath = "models/Orders"
+	model := map[string]string{
+		"Orders.tla": "---- MODULE Orders ----\nVARIABLE rows\nInit == rows = {1,2}\nNext == UNCHANGED rows\nComplete == rows = {1,2}\n====\n",
+		"Orders.cfg": "INIT Init\nNEXT Next\nINVARIANT Complete\n",
+		"README.md":  "INV-export-complete: test fixture, not verified.",
+	}
+	writeModel := func(base string) {
+		t.Helper()
+		must(os.MkdirAll(filepath.Join(base, modelPath), 0700))
+		for name, value := range model {
+			must(os.WriteFile(filepath.Join(base, modelPath, name), []byte(value), 0600))
+		}
+	}
+	// Until the proposed copy is complete it must not inherit files from the project model.
+	writeModel("sdd")
+	must(os.MkdirAll("sdd/changes/orders/models/Orders", 0700))
+	var diagnostic bytes.Buffer
+	if spec.Run("check", "dev", append(args, "--stage", "design"), strings.NewReader(""), &diagnostic, io.Discard, nil) != 1 || !strings.Contains(diagnostic.String(), "Orders.tla") {
+		t.Fatal("accepted incomplete replacement model", diagnostic.String())
+	}
+	model["README.md"] = "INV-export-complete: new version, not verified."
+	writeModel("sdd/changes/orders")
 	for _, stage := range []string{"requirements", "acceptance", "design", "plan"} {
 		plan("check", "")
 		plan("progress", fmt.Sprintf(`{"progress":"ready","next_step":"continue","next_stage":%q}`, stage))
@@ -205,8 +229,8 @@ exit "$status"
 		t.Fatal("missing source material for author")
 	}
 	brief := object{"goal": "private-brief-goal", "context": "orders", "scope": "writer", "exclusions": "UI", "impact": "retain header",
-		"requirements": []string{"REQ-export"}, "decisions": []string{"DEC-file"},
-		"evidence": []object{{"criterion": "AC-export-1", "observation": "all rows", "required": []string{"automated-test"}}}}
+		"requirements": []string{"INV-export-complete"}, "decisions": []string{"DEC-file"},
+		"evidence": []object{{"criterion": "INV-export-complete", "observation": "all rows", "required": []string{"automated-test"}}}}
 	body := object{"outcome": "submitted", "text": "ready", "brief": brief}
 	id := worker("report", "author", body)["report"]
 	if worker("report", "author", body)["report"] != id {
@@ -229,9 +253,12 @@ exit "$status"
 	if data := worker("read", "e", object{}); data["brief_id"] != id || data["plan"] != nil || data["brief_sources"] != nil {
 		t.Fatal("executor did not receive scoped materials")
 	}
+	must(os.MkdirAll(filepath.Join(dir, "sdd/invariants"), 0700))
+	must(os.WriteFile(filepath.Join(dir, "sdd/invariants/INV-export-complete.md"), []byte("# INV-export-complete. Export integrity\n\nEvery successful export contains all rows.\n\n**Контрпримеры**\n\n- Only the first row is returned.\n"), 0600))
+	writeModel(filepath.Join(dir, "sdd"))
 	must(os.WriteFile(filepath.Join(dir, "orders"), []byte("all rows\n"), 0600))
 	must(os.WriteFile(filepath.Join(dir, "new-result"), []byte("untracked"), 0600))
-	target := object{"command": 1, "criterion": "AC-export-1", "suite": "writer", "test": "export"}
+	target := object{"command": 1, "criterion": "INV-export-complete", "suite": "writer", "test": "export"}
 	// First run returns zero from the program but the structured check
 	// identifies the wrong coverage. No worker can declare this a pass.
 	bad := call("checks", `{"action_id":"wrong","sources":["CI"],"scope":"lint","commands":[{"argv":["printf","%s","{\"check\":\"declaration\"}"],"cwd":".","conditions":[],"success":{"check":"go-imports"}},`+reportCommand+`]}`, 0)
@@ -254,7 +281,7 @@ exit "$status"
 	}
 	version := int64(regression["candidate"].(float64))
 	run := int64(regression["run"].(float64))
-	worker("report", "e", object{"candidate": version, "outcome": "submitted", "text": "all rows exported", "evidence": []object{{"criterion": "AC-export-1", "expected": "all", "observed": "all", "conditions": "test data", "confirmed": true, "run": run}}})
+	worker("report", "e", object{"candidate": version, "outcome": "submitted", "text": "all rows exported", "evidence": []object{{"criterion": "INV-export-complete", "expected": "all", "observed": "all", "conditions": "test data", "confirmed": true, "run": run}}})
 	closeWorker("e")
 	call("confirm", fmt.Sprintf(`{"task":"TASK-file","action_id":"confirm","run":%d,"confirmed":true,"reason":"full CI list"}`, run), 0)
 	// A rerun by the orchestrator cannot silently weaken the approved brief.
@@ -282,11 +309,16 @@ exit "$status"
 	must(err)
 	must(reader.commit())
 	var review struct {
-		Targets    []object  `json:"targets"`
-		Regression runResult `json:"regression"`
+		Targets         []object                     `json:"targets"`
+		Counterexamples map[string][]string          `json:"counterexamples"`
+		ModelTrees      map[string]map[string]string `json:"model_trees"`
+		Regression      runResult                    `json:"regression"`
 	}
 	must(json.Unmarshal(encode(materials), &review))
-	if !bytes.Equal(encode(review.Targets), encode([]object{target})) || !bytes.Equal(encode(review.Regression.Tests), encode(summaries)) {
+	if review.ModelTrees["INV-export-complete"]["Orders"] != git("rev-parse", "HEAD:sdd/changes/orders/models/Orders") {
+		t.Fatal("model revision missing from brief", review.ModelTrees)
+	}
+	if !slices.Equal(review.Counterexamples["INV-export-complete"], []string{"Only the first row is returned."}) || !bytes.Equal(encode(review.Targets), encode([]object{target})) || !bytes.Equal(encode(review.Regression.Tests), encode(summaries)) {
 		t.Fatal("reviewer lost test target or summary")
 	}
 	// Only a real second checkout can prove that a dirty candidate, including
@@ -323,11 +355,11 @@ exit "$status"
 	}
 	must(dirty.commit())
 	must(os.WriteFile(filepath.Join(reviewDir, "orders"), []byte("all rows\n"), 0600))
-	proof := worker("mutate", tests, object{"candidate": version, "criterion": "AC-export-1", "suite": "writer", "test": "export", "command": 1, "mutation": object{"file": "orders", "find": "all rows", "replace": "one row"}})
+	proof := worker("mutate", tests, object{"candidate": version, "criterion": "INV-export-complete", "suite": "writer", "test": "export", "command": 1, "mutation": object{"file": "orders", "find": "all rows", "counterexample": 1, "replace": "one row"}})
 	if proof["outcome"] != "caught" || contents(reviewDir) != "all rows\n" || contents(dir) != "all rows\n" {
 		t.Fatal("mutation experiment", proof)
 	}
-	survivor := object{"action_id": "missed", "candidate": version, "criterion": "AC-export-1", "suite": "writer", "test": "export", "command": 1, "mutation": object{"file": "orders", "find": "all rows", "replace": "few rows"}}
+	survivor := object{"action_id": "missed", "candidate": version, "criterion": "INV-export-complete", "suite": "writer", "test": "export", "command": 1, "mutation": object{"file": "orders", "find": "all rows", "violation": "missing last page", "replace": "few rows"}}
 	missed := worker("mutate", tests, survivor)
 	if missed["outcome"] != "survived" || worker("mutate", tests, survivor)["id"] != missed["id"] || contents(reviewDir) != "all rows\n" {
 		t.Fatal("lost surviving mutation or replayed experiment", missed)
@@ -336,7 +368,7 @@ exit "$status"
 	for _, lens := range reviewLenses {
 		body := object{"candidate": version, "outcome": "submitted", "text": "reviewed", "findings": []finding{}}
 		if lens == tests {
-			body["findings"] = []object{{"location": "writer/export", "basis": "AC-export-1", "effect": "partial export is not detected", "mutation": missed["id"]}}
+			body["findings"] = []object{{"location": "writer/export", "basis": "INV-export-complete", "effect": "partial export is not detected", "mutation": missed["id"]}}
 			body["test_changes"] = []object{{"command": 1, "reason": "old was renamed to export, both rows checked"}}
 		}
 		receipt := worker("report", lens, body)
@@ -366,10 +398,21 @@ exit "$status"
 	if call("transfer", transfer, 0)["commit"] != result["commit"] || git("rev-parse", "HEAD") != start["base"] {
 		t.Fatal("duplicate or misplaced commit")
 	}
-	accept := fmt.Sprintf(`{"action_id":"accept","commit":%q,"results":[{"criterion":"AC-export-1","outcome":"passed","evidence":"exported all rows","references":[]}]}`, result["commit"])
+	accept := fmt.Sprintf(`{"action_id":"accept","commit":%q,"results":[{"criterion":"INV-export-complete","outcome":"passed","evidence":"exported all rows","references":[]}]}`, result["commit"])
 	failed := call("accept", strings.ReplaceAll(strings.Replace(accept, "passed", "failed", 1), `"accept"`, `"failed"`), 0)
 	call("finish", fmt.Sprintf(`{"action_id":"premature","acceptance":%.0f}`, failed["acceptance"]), 1)
-	call("add-task", fmt.Sprintf(`{"action_id":"duplicate","acceptance":%.0f,"reason":"try duplicate","addition":{"id":"TASK-file","title":"duplicate","description":"dup","covers":["AC-export-1"],"depends_on":[]}}`, failed["acceptance"]), 2)
+	call("add-task", fmt.Sprintf(`{"action_id":"duplicate","acceptance":%.0f,"reason":"try duplicate","addition":{"id":"TASK-file","title":"duplicate","description":"dup","covers":["INV-export-complete"],"depends_on":[]}}`, failed["acceptance"]), 2)
+	p := fresh("accept", "")
+	results := []assessmentResult{{Criterion: "INV-export-complete", Outcome: "passed"}}
+	if err := checkProjectRules(root, git("rev-parse", "HEAD"), p.plan, results); err == nil {
+		t.Fatal("accepted missing project rule")
+	}
+	p.Raw = []byte(accept)
+	p.plan.Models = map[string]spec.FormalModel{"Orders": {Invariants: []string{results[0].Criterion}, Tree: "wrong"}}
+	if _, err := p.deliver(); err == nil || !strings.Contains(err.Error(), "sdd/models/Orders") {
+		t.Fatal("accepted a different model", err)
+	}
+	must(p.tx.Rollback())
 	accepted := call("accept", accept, 0)
 	call("finish", fmt.Sprintf(`{"action_id":"finish","acceptance":%.0f}`, accepted["acceptance"]), 0)
 	view := call("read", `{"after":0}`, 0)

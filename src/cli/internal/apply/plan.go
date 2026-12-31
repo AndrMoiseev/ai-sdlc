@@ -254,7 +254,8 @@ func (s *state) validateRevision(p *spec.CheckedPlan, as []assessment) error {
 		}
 		changed := s.held(id) || t.Added || !ok || !reflect.DeepEqual(t.PlanTask, next)
 		for _, ac := range t.Covers {
-			if s.plan.Criteria[ac] != p.Criteria[ac] {
+			if s.plan.Criteria[ac] != p.Criteria[ac] || !slices.Equal(s.plan.Counterexamples[ac], p.Counterexamples[ac]) ||
+				!reflect.DeepEqual(modelTrees(s.plan, ac), modelTrees(p, ac)) {
 				changed = true
 			}
 		}

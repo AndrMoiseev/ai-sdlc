@@ -29,6 +29,18 @@ func TestBriefTraceAndObligations(t *testing.T) {
 	if err := check(b); err != nil {
 		t.Fatal(err)
 	}
+	const rule = "INV-export-access"
+	criteria[rule] = "Only accessible orders"
+	index.Requirements[rule], index.CriterionOwners[rule] = "Export access", rule
+	withRule := makeBrief()
+	withRule.Evidence = append(withRule.Evidence, briefEvidence{rule, []string{"observation"}, "No private rows"})
+	if err := check(withRule); err == nil || !strings.Contains(err.Error(), rule) {
+		t.Fatal("REQ is not a substitute for INV", err)
+	}
+	withRule.Requirements = append(withRule.Requirements, rule)
+	if err := check(withRule); err != nil {
+		t.Fatal(err)
+	}
 	b.Decisions = []string{}
 	b.Evidence[0].Required = []string{"mutation"}
 	if err := check(b); err == nil {

@@ -38,6 +38,25 @@ function example() {
   };
 }
 
+test('an invariant is a requirement with its own page, coverage and searchable counterexamples', () => {
+  const data = example();
+  const id = 'INV-date-range';
+  data.sections[2].basis.depends_on = [id];
+  data.sections.splice(4, 0, {file: 'spec.md', level: 2, title: 'Инварианты'},
+    {file: 'spec.md', level: 3, id, title: 'Даты в пределах периода', basis: {models: ['PeriodExport']},
+      parts: [{markdown: 'Все даты внутри периода.\n\n**Контрпримеры**\n\n- В отчёте есть вчерашняя запись.'}]});
+  data.sections.find(s => s.task).task.covers.push(id);
+  const spec = new Spec(data);
+  assert.equal(spec.match('Требования', id).page.id, id);
+  assert.equal(spec.match('Требования', 'AC-1').acceptance, 'AC-date-range-1');
+  assert.equal(spec.match('Требования', 'вчерашняя').page.id, id);
+  assert.equal(spec.match('Требования', 'PeriodExport').page.id, id);
+  assert.deepEqual(spec.target(id).page.ancestors, []);
+  assert.ok(spec.target('requirements#overview').page.roots.some(page => page.id === id));
+  assert.deepEqual(spec.dependents.get(id), ['REQ-date-range']);
+  assert.deepEqual(spec.coverage.get(id), ['TASK-export']);
+});
+
 test('links keep their own color on plain text and code in both themes', () => {
   for (const [dark, strong, code, link] of [
     [true, '#FFBF62', '#76D6FF', '#CEAAFF'],

@@ -292,7 +292,7 @@ func (s *state) view() object {
 		}
 	}
 	sort.Slice(questions, func(i, j int) bool { return questions[i].ID < questions[j].ID })
-	return object{"basis": s.basis, "revision": s.plan.Revision, "check_id": s.plan.CheckID, "base": s.base, "branch": s.branch, "tasks": tasks, "questions": questions, "checks": s.checks, "assignments": s.assignments, "pending": pending, "runs": s.runs, "acceptance": s.acceptance, "delivered": s.delivered, "criteria": s.plan.Criteria}
+	return object{"basis": s.basis, "revision": s.plan.Revision, "check_id": s.plan.CheckID, "base": s.base, "branch": s.branch, "tasks": tasks, "questions": questions, "checks": s.checks, "assignments": s.assignments, "pending": pending, "runs": s.runs, "acceptance": s.acceptance, "delivered": s.delivered, "criteria": s.plan.Criteria, "counterexamples": s.plan.Counterexamples}
 }
 
 func (c *command) read() (any, error) {

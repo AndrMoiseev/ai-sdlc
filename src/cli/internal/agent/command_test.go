@@ -9,6 +9,7 @@ import (
 func TestFixedRoleProfiles(t *testing.T) {
 	want := map[string]string{
 		"sdd-architect.architect":   "sdd-architect",
+		"sdd-spec.architect":        "sdd-architect",
 		"sdd-spec.explorer":         "sdd-explorer",
 		"sdd-apply-legacy.explorer": "sdd-explorer",
 		"sdd-spec.reviewer":         "sdd-spec-reviewer",

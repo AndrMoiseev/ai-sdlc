@@ -61,6 +61,17 @@ func TestHookMetadata(t *testing.T) {
 	}
 }
 
+func TestArchitectAssessment(t *testing.T) {
+	report := agentReport{Status: "complete", Text: "Concurrent refunds can overlap. Model the reservation.", Limitations: []string{}, Facts: []fact{{Text: "Two writers", Sources: []string{"refund.go"}}}, Gaps: []string{}}
+	if err := report.validate(architectRole, nil); err != nil {
+		t.Fatal(err)
+	}
+	report.Findings = []finding{}
+	if err := report.validate(architectRole, nil); err == nil {
+		t.Fatal("architect issued a review verdict")
+	}
+}
+
 func TestReviewCoverage(t *testing.T) {
 	commit := "same"
 	v := materialVersion{Commit: &commit}
@@ -372,6 +383,20 @@ func TestPreparation(t *testing.T) {
 	must(os.WriteFile(doc, example()["spec.md"], 0600))
 	if r := ok("finish", finish); r["ready"] != true || state()["ready"] != true {
 		t.Fatal(r, state())
+	}
+	// Reuse the ready change to check Git status outside its Markdown directory.
+	for _, name := range []string{"invariants", "models"} {
+		folder := filepath.Join("sdd", name)
+		must(os.MkdirAll(folder, 0700))
+		file := filepath.Join(folder, "unreviewed")
+		must(os.WriteFile(file, []byte("changed"), 0600))
+		if state()["ready"] != false {
+			t.Fatal("stale plan after project input changed", name)
+		}
+		must(os.Remove(file))
+		if state()["ready"] != true {
+			t.Fatal("readiness did not recover", name)
+		}
 	}
 	must(os.WriteFile(".gitignore", []byte("sdd/changes/orders/*.md\n"), 0600))
 	must(os.WriteFile(dir+"/context.md", []byte("new"), 0600))

@@ -18,11 +18,11 @@ import (
 const slug = `[a-z][a-z0-9]*(-[a-z0-9]+)*`
 
 var (
-	changeID          = regexp.MustCompile(`^` + slug + `$`)
-	elementPrefix     = regexp.MustCompile(`^(CON|ASM|REQ|DEC|TASK)-`)
-	elementID         = regexp.MustCompile(elementPrefix.String() + slug + `$`)
-	localAcceptance   = regexp.MustCompile("^`AC-([1-9][0-9]*)`[ \\t]+\\S")
-	removedAcceptance = regexp.MustCompile("^`AC-([1-9][0-9]*)`$")
+	changeID         = regexp.MustCompile(`^` + slug + `$`)
+	elementPrefix    = regexp.MustCompile(`^(CON|ASM|REQ|INV|DEC|TASK)-`)
+	elementID        = regexp.MustCompile(elementPrefix.String() + slug + `$`)
+	localCriterion   = regexp.MustCompile("^`AC-([1-9][0-9]*)`[ \t]+\\S")
+	removedCriterion = regexp.MustCompile("^`AC-([1-9][0-9]*)`$")
 )
 
 type Report struct {
@@ -66,8 +66,10 @@ type Relations struct {
 
 type Requirement struct {
 	Relations
-	Criteria  []string `json:"criteria"`
-	Decisions []string `json:"decisions,omitempty"`
+	Criteria        []string `json:"criteria,omitempty"`
+	Counterexamples []string `json:"counterexamples,omitempty"`
+	Models          []string `json:"models,omitempty"`
+	Decisions       []string `json:"decisions,omitempty"`
 }
 
 type basis struct {
@@ -80,6 +82,7 @@ type basis struct {
 	Assumptions  []string            `yaml:"assumptions,omitempty" json:"assumptions,omitempty"`
 	Decisions    []string            `yaml:"decisions,omitempty" json:"decisions,omitempty"`
 	DependsOn    []string            `yaml:"depends_on,omitempty" json:"depends_on,omitempty"`
+	Models       []string            `yaml:"models,omitempty" json:"models,omitempty"`
 	Scenarios    map[string][]string `yaml:"scenarios,omitempty" json:"scenarios,omitempty"`
 }
 
@@ -100,8 +103,8 @@ type documentSet struct {
 	*Report
 	elements       map[string]string // ID -> source file
 	trace          map[string]basis  // explicit links from the owning Markdown section
-	acceptance     map[string]string // active full name -> requirement
-	planReferences map[string]string // inline AC reference -> task or plan file
+	obligations    map[string]string // active full name -> requirement
+	planReferences map[string]string // inline AC/INV reference -> task or plan file
 	inlineEvents   []string          // journal references in the authored prose
 }
 
@@ -132,6 +135,10 @@ type sectionHeading struct {
 func elementKind(id string) string {
 	kind, _, _ := strings.Cut(id, "-")
 	return kind
+}
+
+func isRequirement(id string) bool {
+	return strings.HasPrefix(id, "REQ-") || strings.HasPrefix(id, "INV-")
 }
 
 func isCondition(id string) bool {
@@ -181,8 +188,66 @@ func (c *sectionCursor) advance(h *ast.Heading, source []byte) (bool, string, er
 	return true, name, nil
 }
 
-func acceptanceID(requirement, number string) string {
+func criterionID(requirement, number string) string {
 	return "AC-" + strings.TrimPrefix(requirement, "REQ-") + "-" + number
+}
+
+const counterexampleLabel = "**Контрпримеры**"
+
+// Only the list immediately following the label belongs to the invariant.
+// Other lists and quoted examples remain explanatory prose.
+func counterexamples(label *ast.Paragraph, source []byte) ([]string, error) {
+	list, ok := label.NextSibling().(*ast.List)
+	if !ok || list.ChildCount() == 0 {
+		return nil, fmt.Errorf("expected a list of counterexamples")
+	}
+	var examples []string
+	for entry := list.FirstChild(); entry != nil; entry = entry.NextSibling() {
+		p := entry.FirstChild()
+		if entry.ChildCount() != 1 || p.Kind() != ast.KindParagraph && p.Kind() != ast.KindTextBlock {
+			return nil, fmt.Errorf("each counterexample must be one nonempty paragraph")
+		}
+		lines := p.Lines()
+		// Join wrapped paragraphs without altering quoted inputs or inline code.
+		var fragments []string
+		for i := 0; i < lines.Len(); i++ {
+			line := lines.At(i)
+			fragments = append(fragments, strings.TrimSpace(string(line.Value(source))))
+		}
+		body := strings.Join(fragments, " ")
+		if blank(body) || strings.HasPrefix(body, "`INV-") || strings.HasPrefix(body, "`AC-") || slices.Contains(examples, body) {
+			return nil, fmt.Errorf("expected distinct nonempty counterexamples, got %q", body)
+		}
+		examples = append(examples, body)
+	}
+	return examples, nil
+}
+
+// CheckInvariant verifies the permanent, self-contained project document.
+// Trace links stay in the change. The title may evolve independently, but
+// the scoped rule and the order of the examples identify the accepted version.
+func (p *CheckedPlan) CheckInvariant(id string, source []byte) error {
+	root := positionedParser.Parse(text.NewReader(source))
+	h, ok := root.FirstChild().(*ast.Heading)
+	if !ok || h.Level != 1 || !utf8.Valid(source) {
+		return fmt.Errorf("expected UTF-8 Markdown starting with # %s. Title", id)
+	}
+	name, _, err := heading(strings.TrimSpace(string(h.Lines().Value(source))))
+	if err != nil || name != id || len(p.Counterexamples[id]) == 0 {
+		return fmt.Errorf("expected invariant %s", id)
+	}
+	if p.Criteria[id] == "" || string(bytes.TrimSpace(sectionSummary(h, source))) != p.Criteria[id] {
+		return fmt.Errorf("rule or scope differs from the plan")
+	}
+	label, ok := h.NextSibling().NextSibling().(*ast.Paragraph)
+	if !ok || strings.TrimSpace(string(label.Lines().Value(source))) != counterexampleLabel || root.ChildCount() != 4 {
+		return fmt.Errorf("expected only the heading, scoped rule and **Контрпримеры** with a list")
+	}
+	examples, err := counterexamples(label, source)
+	if err != nil || !slices.Equal(examples, p.Counterexamples[id]) {
+		return fmt.Errorf("counterexamples differ from the plan")
+	}
+	return nil
 }
 
 // Quoted examples are independent of the plan. Explicit links have their
@@ -263,8 +328,8 @@ func (c *sectionCursor) readTrace(block *ast.FencedCodeBlock, source []byte) (*b
 		return nil, nil
 	}
 	kind := elementKind(c.id)
-	if kind != "REQ" && kind != "DEC" && !isCondition(c.id) {
-		return nil, fmt.Errorf("place yaml trace under a CON-, ASM-, REQ- or DEC- heading")
+	if !isRequirement(c.id) && kind != "DEC" && !isCondition(c.id) {
+		return nil, fmt.Errorf("place yaml trace under a CON-, ASM-, REQ-, INV- or DEC- heading")
 	}
 	if c.hasTrace {
 		return nil, fmt.Errorf("%s: duplicate yaml trace block", c.id)
@@ -282,8 +347,19 @@ func (c *sectionCursor) readTrace(block *ast.FencedCodeBlock, source []byte) (*b
 			return nil, fmt.Errorf("%s: %w", c.id, err)
 		}
 	}
-	if kind != "REQ" && (links.Decisions != nil || links.Scenarios != nil) {
+	if !isRequirement(c.id) && (links.Decisions != nil || links.Scenarios != nil) {
 		return nil, fmt.Errorf("%s: decisions and scenarios belong to requirements", c.id)
+	}
+	if links.Models != nil && kind != "INV" {
+		return nil, fmt.Errorf("%s: models belong to invariants", c.id)
+	}
+	for i, name := range links.Models {
+		if !modelName.MatchString(name) || slices.Contains(links.Models[:i], name) {
+			return nil, fmt.Errorf("%s: invalid or duplicate model %q", c.id, name)
+		}
+	}
+	if kind == "INV" && links.Scenarios != nil {
+		return nil, fmt.Errorf("%s: use counterexamples for an invariant, scenarios belong to REQ", c.id)
 	}
 	if kind != "ASM" && (links.Impact != "" || links.Verification != "") {
 		return nil, fmt.Errorf("%s: impact and verification belong to assumptions", c.id)
@@ -306,7 +382,8 @@ func (c *sectionCursor) readTrace(block *ast.FencedCodeBlock, source []byte) (*b
 		refs []string
 	}{{kind, links.DependsOn}, {"CON", links.Constraints}, {"ASM", links.Assumptions}} {
 		for i, ref := range group.refs {
-			if !elementID.MatchString(ref) || elementKind(ref) != group.kind || ref == c.id || slices.Contains(group.refs[:i], ref) {
+			sameKind := elementKind(ref) == group.kind || group.kind == kind && isRequirement(c.id) && isRequirement(ref)
+			if !elementID.MatchString(ref) || !sameKind || ref == c.id || slices.Contains(group.refs[:i], ref) {
 				return nil, fmt.Errorf("%s: invalid or duplicate %s dependency %q", c.id, group.kind, ref)
 			}
 		}
@@ -359,6 +436,9 @@ func (d *documentSet) addSection(file, id, title, parent string) error {
 	case "REQ":
 		d.Requirements[id] = &Requirement{Criteria: []string{}}
 		d.NextAcceptance[id] = "AC-1"
+	case "INV":
+		d.Requirements[id] = &Requirement{}
+		d.obligations[id] = id
 	case "DEC":
 		if slices.Contains(d.Documents, "design.md") {
 			expected = "design.md"
@@ -387,25 +467,26 @@ func (d *documentSet) parse(file string, source []byte) error {
 	d.checkProse(file, root, source)
 	isPlanFile := file == d.planFile()
 	var section sectionCursor
-	highest := 0
-	var used map[int]bool
+	var used map[string]bool
+	var highest int
 	reserve := func(match []string, active bool) error {
 		id := section.id
 		if match == nil || !strings.HasPrefix(id, "REQ-") {
-			return fmt.Errorf("%s: expected a local AC-number under a requirement", id)
+			return fmt.Errorf("%s: expected a local AC-number under REQ, use a separate INV- heading for an invariant", id)
 		}
-		number, err := strconv.Atoi(match[1])
-		if err != nil || number == math.MaxInt || used[number] {
-			return fmt.Errorf("%s: duplicate or invalid AC-%s", id, match[1])
+		digits := match[1]
+		number, err := strconv.Atoi(digits)
+		if err != nil || number == math.MaxInt || used[digits] {
+			return fmt.Errorf("%s: duplicate or invalid AC-%s", id, digits)
 		}
-		used[number] = true
+		used[digits] = true
 		highest = max(highest, number)
 		d.NextAcceptance[id] = fmt.Sprintf("AC-%d", highest+1)
 		if active {
-			full := acceptanceID(id, match[1])
+			full := criterionID(id, digits)
 			req := d.Requirements[id]
 			req.Criteria = append(req.Criteria, full)
-			d.acceptance[full] = id
+			d.obligations[full] = id
 		}
 		return nil
 	}
@@ -422,21 +503,25 @@ func (d *documentSet) parse(file string, source []byte) error {
 				if n := len(section.path); n > 1 && (isCondition(section.id) || isCondition(section.path[n-2].id)) {
 					return fmt.Errorf("%s: keep constraints and assumptions separate from other named sections", section.id)
 				}
+				if depth := len(section.path); depth > 1 && (elementKind(section.id) == "INV" || elementKind(section.path[depth-2].id) == "INV") {
+					return fmt.Errorf("%s: keep invariants separate from other named sections", section.id)
+				}
 				if err := d.addSection(file, section.id, title, parent); err != nil {
 					return err
 				}
 				rootRequirement := d.Requirements[section.id] != nil && parent == "" && d.atLeast("requirements")
 				decision := d.Decisions[section.id] != nil && d.atLeast("design")
-				if (rootRequirement || decision || isCondition(section.id)) && len(sectionSummary(n, source)) == 0 {
+				summary := strings.TrimSpace(string(sectionSummary(n, source)))
+				if (rootRequirement || decision || isCondition(section.id)) && (summary == "" || summary == counterexampleLabel) {
 					return fmt.Errorf("%s: start the section with a summary paragraph", section.id)
 				}
-				highest, used = 0, map[int]bool{}
+				highest, used = 0, map[string]bool{}
 			}
 		}
 		id := section.id
 		// The overview has no required heading. Only requirements can use
 		// local numbers. Coverage still comes exclusively from task YAML.
-		if isPlanFile && !strings.HasPrefix(id, "REQ-") {
+		if isPlanFile && !isRequirement(id) {
 			location := file
 			if strings.HasPrefix(id, "TASK-") {
 				location = id
@@ -444,7 +529,7 @@ func (d *documentSet) parse(file string, source []byte) error {
 			ast.Walk(node, func(child ast.Node, entering bool) (ast.WalkStatus, error) {
 				if entering && child.Kind() == ast.KindCodeSpan {
 					ref := inlineReference(child, source)
-					if strings.HasPrefix(ref, "AC-") {
+					if strings.HasPrefix(ref, "AC-") || strings.HasPrefix(ref, "INV-") {
 						d.planReferences[ref] = location
 					}
 				}
@@ -453,7 +538,7 @@ func (d *documentSet) parse(file string, source []byte) error {
 		}
 		switch n := node.(type) {
 		case *ast.List:
-			if !strings.HasPrefix(id, "REQ-") {
+			if !isRequirement(id) {
 				continue
 			}
 			for item := n.FirstChild(); item != nil; item = item.NextSibling() {
@@ -462,21 +547,32 @@ func (d *documentSet) parse(file string, source []byte) error {
 					continue
 				}
 				line := strings.TrimSpace(string(first.Lines().Value(source)))
-				if strings.HasPrefix(line, "`AC-") {
-					if err := reserve(localAcceptance.FindStringSubmatch(line), true); err != nil {
+				if strings.HasPrefix(line, "`AC-") || strings.HasPrefix(line, "`INV-") {
+					if err := reserve(localCriterion.FindStringSubmatch(line), true); err != nil {
 						return err
 					}
 				}
 			}
 		case *ast.Paragraph:
 			line := strings.TrimSpace(string(n.Lines().Value(source)))
+			if line == counterexampleLabel && elementKind(id) == "INV" {
+				req := d.Requirements[id]
+				if req.Counterexamples != nil {
+					return fmt.Errorf("%s: duplicate counterexamples", id)
+				}
+				examples, err := counterexamples(n, source)
+				if err != nil {
+					return fmt.Errorf("%s: %w", id, err)
+				}
+				req.Counterexamples = examples
+			}
 			if strings.HasPrefix(line, "Удалённые критерии") {
 				rest, ok := strings.CutPrefix(line, "Удалённые критерии — ")
 				if !ok {
 					return fmt.Errorf("%s: expected 'Удалённые критерии — `AC-2`.'", id)
 				}
 				for _, local := range strings.Split(strings.TrimSuffix(rest, "."), ",") {
-					if err := reserve(removedAcceptance.FindStringSubmatch(strings.TrimSpace(local)), false); err != nil {
+					if err := reserve(removedCriterion.FindStringSubmatch(strings.TrimSpace(local)), false); err != nil {
 						return err
 					}
 				}

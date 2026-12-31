@@ -67,7 +67,7 @@ func (b *taskBrief) validate(covers []string, criteria map[string]string, index 
 			return invalid("unknown, repeated or incomplete evidence obligation for %q", e.Criterion)
 		}
 		if owner := index.CriterionOwners[e.Criterion]; !requirements[owner] {
-			return invalid("brief must cite the requirement %s containing %s", owner, e.Criterion)
+			return invalid("brief must cite requirement %s for %s", owner, e.Criterion)
 		}
 		modes := map[string]bool{}
 		for _, mode := range e.Required {
