@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Диспозиция двух пунктов ревью.
 
-Входные файлы из каталога эвалов. [dispatch-calendar.md](../../../../../../skills/sdd-code-design/evals/files/dispatch-calendar.md)
+Входные файлы из каталога эвалов. [dispatch-calendar.md](../../../../../../src/skills/sdd-code-design/evals/files/dispatch-calendar.md)
 
 ## Со скиллом
 

@@ -8,7 +8,7 @@
 > **Normativity:** Normative unless explicitly marked informative
 
 > **Builds on:** `C.2.1` episteme identity, `A.15.2 U.WorkPlan`, `A.6.5` relation-declaration SlotSpec discipline, `A.6.1` operation declarations, and the pattern that defines any other target member
-> **Used by:** plans that must remember a chosen future relation participant, operation argument, expected result, or another value tied to an already declared member before work begins
+> **Used by:** planners who need to record a future participant, operation argument, expected result or other value for a declared member
 
 
 **At a glance.** Use `SlotFillingsPlanItem` when a plan must preserve a choice before Work begins—for example, `Robot_8_Ref` as the planned holder for a future system-role assignment, with the assignment species named separately, or `Pump_37_Ref` as the planned `candidate` in a recognition operation. Point to the declaration member that already defines that position, and record the planned value and conditions. When a later question asks whether the choice was used, compare the established actual facts with the preserved plan. A field name, compatible type, Method phrase, form position, or plan label is not such a declaration.
@@ -22,19 +22,19 @@
 1. Identify the `U.WorkPlan` episteme and the future performance being planned. Keep the WorkPlan's already identified present EntityOfConcern unchanged.
 2. Open the declaration that will be used later and choose one member it defines. Verify that the declaration's own pattern states both what that member means and what must hold for actual use.
 3. Record the declaration episteme, its local member designator, and the planned value or designation. Do not substitute a description, record, form field, or matching label.
-4. Apply the member's ValueKind, designation rule, and semantic cardinality. Add conditions and edition pins only when they can change which planned value is effective. State prohibitions, exclusions, and completeness as separate plan claims; omission is not prohibition.
+4. Apply the member's ValueKind, designation rule, and semantic cardinality. Check rows for the same use together. Resolve conflicts before relying on the choice. Conditions that determine an earlier action must be decidable then. Pin editions where they matter. State prohibitions, exclusions, and completeness as separate plan claims; omission is not prohibition.
 5. When a later question requires comparison, establish each claimed relation participant or operation binding independently. Identify a dated Work under A.15.1 only when that occurrence claim is needed. Compare actual with planned under the applicable policy, preserving the plan as the baseline.
 
-**Ordinary use.** One row is enough: declaration episteme, member designator, planned value or designation, and the condition under which it is intended. The declaration's own pattern must already define the member and its later actual-use rule.
+**Ordinary use.** For a single choice one row may suffice. Give the declaration episteme, member designator, planned value or designation and any condition on its use. The declaration's own pattern must already define the member and its later actual-use rule.
 
 **Reliance-bearing use.** Add concrete reference kinds, declaration or value episteme pins, alternative-selection conditions, target-declared cardinality, and a later comparison policy only when coordination, replay, audit, or work-entry preparation would change without them.
 
 **Stop condition.** Finish with one of these results.
 
-1. The row resolves to an existing declaration member, and the planned value meets its ValueKind, designation, cardinality, and condition rules.
+1. The effective rows resolve to existing declaration members. Together they meet the ValueKind, designation, cardinality and condition rules for the use.
 2. No reusable member is needed, so the choice stays ordinary A.15.2 plan content.
 3. Typed reuse is needed but the member, its meaning, its actual-use rule, or the pattern that defines them is missing; return `missing-governor` for that planned use.
-4. Required planning information is missing or unresolved; name what must be recovered (§12b).
+4. Required planning information is missing or unresolved; name what must be recovered (§12b). Reject or revise an incompatible choice.
 
 Do not invent a SlotSpec, wrapper declaration, generic field, or actual-use relation here.
 
@@ -46,7 +46,7 @@ Do not invent a SlotSpec, wrapper declaration, generic field, or actual-use rela
 
 ### A.15.3:1 - Context
 
-A WorkPlan may need more precision than *use this Method* or *perform this task*. An inspection plan may propose `Robot_8_Ref` for `HolderSystemSlot` in `InspectionRobotSystemRoleAssignmentSignature`; §5.1 shows the declaration needed for that typed choice. A recognition plan may need to remember that `Pump_37_Ref` is intended for the declaration-local `candidate` argument.
+A WorkPlan may need more precision than *use this Method* or *perform this task*. An inspection team may propose `Robot_8_Ref` for `HolderSystemSlot` in `InspectionRobotSystemRoleAssignmentSignature`; §5.1 shows the declaration needed for that typed choice. A team planning a recognition test may choose `Pump_37_Ref` for the declared `candidate` argument.
 
 The declaration already states the participant, argument, or result meaning. The WorkPlan states the intention. A.15.3 joins them only as plan content.
 
@@ -127,11 +127,11 @@ SlotFillingsPlanItem:
   laterComparisonPolicyRef?
 ```
 
-This block represents WorkPlan claim content. `targetMemberFamily` is an open local dispatch vocabulary, not a public kind or closed inventory. For an operation argument or result, `targetOperationDesignator` is required so the member resolves inside the cited mechanism episteme; it stays absent for relation SlotSpecs. The `memberDefinitionPattern` field points to the pattern that defines the member and its actual-use predicate. A.15.3 still states only the plan's intention.
+`targetMemberFamily` names the family in an open local vocabulary. It defines no public kind. For an operation argument or result, supply `targetOperationDesignator` to locate the member in the mechanism episteme. Omit it for relation SlotSpecs. Read the member and its actual-use predicate from the cited declaration and the pattern named in `memberDefinitionPattern`.
 
 Read the designation rule from the selected member instead of copying it into the plan. An A.6.5 member uses its `refMode`; an A.6.1 member uses its `bindingDesignationRule`. A ByRef value must use the concrete reference kind required there and resolve to the declared ValueKind. A generic `Ref`, `SpecRef`, stored token, or merely compatible value does not pass.
 
-Use the selected member's semantic cardinality. For a single-valued member, conditions and a resolution rule must make at most one planned value effective for one intended use. Alternatives need conditions and a rule that selects among them; row order supplies neither priority nor exclusivity. A multivalued member keeps the declaration's set, sequence, multiset, repetition, and ordering semantics. If the declaration and cited policy do not decide the needed cardinality, return `missing-governor` for the member cardinality or selection policy.
+Use the selected member's semantic cardinality. For a single-valued member, conditions and a resolution rule must make at most one planned value effective for one intended use. A required choice also needs a value when due. Use conditions and a selection rule available by then. Row order alone supplies neither priority nor exclusivity. A multivalued member keeps the declaration's set, sequence, multiset, repetition, and ordering semantics. If the declaration and cited policy do not decide the needed cardinality, return `missing-governor` for the member cardinality or selection policy.
 
 Omitting a row leaves that planned filling unstated by this item. It does not say the value or later participant is absent. Prohibition, exclusion, required absence, and closed-world completeness remain separate plan claims with their own applicability and polarity rules.
 
@@ -162,7 +162,9 @@ The row plans a value; it is not an application or binding. An actual argument b
 
 #### A.15.3:4.5 - Compare later use without changing the plan
 
-When actual use is compared with the plan, establish the relation participation under its obtaining predicate or the operation argument/result binding under A.6.1. A plan row, matching label, type or value supplies none of those facts by itself. Add an independently admitted A.15.1 Work identity only when the comparison also consumes that dated occurrence claim.
+Which planned choice applied to this use? Evaluate the conditions on each row before comparing values. When a condition fails, set that row aside for this comparison and look for an applicable alternative. If an unresolved condition matters, recover the missing fact or rule (§12b).
+
+Establish the actual relation participation under its predicate or the operation binding under A.6.1. Matching labels or values alone cannot establish either. Admit A.15.1 Work independently when the comparison needs that dated occurrence.
 
 If the team must state whether actual use matched the plan, name the comparison policy and the independently established actual facts. A one-off comparison may use A.6.RCD disposition 2 for a local compound assertion. Repeated parameterized comparisons may use disposition 3: keep a compound law subject-bounded when every reuse concerns one subject, or identify a reusable predicate-definition episteme when the rule is used across subjects. Do not admit a comparison relation kind unless a named receiving use needs distinct comparison occurrences as such; then name that use and follow relation-kind admission. None of these comparisons changes the WorkPlan or creates a universal planned-to-actual relation.
 
@@ -192,9 +194,9 @@ With that declaration available, the typed row points to its `HolderSystemSlot` 
 
 #### A.15.3:5.2 - Planned argument and expected result against A.6.1
 
-A team plans one Pump #37 recognition evaluation. It expects the application to use Pump #37 as `candidate` and return `true` if the cited criterion, construction facts, reidentification rule, interpretation basis, and required fastening-relation fact are available and determine satisfaction. The condition reference records that expectation; it makes none of those claims true. `Pump37-Classification-Plan-E1_Ref` identifies the WorkPlan, `HolonRecognitionMechanism-E1_Ref` identifies the cited A.6.1:5.7 mechanism episteme, and `Pump37-ExpectedTrue-Conditions-E1_Ref` identifies the separate condition claims.
+A team intends to test Pump #37. **Only the expected result is conditional.** The team expects `true` if the criterion, construction facts, reidentification rule, interpretation basis and required fastening fact are available at evaluation and establish satisfaction. `Pump37-Classification-Plan-E1_Ref` identifies the WorkPlan, `HolonRecognitionMechanism-E1_Ref` the A.6.1:5.7 mechanism episteme and `Pump37-ExpectedTrue-Conditions-E1_Ref` the separate conditions.
 
-The WorkPlan concerns the already admitted Pump #37, uses `PumpMaintenanceEvaluationScheme-E1`, and coordinates intended `HolonRecognitionEvaluation@FPF` during 10:00–10:15 UTC on 2026-07-21 with intended performer `RecognitionEvaluator_A`. These are planning claims; the later application below is established separately.
+The WorkPlan concerns Pump #37, already identified as a `U.Entity`. Under `PumpMaintenanceEvaluationScheme-E1` the team plans `HolonRecognitionEvaluation@FPF` for 10:00–10:15 UTC on 2026-07-21 with intended performer `RecognitionEvaluator_A`. The later application has its own grounds.
 
 The WorkPlan carries this copyable planning content:
 
@@ -212,7 +214,6 @@ SlotFillingsPlanItem:
       targetMemberFamily: OperationArgumentDeclaration
       memberDefinitionPattern: A.6.1
       plannedValueOrDesignation: Pump_37_Ref
-      planningConditions: Pump37-ExpectedTrue-Conditions-E1_Ref
       declarationEditionPin: HolonRecognitionMechanism-E1
     - rowDesignator: expected-recognition-true
       targetDeclarationRef: HolonRecognitionMechanism-E1_Ref
@@ -227,9 +228,9 @@ SlotFillingsPlanItem:
 
 In that operation declaration, `candidate` accepts exactly one `U.Entity` through a `U.EntityRef`; `recognitionJudgment` returns exactly one carried-by-value member of `RecognitionJudgmentValue = {true, false, unknown}`. The rows cite those rules instead of redeclaring them.
 
-Later, A.6.1 identifies `Pump37RecognitionApplication-2026-07-21T100000Z`. The application binds Pump #37 as `candidate`, but a required fastening-relation fact is unavailable, so it returns `unknown`. **Comparison result:** the plan expected `true` under its cited conditions; the actual application returned `unknown` because one availability condition failed. An A.6.RCD disposition-2 local compound assertion may state that comparison from the preserved plan episteme, application, result binding, and failed condition. It neither rewrites a row nor admits a universal planned-to-actual relation.
+Later, `Pump37RecognitionApplication-2026-07-21T100000Z` binds Pump #37 as `candidate`. The required fastening fact is unavailable during evaluation, so the application returns `unknown` (A.6.1:5.7). The argument matches because plan and binding designate the same entity, Pump #37. The expectation does not apply. Record the two bindings and the failed condition separately from the plan (A.6.RCD disposition 2).
 
-The plan keeps the expected `true`; A.6.1 supplies the separately established application and its returned `unknown`. Use A.1 for the recognition criterion and C.2.1 if a separate result episteme is needed. Evidence and assurance remain governed by their applicable patterns.
+Making the input depend on this evaluation would leave the team unable to choose which pump to test. A prior independent check could govern a conditional input. To settle the classification recover the fastening facts for the relevant time and apply A.1. Use C.2.1 for a separate result episteme when needed. Evidence and assurance keep their own grounds.
 
 #### A.15.3:5.3 - Hardware-acceptance pseudo-slots rejected
 
@@ -241,7 +242,7 @@ Open A.15.3 only when an A.6.1 declaration, a `RelationSignature` SlotSpec, or a
 
 A selector or archive plan may need to preserve a comparator, descriptor definition, distance definition, evidence policy, or another edition-sensitive choice. A suite description, archive card, or generated view does not make those labels declaration members.
 
-If a cited declaration exposes an A.6.1 argument or result, a `RelationSignature` SlotSpec, or another member whose defining pattern supplies its meaning, actual-use predicate, and cardinality, record one A.15.3 row per chosen member and pin only editions that affect the plan. Otherwise keep the choice as ordinary A.15.2 content or return `missing-governor` for typed reuse. The later application, dated work, archive or selection result, evidence path, publication, and variance remain separate; a card used as a view conveys the selected plan rather than establishing additional planning claims.
+If a cited declaration exposes an A.6.1 argument or result, a `RelationSignature` SlotSpec, or another member whose defining pattern supplies its meaning, actual-use predicate, and cardinality, record an A.15.3 row for each planned filling, including alternatives for one member and pin only editions that affect the plan. Otherwise keep the choice as ordinary A.15.2 content or return `missing-governor` for typed reuse. The later application, dated work, archive or selection result, evidence path, publication, and variance remain separate; a card used as a view conveys the selected plan rather than establishing additional planning claims.
 
 ### A.15.3:6 - Scope Declaration and Rationale
 
@@ -259,7 +260,7 @@ If a cited declaration exposes an A.6.1 argument or result, a `RelationSignature
 | CC-A15.3-04 | Relation rows use only conforming A.6.5 SlotSpecs inside cited `RelationSignature` epistemes. | Resolve the selected `SlotSpec` inside the cited `RelationSignature`, including the relation's predicate and participant meanings; the Robot_8 row in §5.1 awaits that declaration. Hypothetical `PartHolonSlot` and `WholeHolonSlot` retain their named blocker. |
 | CC-A15.3-05 | Operation rows use A.6.1 argument or result declarations. | Mechanism episteme, operation designator, member designator, ValueKind, designation rule, binding predicate, and cardinality resolve together. |
 | CC-A15.3-06 | Any other target has a pattern that explicitly defines it. | Missing member meaning, actual-use predicate, or defining pattern yields `missing-governor`, not a generic target. |
-| CC-A15.3-07 | The planned value follows the member's ValueKind, designation rule, and cardinality. | A single-valued target has at most one effective planned value; conditions and a resolution rule select among alternatives, while multivalued and ordering semantics come from the declaration. |
+| CC-A15.3-07 | The planned value follows the member's ValueKind, designation rule, and cardinality. | A single-valued target has at most one effective planned value; test all effective rows together. Can the selector resolve the alternatives in time and meet the declaration’s cardinality and ordering rules? |
 | CC-A15.3-08 | A row states a positive intention. | Omission is open-world; prohibitions, exclusions, required absence, and completeness use separate plan claims rather than empty or negated fillers. |
 | CC-A15.3-09 | Planned filling remains planned. | Read each row as the positive intention defined in §4.0, keeping its intended performance and applicability conditions explicit. |
 | CC-A15.3-10 | Plan revision follows C.2.1 WorkPlan identity. | Changed identity-bearing content identifies another WorkPlan episteme; edition continuity is asserted only when `EpistemeEditionRelation` obtains, and PlanItems gain no separate edition ontology. |
@@ -305,7 +306,7 @@ The declaration pattern defines member meaning and actual-use rule; A.6.5 or A.6
 | Source contribution | Adoption in A.15.3 | Rejected shortcut |
 | --- | --- | --- |
 | [ISO/IEC/IEEE 12207:2017](https://www.iso.org/standard/63712.html) describes software life-cycle processes, activities and tasks; it is retained as a historical anchor, withdrawn on 29 April 2026 and superseded by [12207:2026](https://www.iso.org/standard/90219.html). [ISO/IEC/IEEE 15288:2023](https://www.iso.org/standard/81702.html) provides system life-cycle process descriptions without prescribing a specific life-cycle model and refers detailed information-item content to ISO/IEC/IEEE 15289. | Keep the declaration, intended plan content, and performed work separate. | Treating a process-tooling layout or checklist field as an FPF declaration. |
-| [SLSA v1.2 build provenance](https://slsa.dev/spec/v1.2/build-provenance) separates build definition, including resolved dependencies, from run details; [in-toto Statement v1](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md) separates subjects from the typed predicate content. | Cite declaration and edition only when replay depends on them; keep run, provenance, result, and evidence claims separate. | Importing a supply-chain record schema as a universal slot or result ontology. |
+| [SLSA v1.2 build provenance](https://slsa.dev/spec/v1.2/build-provenance) separates build definition, including resolved dependencies, from run details; [in-toto Statement v1](https://github.com/in-toto/attestation/blob/main/spec/v1/statement.md) separates subjects from the typed predicate content. | Cite the declaration. Pin the edition when replay depends on it. Keep run, provenance, result, and evidence claims separate. | Importing a supply-chain record schema as a universal slot or result ontology. |
 | The [Nix 2.26 manual’s lock-file mechanism](https://nix.dev/manual/nix/2.26/command-ref/new-cli/nix3-flake.html#lock-files) records resolved dependency inputs in `flake.lock`, including revisions where applicable and content hashes. An existing, up-to-date lock file preserves the selected direct and transitive dependencies for repeatable input resolution. | Pin the selected declaration or value episteme when another resolution could change the planned meaning. | Saying *latest* when a later comparison needs one edition. |
 
 ### A.15.3:12 - Relations

@@ -75,7 +75,7 @@ Runtime создаёт и принимает `schema_version: 3`. Вложенн
 [state_objects.py](../../../skills/sdd-apply/scripts/lib/state_objects.py),
 [state_history.py](../../../skills/sdd-apply/scripts/lib/state_history.py)
 и обработчиках переходов. Общее описание:
-[state-storage.md](../../../skills/sdd-apply/references/state-storage.md).
+[state-storage.md](../../../src/skills/sdd-apply-legacy/references/state-storage.md).
 
 ## 2. Верхний уровень
 
@@ -463,7 +463,7 @@ available_tasks отражает допустимость по зависимо�
 недостаточно. Ручная правка полей обходит протокол переходов; штатные записи
 выполняются через execute.py.
 
-Контракт API: [api.md](../../../skills/sdd-apply/references/api.md).
+Контракт API: [api.md](../../../src/skills/sdd-apply-legacy/references/api.md).
 
 ## 13. Что это даёт исследованию оптимизации
 

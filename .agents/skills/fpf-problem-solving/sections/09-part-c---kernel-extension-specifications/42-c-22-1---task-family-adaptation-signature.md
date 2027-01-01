@@ -9,7 +9,7 @@ Compare how a holder, dyad or bounded specialist portfolio acquires usable speci
 
 ### C.22.1:1 - Problem frame
 
-Final task score alone does not tell whether a holder, dyad, or bounded specialist portfolio acquired usable specialization quickly, under what budget, with what prior exposure, whether the resulting competence transferred, or whether the adaptation path entered a new solution corridor. If those elements are not published together, the adaptation claim splinters across task typing, probe notes, selector prose, and parity notes, and later readers can no longer tell what was being compared.
+Two teams reach the same score. Which could change the search if the customer changed the order? Use §7.1 when the successor must do that work. Section 9 shows how to distinguish the cost to the first observed pass from a change in what the team can do.
 
 ### C.22.1:2 - Problem
 
@@ -17,21 +17,17 @@ A comparison of specialization acquisition needs a common task family and work t
 
 ### C.22.1:3 - Use this when
 
-- the live task-family adaptation claim is not only that a holder or dyad solved a task, but how fast it acquired usable specialization on a declared task family
+- you need to know what the holder or dyad learned to do, how soon and with whose help
 - comparison must account for the work-measure threshold target, prior exposure, adaptation budget, transfer field, and reuse window
 - movement into a new solution corridor or stepping-stone family is part of the novelty claim
 
 ### C.22.1:4 - What goes wrong if missed
 
-- adaptation claims collapse into vague `got better` language with no declared work-measure threshold target or budget-to-threshold account
-- parity later compares outcomes that were reached under different prior exposure, different work-measure threshold targets, or different reuse windows
-- nonhuman or unfamiliar solution corridors are either treated as novelty or dismissed as noise because the corridor entry was never typed
+Without a common threshold and cost history, prior exposure or a change of tools can look like faster learning. An unfamiliar solution, human or otherwise, may be novel or simply absent from the comparison.
 
 ### C.22.1:5 - What this buys
 
-- adaptation speed becomes reviewable by value on the same declared `TaskFamily` and work target
-- later `G.5 / G.9` portfolio and parity work can compare specialization claims on the same declared basis
-- stepping-stone or solution-corridor movement becomes visible as one typed part of the adaptation claim
+Compare speed and cost on one task family. G.5 and G.9 can use that comparison and the evidence for a new line of solutions or a stepping stone.
 
 ### C.22.1:6 - Forces
 
@@ -44,8 +40,8 @@ A comparison of specialization acquisition needs a common task family and work t
 
 ### C.22.1:7 - Solution — one adaptation signature over the `C.22` anchor
 
-- Start from the work the holder is expected to perform under the stated support conditions. What must the holder produce, which decisions belong to them and which results or instructions may someone else supply? Choose a threshold that distinguishes doing that work. An accepted product can answer a commission to deliver it. To assess the ability to construct a method, look for the holder's choices about its operations and how they work together. If the claim covers a task family, establish which variations in the work the available performances or other grounds cover. Use the shared field meanings below when passing that comparison to G.5 or G.9.
-- Bind the adaptation signature to the declared `TaskFamilyRef` or `TaskSignature` and work target. Name whose capability is being judged and what tools, references or help are part of the intended work. Record who performed the operation on which the threshold depends and what help was supplied during practice and the check. A joint performance can establish what the participants can do together. For a claim about one participant, use a performance that shows what that participant can do under the intended support conditions. Reuse an existing account when it supplies those grounds.
+- Start with the work. What must the holder produce, which decisions belong to them and what help may others give? Set a threshold that distinguishes doing that work. Delivery can settle a product order. For method construction look for choices about operations and how they work together. Which variations does the evidence cover?
+- Bind the signature to the `TaskFamilyRef` or `TaskSignature` and work target. Name the holder, tools, references and help. During practice and again during assessment, who performed the decisive operation and what help did they actually receive? A joint performance can establish what the participants can do together. For one participant, use evidence of their work under the intended conditions. Reuse an existing account where it suffices.
 - The signature should expose at least:
   - `thresholdTarget`
   - `timeToThreshold`
@@ -60,7 +56,37 @@ A comparison of specialization acquisition needs a common task family and work t
   - `corridorEntryEvidence?`
   - `steppingStoneEvidence?`
 - Anchor these fields to the same work target and work-measure threshold semantics declared by `C.22`. State the time origin, budget boundary and threshold-observation rule. If the threshold was not reached or the available history cannot establish its first crossing, say so and retain the observed limit; do not invent a crossing time or cost.
-- `C.22` carries the declared task-family anchor, task typing, and baseline `TaskSignature`. `C.22.1` narrows the adaptation-signature question to threshold timing, reuse, downside, and corridor-entry disclosure over that existing anchor.
+- Use these field meanings when passing the comparison to G.5 or G.9. C.22 supplies the task description.
+
+#### C.22.1:7.1 - Can one preparation cover all the changes?
+
+The supplier still gets the right answer. What could the customer change after preparation that would require the successor to do some of the design? Find the first choice that would have to change. Who made it, on what grounds, and where did it take effect? A supplier may have built a restriction into generation, checked proposals later, or done both. Replaying the winner leaves those possibilities open.
+
+**What choice has to return?** Lifting a restriction alone leaves an earlier satisfactory answer admissible. If any satisfactory answer will do, check whether the old generator can still supply one. To require redesign, vary a demand within the family and show why it defeats every answer the old generator can supply with the means and time available. An unsuccessful search alone leaves that open. [How many different answers](42-c-22-1---task-family-adaptation-signature.md#c22172---when-would-the-variety-of-answers-require-a-new-way-of-choosing) could one ranking still give?
+
+If the successor must be able to choose a previously excluded way, **keep an old answer working** where possible. Can the successor also build the newly permitted alternative? Try to obtain it without having the supplier pick it. If a choice is missing, find where it disappeared (§9, [C.40:4.2](112-c-40---develop-branching-search-from-reusable-material.md#c4042---continue-without-losing-the-question-or-the-material)). When testing recognition, keep your diagnosis out of the task.
+
+**Who recognized the need to change?** Give the successor the new commission with the help promised for the job. If the successor must spot the restriction, keep their first attempt before pointing it out or suggesting a replacement. Follow a newly possible proposal from its construction through evaluation to use. Who located the exclusion? What had to change in generation, evaluation or both? Who made and justified each change? If the supplier did a necessary part, check access and authority before prescribing training. Would securing the service meet the promise? Would teaching the operation? To choose what to supply and which groups to teach, see [C.39.SMS §4.6.1](100-c-39-sms---build-and-revise-a-methodological-synthesis-acros.md#c39sms461---who-needs-to-learn-to-build-the-model). After teaching, try a different change without the temporary cue. If the filter hides future reasons to revise it, arrange another way for the successor to find out ([B.4:4.4](../08-part-b---trans-disciplinary-reasoning-cluster/21-b-4---coordinate-repeated-adaptation.md#b444---connect-neighbouring-cycles-without-collapsing-them)).
+
+**What had to be ready beforehand?** If the customer may later choose any one of several changes, find one affordable preparation covering the whole offer. Can the same holder handle every allowed choice, however that preparation turns out? Work back from the first move that must differ. What must the holder know, have, learn or obtain by then? Can they start before they know which job is theirs? Where demands still look alike, find a common move that allows every required continuation. Check each later choice all the way to completion. Base each move on the distinctions the holder can make then, including what they can tell about the outcome of preparation ([C.39:4.3.4](99-c-39---find-and-develop-a-way-to-obtain-a-result.md#c39434---devise-and-revise-families-of-methods-of-thought-and-action)). If that fails, what would earlier notice, another generator or an assured service let you offer? Which decisions would the holder still make?
+
+**Can I combine the earlier successes?** Follow the same holder from the same preparation. For each change, go back to the point in the earlier attempt where that choice was made. Did a service know the order and select the preparation? Did the holder see the solution? If so, what shows they could make that choice when it falls to them? For each operation you carry over, establish why its inputs, means and effect would still be available. At the first gap, look for a record of the missing choice, derive a way to make it or arrange a trial that leaves it open.
+
+To test one step, restore the state just before it. To test what one preparation makes possible, start each trial from that preparation, before the task is revealed to anyone who could tailor the setup. To test the choice of preparation itself, start before that choice. For a program you may be able to restore the same prepared version, data and settings. What covers the other possible outcomes of preparation? One trial may teach the next. If you cannot restore the starting conditions, report what the sequence shows and leave untried first choices open.
+
+With separate pass totals for the same holders, [C.2.2:4.3.1](04-c-2-2---reliability-r-in-the-f-g-r-triad.md#c22431---who-passed-enough-tests) bounds how many met the criterion. If every change is required, count only holders passing all tests. A change nobody tested remains open unless another argument covers it. Even a full set of passes records performances under their test conditions. A guarantee for future work needs grounds covering the relevant variation (C.23:4.3).
+
+#### C.22.1:7.2 - When would the variety of answers require a new way of choosing?
+
+A team answers different requests. For each it takes the highest available alternative under one strict ranking. How many different answers could the team use? To demand more would force a change (§7.1) if the offers stay fixed. Check first that a different method could meet the demand with the means available.
+
+Start with the permitted alternatives for each request. Assume finite lists and at least one offer per request. Then [build the ranking lowest first](112-c-40---develop-branching-search-from-reusable-material.md#c40484---what-can-i-learn-from-the-winners-when-i-do-not-know-who-competed). An answer can win as soon as all its rivals on **one** request rank below it. Add any such answer. When stuck, the next answer cannot win. Try each possible next answer in turn, counting it as unused. With no earlier choices to explain, we could rank all unused answers lowest in any order.
+
+**Must the ranking still explain earlier choices?** Use C.40 §4.8.4 when possible sets of contenders can vary independently among the earlier choices. Before placing any answer, even an unused one, require that it can account for **all** its earlier wins. Place old alternatives absent from the new offers as soon as the earlier wins permit. Leave them out of the count. If nothing can go next, no single ranking explains the earlier choices.
+
+**Why does this give the maximum?** Placing a permitted answer can only help the others. The answers we count as unused must lose to someone higher on every request offering them. In any admissible ranking, moving a ready winner down to the next place preserves its win and can only help the rest. So we need to branch only when the next answer must go unused. The maximum is the number of alternatives offered now less the smallest number left unused.
+
+[Search from an empty start](../08-part-b---trans-disciplinary-reasoning-cluster/02-b-1-1---dependency-structure-and-relation-grounding.md#b1144---graph-checks-are-conditional). Stop exploring a branch once it leaves as many unused as the best completed ranking. Search can take exponential work. If interrupted, count distinct winners in a completed ranking for a lower bound. Any [cover by rows and columns](100-c-39-sms---build-and-revise-a-methodological-synthesis-acros.md#c39sms461---who-needs-to-learn-to-build-the-model) bounds the count above. Take a smallest cover for the tightest such bound. To check actual choices, even below that maximum, [test them together](112-c-40---develop-branching-search-from-reusable-material.md#c40484---what-can-i-learn-from-the-winners-when-i-do-not-know-who-competed). An incompatible history leaves open what changed and who learnt to make the change (§9).
 
 ### C.22.1:8 - Corridor, transfer, and durability discipline
 
@@ -76,13 +102,41 @@ A comparison of specialization acquisition needs a common task family and work t
 
 ### C.22.1:9 - Worked moment
 
-Consider two research setups, A and B, adapting to the same catalyst-search family. This is an illustrative comparison. The declared threshold is at least 80 accepted predictions out of the same 100 held-out cases under a fixed validation rule. Both start with the same training corpus and no prior exposure to those held-out cases. Time starts when adaptation begins; the budget counts all adaptation and evaluation calls. The rule checks threshold attainment at the end of each round.
+**Example of changing the search itself.** A customer requests a pair of materials. Exactly one material in stock is bad, possibly any one on each occasion. Before choosing a test the technician knows only the procedure, possible pairs and one reliable message determined by the pair. They can test a separate sample of one material reliably. The customer then names the pair. Supply a good member.
 
-A first passes a scheduled check after 2 hours and 120 calls, B after 6 hours and 480 calls. Both finish at 85/100. The histories show what each setup spent by its first observed pass. To conclude that either acquired the capability during adaptation, establish how it performed beforehand under comparable conditions. A failed check followed by a pass brackets the observed change at the declared checkpoints.
+Test a member. Supply it if good, the other otherwise. Testing outside could return “good” with either member bad. So every pair sharing a message must contain the test material.
 
-On a named adjacent family, a before/after test gives A 60/100 then 70/100 and B 60/100 then 60/100. A improved by ten percentage points on this test. B's observed score stayed the same. These observations leave open how much change the original practice caused. A comparison that accounts for repeat testing, other training and assistance can support a transfer claim for the conditions it covers. Retention beyond the measured run is untested. A corridor-entry claim would need the prior repertoire and evidence of a repeatable solution class absent from it.
+**For AB, AC and BC**, ask whether A occurs. Test A if yes, B otherwise. A generator limited to yes-or-no questions suffices.
 
-The comparison can finish with these bounded claims. If A's prior exposure later proves different, reopen the equal-exposure comparison while retaining the observed histories. A later retention claim needs its own window and observations. A selector may use the signature under its applicable rule; the signature alone chooses neither setup.
+**Now allow three replies.** The old solution still works. Can the successor now build every assignment of tests? In pair order three successful designs use
+
+`B C B`, `A A B` and `A C C`.
+
+Try keeping each repeated choice (C.39.SMS §4.3.4). **A C B** needs three replies because each reply selects one test. To generate any deterministic assignment, choose a member per pair, group pairs by that test and send its name. This attains the minimum reply count, the number of distinct tests. Change a generator limited to two replies and any evaluator still rejecting three.
+
+**What if this still fails?** Suppose the generator always chooses the higher member in one strict ranking. All three designs are possible with `B>C>A`, `A>B>C` or `C>A>B`. Any two comparison results fit some ranking. A C B would require `A>B>C>A`. Inspect proposals before filtering. If the ranking binds, try letting specialists name tests independently. If the generator already emits it, find who stops it (§7.1, C.40 §4.2.1).
+
+**When must even the old solution change?** Add DE. Keeping A C B takes four replies now. Free to choose again, we need two test options for AB, AC, BC since no material is common to all three, and another for DE. Send the first applicable name from A, B, D. Can the technician receive it and perform that test?
+
+Suppose each test needs its own fixture. Knowing the pair, a supplier always managed with two fixtures by fitting the right one. Fixing them before anyone knows the pair takes at least three. Fit A, B, D if possible or check whether the message leaves time to fit the indicated fixture.
+
+**Change what the customer can report.** If they know the bad material, one bit suffices even without testing. Is the alphabetically first member good? On disclosure supply it if yes, the other otherwise.
+
+**Back to messages determined by the pair.** One specialist per pair chooses either test. Agree on the code after their choices but before the request. How many replies suffice for **every** design? Mark both tests in each pair’s row, one column per test. Independent choices need four. A C B D uses four and naming the tests suffices (C.39.SMS §4.6.1).
+
+Under one ranking, join paired materials. In each connected component the lowest never wins. Start with any one lowest and repeatedly rank a neighbour above those ranked. Each addition wins a pair. The maximum across rankings thus equals materials minus components, here three. Fixing fixtures before the specialists choose takes all five under either rule. Each could win.
+
+For larger offers with one trial and a strict ranking, [§7.2](42-c-22-1---task-family-adaptation-signature.md#c22172---when-would-the-variety-of-answers-require-a-new-way-of-choosing) gives the reply count. Each material names one test. Each request offers the tests of its members. With pairs and no prior commitments, one material per connected component suffices to start. Earlier choices can require more unused materials.
+
+**Back to acquisition.** To see whether the successor can redesign the selection rule, ask for more distinct winners than the old ranking method permits. First establish that independent choices can meet the request with the available replies and fixtures. Did the successor invent the assignment, change the generator or revise the evaluation? What could they do before preparation with comparable help? Keep the first attempt before suggesting how to group pairs or what to try. Check what the successor still had to devise if someone supplied the design.
+
+**Comparing adaptation costs.** In a different example, setups A and B adapt to one catalyst-search family. Require at least 80 accepted predictions on the same 100 held-out cases under a fixed rule at round end. Both start with the same corpus, neither previously exposed to these cases. Count time from starting adaptation and all adaptation and evaluation calls.
+
+A first passes after 2 hours and 120 calls, B after 6 hours and 480 calls. Both finish at 85/100. These are observed costs to first pass. Neither minimum cost nor a budget guaranteeing another pass follows. Could A do it in 120 calls without a supplier choosing its configuration for this task? Start before that choice and count its calls too, for both setups. To infer acquisition, establish prior performance under comparable conditions. A failure followed by a pass brackets the observed change between checks.
+
+**Transfer?** Use the same 100 cases of an adjacent family before and after. A rises from 60 to 70 passes. At least ten former failures now pass and at most all forty. Either fits. Retain sixty or thirty earlier successes respectively. B stays at 60 yet might have gained and lost forty. Match individual results (C.2.2:4.3). For causes account for repeated testing, other training and help (§8). Retention beyond the run and a repeatable new solution class remain untested.
+
+If A had different prior exposure, reopen that comparison. Keep the observed histories. Choosing a setup requires the selector’s rule.
 
 ### C.22.1:10 - Consequences
 
@@ -100,13 +154,11 @@ The reader needs one place where the adaptation claim stays whole. `C.22` keeps 
 
 ### C.22.1:12 - SoTA-Echoing
 
-**Claim 1.** A comparison of specialization acquisition keeps the declared work-measure threshold and prior exposure explicit. It reports the observed time and cost to threshold. If the first crossing is unresolved, give the time or cost bounds the observations support. Distinguish a successful first check at the end of a month from evidence that acquisition took a month. Report non-attainment for the monitored interval only when the observation rule supports it.
+**Claim 1.** Two systems passing the first monthly check could have acquired the capability weeks apart. Preserve what was observed and when (§7).
 
 **Practice source, local alignment, and adoption decision.** [FactorMiner v1 (2026-02-16)](https://arxiv.org/html/2602.14670v1), §§4.1–4.4, separates factor quality and redundancy, the effect of experience memory on screening yield, and factor-evaluation computation time. [SkillOpt v2 (2026-05-25)](https://arxiv.org/html/2605.23904v2), §§3.1, 3.4–3.5 and 4.3–4.4, changes an external skill text while holding the task-execution model fixed, selects text revisions through held-out validation, and evaluates transfer and training tokens per test-score gain. This pattern **adopts** these distinctions among the changed object, attained result, evaluation or training cost, and tested reuse.
 
-**The shared field set is an original FPF construction.** For the question in §§1–6, §7 **adapts** those narrower comparisons by connecting the acquisition history to one `TaskFamilyRef` or `TaskSignature` and work-measure threshold. A terminal score and total cost per score gain can describe the attained result and average improvement cost, yet leave the resources needed to reach a particular threshold unresolved.
-
-Recording threshold timing and prior exposure adds observation effort but makes histories with the same final score distinguishable; §8 then separates claimed transfer, retention, and downside. The pattern **rejects** substituting either paper's reported metrics for this shared acquisition account.
+**The shared field set is an original FPF construction.** Section 7 adapts these comparisons to one task family and work threshold. Recording the history costs extra. A final score, faster evaluation or lower cost per point gained can leave the time and cost to threshold unresolved.
 
 Reopen the comparison if a rival protocol supports the same specialization judgement with less observation, or exposes a consequential difference that these fields cannot express.
 
@@ -118,7 +170,7 @@ C.17 separates novelty and diversity relative to a declared comparison basis; C.
 
 G.5 and G.9 consume this shared field set. Their users must retain its threshold, prior-exposure and conditional reuse meanings when comparing candidates; a silent downstream redefinition would change the comparison basis.
 
-**Evidence-source note.** Use each source result with its measured object and evaluation conditions. Factor admission and skill-edition selection concern different objects from a holder's acquisition of usable specialization. For `timeToThreshold` and `budgetToThreshold`, relate the acquisition evidence named in §11 to the declared threshold and prior exposure; faster evaluation or tokens per score-point gain alone cannot supply that history. Transfer, retention, and corridor-entry claims keep their separately stated evidence requirements.
+**Evidence of acquisition.** Ask whose capability changed when a tool, external text or test protocol changed. For a claim about the holder, check which operations the holder could perform before and after under comparable support (§7.1).
 
 | Source-bound anchor family | Source-use relation/currentness | What it disciplines in this pattern |
 | --- | --- | --- |
@@ -127,13 +179,7 @@ G.5 and G.9 consume this shared field set. Their users must retain its threshold
 | Transfer / retention evaluation | The applying comparison must name its observations, task family and evaluation conditions. | Transfer target, retention window, downside and reuse evidence remain separate from first threshold attainment. |
 ### C.22.1:13 - Relations
 
-**C.27 temporal-claim relation.**
-
-- C.27 may flag: a claim that a holder, dyad, team, explicitly scoped specialist portfolio, or agent acquires usable specialization faster on one declared `TaskFamilyRef` or `TaskSignature`. A method may be selected, refined, or retired as part of that story.
-- This pattern keeps: threshold target, time-to-threshold, budget-to-threshold, prior exposure, transfer, retention, downside, corridor-entry evidence, and adaptation-signature fields.
-- "learns faster" wording without a task-family anchor leaves the adaptation claim incomplete. Faster threshold crossing alone does not establish durable specialization; retention needs its own window and evidence, and any additional transfer, downside or corridor-entry claim needs its stated grounds.
-
-- Next-question boundary: classify the claim as Dyn1 when only a trend is live; use C.24 for call planning after the action or option is fixed; use the C.22.1 adaptation signature when specialization is the live adaptation question.
+**C.27.** For a trend alone use Dyn1. For a claim that a holder, dyad, team, bounded specialist portfolio or agent learns faster, specify the family and compare threshold histories (§7). Durability, transfer, downside and corridor entry need their own evidence (§8). Use C.24 for planning calls once the action or option is fixed.
 
 **Builds on:** `C.22` TaskSignature anchoring, `C.19.1` `BLP` compatibility, `A.15` system-role-kind and assignment, Method, WorkPlan, and Work-occurrence separation, `C.24` call planning and `CheckpointReturn` semantics after the action or option is fixed, `E.16` budget enforcement.
 

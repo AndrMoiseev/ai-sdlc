@@ -11,7 +11,7 @@
 **First useful move.** Identify the cue or claim-bearing episteme and the work for which someone may use it. When the next use is still to be chosen, ask which decision, explanation or further inquiry each available publication would support, and whether the recipient needs one use, several uses together or a choice among them. For each proposed move, establish which identity case applies.
 
 1. a precursor cue or witness is being preserved in its first typed publication;
-2. the same episteme edition is being issued in another publication form; or
+2. the same episteme edition is being reused as issued, reissued on another carrier or presented in another form, or
 3. changed C.2.1 identity content requires a separately identified successor episteme.
 
 Select the admissible move or combination of moves that serves the intended uses. Use §4.1 for the guard of each move and §4.4 for what the receiving publication must convey. Several recipients can need different forms of the same episteme. Where a later use depends on the outcome of an earlier move, establish that connection. Stop once the publication and its conditions support the commissioned use or identify the choice or condition that still prevents it.
@@ -37,7 +37,7 @@ Without one coordination rule, authors force cues into anomaly or requirement la
 | **Coordination vs duplication** | Coordinate moves over the declared language-state chart without recreating `A.19`, endpoint patterns, or `E.18`. |
 | **Local sufficiency vs history visibility** | Use sufficient local content while preserving richer history when it changes a later decision. |
 | **Early capture vs endpoint discipline** | Preserve low-articulation content without claiming that an endpoint test has passed. |
-| **Continuity vs identity change** | Keep a form-only publication of one episteme distinct from the first typed preservation and from a content-changing successor episteme. |
+| **Continuity vs identity change** | Keep reuse or republication of one edition distinct from the first typed preservation and from a content-changing successor episteme. |
 | **Advance vs retreat** | Support formalize and operationalize together with reopen, sketch-backoff, respecify, and retire. |
 | **Plain use vs assurance detail** | Keep the practitioner path short while exposing Work, publication, or authority relations when they are current. |
 
@@ -81,19 +81,21 @@ A summarized chain may omit repeated unchanged fields, but it must leave every m
 Do not use “move between publication forms” as a shortcut across these three cases:
 
 1. **First typed preservation.** A precursor cue, trace, contrast, or witness may have no source episteme or source publication form. Name the precursor and the first typed preservation form. C.2.1 governs the identity of the first claim-bearing episteme when one is admitted.
-2. **Same episteme edition, another form.** When EntityOfConcern, ClaimGraph content, and effective reference scheme remain the same, one episteme edition may be issued in another form or on another carrier. Name the episteme and source and target forms only when they matter. `E.24.PUB` governs each claimed availability occurrence; neither form nor occurrence creates a successor episteme.
+2. **Same edition.** When EntityOfConcern, ClaimGraph content, and effective reference scheme remain the same, use the same edition, unchanged or in another form or on another carrier. State any change of use separately. Name the episteme and source and target forms only when they matter. `E.24.PUB` governs each claimed availability occurrence; neither form nor occurrence creates a successor episteme.
 3. **Content-changing successor.** When a C.2.1 discriminator changes, identify a separate target episteme. Name the source and target epistemes, the changed discriminator, what content is preserved, changed, and lost, and the lineage relation only when its predicate obtains. A repeated label, form, carrier, or move name proves no continuity. Use `A.16.0` only if the multi-step or branching history is load-bearing.
 
 The same discipline applies to project records through their own identity patterns. `E.24.PUB` says that an already identified episteme was made available for a bounded use; it says neither that content changed nor that an endpoint test passed.
 
 #### A.16:4.4 - Minimum content for a move
 
-Make the following content recoverable in the publication or, where needed, a short move note. Include conditional details only when they change the use:
+**What must the next reader be able to test?** Could two sets of observations support the same published account but yield different answers to the reader's question? If so, retain enough to recover the answer or narrow the use (C.29.1 §4.4). Check what the selection itself reveals. For instance, did an analyst pick out two conflicting reports or receive them already paired? To credit the choice, recover what the analyst received and selected before the pairing was pointed out (A.15.9 §4.1).
+
+In the publication or a short note make the following recoverable to the extent needed for that use.
 
 | Field | Minimum content |
 | --- | --- |
 | Current item | precursor cue or source episteme/project record; source form only when one exists and matters |
-| Identity case | first typed preservation, same edition in another form, or content-changing successor |
+| Identity case | first typed preservation, same edition with or without a new form, or content-changing successor |
 | Move and guard | one move from §4.1 and the changed facet or route condition that justifies it |
 | Target | target episteme/project record when identified, typed target publication form, and the concrete object or claim that the downstream pattern defines, constrains, or tests; name the `ClaimGraph` carrying that rule only when its identity or edition changes the use |
 | Preservation | witnesses or anchors retained; for a successor episteme, content preserved, changed, and lost plus any lineage relation |
@@ -103,11 +105,11 @@ Add an `EpistemePublicationRelation` occurrence only when bounded availability m
 
 #### A.16:4.5 - Work crossing and actual relation changes
 
-Some `formalize` and `operationalize` moves only re-express available content. Others require measurement, experiment, installation or use of instrumentation, or execution. Expose the needed action and use the applicable measurement, experiment, gate, or endpoint pattern. If the receiving claim requires a distinct dated `U.Work`, establish its A.13 basis and independent A.15.1 admission; use F.6 afterward only for precise assignment-bound attribution. A.16 records the pending or separately established crossing; it does not establish that the action occurred or produced a result.
+A `formalize` or `operationalize` move can just re-express content. If it needs measurement, experiment, instrument installation or use, or other execution, identify the pending action or establish it and its result under the applicable pattern. For a distinct dated `U.Work`, establish the A.13 basis and independent A.15.1 admission before using F.6 for any required assignment-bound attribution.
 
-A recipient can use the content or start work under existing authority, responsibilities, permissions and commitments. If one of those relations changes, record it as a separate claim: the relation under its governing pattern; participants in that relation's own roles, including giving and receiving admitted systems when its predicate requires them; any `U.SystemRoleAssignment` occurrences through which they participate; its object or action, scope, and effective interval; and the assigning, instituting, revoking, or superseding act when its pattern requires one. A.2, A.2.1, and the applicable deontic or authority pattern establish and test that claim.
+A recipient may already have authority to act. Establish any change of authority, responsibility, permission or commitment separately under A.2, A.2.1 and the governing pattern. Identify the participants in that relation's roles, including any required giving and receiving admitted systems and the `U.SystemRoleAssignment` occurrences through which they participate. Specify the object or action, scope, effective interval and any required act of assignment, institution, revocation or supersession.
 
-Use `A.16.0` when deciding who retained or acquired responsibility depends on the sequence of earlier moves or editions. When local evidence settles the receiving question, use it directly.
+Use local evidence when it settles responsibility. If the answer depends on earlier moves or editions, use A.16.0.
 
 #### A.16:4.6 - Keep coordination claims separate
 
@@ -144,7 +146,11 @@ A vibration alarm on pump P reads 9 mm/s. The plant’s rule calls for a control
 
 #### A.16:5.2 - Inquiry and admissible retreat
 
-Two vibration spectra each show a peak at 50 Hz. The analyst proposes that the peak follows the shaft once per revolution. To examine that interpretation, recover the shaft speed recorded during each measurement. The tachometer gives 25 revolutions per second in the first run and 50 in the second. The peak matched the once-per-revolution frequency in the second run only. Withdraw the proposed explanation for the two runs together, retain the spectra and speed records, and investigate why the 50 Hz component persisted when shaft speed changed.
+Two spectra show a peak at 50 Hz. An analyst proposes that it occurs at the shaft rotation frequency. Use the simultaneous tachometer readings. Here measurement uncertainty is small enough to distinguish the predicted frequencies that differ from 50 Hz. At 25 revolutions per second the prediction fails. At 50 it fits. Withdraw the explanation for the pair, keep the spectra and speed records and investigate why the frequency stayed the same.
+
+Now test the hypothesis that the peak occurs at twice the shaft frequency. Each hypothesis fails on one run. Did **both fail on the same run**? Neither run shows that. Suppose a third run at 40 revolutions per second now confirms the same peak. It rules out both hypotheses. The summary “each failed somewhere” would still be true.
+
+For any subset of hypotheses, readers need one surviving run contradicting them all whenever one exists. In A.15.9 §4.3 take a run as a candidate and each hypothesis as a test. The run passes that test when it rules out the hypothesis. Its failure set lists the others. Set k to the total number of hypotheses. Without withdrawals the third run alone would suffice. Add the hypothesis that the peak occurs at 1.25 times shaft frequency. Only the third run fits this new hypothesis. Each run now uniquely rules out a different pair. Keep all three. For withdrawals, count how many runs could lose all their evidence together. The minimum in §4.3 assumes any losses up to that count are possible. Keep access to measurements needed for new hypotheses.
 
 #### A.16:5.3 - Three identity cases in one line
 
@@ -160,7 +166,7 @@ A `RoutedCueSet` may keep evaluative and abductive routes live. If review later 
 
 #### A.16:5.6 - Silent route drift into Work planning
 
-If an evaluative note starts guiding Work planning, make the changed route or operational use explicit in the existing material or an accompanying note. Apply A.15.2 to the WorkPlan content. Name an acting system, Method, system-role assignment, or Work only when the claim depends on that distinction.
+If an evaluative note starts guiding Work planning, keep the same edition if the content and other discriminators are unchanged. Make the changed route or operational use explicit in the existing material or an accompanying note. Apply A.15.2 to the WorkPlan content. Name an acting system, Method, system-role assignment, or Work only when the claim depends on that distinction.
 
 #### A.16:5.7 - Recover the content rules behind a face
 
@@ -192,14 +198,14 @@ Use this checklist for authoring and review:
 
 1. `A.16` does not redefine `F`, an endpoint test, Work, publication, or a graph-path calculus.
 2. For each move needed by the intended use, the publication or accompanying note identifies its §4.1 move and the facet or route condition that warrants it. If several moves serve one outcome, their relation and the conditions for using them together are recoverable.
-3. The identity case is explicit. A precursor needs no invented source episteme; a form-only case preserves all C.2.1 discriminators; changed content identifies a target episteme and records preserved, changed, and lost content.
+3. The identity case is explicit. A precursor needs no invented source episteme; reuse of one edition preserves all C.2.1 discriminators; changed content identifies a target episteme and records preserved, changed, and lost content.
 4. The source condition, typed target form, and object or claim that the downstream pattern defines, constrains, or tests are recoverable. The publication occurrence and MVPK face are added only when material and substitute for none of them.
 5. `projection` names a typed route-bounded form and its omissions; `respecify` does not hide an A.6.P, C.16.Q, or A.6.A precision repair.
 6. Route plurality or selection, endpoint disposition, publication availability, and current-use or retirement claims remain separate.
 7. A multi-route publication is not called a lineage fork. A fork names separate successor identities, losses, and lineage relations.
 8. Reopen, backoff, respecify, and retire say which witnesses remain and which closure, route selection, endpoint use, publication, or current-use claim changes.
-9. Any dated Work and Work-result claim is established separately under its own patterns.
-10. When content passes into a later task or work begins, establish any claimed change of authority, responsibility, permission or commitment on its own grounds. A change names the relation and its own participants, object or action, scope, interval, and any instituting or ending act required by its governing pattern. An unchanged-relation claim requires an applicable negative criterion or complete closure basis.
+9. Establish dated Work and its result separately. When crediting a discovery, distinguish who selected the evidence from who drew the inference (§4.4).
+10. Check each claimed change of authority, responsibility, permission or commitment under §4.5. Claim continuity only with an applicable negative criterion or complete closure basis.
 11. Use `EndpointAdmissionProfile` to decide whether content qualifies as input for the later task. Apply all conditions of the pattern governing that task.
 12. Sufficient local publication content stands alone. A.16.0 opens only at the §4.7 threshold, and E.18 opens only for an independently selected TransformationFlowStructure.
 13. A summarized chain leaves intermediate move identities, endpoint-rule changes, losses, and material status changes reconstructible.

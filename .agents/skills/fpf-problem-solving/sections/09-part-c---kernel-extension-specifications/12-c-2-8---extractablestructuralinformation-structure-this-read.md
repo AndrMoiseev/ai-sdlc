@@ -38,13 +38,15 @@ A diagram may make dependencies visible without changing the described system. A
 
 #### C.2.8:4.1 - Recover the structural question
 
-Begin with what the reader must decide, do or explain. If the structure to assess is given, use it. When the selection is yours, work back from the required answer to the distinctions and connections that support it. Could readers recover every proposed relation and still miss a condition that changes their decision or its grounds? Include that condition and the connection through which it matters. A dependency may determine the order of two actions, for example, and a change of conditions may reverse a design choice. If readers must choose what to model, identify the reasoning they need to recover to choose the relevant parts and distinctions for themselves. A study of structural information may select a structure family for its research question without assigning task utility.
+Use the structure given or work back from what the reader must do, decide or explain. Which distinctions and connections support that answer? Could readers recover every one and miss a condition that changes the answer or its grounds? Include the condition and its effect, such as reversing the order of two actions.
 
-Identify the account and the expression being used. State only the conditions that could change the comparison: relevant concepts and notation the reader can use, available inference or inspection operations, accessible sources and help, and the effort or computation budget. A qualification or course title may locate evidence of preparation; it does not specify the usable knowledge by itself.
+If readers must decide what to model, include what guides that choice. Even with a given model they may have to choose how to reason. Whose decision is it? Which way should they follow the dependency? What warrants the next operation? [The same structure can support different lines of reasoning](../06-cluster-a-iv-a---signature-stack-boundary-discipline/13-a-6-3-rt-oe---construct-an-operative-expression.md#a63rtoe431---express-and-reconstruct-a-line-of-reasoning). Researchers can also select a family of structures without assigning task utility.
 
-Then recover or estimate the selected structure and compare it with the relevant source or correctness criterion. Retain what each expression contributes, what remains missing and what a source return or prerequisite supplies. Reuse a sufficient current result. A new reading trial is useful when its possible outcomes could change the explanation or receiving decision.
+Identify the account and expression. What concepts, notation, operations, sources and help can this reader use? How much effort or computation is available? A qualification may point to evidence of preparation. Establish what knowledge the reader can use.
 
-Stop when that structural comparison answers the current question. If the selected structure or correctness basis is unresolved, return that gap before assigning an amount. If the practical question is whether a proposed change is worthwhile, use C.11.CRC and C.11 with extraction effort and task value stated separately.
+Compare the recovered structure or estimate with the source or criterion. What did each expression contribute? What was missing or supplied by prior knowledge or a return to source? Reuse sufficient current evidence. Seek a new reading where it could change the explanation or decision.
+
+Stop when this answers the question. Resolve the selected structure and grounds for correctness before assigning an amount. For a decision on improvement use C.11.CRC and C.11, distinguishing extraction effort and task value.
 
 #### C.2.8:4.2 - Characteristic and arity
 
@@ -64,71 +66,77 @@ Where notation helps, write `ESI_C(E, X, O)`. C fixes the selected structure, co
 
 E.24.PUB:4.1–4.2 distinguishes the expression X, reusable publication form F and carrier. When a comparison relies on F, identify its rules and how the selected X conforms to them. Several different expressions can follow the same F and yield different recovery results. A conclusion about a reusable form requires a stated selection of expressions and grounds for extending their results to that form. An unpublished draft can also supply X for an ESI comparison; identify the expression and available access directly.
 
-Changing only expression can retain E. Adding, omitting or changing substantive claims can identify another episteme; use C.2.1 and the applicable source-to-target rule for that claim. In an explanation use, E.17.EFP's first screen distinguishes those branches when the difference matters. A comparison intended to isolate a change of form holds the expressed claims constant and identifies the expressions compared.
+Changing only expression can retain E. Adding, omitting or changing substantive claims can identify another episteme; use C.2.1 and the applicable source-to-target rule for that claim. In an explanation use, E.17.EFP's first screen distinguishes those branches when the difference matters. To isolate the effect of form, identify both expressions, hold the claims fixed and account for choices the form leaves open, including statement order (§5.3).
 
 The presentation carrier belongs in the access conditions when rendering, resolution, searchability or availability affects extraction. Changing access can change the qualified result while E and X remain the same. Attribute that difference to the changed access conditions. Ordinary references to a page, diagram or file are sufficient when they identify the required account and expression without ambiguity.
 
 #### C.2.8:4.3 - Correct recovery and the expression's contribution
 
-Correct recovery preserves the selected relation's participants, predicate, polarity, modality and action-changing conditions under the declared source or criterion. State the unit of structure only as precisely as the comparison needs. A qualitative result can name additional and missing dependencies directly; a count must also define its granularity.
+Recover the relation’s participants, predicate, polarity, modality and consequential conditions by the stated source or criterion. Name differences directly for a qualitative comparison. To count, fix the unit and granularity. Relate edges to semantic relations before counting. Repetition in words, boxes or arrows adds no new relation.
 
-Repeated expression of the same relation does not add structural amount merely by increasing words, boxes or arrows. A count of edges in a representation needs a correspondence to the selected semantic relations before it can count those relations.
+A reader can correctly recover an unsupported assertion. To count warranted relations about the subject we need grounds in that subject. Credit a correction from memory to the reader. Prior knowledge also supplies vocabulary, notation and inference. ESI includes familiar structure the expression exposes. For attribution preserve the first response, actual help and returns to source.
 
-Keep two questions distinct when the source contains a false or unsupported claim. A reader may correctly recover that the account asserts that claim. Establishing the claim about the described world requires its subject and evidence criteria. For recovery of warranted source structure, an unsupported relation does not count as a correct member. Recovering the assertion and endorsing its content are different results.
-
-Prior knowledge may supply vocabulary, notation and inference used to decode the expression. A reader who independently corrects false text from memory has supplied a correction; the text does not receive credit for that corrected relation. When attribution matters, preserve the initial response and identify actual assistance and source returns before interpreting the observed difference. An explanation can expose already familiar structure: ESI is not restricted to newly learned information.
+**Does a clearer presentation leave the intended choice open?** A table may make two columns easy to compare and supply the choice of columns. To assess the comparison, credit what the reader recovers. To assess who found the distinction, [return to the work before the columns were supplied](../../library/reference/10-library-reference-9---open-ended-development-belongs-across.md#libraryreference9322---learning-to-choose-and-pass-on-a-way-of-reasoning). Improving one result can remove the occasion for observing the other.
 
 #### C.2.8:4.4 - Positive direction and scale choice
 
-More selected structure correctly extractable under comparable conditions is the positive direction of ESI. If one result includes every correctly recoverable selected relation of another and adds selected relations, it has the positive structural direction. If each exposes something the other does not, retain that trade-off unless a justified scale resolves it.
+Keep track of **which relations** the reader recovers correctly. Under comparable conditions ESI improves if the reader recovers every selected relation as before and adds another. If each adds something, keep the trade-off unless a justified scale resolves it. Equal counts may hide a decisive loss.
 
-A scale can be ordinal, a count, a fraction, a nonnegative structural weighting or a bit estimate. Its meaning and method must fit the declared use. A fraction has a fixed denominator; a weighted amount has an explicit structural interpretation. Changing the selected structure, granularity, denominator or weights changes the comparison basis. A task-utility weighting defines a separate score rather than silently becoming structural amount.
+**What can I measure on the next reading?** Choose the required distinctions before seeing the responses. For each, find a change that matters and a nearby change that should leave the inference intact. Check the participants, direction, condition and consequence recovered. If the reader needs relations together, include the combined inference as a separate question. Count it once even when repeated.
 
-An ordered ESI scale declares the positive direction under A.17/A.18. A numeric comparison uses only operations legal for that scale. C.16 supplies the measurement chain when a measurement is claimed: the tuple and measurand, scale, method and model, obtained result and relevant uncertainty. Qualitative comparisons and conditional design estimates remain available without a validated human bit estimator.
+**Who knows the question while choosing the material?** To assess one selection for several requests, keep it fixed as requests change (§5.3). A supplier choosing afresh each time may need less.
 
-A missing observation, unspecified denominator or unresolved criterion is missing basis for a value. It is not an observed zero. A zero has meaning only under a defined scale and a result that supports it.
+Count distinct relations established. With `s` established, `u` unresolved and `n > 0` required, the fraction lies between `s/n` and `(s+u)/n` before further constraints. Report false additions separately. A missing reply may settle delivery while leaving extraction unresolved.
+
+Choose an order, count, fraction, nonnegative structural weighting or bit estimate. State what the units and weights mean. Changing the selected structure, granularity, denominator or weights changes the basis. Weighting by task utility gives a separate score. Declare the positive direction and use only operations valid for the scale (A.17/A.18). A missing required observation, denominator or criterion can leave the value open. Zero needs support.
+
+For measurement use C.16 to connect tuple and measurand, scale, method and model, result and uncertainty. Qualitative comparisons and conditional designs need no human bit estimator.
 
 #### C.2.8:4.5 - Reading results, estimates and robustness
 
-A design walkthrough, an actual reading and a formal-model estimate can concern the same characteristic. State which grounds the assertion and the conditions at which it applies.
+Distinguish a design walkthrough, an observed reading and a formal estimate. What grounds this claim and under what conditions? Empirical claims about people need human evidence. An author can still make a conditional estimate.
 
-An observed response establishes the structure recovered in that trial and can ground an estimate of what is extractable. One success does not establish a maximum or reliability for a population; one failure does not establish impossibility. A computational procedure can support an exact bounded result when its operation and selected structure make that result derivable.
+**What does the response show?** Could a different relation or a supplied result explain it? Name the part established, what the reader missed and what remains unresolved. If the difference matters, locate the first choice where interpretations diverge. Look in the work itself. If necessary vary a premise and let the reader revise. This shows a new choice. To establish an earlier choice use evidence from that occasion. If either way serves, allow both.
 
-For robustness or transfer, use a pertinent earlier comparison or a derivation that covers the claimed variation. Obtain another reading when the available grounds leave the question open or a new performance is commissioned. Preserve the first response before a change or further help when the claim depends on what the reader could discern unaided. Success under the new condition strengthens the corresponding changed-condition claim; it does not add structure to the original result by itself.
+For unaided recognition keep the first response before helping. For a cold reading use the publication, its prerequisites and the intended reader's background. You may supply case facts. Naming a relation can test application. Leave the choice open to test selection. Credit instruction added by the prompt to that help. Repair the publication (F.19) before crediting it with the instruction.
 
-For a cold-reader check, obtain the instruction from the publication, its declared prerequisites and the knowledge presupposed for the intended reader. The task may supply case facts. A prompt can name a relation and ask readers to find where it holds or apply it to a decision. To assess whether readers can select the relevant relation, leave that choice to them. If the prompt supplies an explanation missing from the publication, the response shows what readers could do with that additional help. Use F.19 to repair the publication before claiming that the publication itself supplied the action.
+For each reader and expression record which distinctions they recovered. Compare expressions for equally prepared readers doing the same work with comparable access. To compare preparation, hold expression, work and access steady. If one reading teaches the next, compare first readings in similar groups or study the sequence as a lesson.
 
-Absence of human validation restricts empirical claims about people. It does not restrict ESI to computational observers or prevent a conditional author estimate about a human reading situation.
+Recovering all four of four required relations attains the maximum for that reading. One success alone cannot establish reliability across readers. A failed attempt leaves untried alternatives open. Derive bounds from the procedure where possible. For transfer or robustness seek a derivation or comparison covering the variation. Obtain a further reading if commissioned or still needed. Success with help establishes only the assisted result.
 
 #### C.2.8:4.6 - Relation to epiplexity and MDL
 
-A formal structural-information estimate is useful when a mathematical model can represent the selected account, observer and extraction question. Establish that correspondence and what structure it preserves or loses. Use C.29 for an unresolved question about choosing or transferring the representation, or relying on it beyond its supported correspondence.
+To estimate ESI by a coding model, map the episteme and expression to data D, the observer’s operations to a model class and the selected structure to what the model term measures. What survives the mapping (C.29)? How is prior knowledge given? Conditional program length may omit familiar structure the reader recovers.
 
 Finzi et al.'s computational epiplexity selects a time-bounded probabilistic program by a two-part coding criterion. Writing D for the model's data variable gives:
 
-```text
+~~~text
 P* = argmin over P in P_T of ( |P| + E[-log2 P(D)] )
 S_T(D) = |P*|
 H_T(D) = E[-log2 P*(D)]
-```
+~~~
 
-Ties select the shorter program. The model term describes structural information; the residual is time-bounded entropy. Conditional versions allow side information, and practical estimators have their own assumptions. The execution bound and the effort of finding or estimating a model are distinct costs. [Finzi et al., v2, §3–4](https://arxiv.org/pdf/2601.03220v2)
+Ties favour the shorter program. Its length `S_T(D)` is the structural information, or epiplexity. The expected residual data length `H_T(D)` is the time-bounded entropy. Use the same prefix machine and coding convention. Each eligible program must sample its distribution and evaluate its probabilities within the bound. Give both sides the same declared prior information for a conditional comparison. Charge any decoding work the budget covers. Finding the program can cost much more than running it. [Finzi et al., v2, §§3–4](https://arxiv.org/pdf/2601.03220v2#page=10)
 
-For an ESI estimate, explain how the episteme E and expression X map to the data D, how the model class represents the observer's available operations, and which selected structure the model term estimates. State how prior knowledge is represented. Conditional model description given side information need not count all familiar structure a reader can recover.
+**Can I try only a few programs?** Separate program bits and expected data bits for each eligible candidate on one source. Minimise their sum over those tried, breaking ties as above. With known expectations this bounds the optimum sum from above. An untried program could improve it by spending more bits on either term and saving more on the other. The selected program length need not bound epiplexity from either side. An exact comparison over a finite catalogue settles its own optimum. For sampled losses report uncertainty.
 
-Use epiplexity as a formal specialization where that correspondence holds. Otherwise it motivates the structural-information question without supplying its value. Total code length, text length and arbitrary model size are not interchangeable ESI measures. Ordinary description comparisons may use an adequate domain method without a coding model.
+Total code length, text length and model size alone cannot supply ESI. Compare descriptions directly where ordinary field methods suffice. Learning to recover a structure from a short call can shorten a rival account too (C.39.SMS §4.4). For programs on one source, equal expected data lengths cancel. Otherwise include their difference. Neither program length nor preference establishes comprehension. Predict which further relation this reader can recover on fresh material. Where does that prediction differ from one based on prior performance, time and help alone? Which errors would change what you teach or supply?
+
+**Can we make a relation usable without adding facts?** A lesson record distinguishes choosing material from supplying criteria. Suppose the teacher or the learner can take either role. Who chose the cases (A)? Who supplied the criteria (B)? Did the same participant do both (S)? Allow all four possibilities. Knowing any two answers gives the third. Compare A and B, or use A and S to recover B. With more participants, “different” can leave several alternatives.
+
+Write two bits before learning which question will be asked. Let the question alone determine which bit to read. Writing A and S instead of A and B makes S readable but leaves B out of reach in one read. Each field can settle at most one question. Any two answers can vary independently, so they need four distinguishable readings. For exact recovery of all three, keep a third field or enable the reader to use both together. Can the writer compute S? Check the match by lesson first.
+
+**Which question should we make easy?** Suppose all four cases are equally likely. Draw a question independently with known probabilities. Score the assigned probability of the right answer by its negative base-two logarithm. Reading the answer permits zero loss. With either other answer alone both possibilities are equally likely, so the best predictor spends one bit. Replacing B by S therefore saves `Pr(S asked) − Pr(B asked)` bits per question on average.
+
+Can any two binary fields do better than storing the two most requested answers? Two questions must share a field. Their answers together carry two bits of entropy. One field removes at most one bit. Their best expected log losses are the separate conditional entropies. These sum to at least the joint remainder ([chain rule and conditioning](https://web.stanford.edu/class/ee377/lecture-notes.pdf#page=22)). Weighting each loss by at least the smallest question probability gives that probability in bits as a lower bound. Storing the two most requested answers attains it.
+
+**What would adding S do?** For the question about S, adding that field to A and B reduces the best one-read loss by one bit. That is [conditional predictive V-information](https://aclanthology.org/2021.emnlp-main.122.pdf#page=9) for predictors that read one field and can ignore extra inputs. For readers able to compare A and B the best loss is already zero. Neither figure measures epiplexity. A trained predictor may miss the optimum. Count encoding, learning and reading effort separately.
 
 #### C.2.8:4.7 - Articulation, effort and useful change
 
-Articulation explicitness (`AE`, C.2.4) orders progression from a cue to explicit branch-appropriate meaning and stable receiving use. ESI compares the selected structure extractable by an observer under a budget. Two complete descriptions at the same AE level can have different ESI; a reader's difficulty alone does not establish that the semantic branch was left unarticulated.
+C.2.4 rates explicit articulation. ESI can differ at the same AE level. Difficulty alone leaves articulation open. Compare extraction effort separately. Will recovering more displace more valuable work? Use C.11.CRC/C.11 for cost, protected results and value. An existing explanation may suffice. For changes consider C.37 for representations, A.6.3.NAR for narrative order and source recovery or the relevant instructional or domain method.
 
-Measure or compare extraction effort separately. Two expressions may expose the same structure at different cost. Additional selected structure may also be irrelevant to the next task or displace more valuable work. C.11.CRC/C.11 make the marginal choice using the structural result, cost, protected results and receiving value. The chosen result may be the current sufficient explanation.
-
-Use the method appropriate to the proposed change: C.37 for selecting representations, A.6.3.NAR for narrative ordering and source carry-through, or the applicable domain description or instructional method. ESI states the aspect being compared; it does not prescribe adding a diagram, example or lesson.
-
-When the account describes a Method, carry the recovered operations and relations into A.2.2:2.1 if the next question is which of them the holder can use. Keep the extraction result about the episteme, expression and observer: correctly explaining a rule supplies different evidence from performing it with specified support.
-
-E.23.CDI:4.2.1 uses the Method-relative profile to choose learning or provision and to revise an acquisition arrangement when its feedback and receiving result disagree. Stop at the ESI result when structural recovery alone answers the question.
+Stop when recovery answers the question. For capability (A.2.2:2.1), distinguish explaining a Method from using it with specified support. For learning, provision or misleading practice feedback use E.23.CDI:4.2.1. Does access to a source help more after practice? With access assured, is practice worthwhile? Compare separately (E.23.CDI §4.2.2).
 
 ### C.2.8:5 - Archetypal Grounding
 
@@ -154,23 +162,34 @@ The reader is an engineer familiar with durable writes and replicas. Select thes
 
 Both expressions expose the same claims; the described architecture is unchanged. Compare recovery with the same three-minute budget and source access. The diagram's presence alone establishes no advantage.
 
-Suppose a reading trial recovers three selected relations from the prose and all four from the combined expression. Report that bounded observed difference and identify the additional relation. If a source paragraph was supplied only before the second reading, the comparison also changed assistance. If the same reader encountered both forms, previous reading may contribute. These conditions prevent attributing the whole difference to form alone.
+“Reports read the Replica” locates the source. Someone following the diagram alone could say this without knowing why the designers rejected queries to the Store. To test discovery, leave the choice of what to investigate open. To test the reason directly, ask what failure the design was intended to prevent. Look for the link between report bursts and delayed writes.
 
-A reader unfamiliar with replication may need a prerequisite explanation. Adding its substantive claims changes the account as well as its expression. If the design requirement changes to one-second freshness, the account supplies reconsideration of the replica update design. It does not supply a replacement architecture. C.33 can record this captured structure and the source return needed for the next design question.
+Suppose readers demonstrate three relations with prose and four with the combined expression. Name the additional relation. Did readers see a source paragraph only before the second reading? Did the same reader see both versions? Assistance or prior reading could explain the difference.
+
+**Can they use the relations together?** Tighten freshness to one second while bursts can still delay writes. Can the reader reopen the update design without assuming direct queries are safe? Changing only a decorative arrow colour should leave the decision intact. A reader might recover the trigger and the reason separately but drop the reason on reopening. The count of four would miss that loss.
+
+The account gives a reason to reconsider and leaves the replacement architecture open. C.33 can record the recovered structure and where to return for that next question. Adding a prerequisite explanation for readers unfamiliar with replication changes the account if it supplies new claims.
 
 #### C.2.8:5.2 - A technical pattern's explicit plan
 
-The plan in C.2.4:13.2 names Maintenance Team 2, Pump P-17, isolation, seal replacement and restoration only after LT-9 passes. For its planning use, the actor, action order and condition are explicit enough for AE4. A maintainer can recover the restore-after-pass dependency even when the note does not explain the LT-9 procedure.
+In C.2.4 §13.2 a planner can recover who isolates Pump P-17, replaces the seal and restores service only after LT-9 passes (AE4 for the planning use). Can a dispatcher recover permission to restore service **as soon as** it passes? The plan leaves that open. A reader who keeps the prerequisite and reports this gap has read the dependency correctly.
 
-If the selected use is carrying out that test, the applicable procedure must be available as a prerequisite or source return. The plan's articulation result does not teach the missing procedure. The useful ESI comparison names which required test relations the reader can recover with the available source access; it does not replace the planning judgment with a larger or smaller AE number.
+To perform LT-9 a maintainer also needs the procedure. Compare which required test relations that reader can recover with the available access. Check actual performance separately.
 
 #### C.2.8:5.3 - An observer with a two-statement budget
 
-Let E describe edges A→B, B→C, A→D and D→C. Expression X1 lists them in that order. Expression X2 lists A→B, A→D, B→C, D→C. Here statement order is part of expression identity. Both expressions conform to the same reusable edge-list form F: one directed-edge statement per line, in any order.
+Account E gives four edges. Form F lists each directed edge once, one per line, in any order. Order belongs to the expression. Observer O reads the first lines up to a fixed budget, then returns every two-edge path supported by those edges. Start with a budget of two lines.
 
-Observer O reads the first two edge statements and returns every two-edge path supported by those edges. Select the paths A→B→C and A→D→C as the structural denominator. X1 gives O the edges needed for A→B→C; X2 gives two edges leaving A and no complete selected path. Under the declared count, the results are 1 and 0 out of two selected paths. With four statement reads, the same procedure recovers both paths from both expressions.
+| Expression | Statement order | Paths recovered out of A→B→C and A→D→C |
+| --- | --- | --- |
+| X1 | A→B, B→C, A→D, D→C | A→B→C (1 of 2) |
+| X2 | A→B, A→D, B→C, D→C | None (0 of 2) |
 
-The result follows from the stated algorithm and budget. It compares two X values at the same E, F and O, showing why selecting F alone leaves the supplied material unresolved. This is a bounded computational derivation; a claim about human comprehension or a Finzi estimate needs its own corresponding basis.
+Changing the order can also give O just the other path. Which one will a successor need? If the writer knows and can choose the order, two lines suffice. If either path may be requested after reading stops and access ends, **even raising the budget to three lines cannot suffice**. Each path needs both its lines and they share none. With four lines, both expressions work.
+
+In general, for this procedure and a list of required two-edge paths present in the account, mark every edge they use. Any adequate prefix must contain all the marks. A writer free to reorder can put those distinct edges first, so their count gives the minimum. If the writer has to preserve the order, read through the last required edge. If the observer can infer unreported facts, revisit necessity (C.2.7 §4.1.2).
+
+These results follow from the reading algorithm. Human comprehension and a Finzi estimate need their own evidence.
 
 #### C.2.8:5.4 - A whole-framework architectural rationale
 
@@ -196,7 +215,7 @@ Use this checklist when a characteristic claim or comparison must be relied on o
 | `CC-C.2.8-2` Correctness | The claim SHALL state the relevant source or criterion and distinguish content recovery from a stronger warranted-world conclusion when that distinction matters. |
 | `CC-C.2.8-3` Comparison | A claimed difference SHALL identify changed claims, expression, reusable-form rules, preparation, access, help, operations or budget where they can explain the result. |
 | `CC-C.2.8-4` Scale | A numerical value SHALL name its scale, structural unit or denominator and method. Ordered scales SHALL retain the positive structural direction; missing basis SHALL remain distinct from zero. |
-| `CC-C.2.8-5` Grounds | An observation, design estimate or formal-model estimate SHALL retain its grounds and their scope. Prior-expertise correction and additional assistance SHALL be attributed separately where consequential. |
+| `CC-C.2.8-5` Grounds | An observation, design estimate or formal-model estimate SHALL retain its grounds and their scope. When different readings permit the same answer, identify which selected relations the evidence supports. Prior-expertise correction and additional assistance SHALL be attributed separately where consequential. |
 | `CC-C.2.8-6` Formal estimate | An epiplexity or other mathematical estimate used as ESI SHALL have the model correspondence required by :4.6; a claimed measurement SHALL satisfy C.16. |
 | `CC-C.2.8-7` Distinct results | Amount SHALL remain distinguishable from articulation, extraction effort, task utility, evidence strength, learning and robustness. |
 | `CC-C.2.8-8` Cold recovery | A publication-reading claim SHALL distinguish case facts from an explanation of the instruction supplied only by the test. |
@@ -216,19 +235,13 @@ Use this checklist when a characteristic claim or comparison must be relied on o
 
 A shared characteristic lets an author compare forms without confusing them with the account's identity or the described architecture. It also lets a domain evaluation consume structural recovery while keeping its other results intact.
 
-The practical cost is making material preparation, selection and access conditions explicit. A measurement or a causal claim about an explanation's effect needs grounds appropriate to that claim; reuse an adequate existing basis.
-
-An additional example, prerequisite, diagram or changed order is useful when it exposes worthwhile structure under the conditions. Sometimes the current expression already supplies the needed structure. Both outcomes are compatible with this characteristic.
-
-Reconsider the qualified result when the account, expression, applicable form rules, selected structure, observer preparation, available operations, help, carrier access, budget or correctness basis changes. Reuse an unchanged result for a matching use.
+Account for material preparation, selection and access. A diagram, different order or prerequisite helps if it exposes worthwhile structure. For measurement or causal attribution use evidence suited to that claim. Reuse a result while its conditions hold. Reconsider it when the account, expression, form rules, selected structure, preparation, operations, help, access, budget or correctness criterion changes.
 
 ### C.2.8:10 - Architectural Rationale
 
-The three-bearer definition explains why the same account can support different structural recoveries. The episteme identifies the expressed account, the expression identifies the sign construction available for extraction, and the observer identifies who or what can extract the structure. Reusable-form conformance can hold for several such constructions; the two-statement case shows why those constructions need separate recovery comparisons. Qualification conditions retain the resources and access that make each comparison meaningful.
+Why three bearers? Fixing E and the form F still permits the two orders in §5.3. Fixing X still leaves open who reads it and how. Record E, X and O with those conditions. An advantage of one order need not extend to its whole form.
 
-Articulation explicitness, structural amount and task adequacy answer different questions. A plan can state its action condition completely while its reader lacks the prerequisite procedure. A diagram can expose additional relations while remaining insufficient for a design decision. Keeping these results separate preserves both the useful gain and the next question.
-
-A common definition also allows unlike estimators without claiming universal commensurability. A path count and a justified coding estimate can address structural-information questions; their values are comparable only under an adequate scale and correspondence. The source studies therefore inform the aspect and its conditions while domain methods establish the result.
+A plan can state a prerequisite completely without teaching a procedure. A diagram can reveal a dependency without settling a design decision. These cases separate articulation, structural amount and task adequacy. Even two estimates of structural amount, such as a path count and a coding estimate, need a justified correspondence and scale before their values can be compared.
 
 ### C.2.8:11 - SoTA-Echoing
 
@@ -239,6 +252,8 @@ MDL supplies the historical model-selection background: compare a model's descri
 For human explanation, current preparation-sensitive research supplies a different constraint. The 2025 expertise-reversal meta-analysis supports treating assistance and prior knowledge jointly, with variation by population and domain. Adapt that result as a requirement to qualify a relevant reader comparison, not as an ESI scale. [Tetzlaff et al.](https://doi.org/10.1016/j.learninstruc.2025.102142)
 
 The two 2025 biochemistry populations showed different near-transfer sequencing effects and no significant sequence effect on far transfer. The useful implication is to identify the knowledge and task conditions tested rather than infer a universal instructional sequence from a general expertise label. [He, Fiorella and Lemons](https://link.springer.com/article/10.1007/s10648-025-09993-3)
+
+[De Schipper and colleagues](https://doi.org/10.1186/s40536-025-00259-6) used records of interactions with a mathematics task to investigate solution strategies. Some groups were difficult to interpret. For an inference about how someone worked, compare the traces the proposed strategies could have left. A trace that both could produce can leave the choice unresolved.
 
 At comparable effort, ordinary source-based reconstruction often answers which needed relation became available. Use it for that question. Select a coding estimate, repeated reading or transfer observation only when its distinct possible results can change the claim or next action. Reopen a model correspondence or empirical generalization when new evidence contradicts the qualified use.
 

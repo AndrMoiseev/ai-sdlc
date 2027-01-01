@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Сообщение об отсутствующей общей инструкции до начала проектирования.
 
-Входные файлы из каталога эвалов. [receipts.mjs](../../../../../skills/sdd-code-design/evals/files/receipt-desk/receipts.mjs) · [receipts.test.mjs](../../../../../skills/sdd-code-design/evals/files/receipt-desk/receipts.test.mjs)
+Входные файлы из каталога эвалов. [receipts.mjs](../../../../../src/skills/sdd-code-design/evals/files/receipt-desk/receipts.mjs) · [receipts.test.mjs](../../../../../src/skills/sdd-code-design/evals/files/receipt-desk/receipts.test.mjs)
 
 ## Со скиллом
 

@@ -24,7 +24,7 @@ When a choice is still open, give the recipient the comparison available now, th
 - Who makes each choice the outcome depends on? If the outcome requires several decisions, how do they take effect together?
 - What options are already on the table now?
 - What current basis is being used to compare them?
-- What could a further observation or calculation change about the choice or what the recipient can rely on?
+- What could another observation or calculation change about the choice or its warranted use? What could we still do after getting the answer?
 - Is this still local choice, or has the question moved to a neighboring problem—for example, search, pool policy, selector-result declaration, publication availability, or enactment?
 
 **When advice still hides the decision.** Use `C.11.DUA` when a recommendation or evidence demand still needs its receiving question, demanded work or requirement merits recovered. Return here when a current chooser and options support a local choice. An already adequate choice uses this pattern directly.
@@ -96,28 +96,20 @@ Apply the `ChoiceRule` to the available `OptionSet`. A completed comparison yiel
 3. **Make the comparison basis explicit.**
    State the preference or measure, current facts and uncertainty, and the `OutcomeModel` used to estimate each option’s consequences. Identify the use for which the options must qualify and any condition that excludes an option regardless of its score. Apply the same interpretation, horizon and material assumptions across options.
    The comparison is not usable if some options are being judged under one belief state and other options under one later, unmarked update.
-   If rival outcome models give different rankings, compare all relevant options under each credible model. Show which conclusions hold across them and which depend on an unresolved assumption. A new measurement may update a parameter or the model. A disputed preference or mandate requires its own decision.
+   Compare the same options under each credible model. Which choices survive a change of model? Find the assumption on which any reversal depends. A measurement may inform a parameter or test that assumption. A disputed preference or mandate requires its own decision.
 
-4. **Choose the dependence layer that governs the case.**
-   Start from the evidential baseline when the choice is being compared through likely outcomes under the current `BeliefState`.
-   Add one `InterventionModel` when taking one option changes the world through intervention rather than mere observation.
-   Add one `CounterfactualModel` plus one `SubjunctiveDependenceRelation` when the case depends on one predictor, one structurally linked chooser, or one decision-procedure coupling that intervention talk alone does not capture.
-   Use the least-committing dependence layer that still covers the live case, and do not switch layers across options without saying so explicitly.
+4. **Which dependencies change the comparison?**
+   For a prediction, use what observing the choice would tell you under the current `BeliefState`.
+   For an intervention, set the action in the `InterventionModel` and trace what it changes (§4.1a).
+   If the decision procedure itself matters, vary it in the `CounterfactualModel`. Use the `SubjunctiveDependenceRelation` to identify what else would vary with it, including a linked prediction or another choice.
+   Recompute consequences holding fixed what the model leaves independent. Combine the dependencies the question requires. Apply the same assumptions to all options (§4.3).
 
 5. **Compare a live inquiry alternative before commitment.**
-   Consider another observation or computation when a plausible outcome could change the choice, the claim supporting it or the use for which it is admissible. Identify whose time or other resources the inquiry consumes. A mandatory check has the force and scope of its governing rule.
-   Apply the probe-worthiness test to that alternative, stating the feasible probe, budget, cost and relevant information or computation value at the precision the choice needs. Otherwise this step adds no investigation or recording requirement. An empty form field does not activate inquiry, and no new search is required to certify that no other inquiry exists.
-   Compare the best attainable next probe for this choice. A longer sequential experiment design can be a separate question. If an inquiry is binding, apply its governing terms to eligibility or use.
-   When no worthwhile feasible probe remains, apply the choice rule to the evidence available. The cost of more inquiry can justify stopping. Selecting an option still needs grounds for its eligibility and preference. If a binding prerequisite remains unmet, keep the affected choice or use open, narrow it where the rule permits, or select an eligible alternative.
-   If the expected gain warrants a feasible probe, return `probe again` and name it. After someone performs the probe, use its actual result to update the comparison. An inconclusive observation can leave the ranking unchanged.
-   If one choice result is already fixed and the remaining probe would change only execution-path description, call-plan ordering, enactment budget, or checkpointing of that chosen option, stop treating the probe as local choice doctrine and apply `C.24`.
+   Could a plausible finding change the choice, the claim supporting it or its permitted use? If so, compare feasible inquiries with deciding now (§4.2.2). Identify whose resources it consumes. A mandatory check governs eligibility or use on its own terms. If a prerequisite remains unmet, keep the affected choice or use open, narrow it where permitted or select an eligible alternative.
+   After a probe, update the comparison with what actually happened. If the choice is fixed and only execution order, budget or checkpoints remain, use `C.24`.
 
 6. **Apply the `ChoiceRule` and report what it supports.**
-   A completed comparison has one result form: `choose now`, `reject current set`, `probe again`, or `reroute because this is no longer local choice`. An open comparison can still inform the holder under §4.2.4.
-   For `choose now`, give the option or retained set and its grounds. State whether the alternatives in a retained set are equally preferred or incomparable, and which further decision, if any, remains.
-   If the result is `reject current set`, name the reason no current option survives under the present basis and, when more work follows, the neighboring question that now takes over.
-   If the result is `probe again`, name the next probe and the exact comparison defect it is supposed to repair.
-   State the conditions under which the result follows from the rule. If another person or system must adopt the recommendation, the result can go to them now.
+   Give the grounds, conditions and result (§§4.2.3–4.2.4). For a retained set, which choice, if any, remains before acting? When another party must decide, send the supported comparison even if the choice remains open.
 
 ##### C.11:4.2a - Receive heterogeneous premises without relabeling them as signals
 
@@ -136,19 +128,19 @@ Well-formedness constraint: a live `C.11` comparison state is usable only when t
 
 - one `DecisionSubject` at one `DecisionSubjectGranularity` for the choice being represented. When the receiving outcome requires several independent choices, use the respective subjects and establish how their decisions combine.
 - one current `OptionSet`;
-- one current comparison basis through `PreferenceOrder` or `EvaluativeMeasure`, plus one `BeliefState` and one `OutcomeModel`;
-- one active dependence layer for the current comparison, unless the record explicitly says that comparison is still being reopened;
+- a shared `PreferenceOrder` or `EvaluativeMeasure`, `BeliefState` and `OutcomeModel` for each comparison. Retain the alternatives where these grounds remain disputed.
+- dependencies modelled together within each comparison, with grounds for any change between comparisons;
 - when an inquiry alternative is live, an account of its feasibility, cost and possible contribution to the choice; when a decision or later use needs a retained inquiry limitation or reason, that minimum content in the same decision result.
 
-An inactive inquiry item requires no empty value, no no-probe statement and no waiver. The chooser, option set, shared comparison basis and applicable dependence layer remain necessary.
+The absence of an inquiry requires no entry or waiver.
 
-The comparison is still unfinished, not yet wrong but not yet closeable, when any of the following remains true:
+The comparison is unfinished when:
 
 - the comparison moves between a participant’s preference and the collective decision without establishing whose rule applies;
 - the option set is still changing while the record also claims to rank the options;
-- one option is being judged under one belief state and another under one later update that is not itself declared as the next probe result;
-- one heavier dependence layer is invoked for rhetorical force, but the record never states what defect of the lighter comparison it repairs;
-- the record asks for more information without identifying a feasible inquiry and a plausible result that would change which option qualifies, the preference between options, or the claim on which the recipient could rely.
+- an update has been applied to only some options and could alter how the others compare;
+- an added dependence is unexplained or a material one is missing;
+- the record recommends an optional inquiry without grounds for its feasibility and worth (§4.2.2).
 
 ##### C.11:4.2.1a - Minimal admissible decision semantics
 
@@ -169,98 +161,66 @@ The following are not admissible in this `C.11` body:
 - treating unresolved cross-scale or cross-collectivity conflict as a settled local ranking before the aggregation question has been resolved;
 - using a record's form as a substitute for a stated comparison doctrine.
 
-A partial order can leave alternatives incomparable. Equal preference means that the rule treats two alternatives as tied. If the receiving task accepts a set, the `retainedTieSet` field can list the retained alternatives and state which of these conditions holds. If the task needs one course, identify the applicable tie-break or the decision still needed.
+**What does keeping several options mean?** Ask what the recipient needs to decide. The rule may treat two options as equally good. It may also leave them incomparable, even with complete information. When some facts are missing, check whether learning them could change either conclusion. Report any uncertainty that matters to the requested result.
+
+For example, a team asks for all the undominated bids. A bid beats another if it improves on price or delivery time and does at least as well on the other measure. The team treats the same price and delivery time as a tie. It has set no priority between a lower price and earlier delivery. Two bids cost 100 each and promise delivery in three days. A third costs 120 and promises delivery in two. These are the only bids and all qualify. The first two tie. Each costs less than the third but takes longer, so each is incomparable with it. The requested set contains all three. If the team instead needs to place one order, breaking the tie between the first two would still leave the choice between price and speed.
+
+Now suppose the team knows only that the third bid either matches the first two or offers delivery in two days for 120. All three bids stay in the requested set either way. The team can report the set now. If the third bid matches, all three tie. Otherwise the third remains incomparable with the first two.
+
+In general, establish which options the rule retains and why. When the recipient requires one course, identify the applicable priority, tie-break or decision still needed. A set can settle a request for alternatives while leaving a purchase or other action undecided.
 
 ##### C.11:4.2.2 - Probe-worthiness rule
 
-Use the following three conditions to appraise an optional next probe for this choice. An independently binding condition continues to govern the affected option or use.
+*What could I do now? What could I find out, and how? Who could act on the answer with the means left then? Would a different test, a different report or a change before testing let us do better?*
 
-- the probe fits inside the remaining `ProbeBudget`;
-- the expected improvement in the decision or its warranted use from the information or computation justifies the full `CostToProbe`, including delay and work displaced;
-- a plausible result could change which option qualifies or is preferred, resolve a tie, reveal that the current set fails, change what use is warranted, or move the question elsewhere.
+**Work from the later choice.** Try the response that would make the inquiry worthwhile. Can the chooser still take it after the test? For example, a test may establish that the only specimen meets the specification while destroying it. That can settle a question about the specimen's past and leave nothing to deliver.
 
-This is the local or myopic probe-worthiness rule for `C.11`: judge the best next feasible probe over the current `OptionSet`, not one whole non-myopic experiment design over longer horizons. Later sequential or non-myopic `OED` may strengthen this doctrine, but they do not relocate the local-choice question outside `C.11`.
+* Start with what you could do without the probe, including any permitted stop. A binding test still governs the use it covers. For each proposed probe, work out what it leaves available, including any new options. Include what it would take to recover a lost option ([C.11.CRC:4](22-c-11-crc---configuration-relative-contribution-comparison.md#c11crc4---solution)).
+* Group the possible outcomes by everything the **chooser** could distinguish in time, including a missing report if possible. Seek one response the chooser could select and carry out in every case in the group. For a guarantee it must also secure the result in every case. If even a fully informed chooser could fail for lack of a suitable action, change the means or the probe. If the difficulty arises only on grouping, try conveying the missing distinction or moving the choice ([C.43:4.2–4.3](134-c-43---connect-observation-choice-and-action-in-control.md#c4342---build-the-account-of-the-situation-needed-for-the-choice)).
+* For an optional next probe, require a feasible inquiry within `ProbeBudget`, a plausible finding that could change qualification, preference, a tie, rejection, warranted use or the question itself, and an expected improvement worth the full `CostToProbe`. Count delay and displaced work once. If only the intervention helps, compare it as an action. Estimate the value of information or computation at the precision the choice needs. Uncertainty alone gives no reason to probe. If neither a choice nor a further probe is justified, identify the missing grounds (§4.2.4).
 
-Remaining uncertainty alone gives no reason to probe. State what plausible outcomes would change for the chooser. If every attainable result leaves the decision and its warranted use unchanged, this decision supplies no gain from that optional inquiry. An independently required check still follows its own rule.
+**How much could the test and its report cost us?** Suppose one chooser minimizes expected loss. Use a finite table if the figures are available. Give each possible reading under full reporting one row `r`, with probability $p_r > 0$. Here a reading includes everything else the chooser can distinguish then. In each row mark the available responses $A_r$. For each, enter the expected loss $L_r(a)$ from taking action `a` given that reading. Allow for what the test itself changes. Use §4.1a for claims about effects. For an action that may fail, include the consequences of failure. An unavailable response has no entry.
 
-If no worthwhile probe is available, state what the current basis and `ChoiceRule` support. If they leave the choice unresolved, name the missing premise or authority.
+Check for empty rows first. Include stopping if permitted. If any row still lacks a response, this test leaves no feasible rule. Suppose the chooser can implement any assignment of one available response per row. With a separate test cost `c` in the same units, the least expected loss is
 
-If the next probe would no longer change which option survives but would only change how one already-chosen option gets enacted, budgeted, or checkpointed, the question has already crossed to `C.24`.
+$$
+c+\sum_r p_r m_r, \qquad m_r=\min_{a\in A_r} L_r(a).
+$$
+
+Each row contributes at least its weighted minimum. Taking a minimizing response in each attains the sum. Compare with the best attainable loss without testing and with the other probes, rebuilding the rows for each. A change in what the test leaves available can outweigh the benefit of knowing the result ([C.43:4.4](134-c-43---connect-observation-choice-and-action-in-control.md#c4344---compare-whole-continuations-from-the-starting-conditions)).
+
+**Now keep the test fixed.** Merge readings into groups. Assume that this changes only what the chooser can distinguish. A group `G` needs one response available in all its rows. If there is none, the proposed report fails. Otherwise find the smallest weighted excess over the separate minima.
+
+$$
+D(G)=\min_{a\in\bigcap_{r\in G}A_r}\sum_{r\in G} p_r\big(L_r(a)-m_r\big).
+$$
+
+Sum these extra losses over the disjoint groups. One group covering all rows represents a withheld report when the chooser has no other clues. The value of seeing the report can exceed the gain from testing (§5.1). Each term is nonnegative, so **a summary preserves the minimum exactly when every group has a common minimizing response**. Keep all ties when looking for that response. Check a secondary criterion separately. If the shorter report also saves a fixed fee, how much must it save? At least the sum of the extra losses to break even.
+
+**What should the tester send?** If the tester knows the row and this message is the chooser's only clue, mark every minimizing response in each row. Find response columns that cover all rows with marks. To preserve the minimum, the response chosen for each message must be marked in every row using it. Conversely the tester can send the name of a covering column marked in the actual row. If any such assignment can be sent and used, the smallest cover gives the least number of distinct messages ([C.39:4.3.4](99-c-39---find-and-develop-a-way-to-obtain-a-result.md#c39434---devise-and-revise-families-of-methods-of-thought-and-action)). If the recipient must also explain or revise the choice, check what else they need (§5.1).
+
+For a given grouping one scan of the table suffices to exclude unavailable responses and total the losses by group and column. Finding a smallest cover can cost much more. Try a known rule before optimizing. Any cover gives an upper bound. Rows with pairwise disjoint sets of marks require separate messages. Stop when the bounds settle the choice. Include the work of obtaining the entries and using the rule. If reporting changes rights, means or deadlines, rebuild the comparison.
+
+This test concerns one further inquiry. For a sequence of observations and actions, shared preparation or separate choosers, construct and compare whole continuations (C.43). Use C.24 when the answer affects only how to enact an existing choice.
 
 ##### C.11:4.2.3 - `ChoiceRule` versus `ChoiceResult`
 
-`ChoiceRule` and `ChoiceResult` are not the same kind of thing.
+The `ChoiceRule` says how to use the comparison basis, dependence assumptions and any probe appraisal. The `ChoiceResult` records what follows here and why. It may advise a later chooser or take effect through a delegated procedure. Establish which happened from the procedure or decision.
 
-- `ChoiceRule` is the doctrine or operator that says how the current comparison basis, dependence layer, and any applicable probe-worthiness value support one `ChoiceResult`.
-- `ChoiceResult` records the conclusion reached by applying that rule to the present comparison.
-
-A usable `ChoiceResult` gives the selected disposition and the grounds for it. It can inform a later decision or take effect directly under a delegated decision procedure. To establish which occurred, use the record of that decision or procedure.
-
-The record has four result forms:
-
-- `choose now`
-- `reject current set`
-- `probe again`
-- `reroute`
-
-A fifth soft result such as "keep thinking", "stay with the current view", or "the case is still complex" is not a conforming output. It is one unfinished state that still needs to be typed.
-
-For `choose now`, the emitted `ChoiceResult` should show:
-
-- the selected option or retained tie-set and the comparison basis supporting it;
-- the outcome of a live inquiry comparison or a limitation needed by the decision or its recipient, when applicable.
-
-For `reject current set`, the emitted `ChoiceResult` should show:
-
-- that no member of the current `OptionSet` survives under the present comparison basis;
-- the reason each option fails the stated conditions. Some options may fail for different reasons;
-- the next neighboring question only when more work now follows, such as new option generation or one explicit escalation path.
-
-For `probe again`, the emitted `ChoiceResult` should show:
-
-- the next probe;
-- the comparison defect that probe is expected to repair;
-- the reason the probe is still worth its cost.
-
-For `reroute`, the emitted `ChoiceResult` should show:
-
-- the neighboring question and the pattern used to answer it;
-- the reason this is no longer local choice among already-available options.
+Apply §4.2.4 to obtain one of four results. “Keep thinking” leaves the comparison unfinished. Identify what is missing.
 
 ##### C.11:4.2.4 - Closure rule over the current `OptionSet`
 
-The comparison may close as `choose now` only when all of the following are true together:
+**Close a local choice** on a stable `OptionSet` under common grounds, prerequisites and rule. Establish why no available optional inquiry in scope, including one that could reverse a rejection, warrants its cost (§4.2.2). A bound may settle many at once. For expected loss with unchanged actions and consequences include in the state every distinction bearing on losses that the inquiries could reveal. Subtract the expected loss of choosing optimally with full knowledge of the state from the loss expected on acting now. No informed response beats the minimum in the actual state, so information alone can save at most this difference. Compare with costs in the same units. Check ties under the full rule. Recalculate if inquiry changes what can be done.
 
-- the current `OptionSet` is stable enough that no further options are being invented for this comparison;
-- the common basis and rule identify an eligible preferred option, or a set that the receiving task accepts. State whether the retained alternatives tie or remain incomparable;
-- no feasible optional probe offers enough expected improvement in the selection or its warranted use to justify its full cost, and the selection meets the applicable prerequisites;
-- the record still concerns local choice rather than pool policy, selector-result declaration, publication availability, or enactment.
+* `choose now`. Give the eligible preferred option or the set the task accepts and the grounds for retaining it. Distinguish ties and incomparable pairs. Which comparisons depend on unresolved facts? Could they change the requested set or its use? Retain the outcome of a live inquiry comparison and any limitation the recipient needs.
+* `reject current set`. Show why each option fails. Reasons may differ. If work continues, identify the question to take up next.
 
-The comparison may close as `reject current set` only when all of the following are true together:
+**Investigate before choosing** (`probe again`) when the next probe meets §4.2.2. Name it, the gap it could resolve and why the gain warrants the cost. If an inconclusive answer matters, say what it would leave open.
 
-- the current `OptionSet` is explicit and stable enough to reject as the present choice set;
-- the current comparison basis is explicit enough to show why no member survives under the present basis;
-- no feasible optional probe offers enough expected improvement to justify its cost in reconsidering that rejection or its warranted use;
-- the result is still one local choice conclusion rather than a pool-policy, selector-result declaration, publication-availability, or enactment result.
+An empty field creates no obligation to search for probes or excuse their absence. Neither does it exclude a feasible inquiry already at issue.
 
-Assess the probe conditions above from the current basis and any live inquiry alternative. They are conditions of a warranted choice, not a requirement to produce a separate account of omitted checking.
-
-The comparison should close as `probe again` only when all of the following are true together:
-
-- one next probe is named by value;
-- that probe fits the remaining `ProbeBudget`;
-- its expected contribution to the choice justifies its `CostToProbe`;
-- at least one attainable result could change which option qualifies or is preferred, which claim or use is warranted, or where the question belongs. State what an inconclusive result would leave open when that matters.
-
-The comparison should close as `reroute` when the record shows that the decision question has changed:
-
-- to `C.38` when labels or fragments must first become complete-enough ways of obtaining the same result;
-- to `C.39` when a way to obtain the result still needs explanation;
-- to `C.40` when usable material needs feasible variation and examination;
-- to `C.18` when the question concerns the generation account or archive/front stewardship;
-- to `C.19` when the question is now how broadly to keep exploring or exploiting one candidate pool;
-- to `C.24` when one choice result already exists and the next task is now sequencing, enactment, or execution-path probe work;
-- to `G.5` when the next task is declaring or naming selector-facing selected-set content; when that result already exists, use `E.17` for its source-backed publication face and return to source and `E.24.PUB` for the publication occurrence and audience availability.
+**Return the question to another method** (`reroute`) when it has left local choice. Identify the new question and use §4.4 to find the method for it.
 
 If no closure condition holds, send the comparison the available basis supports. Identify the eligible alternatives, the missing comparison or priority, and who can settle it. For a requested single choice, retaining several candidates can inform the decision holder while their choice remains open. Record a `ChoiceResult` when the rule supports one of the four forms.
 
@@ -276,7 +236,7 @@ ComparisonBasis(
   preferenceOrder or evaluativeMeasure,
   beliefState,
   outcomeModel,
-  optional intervention/counterfactual/subjunctive layer
+  applicable intervention, counterfactual and subjunctive dependencies
 )
 ChoiceRule(
   closure rule over the current basis and any applicable probe decision value
@@ -289,23 +249,19 @@ ProbeDecisionValue(  # conditional as described above
 )
 ChoiceResult(
   choiceDisposition = choose_now | reject_current_set | probe_again | reroute,
-  selectedOption or retainedTieSet or rejectedCurrentSet or nextProbe or rerouteOwner,
+  selectedOption or retainedOptions or rejectedCurrentSet or nextProbe or rerouteOwner,
   grounds for this disposition under the current rule
 )
 ```
 
-Exact syntax is unnecessary. The chooser, options, shared comparison basis, `ChoiceRule` and `ChoiceResult` are required. Inquiry content is required only under the stated condition; an absent block requires no placeholder or omission explanation.
+Exact syntax is unnecessary. The chooser, options, shared comparison basis, `ChoiceRule` and `ChoiceResult` are required. Inquiry content is required only under the stated condition; an absent block requires no placeholder or omission explanation. Use `retainedOptions` when the task accepts that set. Say which comparisons are settled and how. If one option is required and no result is warranted, give the comparison so far, what is still needed and who can settle it (§4.2.4). If an existing record uses `retainedTieSet`, check its rule and grounds before treating any pair as tied. The field name alone cannot settle how the alternatives compare.
 
 Use branch language only when it changes the comparison being performed.
 
 ##### C.11:4.2.6 - Resource-aware choice over an archive or front
 
-- When the `OptionSet` is drawn from a `Front`, `Archive`, or their composition, identify that source basis.
-- Apply one declared decision lens over that source family rather than assuming an unstated universal winner rule.
-- `CostToProbe`, `ValueOfInformation`, and `ValueOfComputation` belong to that lens-side choice doctrine.
-- They may justify another probe, one changed local comparison outcome, or one stop decision, but they do not rename the current `DominanceSet` and do not declare one shortlist-family result.
-- If one candidate remains worth probing because its expected information value still exceeds its expected cost, say that explicitly as one lens-side choice judgement.
-- If one archive point remains worth probing because it may change the frontier later, keep that as one resource-aware choice claim, not as evidence that the point is already on the current front.
+Identify the `Front`, `Archive` or combination supplying the options. Use one explicit comparison rule over that source. Apply §4.2.2 to any further observation or calculation. An inquiry may be worth its cost for what it could change on a future front. That judgement leaves the present `DominanceSet` and the declaration of any shortlist to their own rules. Give the grounds if one candidate still warrants a probe. A possible future place on the front establishes no membership today.
+
 - For an actual `A.19.SelectorMechanism` application, retain its set-returning declaration and bindings:
   - `A.19.SelectorMechanism` remains the cited set-return floor
   - `SelectionSlot` remains the selector output floor
@@ -313,61 +269,29 @@ Use branch language only when it changes the comparison being performed.
 
 #### C.11:4.3 - Dependence layers and neighboring repairs
 
+**Apply the same choice rule after modelling the dependencies.** Find what could alter the decision. A possible reversal makes the inquiry relevant. To recommend `probe again` establish its worth under §4.2.2. To `choose now` or reject the options, apply §4.2.4. Return any missing grounds. Use §4.4 to `reroute` when the task changes.
+
 ##### C.11:4.3.1 - Classical evidential baseline
 
-Stay with the classical evidential baseline when the question is to compare already-available options through preferences, utilities or desirabilities, beliefs, and likely outcomes under uncertainty.
-
-In this baseline, the options are being compared as evidence about what consequences are likely if they are chosen. This is the ordinary default when intervention structure, predictor-coupling, or context-sensitive non-commutativity do not affect the comparison.
-
-Typical choice results are:
-
-- `choose now` because the current shared `BeliefState` and `OutcomeModel` already make one option or tie-set survive, and no still-feasible probe is worth its cost;
-- `probe again` because one further observation, measurement, or comparison pass could still change the ranking without requiring a heavier causal, subjunctive, or context-order repair;
-- `reroute` because the current decision question is no longer comparing one fixed `OptionSet`, but has become search, pool policy, selector-result declaration, publication-availability, or enactment work.
-
-The baseline remains unfinished when the comparison cannot keep a shared `BeliefState` and `OutcomeModel` across the options, or when a limitation already calls for a further dependence layer and the comparison still uses only the evidential baseline.
+When you only need a prediction, what does learning which option the chooser took tell you about the likely consequences? Use the same beliefs and outcome model for all options. Check whether further observation could distinguish rival predictions. If acting changes the outcome in a way this association misses, use §4.3.2.
 
 ##### C.11:4.3.2 - Causal repair
 
-Switch on one `InterventionModel` when taking one option changes the world through intervention rather than merely signaling which outcome was already likely.
+Use an `InterventionModel` when the decision turns on an effect of acting.
 
-The comparative question changes: the working question is no longer only what this option indicates about the outcome, but what this option causes in the outcome structure.
-
-Typical choice results are:
-
-- `choose now` because, under the declared intervention structure, one option now causally dominates or remains the survivor and no remaining feasible probe can change that comparison with enough expected gain to justify its cost;
-- `probe again` because an uncertainty about the effect of an intervention prevents the current comparison and the proposed probe could change which option is preferred;
-- `reroute` because the intervention-use question has already moved from local choice into enactment planning, protocol design, or one neighboring question.
-
-The causal repair is incomplete if the comparison still treats options only as evidence after invoking causal language, or if an `InterventionModel` is named without stating what defect of the lighter evidential comparison it repairs.
+Compare the effects of setting each action under the same initial conditions. Use available evidence to identify or bound the effects (C.28 §4.4). What still needs resolving for this choice?
 
 ##### C.11:4.3.3 - Success-first or subjunctive repair
 
-Switch on one `CounterfactualModel` plus one `SubjunctiveDependenceRelation` when Newcomb-like, blackmail-like, or other predictor-coupled cases remain under-described by the older evidential-versus-causal split.
+Use a `CounterfactualModel` plus a `SubjunctiveDependenceRelation` when Newcomb-like, blackmail-like, or other predictor-coupled cases remain under-described by the older evidential-versus-causal split.
 
-What changes here is that the comparison must stay answerable to linked decision procedures, predictors, or structurally similar choosers rather than only to direct intervention on one local event.
-
-Typical choice results are:
-
-- `choose now` because, under the declared counterfactual or subjunctive structure, one option survives once the predictor-coupled comparison is made explicit;
-- `probe again` because one further model clarification, predictor assumption check, or decision-procedure comparison could still reverse the current survivor relation;
-- `reroute` because the governing decision question is no longer settling local choice doctrine but has become one wider characterization, negotiation, or enactment question that only borrowed predictor-coupling language.
-
-If that coupled structure is not live, do not activate this branch. If a predictor-coupled or success-first repair is named but the linked structure that changes the comparison is still unspecified, the branch is not yet load-bearing in the current decision.
+For each possible procedure find the choices and predictions linked to it. What would the resulting combination achieve? Check the assumed link. If changing the procedure could leave the prediction fixed, compare that model too. Where no such dependence matters, the ordinary comparison suffices.
 
 ##### C.11:4.3.4 - Active-inference neighboring repair
 
-Bring the active-inference line into view when the chooser is embodied, online, and socially coupled, and when the decision cannot be understood as one disembodied choose-then-act moment.
+Consider active inference when what the chooser does changes what they can sense or learn next, including how others may respond.
 
-The comparison is no longer over one frozen snapshot alone. It must now ask whether an additional observation, coupled update, or socially mediated or role-expectation clarification changes what should be done now.
-
-This minimal choice doctrine makes that social-expectation pressure explicit, but it does not yet operationalize one full `ROE` or `SocialExpectationRegime` object model inside `C.11`. If the case hinges on that machinery, the decision record should state that this local `C.11` floor does not settle it.
-
-Typical choice results are:
-
-- `probe again` because one further embodied observation, coupled update, or explicit role-expectation clarification can still change the state estimate enough to reverse the current survivor relation;
-- `choose now` when further delay would close the window for an eligible option and the current comparison supports choosing it;
-- `reroute` because the question has already become enactment sequencing or agent-characterization work rather than local choice.
+Work forward from a possible action to the observations and responses it makes available. Work back from the next choice. Would a different observation, a changed expectation about a role or another participant’s response alter the action to take now? Allow for opportunities lost during the delay. Where the answer depends on a full model of role expectations (`ROE` or `SocialExpectationRegime`), supply that model separately.
 
 `C.11` keeps the choice question visible there, but `A.13` still governs the narrower question of what kind of agent or agential system is in play. For measured characteristic and evidence claims, use `A.17` for Characteristic identity and arity, `A.18` for Scale and Coordinate bindings, `A.19` for the declared space and reusable predicate, `C.16` for the measurement account, and `A.10` for bounded reliance on the evidence. `C.24` still governs sequencing and enactment once a choice result has already been fixed.
 
@@ -377,19 +301,11 @@ Do not invoke this line only because one agent is acting in the world. Invoke it
 
 Bring the quantum-like line into view when context effects, order effects, response-replicability tension, or incompatible-question structure change the comparative state enough that one simple commutative probability reading no longer fits.
 
-What changes here is the practical structure of comparison. One order of questioning or one framing path may produce one different survivor relation from another. The comparison must therefore either stabilize the comparison under one declared order or show why one more clarifying pass is still needed.
+Compare the rankings in each relevant order or frame. Recover the premises available at each judgement. Distinguish new information from the effect of asking an earlier question. What order, if any, does the decision require?
 
 This minimal choice doctrine keeps the branch at that measurement-sensitive recognition point. It does not yet claim one full quantum-like state-space package inside `C.11`; it claims only that the live comparison may need one explicit measurement-class or order-sensitive repair rather than one plain commutative reading.
 
-Typical choice results are:
-
-- `choose now` under one declared order or framing because rival orders no longer change which option survives;
-- `probe again` because one framing-sensitive comparison pass, one further question order, one response-replicability check, or one explicit measurement-class clarification could still reverse the survivor relation;
-- `reroute` when the current decision question is no longer deciding among live options but has become one selector-result declaration, publication-availability, or enactment problem that only borrowed order-effect language rhetorically.
-
-Do not promote this line to the unmarked default unless those repaired limitations are live in the case.
-
-Do not invoke this line merely because a case feels psychologically subtle. Invoke it when one changed order, framing, response pattern, or incompatible-question structure changes the comparison state or the survivor relation in the live choice.
+If an ordinary update explains the difference, use it. A change of order can instead change what either answer measures. Establish that difference before relying on a comparison across orders (§12a).
 
 Use the evidential comparison when its dependence assumptions suffice for the decision. If two approaches recommend different options, identify the assumption responsible and what could decide between their uses.
 
@@ -398,7 +314,7 @@ These approaches can model the same choice under different assumptions. A causal
 
 Use `C.11` while the question remains: from this current `OptionSet`, what should the `DecisionSubject` choose, and is another probe worth its cost before commitment?
 
-A completed `ChoiceResult` answers the local comparison. Return it to the continuation that needs it, preserving the evidence, information and action conditions used in the choice. Under **C.43**, a changed goal, available means or later observation can reopen the appropriate contribution without requiring the whole control task to become one fixed option set. The local next-probe rule below is not a general solution for all sequential information acquisition.
+Return the `ChoiceResult` with the evidence, information and action conditions on which it depends. Under C.43, a change of goal, means or observation can reopen just the affected part of a course of action. The whole control problem need never become one fixed option set.
 
 Reroute immediately when the question changes:
 
@@ -410,7 +326,7 @@ Reroute immediately when the question changes:
 
   If that result already exists and the current question is presentation or availability to an audience, use `E.17` for the source-backed publication face and return to source and `E.24.PUB` for the publication occurrence and availability.
 
-`ProbeBudget` covers the resources available for further observation or deliberation while the choice or reliance on it can still change. `ValueOfInformation` and `ValueOfComputation` express the expected improvement compared with deciding now. Once the choice and its permitted use are settled, the budget for performing or sequencing the selected work belongs to C.24. C.19 and C.24 may use these measures in their own decisions.
+`ProbeBudget` covers observation and deliberation while the choice or reliance on it can still change. To decide whether to inquire, compare the whole course with acting now (§4.2.2). C.19 and C.24 can use the same comparison. Budgeting the execution of a settled choice belongs to C.24.
 
 Outside this pattern remain candidate generation, pool-wide exploration policy, selector-facing set-result declaration, publication availability, and execution planning.
 
@@ -468,8 +384,8 @@ Local plain glosses for the load-bearing inventory:
 - `ProbeActionSet`: checks, measurements, simulations or questions available while the choice or its warranted use can still change;
 - `ProbeBudget`: the money, time, attention or delay available for those inquiries;
 - `CostToProbe`: the resources an inquiry would consume, including the work or benefit displaced by its delay;
-- `ValueOfInformation`: the expected improvement in the decision from using the possible observation results, compared with choosing on what is known now;
-- `ValueOfComputation`: the expected improvement in the decision from performing the proposed additional computation. Compare either gain with the inquiry’s cost on the same basis and count that cost once.
+- `ValueOfInformation`: the expected gain from using an observation. Compare acting with and without the report after the same test if both are possible;
+- `ValueOfComputation`: the expected gain from further reasoning on available evidence. To decide whether to pay for either, compare the attainable results of the courses on offer, counting each cost once (§4.2.2).
 
 A person may make a decision, an organization may decide by an agreed procedure, or an automated controller may choose under delegated limits. An analyst, AI assistant or tool can also supply comparisons while another party decides. Identify the actual arrangement before attributing the decision.
 
@@ -490,30 +406,9 @@ If one of these questions matters to the choice, retain the unresolved aggregati
 
 #### C.11:4.6 - Minimal decision tuple and finish condition
 
-A `C.11` decision record is complete only when it states:
+Can the recipient recover **who chooses, from which options, on what grounds, by which rule and with what result**? Use the meanings and conditions in §4.5.1 and the decision record in §4.2.5. Show how the rule yields the result under the applicable dependence assumptions. For a live inquiry resolve feasibility, cost and gain far enough to justify the choice. Retain the reasons and limits the recipient will need.
 
-- who or what is choosing: `DecisionSubject` at one `DecisionSubjectGranularity`;
-- what is currently choosable: `OptionSet`;
-- how the options are compared: `PreferenceOrder` or `EvaluativeMeasure`, plus `BeliefState` and `OutcomeModel`;
-- which heavier dependence layer is active when the case needs it: `InterventionModel` for causal repair, or `CounterfactualModel` plus `SubjunctiveDependenceRelation` for success-first or predictor-coupled repair;
-- what comparison doctrine currently governs the case: one explicit `ChoiceRule`;
-- when an inquiry alternative is live, an account of its feasibility, cost and possible contribution to the choice; when a decision or later use needs a retained inquiry limitation or reason, that minimum content in the same decision result.
-- what the current comparison concludes: one emitted `ChoiceResult` that says choose now, reject the current set, probe again, or reroute.
-  That result must name either the selected option, the retained tie-set, the rejected current set, or the next probe or reroute named by value.
-
-The result is usable when `ChoiceResult` follows from the stated comparison basis, `ChoiceRule` and any applicable probe decision value.
-
-A `C.11` pass is finished enough for practical use when all three conditions hold:
-
-- the current comparison basis is explicit enough to explain the stated `ChoiceResult`: why an option or tie-set survives, no current option survives, or probing or rerouting is needed;
-- any live inquiry alternative has been resolved sufficiently to support the choice, and the result retains any inquiry reason or limitation needed by this decision or its recipient;
-- the next question is explicit: `choose now`, `reject current set`, `probe again`, or `reroute`.
-
-An inactive inquiry item adds no placeholder or omission account to this tuple or finish condition.
-
-If the current rule leaves alternatives tied or incomparable, report which and what that means for the receiving task. A result that retains several eligible options can supply a request for a set. Choosing one of them requires a rule or a decision by the designated chooser.
-
-If those conditions are missing, retain the unfinished comparison and identify the premise or decision still needed.
+Name what to choose, which set to reject, which probe to make or where to take the question (§4.2.4). If one choice is required and the comparison leaves several open, distinguish ties, incomparability and uncertainty. Give what can be settled now, the missing premise or priority and who can decide.
 
 ### C.11:5 - Archetypal Grounding
 
@@ -521,7 +416,7 @@ If those conditions are missing, retain the unfinished comparison and identify t
 
 A research team already has three experiment plans on the table. The option set exists. The question is to decide which plan to run and whether one more measurement is worth the delay.
 
-**Comparison.** The team can choose among three feasible plans. It first minimizes the predicted number of missed defects per 100 reference cases. It breaks ties by schedule. Its current estimates use two equally likely calibration states.
+**Comparison.** The team can choose among three feasible plans. It first minimizes the predicted number of missed defects per 100 reference cases. For equal expected loss it prefers an earlier finish. Its current estimates use two equally likely calibration states.
 
 | Calibration state | Plan A | Plan B | Plan C |
 | --- | ---: | ---: | ---: |
@@ -530,11 +425,15 @@ A research team already has three experiment plans on the table. The option set 
 
 On this basis, A averages 5 misses, B averages 3.5 and C averages 4. If the team must choose now, its rule selects B.
 
-**Probe.** A one-day calibration run can identify the state before the plan is fixed. The team could then choose B in the first state and C in the second, for 2.5 expected misses per 100. The improvement over choosing B now is one expected miss per 100. The day fits the budget, and the team judges that avoiding this loss is worth the delay.
+**Probe.** A one-day calibration run identifies the state before commitment. Assume it preserves all three plans and their losses. Choose B in the first state and C in the second. The expected number of misses falls to `(2 + 3)/2 = 2.5` per 100. The day fits the budget. This gain justifies the delay under the team's rule. Its `ChoiceResult` is `probe again`. If the run is unavailable, choose B now.
 
-**Result.** The current `ChoiceResult` is `probe again`. Once the run identifies a state, apply the comparison in that row. If the run becomes unavailable while the estimates and rule still hold, B remains the supported choice on the present evidence.
+**Could the technician send just the instruction?** For this choice, sending “use B” or “use C” works if the technician knows the rule and the team can rely on the message. In this example the two instructions even distinguish the states. Sending just “calibrated” merges the two rows. B then costs an extra `(5 − 3)/2 = 1` expected miss. C costs `(5 − 2)/2 = 1.5` extra and A costs still more. B is best again. The gain disappears.
 
-Use `C.38` if the team must turn labels or fragments into complete ways of obtaining one result. Use `C.39` if a plan still lacks an explanation of how to obtain that result, or `C.40` if the team can vary a plan and needs to examine the difference. Use `C.18` when the team needs a generation account or archive/front claim; `C.19` for exploration policy over the plan pool; and `C.24` for the run sheet and execution order after choice.
+**Now change the test.** Another run reports the very same state but consumes the last part needed only for C. Even with the full report the team would use B in both states. If this is the only run available and serves no other purpose, choose B without it. Could we reserve a replacement first? Compare the burden of doing so and testing with the one expected miss we could then avoid.
+
+**Can a useful report come from a test we should decline?** Suppose the run instead consumes the part needed only for B. After that run, without a report we choose C and expect 4 misses. With the report we choose A or C according to the state and expect `(4 + 3)/2 = 3.5`. Getting the report is worth half a miss if the run is compulsory. If we can skip the run, B already gives 3.5. If testing would finish later, the tie favours B now.
+
+After a run, check the result and the means left. If the original calibration unexpectedly used up the part needed for C, the second-state reading can stand while the instruction to use C needs revision ([C.11.DBR:4.2](23-c-11-dbr---reconsider-a-decision-when-its-relied-on-basis-ch.md#c11dbr42---qualify-and-compare-the-later-result)). In [C.11.DUA §5.2](24-c-11-dua---make-advice-and-evidence-demands-worth-their-burd.md#c11dua52---a-completed-choice-with-conditional-inquiry-content) both states can give the same instruction. Then keeping only that instruction could prevent a later revision.
 
 #### C.11:5.2 - Episteme grounding
 
@@ -554,14 +453,14 @@ A clinical board must decide whether to escalate a patient now or order one more
 
 Identify who will decide at the scale of the decision: the board is the `DecisionSubject`, and `DecisionSubjectGranularity` records that collective scope. For the available actions in the `OptionSet`, distinguish the board’s current information (`BeliefState`) from the expected consequences (`OutcomeModel`). A proposed test belongs in the `ProbeActionSet` when the information could improve the decision enough to justify its `CostToProbe`.
 
-The changing patient state and the board's update process matter when they change feasible actions or estimated consequences. The observed order effect requires an explicit comparison-order account. Neither collective choice nor an order effect alone establishes that active-inference or quantum-like formalism is needed; use a branch only for the remaining limitation it addresses.
+Changes in the patient or the board’s information can change which actions remain available and what to expect. Where the records permit, reconstruct the order, premises and timing of each judgement. Compare orders with equivalent information and account for carry-over from earlier judgements. A difference alone cannot identify its cause or establish a need for active-inference or quantum-like models.
 
-If the order effect still changes which option survives, the comparison should say that directly and keep the comparison unfinished. The next comparison move is then either one framing-stabilizing probe or declaring the comparison order under which the current result will be judged. The record should identify that comparison instability instead of describing it only as mixed intuitions.
+If the ranking still turns on the frame, identify the grounds for choosing one. Apply §4.2.4 to any further inquiry or decision. In the absence of grounds, report what remains unresolved.
 
-An admissible output here therefore looks like one of three concrete records:
+Depending on what the board establishes, it might record
 
-- `ChoiceResult = probe again with a comparison under both stated question orders because it can distinguish a missing prognosis premise from a framing-dependent ranking; the expected decision gain justifies the feasible delay`;
-- `ChoiceResult = choose now and escalate because the receiving decision accepts the declared risk-first comparison, and no further feasible test offers enough expected decision gain to justify the harmful delay`;
+- `ChoiceResult = probe again. A missing entry on what the board knew at each vote could reverse the ranking. Retrieval fits before either option closes and the expected decision gain warrants the delay.`
+- `ChoiceResult = choose now. The authorized risk-first comparison favours escalation and no further feasible test offers enough gain to justify delay.`
 - `ChoiceResult = reroute to C.24 because the board has already chosen escalation and the next task is now treatment sequencing rather than local choice`.
 
 Record which comparison the board used, its conclusion and whether the board acted on it. When the ranking still depends on an unresolved framing choice, retain that uncertainty.
@@ -572,7 +471,7 @@ This pattern is intentionally biased toward `Prag` and `Onto/Epist` discipline.
 
 It prefers a clear decision-theory EntityOfConcern, an explicit neighboring-question split, and a minimal mathematical floor over a less constrained notion of rationality that allows more variation in its formulation.
 
-That bias can feel too strict when the chooser, option set, or dependence structure is still changing. Address this by keeping the unfinished state explicit, rather than broadening the pattern into a general rationality account: retain a tie-set, a `probe again` result, or state the neighboring subject pattern that governs the question.
+When the chooser, option set or dependence structure is still changing, say which comparison remains open and why. A set of alternatives can be the requested result. Use `probe again` when a further inquiry meets §4.2.4, and name the neighbouring question when the work has moved beyond local choice.
 
 The family map also remains plural: causal, success-first, active-inference, and quantum-like repairs stay visible without being overpromoted into one default doctrine.
 
@@ -589,11 +488,11 @@ The family map also remains plural: causal, success-first, active-inference, and
 | `CC-C11.7` | When a relation predicate or participant remains unclear, use `A.6.P`; when argument or slot structure remains unclear, use `A.6.5`. An already clear relation uses its governing rule directly. | Keeps dependence language inspectable and deconflicted. |
 | `CC-C11.8` | An active-inference or quantum-like branch **SHALL** address a stated limitation of the current comparison; the branch name alone supplies no support. | Preserves practical meaning and avoids branch-name citation without operational load. |
 | `CC-C11.9` | A local choice result **SHALL** remain distinct from any separately needed quantum-like, aggregation or multilevel formal support. | Keeps the pattern usable now while leaving heavier support work typed and explicit. |
-| `CC-C11.10` | Use `ProbeBudget` for inquiry while the choice or reliance on it can still change. Apply the relevant information or computation value. Once the choice and its use are settled, resources for performing the chosen work belong to execution planning. | Identifies which decision the inquiry informs. |
+| `CC-C11.10` | For a live inquiry apply §4.2.2 within `ProbeBudget`. Can the chooser use the information or computation with the means left after obtaining it? Once the choice and its use are settled, execution resources belong to planning. | Tests the gain available to this chooser. |
 | `CC-C11.11` | When the question shifts to declaring selector-facing set content, use `G.5`. For presentation or availability of an existing result, use `E.17` for its publication face and source return, and `E.24.PUB` for the publication occurrence and availability. | Preserves the boundary among local choice, selector-result declaration, and publication availability. |
 | `CC-C11.12` | When a further dependence layer or neighboring family is used, the comparison **SHALL** state the limitation it addresses and the resulting change in the comparison. | Prevents branch-name citation from replacing use-time doctrine. |
-| `CC-C11.13` | The result **SHALL** justify `choose now`, `reject current set`, `probe again` or `reroute` under the closure conditions; an unresolved comparison **SHALL** remain explicit. | Prevents the decision record from ending without a justified choice result. |
-| `CC-C11.14` | The decision record **SHALL** make the chooser, option set, comparison basis, `ChoiceRule`, conditionally required inquiry content and `ChoiceResult` recoverable. Each result branch **SHALL** retain the content specified in §4.2.3. An inactive inquiry item creates no placeholder or omission record. | Keeps the pattern usable as one working decision record rather than one doctrinal memo. |
+| `CC-C11.13` | The result **SHALL** justify `choose now`, `reject current set`, `probe again` or `reroute` under the closure conditions. For a retained set, the grounds **SHALL** distinguish ties, incomparability and uncertainty about either and show why the set answers the request. An unresolved comparison **SHALL** remain explicit. | Prevents the decision record from ending without a justified choice result. |
+| `CC-C11.14` | The decision record **SHALL** make the chooser, option set, comparison basis, `ChoiceRule`, conditionally required inquiry content and `ChoiceResult` recoverable. Each result branch **SHALL** retain the content specified in §4.2.4. An inactive inquiry item creates no placeholder or omission record. | Keeps the pattern usable as one working decision record rather than one doctrinal memo. |
 | `CC-C11.15` | If a `ChoiceResult` is supported by a causal effect, counterfactual comparison, causal policy, or off-policy causal evaluation claim, it **SHALL** carry `ChoiceResult.causalUseSpec?` with the target rung, claim kind, relevant support-component refs, support-result ref when consumed, supported use, and unsupported use. | Prevents decision-theory vocabulary from certifying causal-use support. |
 
 ### C.11:8 - Common Anti-Patterns and How to Avoid Them
@@ -625,7 +524,7 @@ A result is usable when its recipient can recover the choice and the grounds on 
 | Keeps active-inference and quantum-like repairs visible without letting them silently replace the whole core. | Those lines stay load-bearing only when they change the actual `ChoiceResult`, unfinished state, or reroute logic; heavier formal packages still remain outside this body. |
 | Gives the recipient the choice and its basis. | A decision record must distinguish the reason to select an option from the reason to stop investigating it. |
 | Makes downstream work cleaner because search, pool policy, publication, and enactment can receive one explicit output instead of one blurred upstream "decision happened" claim. | Reroutes now require one named next subject pattern and one reusable part of the record instead of one vague upstream claim that deliberation happened somewhere. |
-| Keeps an unfinished comparison explicit through a tie-set or `probe again` result instead of forcing an unsupported winner. | Some outcomes will look less decisive because they state that the comparison is unfinished. |
+| Can settle a request for a set while preserving ties and trade-offs. | Choosing one member for use may require a further priority or an authorized decision. |
 
 ### C.11:10 - Rationale
 
@@ -647,7 +546,7 @@ At the same time, this pattern should not treat a full quantum-like or geometry-
 | Evidential dependence is not enough in all cases. | Causal decision theory remains the standard repair when intervention structure matters. | [Causal Decision Theory (Stanford Encyclopedia of Philosophy, Winter 2024)](https://plato.stanford.edu/archives/win2024/entries/decision-causal/) | `C.11` keeps one explicit evidential-versus-causal split rather than one blended correlation claim. | **Adopt.** |
 | The field extends beyond the older EDT/CDT split. | Functional or success-first work keeps subjunctive dependence live in Newcomb-like and related cases. | [Functional Decision Theory: A New Theory of Instrumental Rationality](https://arxiv.org/abs/1710.05060) | `C.11` keeps success-first or subjunctive repair visible without treating it as one settled default doctrine. | **Adapt.** |
 | The live EDT/CDT/FDT family map now has more technical comparison structures than one older philosophical split alone. | Recent mechanized or causal-graph taxonomies compare live decision-theory families through more explicit technical structures rather than only a dispute over names. | [Mechanized-causal-graphs taxonomy of decision theories (2023)](https://arxiv.org/abs/2307.10987) | `C.11` therefore treats EDT, CDT, and success-first or FDT-like lines as technically live family options. | **Adapt.** |
-| Decision under bounds must account for probing and deliberation cost. | Current metareasoning and optimal-experimental-design lines treat information acquisition, probing, and computation allocation as first-class theoretical questions rather than free background steps. | [Metareasoning: Theoretical and Methodological Developments](https://pmc.ncbi.nlm.nih.gov/articles/PMC11765846/) | `C.11` therefore keeps `ProbeActionSet`, `ProbeBudget`, `CostToProbe`, `ValueOfInformation`, and `ValueOfComputation` inside the doctrine rather than assigning them only to planning; the current closure rule is local or myopic over the next feasible probe, with richer sequential or non-myopic `OED` left as later strengthening. | **Adapt.** |
+| Inquiry consumes resources and can change later options. | Weigh the cost of thinking further. In sequential design, track beliefs, physical state and rewards. | [Ball and Richardson](https://pmc.ncbi.nlm.nih.gov/articles/PMC11765846/) and [Huan, Jagalur and Marzouk, §§5.2–5.4](https://arxiv.org/pdf/2407.16212#page=78) | §4.2.2 compares single inquiries and derives the loss from merging reports. C.43 connects successive choices. | **Adapt.** |
 | Decision and update can be embodied, online, and socially coupled. | Active-inference work treats decision as tightly coupled to action, inference, and expectation regimes rather than one disembodied one-shot selection. | [Embodied decisions as active inference](https://pmc.ncbi.nlm.nih.gov/articles/PMC12201680/) | `C.11` carries this as one neighboring repair of the chooser picture, makes social-expectation pressure explicit enough for use-time reroute or probe logic, and states that full `ROE` or social-expectation object modeling remains outside this local choice body. | **Adapt.** |
 | Some decision cases exhibit context effects, order effects, response-replicability tension, and incompatible-question structure. | Current quantum-like decision and cognition work treats those cases as one measurement-sensitive research program rather than an automatic physics transfer. | [Measurement-theory decision/cognition anchor (2025)](https://arxiv.org/abs/2503.05859) | `C.11` carries this as one named neighboring branch where those limitations occur, while leaving heavier branch-specific formalism outside this body. | **Adapt.** |
 | Incompatible question/context structures need a more specific cue than "context matters." | Contextuality-by-Default treats same-content-looking measurements in different contexts as distinct random variables unless an admissible joint treatment is supplied. | [Contextuality-by-Default](https://www.sciencedirect.com/science/article/abs/pii/S0022249616300207) | Use CbD as the formal cue when question/context structure changes variable identity, joint availability, or admissible comparison inside the current option set. | **Adopt/Adapt.** |
@@ -656,7 +555,7 @@ At the same time, this pattern should not treat a full quantum-like or geometry-
 
 Practical reading of this alignment:
 
-- In ordinary current-option cases, start with the classical evidential baseline and use it to emit one explicit `choose now`, `reject current set`, `probe again`, or `reroute` result under one shared `BeliefState` and `OutcomeModel`.
+- For ordinary predictions start with the classical evidential comparison. Apply §4.2.4 under the shared `BeliefState` and `OutcomeModel`. Where no result follows, return the supported comparison and what is missing.
 - Failure of a simple Bayesian or passive-read-like model is not yet evidence that QL is necessary. Try richer classical, causal, performative, instrument, active-sensing, or representation-abstraction rivals before keeping the QL branch as load-bearing.
 
 - If intervention structure changes the survivor relation, state that explicitly and switch to causal comparison rather than treating it as a correlational comparison.
@@ -689,7 +588,7 @@ Decision repair sequence:
 3. If the issue is question order, incompatible questions, response-replicability tension, non-shared comparison frames, or CbD-style variable identity / joint-availability trouble inside the current option set, keep the QL repair inside C.11.
 4. If the current option set itself is suspect, incomplete, generated by the wrong frame, or still needs expansion/reframing/search, leave C.11. Use `C.39` for a missing explanation of how to obtain the result or `C.40` for feasible variation and examination of usable material. Use `C.18` when a generation account or archive/front claim is needed; `C.19` for live-pool policy; `A.19` for the declared CharacteristicSpace or reusable predicate; or `B.5.2` for abductive hypothesis formation, according to the question that needs repair.
 5. If the issue changes boundary state, bridge/export faithfulness, coordinated-work evidence, measurement admissibility, or viability envelope, apply the pattern governing that claim.
-6. Emit one `ChoiceResult` and one next question; do not leave the QL branch as a theory label.
+6. Apply §4.2.4. Explain the decision or what still prevents one.
 
 When the question leaves local choice, apply the subject pattern instead of stretching C.11:
 
@@ -702,12 +601,7 @@ When the question leaves local choice, apply the subject pattern instead of stre
 | Viability envelope, adaptation cost, or boundary-maintenance decision is load-bearing | `C.25` for a quality bundle with several differently typed contributors; `C.26.3` for a multi-characteristic viability envelope under disturbance when a candidate intervention, boundary condition, adaptation cost, or failure mode matters. Add `C.26` for a remaining probe/export/frame/coarsening question only when an exact contextual-model obstruction still changes what may be inferred or done after the ordinary patterns have carried their part. |
 | Current option set is suspect, incomplete, frame-generated, or still being expanded/reframed/searched | Use `C.39` for a missing explanation of how to obtain the result or `C.40` for feasible variation and examination of usable material. Use `C.18` when a generation account or archive/front claim is needed; `C.19` for live-pool policy; `A.19` for the declared CharacteristicSpace or reusable predicate; or `B.5.2` for abductive hypothesis formation, according to the question that needs repair. |
 
-Useful outputs:
-
-- `choose now` under a declared order/frame;
-- `probe again` because another question order, response-replicability check, or frame test could still change the survivor relation;
-- `reroute` because the live problem is no longer local choice;
-- no QL wording when ordinary uncertainty, preference conflict, or option-generation work is enough.
+Apply §§4.2.2 and 4.2.4 to any proposed change of order, replication or frame test. A different order may change a ranking yet offer no improvement worth the cost. Where ordinary uncertainty, preference conflict or the need to generate options accounts for the difficulty, use that explanation.
 
 C.11 may cite `C.26` as the common quantum-like modeling lens only for the residual question after the local-choice split is applied. It is not the whole-cluster pattern for boundary, bridge/export, distributed-evidence, viability, or state-representation coarsening claims.
 

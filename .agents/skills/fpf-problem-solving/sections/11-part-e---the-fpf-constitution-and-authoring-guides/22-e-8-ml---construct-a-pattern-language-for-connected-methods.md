@@ -8,7 +8,7 @@
 
 **Use this when.** The Method-related content has been recovered and allocated, but a linear description leaves recurring users without a way to start from their own problem, reach a neighboring decision or return to a source when they need to. You must decide which patterns and relations will make that content usable as a language.
 
-The working reader is a Method engineer or domain-framework author. Start with a user's question, such as “May I reuse this review after the source changed?”, and name the first useful result. Then identify the smallest body or cooperating set that can supply it.
+The working reader is a Method engineer or domain-framework author. Start with a user's question, such as “May I reuse this review after the source changed?”, and name the first useful result. Then identify the smallest body or cooperating set that can supply it. If a shorter account could make readers dependent on another text, [find what must remain available together](22-e-8-ml---construct-a-pattern-language-for-connected-methods.md#e8ml431---can-i-move-an-explanation-out-of-two-patterns).
 
 The first useful result is a brief account of how to organize the language. State the problem that brings the user to the language, each needed contribution and what it concerns, the relation between contributions that matters for this use, and where to stop or return.
 
@@ -45,7 +45,7 @@ Build the language around the questions it must answer and which results each an
 3. **Identify what each body describes or governs.** Use A.3.2.DE to describe how an admitted Method is performed or to improve an account of a proposed way while retaining its unresolved identification conditions.
 
    Keep neighboring selection, evidence, permission, architecture, representation and source-return questions under their own subjects. A body can cite those results without absorbing them.
-4. **Compare the direct alternative.** Try a direct description or existing pattern entry for the same use. Retain a new body or language relation only when it adds a warranted action, result, boundary or saved source reconstruction at acceptable burden.
+4. **Compare the direct alternative.** Try a direct description or existing pattern entry for the same use. Retain a new body or language relation only when it changes a required judgement, its grounds, who chooses, an action, a result or a boundary, or saves material reconstruction at acceptable burden.
 5. **Assign the contributions to bodies.** Give each body its own recognizable problem, useful move, grounding under E.7 and stop. Explain the shared conditions and the reasons for the selected combination in the profile's account of the whole. For each inherited answer, point readers to where the contributing body gives that answer.
 6. **Name the material relations.** State in ordinary language which result another use consumes, what condition enables that use, what is an alternative, what conflicts and where a failed or missing result returns. Apply the defining FPF relation when a stronger relation claim is needed.
 7. **Provide direct reader entries.** A reader should reach the relevant full body from a problem question without reading the complete production account. The explanation of the whole remains available to readers choosing, combining or adapting the language.
@@ -89,11 +89,21 @@ A changed fact can change a continuation judgement under the same frame. A chang
 
 The user or capable system assesses the new situation. During ongoing Work, A.15.7 supplies the next-action decision.
 
-When the promised use includes performing or learning a Method, show its relevant constituent–whole connections as well as result dependencies. At a selected moment, which constituent action enacts which encompassing work? What changes in that action when a condition of the whole changes? B.1.5.EW supplies this recovery.
+When the promised use includes performing or learning a Method, show its relevant constituent–whole connections as well as result dependencies. At a selected moment, which constituent action enacts which encompassing work? What changes in that action when a condition of the whole changes? Use B.1.5.EW to trace the action to the work it serves.
 
-Show the capability, support and combined resource conditions that the language relies on another contribution to supply. When a missing intermediate performance can affect continuation, show how the larger work depends on it. A direct argument or a worked case can establish that dependence. Trace it as far as the receiving use requires.
+Which capabilities, support and resources must be available together? Suppose an intermediate action is omitted. What can no longer be done, and why? Could another action supply what the next practitioner needs? Trace the dependence as far as the receiving use requires. A worked application can help readers follow this argument.
 
 B.1.5.RS supplies the distinct comparison when a constituent is replaced across encompassing uses.
+
+##### E.8.ML:4.3.1 - Can I move an explanation out of two patterns?
+
+**Keep the question within sight and the answer within reach.** Start where the reader has to choose. What would make them look for another pattern here? What must they get from it? A specialist may already know the operation but need the condition for using it. A new reader may also need to learn it. Someone revising the method may need to recover why the condition holds.
+
+Work back to what the patterns must supply. A prerequisite needs a way to obtain it. Alternatives need grounds for choosing. A specialization needs the conditions under which the inherited step still works. A conflict needs to be visible before the reader combines the methods. A change to a shared justification calls for checking the conclusions that depend on it. Follow each dependence in the direction in which the reader needs help.
+
+Suppose two instructions for arranging independent assessments each explain when to disclose the first verdict. A new coordinator consults both before disclosure and needs just one copy of the rule. You propose to put it in a shared pattern, with a recognizable question in each instruction directing the coordinator there. **Try removing both explanations together.** If the shared answer is inaccessible, the coordinator loses the rule. Yet each pair of these three choices occurs in a usable arrangement. Either instruction can omit the rule while the other retains it, and both can omit it once the shared answer is available.
+
+If separate groups must be free to [combine their options](../09-part-c---kernel-extension-specifications/73-c-31---modularity-and-reusable-structure-characteristics.md#c31411---which-choices-can-remain-independent) while preserving every supported arrangement, treat the two omissions and the availability of the shared answer as one joint choice. Splitting them would let someone omit both copies and withhold the answer. For a [managed change](../09-part-c---kernel-extension-specifications/84-c-32-mwa---synthesize-an-architecture-account-of-methods-and.md#c32mwa431---what-can-practitioners-adopt-separately), make the shared answer reachable first, then shorten either instruction. If an assessor must act from one instruction alone, the other copy never supplied that use. Keep the local rule or provide an accessible equivalent. Even with a shared answer, removing the last cue can defeat discovery. Check the return from the answer to the decision ([C.39.SMS §4.5.1](../09-part-c---kernel-extension-specifications/100-c-39-sms---build-and-revise-a-methodological-synthesis-acros.md#c39sms451---can-i-recover-the-question-without-already-knowing-the-answer)).
 
 #### E.8.ML:4.4 - Explain the profile at its own scope
 
@@ -167,7 +177,7 @@ The worked arrangement demonstrates language and identity distinctions. It is no
 
 The language supports problem-first reuse and makes its connections inspectable. Users can select a small contribution, follow only a necessary dependency and revisit affected claims after change.
 
-The cost is maintaining the cross-pattern explanation and relations. A direct description is preferable when that extra structure does not change recurring action or save meaningful reconstruction.
+The cost is maintaining the cross-pattern explanation and relations. A direct description is preferable when it serves every required use at acceptable effort, including uses that have the same action but different grounds or decision makers.
 
 ### E.8.ML:10 - Architectural Rationale
 
@@ -181,9 +191,11 @@ The selected structure can be useful without an admitted composite Method or a f
 
 [Ralyté, Deneckère and Rolland's SME Map (2003)](https://doi.org/10.1007/3-540-45017-3_9) supports on-the-fly construction. [Continuous SME composition and enactment](https://doi.org/10.1007/s10270-022-01018-9) is an implemented alternative. Adopt their support for adaptive use.
 
+[Noble](https://www.laputan.org/pub/patterns/noble/tapl.pdf#page=7) distinguishes use, refinement and conflict. [Khail and Vranić](https://poetisania.com/val/pub/Reflecting_Pattern_Relationship_in_a_Pattern_Format.pdf) consider how a pattern expresses relationships. Section 4.3.1 asks which relationship a reader needs to recognize in time and what independent revisions could remove the means to use it.
+
 Current E.8 and E.11.PFP supply the form of an individual body and of the account of the whole. A.3.1, A.3.2, B.1.5, A.22.CGUS and C.39.MC supply the separate identities and use results. This pattern adds the Method-specific language arrangement after source allocation.
 
-Against the cheaper direct description in the worked case, the language adds independently reachable allocation and reconstruction questions. It earns that cost only when those questions recur or change action.
+Against the cheaper direct description in the worked case, the language adds independently reachable allocation and reconstruction questions. What would the reader lose with the direct account? Consider reuse, a different action or the ability to establish who chose it and on what grounds.
 
 No general advantage over prose, a method base or a fixed suitable route follows from the architecture. Reopen when a direct entry becomes sufficient, a relation loses its basis, or changed use makes the grouping burdensome.
 

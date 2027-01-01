@@ -1,0 +1,8 @@
+name: core-dependencies
+version: "0.1.0"
+description: Third-party skills for aisdlc-core and the ai-sdlc development checkout.
+dependencies:
+  apm:
+    - path: ../common-dependencies
+    - CodeAlive-AI/ai-driven-development/skills/ubiquitous-language
+    - CodeAlive-AI/ai-driven-development/skills/fpf-problem-solving

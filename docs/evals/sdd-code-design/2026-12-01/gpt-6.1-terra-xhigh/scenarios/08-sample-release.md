@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Распределение проверок процесса и контракта формата.
 
-Входные файлы из каталога эвалов. [sample-release.md](../../../../../../skills/sdd-code-design/evals/files/sample-release.md)
+Входные файлы из каталога эвалов. [sample-release.md](../../../../../../src/skills/sdd-code-design/evals/files/sample-release.md)
 
 ## Со скиллом
 

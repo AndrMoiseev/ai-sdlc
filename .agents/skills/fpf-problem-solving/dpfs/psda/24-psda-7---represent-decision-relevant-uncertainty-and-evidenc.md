@@ -65,13 +65,13 @@ For a relied-on source result, identify its claim, subject, kind of result, edit
 
 Check that the evidence covers the relevant holder, intervention, environment and horizon. Distinguish observations, forecasts, expert judgements and extrapolations. To attribute an observed benefit to the intervention, use evidence that connects them.
 
-Use a qualified result within its limits. If a material premise remains missing, identify the particular claim, bound, interpretation or test it would affect. Use `A.15.9` where an outside contribution is needed and worth obtaining, or return the limit.
+Use a qualified result within its limits. If a material premise remains missing, identify the particular claim, bound, interpretation or test it would affect. Use `A.15.9` to identify any specialist work still due or worth adding. State the limit while the premise remains open.
 
 #### PSDA.7:4.4 - Preserve dependency and model disagreement
 
 Trace shared data, common causes, assumptions and dependencies where they affect the comparison. Treat repeated use of one dataset as a shared source. To combine independent or dependent judgements, state the aggregation Method, its assumptions and their fit.
 
-Keep incompatible assumptions separate until a direct result supports their combination. For example, a scenario with a failed access route and a scenario with a functioning route can test different claims; combining their most favorable outcomes produces no realizable case. Ask what the recipient needs to infer from the remaining possibilities. Uncertainty about which participant will need help can leave the total needed known. To promise help by a deadline, preserve who can select the response and what they will know at that time. If either of two permitted calls can occur alone, providing for one call may suffice. If both can occur together, check the joint demand.
+Keep incompatible assumptions separate until a direct result supports their combination. For example, the same road cannot be open and closed to the same vehicles at the same time. Ask what the recipient needs to infer from the remaining possibilities. Uncertainty about which participant will need help can leave the total needed known. To promise help by a deadline, preserve who can select the response and what they will know at that time. If either of two permitted calls can occur alone, providing for one call may suffice. If both can occur together, check the joint demand.
 
 For disagreeing models, locate the overlapping claim and examine scope, input, representation, mechanism and evidence. Explain a mismatch where its source is established, or retain the distinct supported assumptions or models. A discriminating measurement can be worth obtaining when it would improve the intended result.
 
@@ -120,7 +120,7 @@ A later qualified deployment result can narrow the arrival range and change the 
 
 #### PSDA.7:5.2 - Development evidence with three different limits
 
-Suppose a service is considering moving one of its two responders to oversight of a new detector for ninety days. A skills assessment records which incidents each responder diagnosed with the handbook. A queue model estimates waits with both responders on calls. An offline benchmark records which alerts the tested detector missed. Use the queue estimate as the baseline. To estimate waits on the proposed rota, account for the calls that still need a person and the time the responder would spend checking alerts. If the existing model and observations cover that workload, compare the two waits. Otherwise report the baseline and identify the missing arrival or handling-time estimate. If the recommendation also relies on unaided diagnosis later in service or on a different detector version, check the evidence for that skill or version.
+Suppose a service is considering moving one of its two responders to oversight of a new detector for ninety days. A skills assessment records which incidents each responder diagnosed with the handbook. A queue model estimates waits with both responders on calls. An offline benchmark records which alerts the tested detector missed. Use the queue estimate as the baseline. To estimate waits on the proposed rota, account for the calls that still need a person and the time the responder would spend checking alerts. If the existing model and observations cover the new routing, timing and interruptions, compare the two waits. Otherwise report the baseline and identify the missing model relation, operating rule or data. If the recommendation also relies on unaided diagnosis later in service or on a different detector version, check the evidence for that skill or version.
 
 #### PSDA.7:5.3 - A bounded input to SensorCo's strategic commitment
 

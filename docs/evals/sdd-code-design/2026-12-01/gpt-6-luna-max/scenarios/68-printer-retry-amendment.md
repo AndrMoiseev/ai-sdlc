@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Обновлённая запись проекта о повторе печати на К2.
 
-Входные файлы из каталога эвалов. [heuristics.md](../../../../../../skills/sdd-code-design/evals/files/receipt-desk/memory/code-design/heuristics.md) · [printing.md](../../../../../../skills/sdd-code-design/evals/files/receipt-desk/memory/code-design/groups/printing.md) · [shift.md](../../../../../../skills/sdd-code-design/evals/files/receipt-desk/memory/code-design/groups/shift.md)
+Входные файлы из каталога эвалов. [heuristics.md](../../../../../../src/skills/sdd-code-design/evals/files/receipt-desk/memory/code-design/heuristics.md) · [printing.md](../../../../../../src/skills/sdd-code-design/evals/files/receipt-desk/memory/code-design/groups/printing.md) · [shift.md](../../../../../../src/skills/sdd-code-design/evals/files/receipt-desk/memory/code-design/groups/shift.md)
 
 ## Со скиллом
 

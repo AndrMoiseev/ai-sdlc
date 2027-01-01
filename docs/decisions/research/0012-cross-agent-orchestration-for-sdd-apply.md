@@ -164,11 +164,11 @@ Vibe Kanban документирует `start_workspace` и управление
 [fpf]: ../../../.agents/skills/fpf-problem-solving/SKILL.md
 [fpf-c38]: ../../../.agents/skills/fpf-problem-solving/sections/09-part-c---kernel-extension-specifications/95-c-38---construct-comparable-ways-to-obtain-one-result.md
 [fpf-a158]: ../../../.agents/skills/fpf-problem-solving/sections/07-cluster-a-v---constitutional-principles-of-the-kernel/22-a-15-8---work-performance-configuration-and-recovery-testing.md
-[sdd-codex]: ../../../skills/sdd-apply/agents/codex.md
-[sdd-claude]: ../../../skills/sdd-apply/agents/claude-code.md
-[sdd-generic]: ../../../skills/sdd-apply/agents/generic.md
-[sdd-subagents]: ../../../skills/sdd-apply/references/subagents.md
-[sdd-api]: ../../../skills/sdd-apply/references/api.md
+[sdd-codex]: ../../../src/skills/sdd-apply/agents/codex.md
+[sdd-claude]: ../../../src/skills/sdd-apply/agents/claude-code.md
+[sdd-generic]: ../../../src/skills/sdd-apply/agents/generic.md
+[sdd-subagents]: ../../../src/skills/sdd-apply/references/subagents.md
+[sdd-api]: ../../../src/skills/sdd-apply/references/api.md
 [orca-home]: https://www.onorca.dev/
 [orca-orchestration]: https://www.onorca.dev/docs/cli/orchestration
 [orca-cli]: https://www.onorca.dev/docs/cli/reference

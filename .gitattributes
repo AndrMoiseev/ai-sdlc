@@ -4,18 +4,15 @@
 /pyproject.toml text eol=lf
 /uv.lock text eol=lf
 # Keep embedded CLI templates and contract hashes identical on all build runners.
-/cli/** text=auto eol=lf
-/cli/**/*.jar binary
-/herdr/** text=auto eol=lf
-/herdr/mods/**/*.ttf binary
+/src/cli/** text=auto eol=lf
+/src/cli/**/*.jar binary
+/src/herdr/** text=auto eol=lf
+/src/herdr/mods/**/*.ttf binary
 /scripts/** text=auto eol=lf
 /packages/** text=auto eol=lf
-/skills/** text=auto eol=lf
-/.agents/skills/sdd-doc/** text=auto eol=lf
-/.agents/skills/sdd-spec/** text=auto eol=lf
-/.agents/skills/sdd-apply/** text=auto eol=lf
-/.agents/skills/sdd-shared/** text=auto eol=lf
-/.agents/skills/sdd-architect/** text=auto eol=lf
-/.agents/skills/sdd-skill-conductor/** text=auto eol=lf
+/src/skills/** text=auto eol=lf
+/.agents/skills/sdd-cli-release/** text=auto eol=lf
 /.agents/skills/humanizer-ru/** text=auto eol=lf
 /.agents/skills/archify/** text=auto eol=lf
+/.agents/skills/fpf-problem-solving/** text=auto eol=lf
+/.agents/skills/ubiquitous-language/** text=auto eol=lf

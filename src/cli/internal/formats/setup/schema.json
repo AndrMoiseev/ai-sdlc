@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SDD user and project settings v1",
+  "type": "object",
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": {"const": 1, "type": "integer"},
+    "apply": {
+      "description": "Project-only limits for sdd-apply. Personal settings do not override either value.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_cycles": {"type": "integer", "minimum": 1, "maximum": 9223372036854775807, "default": 3},
+        "timeout_minutes": {"type": "integer", "minimum": 1, "maximum": 153722867, "default": 30}
+      }
+    },
+    "setup": {
+      "type": "object",
+      "properties": {
+        "completed_steps": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "subagents": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profiles": {
+          "type": "object",
+          "propertyNames": {"enum": ["sdd-architect", "sdd-explorer", "sdd-spec-reviewer", "sdd-judge", "sdd-executor", "sdd-reviewer"]},
+          "additionalProperties": {
+            "type": "object",
+            "required": ["cli"],
+            "additionalProperties": false,
+            "properties": {
+              "cli": {"type": "string", "pattern": "^(?!-|\\.{1,2}$)[^/\\s\\u0000-\\u001f\\u007f-\\u009f]+$"},
+              "args": {"type": "array", "items": {"type": "string", "pattern": "^[^\\u0000]*$"}},
+              "model": {"type": ["string", "null"], "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]*$", "not": {"const": "inherit"}},
+              "effort": {"enum": [null, "none", "minimal", "low", "medium", "high", "xhigh", "max", "ultra"]}
+            },
+            "if": {"properties": {"cli": {"const": "codex"}}},
+            "then": {"required": ["model", "effort"], "not": {"required": ["args"]}},
+            "else": {"not": {"anyOf": [{"required": ["model"]}, {"required": ["effort"]}]}}
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

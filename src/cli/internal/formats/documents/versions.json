@@ -1,0 +1,57 @@
+{
+  "change": {
+    "proposal": [
+      1
+    ],
+    "spec": [
+      1
+    ],
+    "design": [
+      1
+    ],
+    "tasks": [
+      1
+    ],
+    "state": [
+      2
+    ],
+    "review": [
+      2
+    ],
+    "decisions": [
+      2
+    ],
+    "questions": [
+      1
+    ],
+    "summary": [
+      1
+    ]
+  },
+  "refactoring": {
+    "proposal": [
+      1
+    ],
+    "design": [
+      1
+    ],
+    "tasks": [
+      1
+    ],
+    "state": [
+      2
+    ],
+    "review": [
+      2
+    ],
+    "decisions": [
+      2
+    ],
+    "questions": [
+      1
+    ],
+    "summary": [
+      1
+    ]
+  }
+}

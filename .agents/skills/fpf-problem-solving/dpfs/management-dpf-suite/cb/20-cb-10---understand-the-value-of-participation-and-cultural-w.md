@@ -48,7 +48,7 @@ Establish whose benefit or burden the question concerns. An agreed service crite
 
 Distinguish the claims before selecting observations. Useful questions can concern experience and inclusion, relationships, access to a resource, ability to perform a practice, actual use, results in that use, or the provision and governance of the arrangement. Choose the question that matters to the receiving decision.
 
-For a cultural result, use the distinctions in CB.1 and [FPF C.36](../../../sections/09-part-c---kernel-extension-specifications/92-c-36---cultural-evolution-and-cultural-evolution-engineering.md): those who carry a practice, their opportunities to enact it and the continuation of the practice are related but different subjects. A registration or download count alone does not establish a carrier’s capability or later use.
+For a cultural result, use the distinctions in CB.1 and [FPF C.36](../../../sections/09-part-c---kernel-extension-specifications/93-c-36---cultural-evolution-and-cultural-evolution-engineering.md): those who carry a practice, their opportunities to enact it and the continuation of the practice are related but different subjects. A registration or download count alone does not establish a carrier’s capability or later use.
 
 Choose further inquiry only when an attainable answer could improve the decision enough to justify the burden of obtaining and using it. An account of the last failed entry may suffice to repair a confusing invitation. For a programme-wide decision, identify whose results count, what a recorded occurrence means and how cases entered the record. One complete register or a sufficient bound can settle a threshold. A claim about each participant’s own experience needs grounds covering the people in question. State the scope before a vivid case becomes a statement about everyone.
 
@@ -56,7 +56,7 @@ Choose further inquiry only when an attainable answer could improve the decision
 
 Find where the promised result would become visible. A participant can report whether they felt welcome; a recipient can show whether a handover let them act; an operating record can show later completion or repeated help requests. Use an existing adequate observation when its meaning, period and access fit.
 
-An indicator needs a recoverable unit and population. For returning participation, distinguish people from visits and say who could have returned during the period. For response, distinguish an initial acknowledgement from a useful answer. If the observation method changes, retain that difference before interpreting a trend.
+An indicator needs a recoverable unit and population. For returning participation, distinguish people from visits and say who could have returned during the period. For a known eligible group, count distinct eligible members known to have returned as a lower bound. Add members whose return is unknown for an upper bound. Divide by group size if positive and compare both rates to the decision threshold (IS.Reference §6). For response, distinguish an initial acknowledgement from a useful answer. If the observation method changes, retain that difference before interpreting a trend.
 
 When personal accounts could resolve the question, use activity patterns to find them. A relevant contrast might involve someone who returned, someone who left after one attempt, a quiet user, or a contributor whose work stopped. Select the contrast because it can change the explanation. A few purposeful conversations can expose a repair without representing the whole population.
 
@@ -74,7 +74,7 @@ For social learning, the Guidebook's four basic value cycles help ask different 
 | --- | --- | --- |
 | Immediate experience | What happened in the exchange, and what did it mean to you then? | A reported experience, such as useful discussion or being able to ask a difficult question. |
 | Potential resource | What idea, contact, explanation or other resource became available? | Something that could support later work, with its actual content or availability. |
-| Applied use | What did you do differently, where and under which conditions? | An account of adoption or adaptation, including failed use. |
+| Applied use | How did you use it? Did it change or confirm a decision? | An account of adoption or adaptation, including failed use. |
 | Realised difference | What changed in the receiving situation, and what was that worth to those affected? | A reported or observed result and burden, qualified by the other evidence. |
 
 Follow each consequential connection. If someone says the meeting improved a repair, ask which contribution they used and how it changed the action. If they received an idea but have not had an occasion to use it, keep that as potential value. Agree a later return only when it can answer the decision.
@@ -101,7 +101,7 @@ Treat absent links explicitly. When a result is known but the supposed community
 
 State the strongest claim supported at the relevant scope. A report establishes what a person says they experienced. A checked occurrence can establish the action and result observed there. A connected and corroborated account can show which resource a participant used and what the recipient could then do. If that account is used to explain why an outcome changed, examine its causal support.
 
-Recover the causal question: the effect of an intervention, an explanation of an observed difference or a counterfactual. [FPF C.28](../../../sections/09-part-c---kernel-extension-specifications/54-c-28---causaluse-cal-causal-use-questions-identification-and.md) helps determine the supported statement, its limits and the next useful evidence question. [RMP.1 (RMP.1:4)](../../rmp/31-rmp-1-decide-whether-a-question-needs-research-and-when-to-s.md#rmp14---solution) first tests whether an adequate existing source answers that question and then whether the remaining inquiry warrants research. A persuasive story or a correlation between membership and performance does not provide missing identification.
+Recover the causal question: the effect of an intervention, an explanation of an observed difference or a counterfactual. [FPF C.28](../../../sections/09-part-c---kernel-extension-specifications/55-c-28---causaluse-cal-causal-use-questions-identification-and.md) helps determine the supported statement, its limits and the next useful evidence question. [RMP.1 (RMP.1:4)](../../rmp/31-rmp-1-decide-whether-a-question-needs-research-and-when-to-s.md#rmp14---solution) first tests whether an adequate existing source answers that question and then whether the remaining inquiry warrants research. A persuasive story or a correlation between membership and performance does not provide missing identification.
 
 Consider competing explanations that matter here. New participants, seasonal demand, another service, changed incentives or easier cases can alter the interpretation. Compare the conditions that could change the present explanation.
 
@@ -139,7 +139,7 @@ A second participant copied the same handover form but filled its “prior actio
 
 The participants revise the prompt to request the actual actions and results and try it with the second workshop. Comparing preparation of two similar handovers, they observe that the revised account takes about two more minutes. Its recipient can select the next inquiry from the information supplied. The observed repair concerns handover information; equipment differences and other workshop changes still affect total repair time.
 
-The organiser returns these cases, the preparation burden and the unresolved wider effect to participants and sponsor. They continue the protected discussion time for another limited period and observe repeated clarification requests for the relevant handover class. A later trend can challenge or extend the account; the present evidence does not establish that meetings caused a general reduction in repair time.
+The organiser reports the uses, failures, preparation burden and remaining question to participants and sponsor. Does discussion help recipients choose their next inquiry beyond what the revised prompt alone achieves? If finding out warrants the time, try the two arrangements in comparable handovers. Track requests for clarification, usable replies and time spent, including meetings and preparation. The present observations leave the wider effect on repair time open.
 
 #### CB.10:5.2 - A quiet user and a useful practice
 
@@ -149,7 +149,7 @@ This is useful independent use with a local receiving result. The association ke
 
 #### CB.10:5.3 - More activity and a less useful answer
 
-After a points programme begins, more short replies appear. Participants explain that any reply earns points. Recipients report that many replies repeat the question, and experienced contributors spend additional time correcting them. Comparing a few received answers with their follow-up requests confirms that visible response volume has risen without the hoped-for help in those cases.
+Counts show an increase in short replies after a points programme begins. Participants explain that any reply earns points. Recipients report that many replies repeat the question. Follow-up requests identify what the replies left unanswered in the exchanges examined. Experienced contributors spend additional time on corrections.
 
 The organisers use CB.6 to change what receives recognition and CB.5 to improve the answer-and-return practice. They compare the next answers for usefulness and correction burden. They retain the activity count as an observation, but it no longer stands for successful support.
 

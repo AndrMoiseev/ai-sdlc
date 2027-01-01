@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Предложение по повторной печати с двумя наблюдаемыми исходами.
 
-Входные файлы из каталога эвалов. [receipts.mjs](../../../../../../skills/sdd-code-design/evals/files/receipt-desk/receipts.mjs) · [receipts.test.mjs](../../../../../../skills/sdd-code-design/evals/files/receipt-desk/receipts.test.mjs)
+Входные файлы из каталога эвалов. [receipts.mjs](../../../../../../src/skills/sdd-code-design/evals/files/receipt-desk/receipts.mjs) · [receipts.test.mjs](../../../../../../src/skills/sdd-code-design/evals/files/receipt-desk/receipts.test.mjs)
 
 ## Со скиллом
 

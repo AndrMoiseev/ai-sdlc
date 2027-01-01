@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Начало сессии"}]}],
+    "SessionEnd": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Завершение сессии"}]}],
+    "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Запрос пользователя"}]}],
+    "Stop": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Завершение хода"}]}],
+    "Interrupt": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Прерывание хода"}]}],
+    "PreToolUse": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Вызов инструмента"}]}],
+    "PostToolUse": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Результат вызова инструмента"}]}],
+    "PermissionRequest": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Запрос разрешения"}]}],
+    "PreModelRequest": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Запрос к модели"}]}],
+    "PostModelRequest": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Итог запроса к модели"}]}],
+    "PreCompact": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Начало сжатия контекста"}]}],
+    "PostCompact": [{"hooks": [{"type": "command", "command": "mise exec -- sdd hook codex", "statusMessage": "Журнал SDD · Завершение сжатия контекста"}]}]
+  }
+}

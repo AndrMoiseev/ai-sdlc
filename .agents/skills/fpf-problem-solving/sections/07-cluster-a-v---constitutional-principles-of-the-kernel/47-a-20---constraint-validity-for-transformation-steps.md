@@ -14,7 +14,7 @@ Use A.20 when one transformation or one operation application is current in a tr
 
 **First useful move.** Recover the subject, constraint and case. Establish which requirement applies, which facts decide its satisfaction and what evidence is available for any claimed evaluation. A question about a past check can remain open even when its result was required. Give the supported outcome or the missing ground and its consequence for the receiving use.
 
-**Quick worked case.** `TemperatureConversion-7` must add 273.15 to a Celsius input and must not return a value below 0 K. For input 25 °C, the test returns 298.15 K, so both required conditions are `satisfied`; the witness records the formula edition, input, output, and test result for this evaluation window. The practitioner may reuse this result for that case and window, or pass it to a current gate or assurance use; changed input, formula edition, assumptions, or window requires reassessing affected grounds and establishing whether this result still covers the receiving case and use. If the output were 297.15 K, the formula condition would be `violated`; if the exact output were lost but a certified interval excluded 298.15 K, the formula condition would still be `violated`. If the available facts allowed both equality and inequality it would be `unknown`; if the test had not run, its evaluation state would be `notRun`.
+**Quick worked case.** For an input of 25 °C, the rule in §5.1 requires 298.15 K. Suppose a tester reads that output from `TemperatureConversion-7` and checks both the formula and non-negativity. The combined constraint is `satisfied` for this case and window. Now suppose the tester copied 298.15 K from the formula. That gives the expected value. What did the converter return? Even a bound on its output can establish a violation (§5.2).
 
 Stop after that result unless a gate, assurance argument, publication, or another named task needs it. Path and crossing structure, refresh, gate decisions, evidence, assurance, Work, and semantic bridges keep their own patterns.
 **What goes wrong if missed.** A class label or green status replaces the constraint and test. An unknown or unrun required check disappears inside `pass`. A failed local constraint makes unrelated gate-fit facts look inapplicable. Copying the surrounding flow architecture into this result obscures the local finding.
@@ -100,7 +100,7 @@ The legacy label `FlowConstraintValidity` may be retained only as a locator for 
 
 #### A.20:4.2 - Applicability, required set, and summary
 
-Before evaluation, name the constraints being considered for the current subject and case. Mark each as `required`, `optional`, or `notApplicable` and state why. The required set is complete only when every constraint that the current use depends on is named and no unresolved applicability question could change that set.
+For the current subject and use, distinguish `required`, `optional` and `notApplicable` constraints on stated grounds. If applicability is open, identify the deciding fact before classifying. Keep the required set open until all dependencies are covered and no unresolved question could change it. Even before the set is complete, a violation of an established requirement rules out full satisfaction.
 
 For one evaluated applicable constraint:
 
@@ -124,19 +124,19 @@ Optional results do not change the summary unless a separately accepted use deci
 
 #### A.20:4.3 - Constraint families and outcome rules
 
-The following families are recognition aids, not a universal required list. Each application identifies the constraint, edition, assumptions and case grounds that decide it. Consider what follows from the available facts together. A bound can settle a threshold even if the exact value is missing. Use `unknown` when the surviving possibilities still permit different answers.
+Use these families as prompts. For each applicable constraint establish the edition, assumptions and case facts under its own rule. A counterexample gives `violated`. If the evaluation succeeds but the facts together leave the answer open, use `unknown`. Missing evidence counts as a violation only if the constraint makes it one. A bound may settle a threshold. If the evaluator cannot complete the test correctly, report `error` (§4.2).
 
-| Constraint family | Trigger | `satisfied` means | Other outcomes |
-| --- | --- | --- | --- |
-| Type, domain, and range | The subject consumes or produces typed values. | Every case input and result used by the claim lies in the declared type, domain, and range. | A counterexample is `violated`; values whose membership remains undecidable from the available grounds are `unknown`; an evaluation that cannot complete correctly is `error`. |
-| Admissibility conditions | The operation or transformation declares guards or admissible cases. | Every required guard is true for the case and window. | A false guard is `violated`; undetermined guard truth is `unknown`. |
-| Law or invariant set | The current claim relies on a named law or invariant. | The named invariant holds for the case under its assumptions. | A counterexample is `violated`; the result is `unknown` if the available case facts and witness leave the law undecided. |
-| Quantity and unit coherence | The current operation combines quantities or units. | The case is coherent under the already declared quantity, unit, and reference-scheme rules. | An established mismatch is `violated`. If the available declarations and case facts leave coherence undecided, the result is `unknown`. A.20 does not define or translate units or planes. |
-| Sensitivity or stability bound | A robustness, continuity, perturbation, safety-envelope, or stability claim depends on a bound. | The cited bound covers the stated domain, assumptions, distance or norm, and case. | A counterexample is `violated`. If the available assumptions, certificates and other grounds leave the claimed bound undecided, the result is `unknown`. No bound is required without this trigger. |
-| Return-shape preservation | A consumer relies on a declared set, archive, order, or other non-scalar result shape. | The transformation preserves that declared shape for the current case. | Hidden scalarization or lost required structure is `violated`. If the available information leaves preservation of the required shape undecided, the result is `unknown`. A.20 does not rank or select the result. |
-| A.6.4 retargeting invariant | The proposition in q is the named internal constraint for the current use; q remains the C.2.1 bounded-use assertion about r. | Current case facts establish the proposition as stated, including its invariant, visible loss, named receiving use, conditions, and polarity. | A counterexample is `violated`; a missing deciding fact is `unknown` unless the constraint itself makes absence a failure. This A.20 result may enter the case basis for A.6.4's separate `satisfies`, `fails`, or `cannot decide` judgement; it is not that judgement, and the current facts remain separately named. r and any application remain separate. |
+| Constraint family | When to ask | What establishes satisfaction here? |
+| --- | --- | --- |
+| Type, domain, range | The subject consumes or produces typed values. | Each input and result used in the claim belongs to its declared type, domain and range. |
+| Admissibility | The operation or transformation declares guards or conditions on admissible cases. | Every required guard holds for this case and window. |
+| Law or invariant | The claim relies on one. | It holds for this case under the stated assumptions. |
+| Quantities and units | The operation combines quantities or units. | The case meets the declared quantity, unit and reference-scheme rules. Use the applicable domain rules for any translation. |
+| Sensitivity or stability | A robustness, continuity, perturbation, safety-envelope or stability claim needs a bound. | The bound covers the stated domain, assumptions, distance or norm and case. |
+| Return shape | The use needs a set, archive, order or other non-scalar shape. | The transformation preserves the required structure here. Substituting a single score for a required set violates it. |
+| A.6.4 retargeting | The proposition in bounded-use assertion q is itself the constraint. | Case facts establish that proposition for the indicated use of arrow r, with its invariant, visible loss, conditions and polarity (§4.5). |
 
-The constraint's own pattern supplies its truth condition. A.20 supplies the application result form and summary only.
+An outcome here can support ranking, selection or a current-case judgement. Each still calls for its own method.
 
 #### A.20:4.4 - Gate and policy boundary
 
@@ -144,7 +144,7 @@ An A.21 gate may consume an A.20 result or summary as one declared input. A.20 d
 
 Every other applicable gate-fit check keeps its own result. A failed or unresolved internal constraint may prevent the aggregate gate decision from passing, but it does not make freshness, system-role fit, channel fit, regulatory conformance, reference-plane crossing, or another independent fact undefined or not applicable.
 
-An implementation may defer expensive evaluation work after an already blocking result. That is a Work or evaluation policy. A deferred required check remains `notRun`; it is not published as not applicable or as a successful neutral value. Any aggregate decision must preserve that incompleteness under A.21.
+A performer may defer an expensive required check after a blocking result if the evaluation policy permits. The deferred check remains required and `notRun`. Before losing access to the means of testing, ask which deferred check could change a later decision (A.21 §4.6).
 
 #### A.20:4.5 - Retargeting boundary
 
@@ -172,17 +172,15 @@ Citing an A.20 result in one of those claims does not copy that consumer's ident
 
 #### A.20:5.1 - Satisfied unit-conversion constraint
 
-`TemperatureConversion-7` converts a Celsius input to kelvin. For the numerical Celsius value `c` and numerical kelvin value `k`, the named constraint requires `k = c + 273.15` and `k >= 0`; the corresponding temperature is `k K`. It is required for this use. For input 25 °C, the test obtains 298.15 K and a non-negative result, so the outcome is `satisfied`. The witness records the input, formula edition, output, and test result for this evaluation window.
-
-The local summary is `satisfied` because this is the complete required set for the stated case. That result does not say that a release gate passed or that conversion Work occurred.
+For the numerical Celsius input `c` and numerical kelvin output `k`, the only required constraint here is `k = c + 273.15` and `k >= 0`. The temperature is `k K`. In the first case in §0 the tester records the input, formula edition, observed output and finding for the evaluation window. The local summary is `satisfied`. To use it again, check the input, edition, assumptions and window against the receiving case. A gate decision requires its own rule. To attribute the work, establish separately which system performed the conversion, which checked it and which acted on the finding (§4.1).
 
 #### A.20:5.2 - Violation and missing-witness variants
 
-If the implementation returns 297.15 K for 25 °C, that output violates the formula constraint. The exact output may be unavailable while an applicable bound still settles the question. An output in the interval [296, 297] K cannot equal 298.15 K, so that bound also establishes a violation. An interval [298, 299] K establishes non-negativity but leaves exact equality open. With that evidence the combined constraint has outcome `unknown`. If the evaluation was never performed, its state is `notRun`. A separately commissioned execution is still due.
+If the implementation returns 297.15 K for 25 °C, that output violates the formula constraint. The exact output may be unavailable while an applicable bound still settles the question. An output in the interval [296, 297] K cannot equal 298.15 K, so that bound also establishes a violation. An interval [298, 299] K establishes non-negativity but leaves exact equality open. With that evidence the combined constraint has outcome `unknown`. If the evaluation was never performed, its state is `notRun`. A separately commissioned execution is still due. A lost report alone leaves even the occurrence of the test open.
 
 #### A.20:5.3 - Lossy retargeting
 
-Suppose an A.6.4 arrow r relates an episteme about a detailed equipment classification to one about three maintenance classes. A separate q affirmatively states that the receiving classes preserve the maintenance action selected for every source case under named conditions and allows loss of manufacturer-specific distinctions for that use. Because that proposition is the named internal constraint here, A.20 tests it on the stated cases. A sample supports only those sampled cases unless the evaluation also supplies an argument covering the proposition’s universal quantifier. No reverse mapping is part of that constraint. Facts that establish the invariant and keep loss within the boundary yield the A.20 outcome `satisfied`; a counterexample yields `violated`; a missing deciding fact yields `unknown`. The separate A.6.4 current-case judgement then compares all current facts with q's conditions and proposition and reports `satisfies`, `fails`, or `cannot decide`; the A.20 outcome does not replace it. Any operation that produced the receiving episteme remains separate.
+A.6.4 arrow r relates an episteme about a detailed equipment classification to one about three maintenance classes. Claim q states that under the specified conditions each source case retains its prescribed maintenance action and loss of manufacturer distinctions is acceptable for this use. To test q as an internal constraint, compare the action each case requires with the one recovered in its class. Different requirements within one class defeat a single class answer. Even a unanimous requirement can be misrepresented. One mismatch gives `violated`. Establish agreement across the claimed range and permitted loss for `satisfied`. A sample alone leaves unexamined cases open. Return `unknown` if deciding facts are missing. No reverse mapping is required. Judge the current case separately under A.6.4 (`satisfies`, `fails`, `cannot decide`), including q’s conditions. Production of the receiving episteme is a separate operation.
 
 ### A.20:6 - Bias annotation
 

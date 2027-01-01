@@ -34,7 +34,7 @@ The result is a recovered construction that can be performed for the intended ca
 
 ### B.5.RC:4 - Solution
 
-Recover the construction in two connected directions: from the required result toward its prerequisites, then from the available inputs toward a result. Keep the needed property in view throughout. The following actions form an order; return to an earlier action when a missing condition changes the construction.
+Work backward from the required result to its prerequisites, then forward from the available inputs. Keep the needed property in view. Return to an earlier operation when a missing condition changes the construction.
 
 #### B.5.RC:4.1 - Fix the result and starting situation
 
@@ -62,7 +62,7 @@ Use the rules of the account being recovered. For a physical assembly, a joining
 
 Start with an operation that produces the required result. Ask what must be available just before it can be applied. Repeat for any prerequisite not supplied.
 
-Keep **joint prerequisites** together: drawing a segment between two points requires both points. Keep **alternative constructions** separate: either one complete construction or another may produce an acceptable result. Where several later steps use an intermediate object, retain that shared dependency instead of creating several unrelated objects.
+Keep **joint prerequisites** together: drawing a segment between two points requires both points. Keep **alternative constructions** separate: either one complete construction or another may produce an acceptable result. Where several later steps use an intermediate object, retain that shared dependency and check what remains after each use. If the object is consumed, can you supply enough for the steps together or change the construction?
 
 Stop tracing a branch when it reaches an available input or an understood subconstruction whose starting inputs are available. The resulting dependency structure may have shared parts and alternatives. Draw it when that helps retain them; the structure does not have to be expressed as a graph.
 
@@ -76,9 +76,20 @@ Begin with the available inputs. Apply an operation when its prerequisites and c
 
 If the construction uses a notation you can read but cannot operate with, use A.6.3.RT to prepare a usable expression under its rules. If interpreting the notation remains the difficulty, obtain that missing preparation. A more legible expression helps only when it preserves the relation required by the operation.
 
-Where an operation admits several outputs, select one that permits the intended continuation. If the source only guarantees that some suitable object exists, determine whether its account also provides a way to obtain the instance your next use needs.
+If the source guarantees existence, can you obtain a suitable object? Use one you already have if it meets today's need. To repeat the construction, look for a choice hidden in the example. Your own successful trial shows one way the author could have proceeded. For a whole class of inputs, recover what makes the construction work across the class.
 
-Retain the difference between the construction being described and the trial. One successful trial can reveal the method and expose a gap. A claim about a whole class of inputs additionally needs the argument or other subject support appropriate to that claim.
+##### B.5.RC:4.4.1 - Who gets to choose the result of an operation?
+
+Substitute another result allowed on the **same input**. Where would the construction first fail? If you can select the result, recover how. If a service can return either, you may be able to reject one without ever getting the other. Every retry could return the same answer.
+
+For a guarantee, start with a request you may make. Establish timely delivery or show how to finish without it. Can you use every permitted answer (C.39.SA §4.3)?
+
+* **Before asking**, what permits an unsuitable answer? Change the request to exclude the whole family that fails for that reason. Check authority, feasibility and every remaining answer against the original task.
+* **After receiving**, what does even an unsuitable answer give you? Look for an operation that preserves the required properties while changing the choice the service made. Can you reach a suitable result from **each** possible starting point? To find what else to keep, work backward from the completed construction. What could you recover from it that the service may discard?
+
+You can change both request and conversion. Try changing the original input while keeping everything the recipient sees the same. Would one continuation still work throughout the group (C.39 §4.3.4)? If a change swaps the required answers, look for a distinction you could save **before** the reply that lets the recipient undo the swap (§5.1). Check sufficiency by constructing the result.
+
+Separate any operation you devised from what the description supplied. Did the request prescribe this reply or did the supplier select it? Recover the actual request, available alternatives, selection rule and evidence of the choice (A.3.1.MR §4.2.1). Then follow the reply into the operation that used it. If the job permits occasional failure, assess the proposed procedure against that allowance.
 
 #### B.5.RC:4.5 - Establish the property and continue
 
@@ -109,7 +120,15 @@ The property follows from how C was obtained: AC and BC are radii of circles of 
 
 To see why the same two-circle construction works for any two distinct endpoints in the Euclidean plane, use their midpoint as origin and AB as the horizontal axis. For a side of length d, the circle equations give a horizontal coordinate of zero and a vertical coordinate of either √3 d/2 or −√3 d/2. Both points are at distance d from each endpoint. Either point answers an order for one triangle. An order for every possible third vertex needs both, and the circle equations give only those two. Coincident endpoints cannot be the side of a nondegenerate triangle.
 
-The Euclidean account supplies the circle and segment operations and their justification.
+**Who chooses the vertex in this example?** A geometry service receives the two endpoints and returns either third vertex C. We need both. Calling twice can give C twice. Both vertices lie on the perpendicular bisector of AB, equally far from its midpoint M on opposite sides. Continue CM past M by the same length. The other vertex is `2M − C`. One reply and the midpoint suffice.
+
+With only C, compare the side from (0,0) to (2,0) with that from (0,2√3) to (2,2√3). Either can yield (1,√3). The missing vertices are (1,−√3) and (1,3√3) respectively. The recipient cannot always recover the pair. Any information that does suffice with C must also let the recipient recover M, the midpoint of that pair.
+
+**Now require the vertex on the left going from A to B.** Reverse A and B. The service may send the same C, and M stays fixed. The required vertex switches. Even the complete pair loses the direction we now need.
+
+One additional yes or no suffices, even if recorded before calling. With shared oriented axes and exact comparisons, turn the arrow AB a quarter turn to the left. Does it point up, or right if horizontal? Save that answer. The two arrows from M to the possible vertices point in opposite directions. Exactly one matches the saved answer. Use C if MC matches and `2M − C` otherwise.
+
+**Back to the method.** A change that defeats recovery can suggest the operation to add. Here reversing the input shows what must be distinguished. Reversing the arrow from the midpoint constructs the other answer.
 
 #### B.5.RC:5.2 - Recovering a display-stand assembly design
 
@@ -123,7 +142,7 @@ Suppose the specified panel arrives and its fittings match. The team can now giv
 
 A fluent description can hide an unfamiliar operation behind a familiar verb. Keep attention on what the operation takes, permits and produces. Conversely, a formal description can make an existence claim look like an executable recipe; use the next task to decide whether a witness or construction procedure is needed.
 
-Examples can also narrow the apparent method. The circles in :5.1 and fittings in :5.2 supply different subject operations. The common move is recovering and using their prerequisites, including the property needed for continuation.
+A diagram can hide a prerequisite for the next operation. In §5.1 the reader can trace which property of the circles makes the next construction possible. In §5.2 the reader can check which fittings must work together.
 
 ### B.5.RC:7 - Conformance Checklist
 
@@ -131,7 +150,7 @@ For the construction being recovered:
 
 1. The requested object, property or reproduction determines what may vary and whether to work directly on the original or through a smaller case.
 2. Starting objects are distinguished from the intermediate objects to be produced.
-3. Each operation needed by the case has recoverable inputs, application conditions and output.
+3. Each operation needed by the case has recoverable inputs, application conditions and output. Where the construction depends on which output occurs, the performer can make the required selection or handle the alternatives to the extent the job requires.
 4. Joint prerequisites, shared objects and alternative constructions retain their different effects.
 5. The forward construction reaches a useful result or locates the input or operation that prevents it.
 6. The property claimed of that result has the support its use requires; a broader claim retains its broader support question.
@@ -144,8 +163,9 @@ Apply these questions to the work done. Write a separate account only when its r
 | Failure in the situation | Repair |
 | --- | --- |
 | Repeating “construct an object with property P” when the obtaining operation is missing | Recover the last producing operation and trace its prerequisites to available inputs. |
-| Flattening a construction into a list that loses a shared object or a joint condition | Preserve those dependencies and perform each operation only when its inputs are available together. |
+| Flattening a construction into a list that loses a shared object or a joint condition | Start a step only with its inputs available together. Check what remains for the other uses. |
 | Filling an omitted operation with a plausible guess and attributing it to the source | Name the addition and establish how it works, or return to the source for the missing operation. |
+| Relying on the provider to repeat the example’s choice | Substitute another permitted answer. If it would defeat the construction, change the request or develop a way to use that answer. |
 | Treating a successful small case as a result for all inputs | Recover which conditions carry the general argument and which belong only to the trial. |
 | Continuing source reconstruction after the intended use is possible | Use the recovered construction; reopen only for a further question that requires more. |
 
@@ -171,9 +191,11 @@ B.5 coordinates these contributions within inquiry. C.39 develops a missing meth
 
 **Problem reduction.** Rodin's [Kolmogorov's Calculus of Problems and Its Legacy](https://philomatica.org/wp-content/uploads/2023/07/kolmoeng.pdf), in the 2023 author manuscript's discussion of reductions among problems, supplies an earlier account of solving one problem through solutions to others. The present method uses that idea for prerequisite recovery, including joint and alternative contributions. It does not require the reader to adopt intuitionistic logic for every subject.
 
-**Bounded method choice.** For a compressed construction whose result is needed, compare a linear paraphrase of the source with backward prerequisite recovery followed by a small forward construction. The triangle case requires two circles together; the stand case exposes the unmatched fitting before a complete display exists. The second method is selected because it makes those dependencies actionable. If the source provides an executable construction understood by the reader, direct use is cheaper.
+**One call, several possible replies.** In [*Weihrauch Complexity in Computable Analysis*, Definition 3.1 and Figure 1](https://arxiv.org/pdf/1707.03202#page=8), Vasco Brattka, Guido Gherardi and Arno Pauly distinguish two ways to solve a computational problem with one use of another. The computation that turns the reply into a solution may have access to the original input. In the strong version it receives only the reply. The construction must work with any function that maps each valid input representation to a representation of a permitted answer (a *realizer*). In [*Guarded commands, non-determinacy and formal derivation of programs*, §3](https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD472.html), Edsger W. Dijkstra derives requirements for proper termination with the desired result under any enabled choice. Section 4.4.1 draws on both arguments. Its questions about delivery, authority to alter a request and the information available to the recipient concern the actual arrangement of work. The triangle example fixes what the service receives. Its counterexample concerns that arrangement, leaving other encodings of a request open.
 
-The recovered procedure and the stand example are the present synthesis. Reconsider the backward-then-forward approach when, for the same unfamiliar construction and reader preparation, another recovery method supplies the missing operation more reliably at comparable effort.
+**Recovering a construction.** For a compressed account, work back from what the recipient must construct to the prerequisites that must hold together. Work forward through the permitted results of the operations (§§4.3–4.4). A supplier may settle a prerequisite yet leave the recipient unable to continue with some replies. Use the later operation to decide how to narrow the request or transform the reply (§4.4.1). If the source already supplies an executable construction the reader understands, use it directly.
+
+Reconsider this method when another supplies the missing operation more reliably at comparable effort for the same unfamiliar construction and reader preparation.
 
 ### B.5.RC:12 - Relations
 

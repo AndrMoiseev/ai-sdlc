@@ -1,0 +1,49 @@
+modules:
+  agent:
+    purpose: Выбирает профиль запуска агента по его роли.
+  apply:
+    purpose: Восстанавливает выполнение плана и допускает проверенные изменения в локальную ветку.
+    allowedDependencies: [agent, childprocess, processlog, session, spec]
+  architect:
+    purpose: Собирает метрики для аудита архитектуры.
+    allowedDependencies: [childprocess, explorer, gradle, mise, modules]
+  check:
+    purpose: Проверяет документы изменения и результаты ревью.
+    allowedDependencies: [checkpoint]
+  checkpoint:
+    purpose: Создаёт и проверяет контрольные точки в Git.
+  childprocess:
+    purpose: При отмене команды завершает группу процессов.
+    kind: service
+  explorer:
+    purpose: Сверяет поручение исследователю с возможностями среды.
+  formats:
+    purpose: Хранит встроенные справочники и инструкции CLI.
+  gradle:
+    purpose: Готовит команды Gradle и сохраняет конец журнала сборки.
+    kind: service
+    allowedDependencies: [childprocess]
+  herdr:
+    purpose: Управляет модами и вкладками Herdr, собирает отзывы.
+    allowedDependencies: [childprocess]
+  mise:
+    purpose: Определяет пути и версии инструментов через mise.
+    kind: service
+  modules:
+    purpose: Строит схему модулей и проверяет их границы по коду.
+    allowedDependencies: [childprocess, gradle]
+  processlog:
+    purpose: Записывает события процессов SDD в локальную базу SQLite и читает их в порядке записи.
+    kind: service
+  release:
+    purpose: Собирает, устанавливает и сверяет комплект скиллов, обновляет CLI и запускает обновление проектных хуков.
+    allowedDependencies: [childprocess, mise]
+  session:
+    purpose: Ведёт сессии агентов в Herdr и передаёт им поручения.
+    allowedDependencies: [agent, childprocess, spec]
+  setup:
+    purpose: Проверяет окружение проекта, настраивает профили агентов и проектные хуки.
+    allowedDependencies: [agent, childprocess, mise]
+  spec:
+    purpose: Восстанавливает ход подготовки по событиям, проверяет комплект и формирует журнал решений и данные для Herdr.
+    allowedDependencies: [agent, herdr, processlog]

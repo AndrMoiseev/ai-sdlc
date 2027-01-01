@@ -6,7 +6,7 @@
 
 Use the [development-direction profile](37-development-direction-advising.md) when one party must recommend a development direction to another. Identify the holder whose capability or way of working should change and the recipient of the advice. Where a sponsor or later chooser matters, establish the relevant role and authority. Use the actual relationships and permissions to determine what may be shared, relied on or decided.
 
-Use [Construct a Bounded Development Opportunity (FPF C.40.OCN)](../../sections/09-part-c---kernel-extension-specifications/113-c-40-ocn---construct-a-bounded-opportunity.md) to explore worthwhile future work for your own inquiry. A conditional opportunity and the question that would distinguish its uses can complete that task. Advice becomes a separate result when a performer makes a recommendation for another recipient.
+Use [Construct a Bounded Development Opportunity (FPF C.40.OCN)](../../sections/09-part-c---kernel-extension-specifications/115-c-40-ocn---construct-a-bounded-opportunity.md) to explore worthwhile future work for your own inquiry. A conditional opportunity and the question that would distinguish its uses can complete that task. Advice becomes a separate result when a performer makes a recommendation for another recipient.
 
 For advice, use the engagement and authority already established for the service. Use [PSDA.11](27-psda-11---bound-the-decision-support-engagement-and-authorit.md) to clarify an unresolved assignment or authority boundary. Apply the competence, conflict, confidentiality, informed-participation and referral conditions relevant to that service. Distinguish AI used to prepare advice from an AI system whose development is being considered. Establish the basis and permitted use of any generated memo on which the advice relies.
 
@@ -16,7 +16,7 @@ For advice, use the engagement and authority already established for the service
 
 An engineering-services unit hears that a new model can handle long records. It treats adoption as a possibility to investigate. The unit has ninety days to explore related uses, technologies and characteristics within its confidentiality, independent-acceptance and service-continuity requirements.
 
-The unit develops two possible opportunities.
+Who needs to find what in a long record, and what will they do with it? Change the reader and the decision. The unit finds two possibilities worth comparing with what people can already do without the model.
 
 | Candidate opportunity | Worthwhile receiving question | Dependency and first return |
 | --- | --- | --- |
@@ -49,7 +49,7 @@ The engineer can make their own choice. Their employer holds its assignment deci
 
 A committee asks an advisory team to compare internal development, an external provider and a mixed human–AI arrangement for a service organization. The committee receives the advice and holds the later decision under its mandate. Over ninety days it gives reliability priority over throughput and protects critical-service continuity, security and the approved budget for a reversible probe.
 
-An operating account identifies the recovery work. A separate account explains existing positions and interfaces, and the priority statement establishes what matters to the committee. These sources leave the whole-arrangement comparison open. The adviser uses [the profile’s guidance on obtaining a needed result](42-psda-advising-5---use-the-direct-result-acquisition-method.md) to apply an adequate existing result or return the supported conclusion and its limits. Seek a further contribution where feasible and worth its full acquisition cost.
+An operating account identifies the recovery work. A separate account explains existing positions and interfaces, and the priority statement establishes what matters to the committee. These sources leave the whole-arrangement comparison open. The adviser uses [the profile’s guidance on obtaining a needed result](42-psda-advising-5---use-the-direct-result-acquisition-method.md) to apply an adequate existing result or return the supported conclusion and its limits. Obtain a comparison already owed. For an optional extension weigh what its answer could change against the full cost and delay.
 
 The adviser can already return the following comparison limit.
 
@@ -59,11 +59,11 @@ The committee can use this account of the remaining directions and the compariso
 
 In a separate hypothetical continuation, qualified arrangement and security results cover the three directions. They exclude the specified provider because it cannot preserve the security boundary. Internal development is feasible. A bounded trial of the mixed arrangement could show whether comparable critical incidents are restored by the agreed deadline without excessive checking or a weaker fallback. The committee chose recovery time as its first question about the mixed arrangement. A shorter queue of routine incidents could leave critical recovery unchanged. To compare total service availability over the ninety days, it would also need the frequency and duration of interruptions.
 
-The case also supplies the trial question, the observations that could distinguish the alternatives, resources, exposure and stop conditions. Compared with committing now, a feasible trial can obtain the needed information at acceptable cost while internal development remains available. The team has addressed a disclosed provider interest under the service agreement.
+Suppose the team has secured resources, limited exposure and agreed when to stop. The trial can change the choice while internal development is still available. Compared with committing now or learning another way, the expected benefit justifies the trial’s cost and delay. The team has addressed a disclosed provider interest under the service agreement.
 
 The adviser draws on [PSDA.6](23-psda-6---represent-values-and-trade-offs.md) through [PSDA.9](26-psda-9---test-robustness-and-sensitivity-of-decision-alterna.md) for the comparisons needed here. With [PSDA.14](30-psda-14---prepare-and-return-a-decision-support-recommendati.md), the adviser explains the advantage, the feasible rival, the uncertainty and the protected conditions.
 
-> Consider the bounded mixed-arrangement probe first and retain internal development. The supplied arrangement, probe and security results support this information-gaining recommendation for the named reliability use. The effects on critical-service reliability and on throughput remain open. Preserve continuity, security and the budget; reconsider when representative recovery evidence or a relied-on premise changes.
+> Consider testing the mixed arrangement first. We can still choose internal development if the trial reveals a slower recovery or a weaker fallback. Preserve continuity, security and the budget. Reconsider when representative evidence arrives or a premise changes. Effects on overall reliability and throughput remain open.
 
 The separate security result excludes this provider. The internal/mixed comparison covers the two remaining directions for this use. Another provider or a materially different trial needs its own basis. The committee can receive the advice before considering or authorizing a probe. Evidence that the probe ran and produced an effect would concern later work.
 
@@ -102,4 +102,4 @@ A research team can ask its own question about the population or compare possibl
 
 Across these cases the practitioner can return an opportunity, comparison or recommendation for an identifiable use. The evidence needed for human transfer, an organizational arrangement, an AI evaluation or a scientific intervention depends on the particular claim.
 
-Return a supported direction with its conditions and identify the unresolved branches. Use the [profile](37-development-direction-advising.md) for the advisory engagement and recommendation, the [opportunity Method (FPF C.40.OCN)](../../sections/09-part-c---kernel-extension-specifications/113-c-40-ocn---construct-a-bounded-opportunity.md) for constructing an opportunity, and the relevant direct patterns for subject results. The [source-responsibility account](62-psda-sources-3---source-responsibility-and-references.md) explains the contributions the profile takes from those sources.
+Return a supported direction with its conditions and identify the unresolved branches. Use the [profile](37-development-direction-advising.md) for the advisory engagement and recommendation, the [opportunity Method (FPF C.40.OCN)](../../sections/09-part-c---kernel-extension-specifications/115-c-40-ocn---construct-a-bounded-opportunity.md) for constructing an opportunity, and the relevant direct patterns for subject results. The [source-responsibility account](62-psda-sources-3---source-responsibility-and-references.md) explains the contributions the profile takes from those sources.

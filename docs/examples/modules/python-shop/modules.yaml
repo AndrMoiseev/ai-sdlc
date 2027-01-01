@@ -1,0 +1,14 @@
+sourceRoot: src
+basePackage: shop
+compositionRoot: bootstrap
+modules:
+  catalog:
+    purpose: Определяет цену товара.
+    exports: [".", api]
+  orders:
+    purpose: Рассчитывает стоимость заказа по ценам каталога.
+    compositionRoot: wiring
+    exports: []
+    allowedDependencies: [catalog]
+external:
+  decimal: {kind: shared}

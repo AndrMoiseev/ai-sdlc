@@ -7,7 +7,7 @@
 
 Use this pattern to decide whether an actual system or party has a duty to perform or avoid a specified action within a stated scope and time. The modality distinguishes obligation, recommendation-as-duty, and prohibition.
 
-Start with the ordinary question: **does this actual bearer have this duty now?** Name the bearer and the duty content. Then find the policy or prescription, the rule by which it creates an individual duty, and the actual event or other basis that the rule requires. The first useful result is one obtaining `U.Commitment`, a demonstrated non-obtaining result, `unknown` reliance when required evidence is unavailable, or `missing-governor[individual commitment institution]`.
+**Does this bearer have this duty now?** Identify the bearer, content and applicable prescriptions. Test the basis each requires (§4.2). One current `U.Commitment` can establish the duty. To rule it out, cover the other possible grounds too.
 
 **What goes wrong if missed.** A policy sentence, system-role kind, assignment, publication, ticket, interface description, or complete-looking record is treated as the duty itself. A named office is called responsible without a responsibility predicate. Evidence is made constitutive merely because the duty is auditable.
 
@@ -92,7 +92,7 @@ For proposed occurrence `C`, the direct predicate `C : U.Commitment` obtains onl
 
 For the A.2.9 path, establish the act or combination of acts that the current rule recognizes. One representative can act for several parties within a mandate. A joint declaration can have several performers. Separate approvals may together institute one bearer’s duty. For each act, establish the contributions, representation and any assignment-bound attribution on which institution depends. Another actual basis, including a condition under an applicable rule, is usable when the pattern for that subject gives its obtaining conditions.
 
-If the corpus lacks the constitutive rule or the required instituting-relation predicate, return `missing-governor[individual commitment institution]`. If available facts establish that a required obtaining condition is false, the proposed commitment does not obtain. If a required evidence dependency is unavailable, reliance on the assertion is `unknown`; do not invent the relation or infer its negation.
+A failed necessary condition rules out this occurrence. If deciding evidence is still missing, reliance on the unresolved assertion is `unknown`. If the corpus lacks the constitutive rule or the required instituting predicate, return `missing-governor[individual commitment institution]`. Neither gap rules out a duty under another prescription.
 
 #### A.2.8:4.3 - Occurrence Identity and Continuity
 
@@ -111,13 +111,15 @@ A compatible policy edition, new record, or later instituting act preserves the 
 
 When a rule makes a duty end with a system-role assignment, an assignment boundary ends that commitment. When the rule makes the duty persist for the same actual system across a replacement assignment, state that continuity explicitly. A duty for a different actual bearer, if it obtains under §4.2, has another occurrence identity.
 
+**Who still owes a response at a handover?** Start with the events the prescription covers, including any for which nobody sent a notice. If receipt itself starts the duty, establish receipt. For each open case, recover the original bearer, what would fulfil the duty and when it falls due. Apply the rule for ending or continuing that duty. Then test the incoming bearer's duty under §4.2. Does it cover cases already open? Which event starts its clock? The two duties can overlap or leave a gap. Look separately for work that satisfies each duty (§§4.5–4.6). When testing a promise to a recipient, follow each covered case through the change, even if neither assignment log mentions it (A.2.3, F.12 §6.1).
+
 #### A.2.8:4.4 - Generic Prescriptions and Assignment-Mediated Rules
 
 A generic prescription states what one exact policy or other normative episteme requires; it does not create an individual duty bearer or commitment occurrence. A claim that one actual System or separately governed party has that duty instead cites one separately obtaining A.2.8 `U.Commitment`.
 
 For example, a policy can concern `ProviderSystemRole` or another exact local system-role kind. Its `systemRoleKindRef : U.KindRef` can appear in the rule's antecedent, but the policy episteme is not an individual `U.Commitment`.
 
-An exact `systemRoleAssignmentRef : U.RelationRef constrained to U.SystemRoleAssignment` can show that an actual system satisfies one applicability condition for a time. The assignment is not the duty bearer or the commitment relation. The only valid direction is:
+An exact `systemRoleAssignmentRef : U.RelationRef constrained to U.SystemRoleAssignment` can show that an actual system satisfies one applicability condition for a time. The assignment is not the duty bearer or the commitment relation. For a system as bearer, apply the rule in this direction.
 
 ```text
 current policy or prescription
@@ -211,24 +213,26 @@ The commitment assertion may cite `E-SLO-RESP-1`, incident tickets, timestamps, 
 
 If `OpsTeamProviderAssignment-2026` ends and `RecoveryTeamProviderAssignment-2026` begins, apply the constitutive rule's continuity conditions. When the rule ties duty continuity to the assignment, the OpsTeam commitment ends and a RecoveryTeam commitment begins only after its own required basis and facts obtain. If the rule instead preserves the duty for the same system across a replacement assignment, the continuity decision says so. Any duty that obtains under §4.2 for a different bearer has another occurrence identity.
 
+**Example of an open case.** A covered incident occurs at 08:00. A response is due four hours after occurrence. At 10:00 the provider changes and the incident still awaits a response. Under a rule keeping open cases with the original provider, OpsTeam still owes the response by noon. Under a rule ending that duty and instituting a RecoveryTeam duty for open cases on the original clock, RecoveryTeam owes it by noon. If OpsTeam's duty ends and RecoveryTeam takes only new incidents, neither duty covers the outstanding response after 10:00. Check who else, if anyone, has undertaken to meet the noon deadline.
+
 Likewise, a second policy-recognized act reissuing the same uninterrupted duty identifies another commitment only when the constitutive rule makes that instituting basis identity-bearing; otherwise the new act is a new ground or record for the continuing occurrence.
 
 A policy-recognized speech act can also institute `ShutdownNoticeCommitment-7` directly for admitted system `PlantController-7`.
 
 `IncidentResponseCommitment-2026` can obtain while no incident-ownership responsibility relation exists. Conversely, an admitted `MaintenanceActionResponsibilityRelation@Plant` can obtain while no `U.Commitment` obtains. Both can obtain for the same system and interval only as separately identified relations with separate predicates, participants, bases, and occurrence identities.
 
-If the corpus lacks the constitutive rule or the required instituting-relation predicate, return `missing-governor[individual commitment institution]`. If the available facts establish that the rule's required instituting act did not occur, `IncidentResponseCommitment-2026` does not obtain under §4.2. If deciding evidence is unavailable, reliance on the commitment assertion is `unknown`.
+If the required act did not occur, this proposed `IncidentResponseCommitment-2026` fails §4.2. Another policy could still oblige the team to respond. Use §4.2 for missing rules or evidence.
 
 #### A.2.8:5.2 - Protocol Rule
 
-A protocol description says: “Participants MUST follow the state machine; invalid traces are rejected; traces are retained for audit.” Recover separate claims:
+**Example of finding the bearer of a prescription.** A protocol description says “Participants MUST follow the state machine; invalid traces are rejected; traces are retained for audit.” Which duties can you derive?
 
-- L-claims define the state machine and its safety or progress properties;
-- A-claims define which runtime traces are admissible;
-- one generic normative claim states the participant prescription;
-- one actual `U.Commitment` is asserted only for an admitted bearer after an applicable constitutive rule and its required basis obtain;
-- the duty referents cite the state-machine, admissibility, and trace-retention content by exact identifiers; and
-- evidence claims and trace carriers support later adjudication.
+- Recover the state machine and its safety or progress properties as L-claims. Identify the A-claims that determine which traces are admissible.
+- The first clause prescribes conformance for participants. Identify the state-machine rules it incorporates.
+- For the second clause, separate the admission rule, any duty to enforce it and any report of enforcement (A.6.B §4.2). Who must ensure rejection? Whether anyone actually rejected a trace is a further question requiring evidence.
+- The last clause leaves the keeper of the traces unnamed. Check separately what the policy requires and what anyone actually retained. If retention is required, find the rule that assigns it. An archive operator could bear that duty.
+- For each proposed individual duty, apply §4.2 and cite the exact content that bearer must satisfy.
+- Use trace carriers and evidence claims for later adjudication.
 
 A `ParticipantImplementerSystemRole` reference in the policy names a kind. Identify the actual bearer and apply the constitutive rule with its required basis before asserting the individual commitment.
 
@@ -239,7 +243,7 @@ A `ParticipantImplementerSystemRole` reference in the policy names a kind. Ident
 3. Generic normative content, individual relation, and describing assertion remain separate.
 4. The direct predicate includes an applicable constitutive rule and the actual basis that rule requires.
 5. Modality, scope, validity, and referents are explicit.
-6. Missing evidence makes reliance unresolved; it does not invent or negate the relation.
+6. Missing evidence leaves open only claims that still depend on it.
 7. Assignment turnover does not transfer a duty automatically.
 8. Responsibility, permission, authority, access, Work, result, and compliance remain separately governed.
 9. Compatible record correction does not decide world-side continuity.
@@ -284,7 +288,7 @@ policy mentions one system-role kind
 | `CC-A2.8-7` | System-role kind, classification, assignment, policy, publication, assertion, and evidence are not commitment participants or duty bearers by form. |
 | `CC-A2.8-8` | When the receiving use needs responsibility, permission, authority, access, Work, result or compliance, its claim is separately governed; the commitment alone supplies none of those results. |
 | `CC-A2.8-9` | An occurrence-description reliance or audit record names its exact `U.Commitment` EntityOfConcern and does not claim to create it. |
-| `CC-A2.8-10` | A missing constitutive rule or instituting-relation governor returns `missing-governor[individual commitment institution]`. Unavailable required evidence leaves reliance `unknown`; demonstrated failure of an obtaining condition yields non-obtaining. Do not complete a placeholder relation. |
+| `CC-A2.8-10` | Apply §4.2 to each material basis. Distinguish a refuted commitment, `unknown` reliance and `missing-governor[individual commitment institution]`. Do not invent a relation or extend one negative result to independent grounds. |
 
 ### A.2.8:9 - Common Anti-Patterns and How to Avoid Them
 

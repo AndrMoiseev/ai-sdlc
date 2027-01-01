@@ -114,7 +114,7 @@ J(candidateSystem, systemRoleKind, kindSignatureEdition, contextSlice)
 
 An assignment may be one feature only when the local `KindSignature` explicitly uses that independently obtaining assignment predicate. There is no family-wide rule that assignment means membership. The judgment being computed, a broader-kind judgment, an extension row, or the proposed `U.SubkindOf` occurrence cannot be a premise of the same judgment.
 
-For an admissible candidate and slice, a known failed criterion gives `false`; missing support for a required feature or an unavailable dependency gives `unknown`. Evidence supports the claim that a governed candidate feature holds; the feature and membership criterion determine what is being classified.
+First check applicability (C.3.2). Outside it return `not-applicable` without forming `J`. Otherwise evaluate the membership condition. A failed requirement settles a conjunction as `false` even if another requirement is untested. Return `unknown` only where the available facts leave membership open. Evidence can support a claim about a feature. Whether the evidence itself is required depends on the signature.
 
 For a `U.SubkindOf` proposal, recover the two aligned membership criteria independently. Establish under C.3.1 that satisfying the narrower criterion entails satisfying the broader one. For a claim restricted to a closed finite domain, sufficient evidence covering that domain can establish inclusion there. The edge records an already established implication; it never produces either classification judgment.
 
@@ -139,9 +139,10 @@ JournalReviewSystemRoleKindDomain : U.Kind
   criterion:
     the candidate kind has U.System candidates, a stable assignable
     work-facing membership condition, useful boundary probes, and
-    a continuity rule recovered under C.3
+    a continuity rule recovered under C.3, and its contribution
+    is one of the journal’s specified review functions
 ```
-A direct assignment species uses that local domain as the `ValueKind` of its declaration-local `AssignedSystemRoleKindSlot`. The slot therefore rejects `CoolingPumpKind`, `ShortAssignmentKind`, and arbitrary local kinds. This is local C.3 typed use, not admission of `U.Kind` as a durable public root.
+A direct assignment species uses that local domain as the `ValueKind` of its declaration-local `AssignedSystemRoleKindSlot`. The slot therefore rejects `CoolingPumpKind` and `ShortAssignmentKind`. Even `CoolingCirculatorSystemRole` (§5) contributes circulation, outside the specified review functions. This is local C.3 typed use, not admission of `U.Kind` as a durable public root.
 
 #### A.2:4.5 - Assignment Boundary
 
@@ -168,7 +169,7 @@ Assignment does not prove classification unless the kind's signature uses that i
 | Capability | `A.2.2` | holder, qualified ability claim, work conditions, attained bounds, currentness and fit predicate |
 | Relations among system-role kinds | `A.2.7`, `C.3.1` | exact kind participants and substitution, incompatibility, bundle, or monotonic qualification relation |
 | Description and naming | `F.4`, `F.5`, `F.18` | kind, `SystemRoleKindDescription`, names, and publication or access carrier |
-| Method and Work | `A.3`, `A.13`, `A.15.1`, `F.6` | Method and MethodDescription; actual performer recovered through A.13; independently admitted Work occurrence; assignment and F.6 attribution only when precise assignment-bound attribution is expressly consumed |
+| Method and Work | `A.3`, `A.13`, `A.15.1`, `F.6` | Distinguish Method and MethodDescription. Establish the actual performer under A.13, including the assignment that holds. Admit the Work independently of F.6 under A.15.1. Use F.6 if you must establish under which assignment the performer did this work. |
 | Responsibility, commitment, permission, or authority | direct domain pattern, `A.2.8`, `A.2.8.PER`, or `missing-governor` | actual bearer, exact relation participants, predicate, and instituting or permission basis |
 | Evidence, reliance, or publication | `A.10`, `A.15.4`, `B.3`, `C.2.1`, `E.17`, `F.10` | episteme, evidenced claim, reliance, provenance, currentness, and publication relation |
 
@@ -221,7 +222,7 @@ The earlier Plain sentence is not evidence for a stronger claim.
 
 #### A.2:5.1 - Reviewer Membership and a Non-Circular Subkind
 
-May this person count as a reviewer for this submission? Find what the journal requires the reviewer to be able to judge, then look for evidence that the person meets those conditions for this use. If the question is who was commissioned to review the submission, find the appointment instead. The JournalReview practice records one local kind under C.3. The source label locates the definition; the kind itself is recovered through its system-candidate domain, substantive-review condition, boundary probes, and continuity rule:
+Does this candidate qualify as a reviewer for this submission? Find what the journal requires the reviewer to be able to judge, then look for evidence that the candidate meets those conditions for this use. If the question is who was commissioned to review the submission, find the appointment instead. The JournalReview practice records one local kind under C.3. The source label locates the definition; the kind itself is recovered through its system-candidate domain, substantive-review condition, boundary probes, and continuity rule:
 
 ```text
 ReviewerSystemRole : U.Kind
@@ -231,8 +232,9 @@ ReviewerSystemRole : U.Kind
     can supply a substantive review judgment that meets the current
     JournalReview acceptance conditions
   intendedBoundary:
-    a system that applies those conditions is a member; a report or a
-    system that merely comments without applying them is not
+    the criterion turns on ability, the evidence for it and current fit.
+    A system known to be capable only of commenting falls short.
+    A report lies outside the candidate domain
   continuityRule:
     continue the kind only while that candidate range and distinction continue
 KindSignature@ReviewerSystemRole/e3:
@@ -258,9 +260,11 @@ J(Alice, ReviewerSystemRole, KindSignature@ReviewerSystemRole/e3, ReviewSlice-17
 J(Alice, ReviewerSystemRole, KindSignature@ReviewerSystemRole/e3, LaterSlice-18) = false
 ```
 
-The later result follows only from a known failed currentness or fit condition. Ending an assignment alone changes neither judgment because this signature does not use assignment as a feature. If a dependency is unavailable, the result is `unknown`.
+Suppose Alice meets all three requirements in `ReviewSlice-17`. By `LaterSlice-18` the supporting qualification has expired and no replacement is in force. This failure alone settles the conjunction. Ending an assignment alone changes neither judgment because this signature does not use assignment as a feature. A missing dependency leaves `unknown` only if it could change the judgment.
 
-For `RoboticsEngineerSystemRole U.SubkindOf EngineerSystemRole`, first ask what qualifying as a robotics engineer requires under these two aligned definitions. If it requires every engineering qualification plus a robotics condition, the criteria themselves establish inclusion. For a question only about one closed roster, adequate records covering that roster can establish inclusion there, even when the definitions alone leave it open. Only after every defined true narrower judgment implies a true broader judgment may C.3.1 admit the relation. The proposed edge proves neither judgment. An independently obtaining robotics assignment also proves neither judgment unless the relevant signature explicitly uses it as a non-circular feature.
+For example, suppose Alice was asked only for comments. The fact that she supplied only comments leaves open whether she could also judge the submission. Conversely, an accepted review in her name could contain a judgment supplied by a specialist. Check who had to make that judgment and what help the journal permits (A.2.2 §2.1).
+
+For `RoboticsEngineerSystemRole U.SubkindOf EngineerSystemRole`, first ask what qualifying as a robotics engineer requires under these two aligned definitions. If it requires every engineering qualification plus a robotics condition, the criteria themselves establish inclusion. For a question only about one closed roster, adequate records covering that roster can establish inclusion there, even when the definitions alone leave it open. The proposed edge proves neither judgment. An independently obtaining robotics assignment also proves neither judgment unless the relevant signature explicitly uses it as a non-circular feature.
 
 #### A.2:5.2 - Pump in a Cooling Loop
 
@@ -297,7 +301,7 @@ An engineering team uses RFC 9110 to design an HTTP service. For instance, the d
 3. The RFC's claim-bearing content is the source episteme in the direct source-use or external-rule relation selected by the design claim; any publication relation remains separate.
 4. In this hypothetical case, recover `DesignTeam-2` as the actual performer through A.13 with that same obtaining `DesignAssignment-1`, then let A.15.1 independently admit the dated design Work.
 
-   Suppose this Work was performed under `DesignAssignment-1`; F.6 afterward establishes that relation to this same assignment. F.6 identifies neither assignment nor performer, and failed attribution would leave the Work intact. The Work may separately produce a MethodDescription or SystemDescription only through the applicable production claim.
+   Suppose the team's design work fulfilled the request under `DesignAssignment-1`. Use F.6 to establish that connection. A failure to establish it leaves the Work intact if its independent grounds still hold. Recheck any ground the finding calls into question (F.6 §4.2). The Work may separately produce a MethodDescription or SystemDescription only through the applicable production claim.
 
 
 #### A.2:5.4 - The Same Label in Two Local Practices
@@ -334,10 +338,10 @@ An external notation may call one relation position `role`. Apply E.10.ROLE and 
 1. Identify the candidate and confirm its independent A.1 admission as `U.System`.
 2. Recover the local kind by saying which systems can count, which work-facing condition separates members from relevant non-members, and what changes preserve that distinction. Record practice or source provenance only when it helps find or compare the definition.
 3. Declare or select the exact `KindSignature` edition and its direct governed feature criteria.
-4. Evaluate the candidate, kind, signature edition, and slice as `true`, `false`, or `unknown`.
+4. Check candidate and slice applicability before forming the judgment. For an admissible pair evaluate the exact signature and return `true`, `false` or, if still unsettled, `unknown`.
 5. Add an assignment only when an occurrence of a declared assignment species actually obtains.
 6. State each claim about state, capability, Method, Work, responsibility, commitment, permission, authority, evidence, or reliance through the pattern that defines or constrains it.
-7. Evaluate every subkind proposal from independently obtained aligned judgments; never use the proposed edge as a membership premise.
+7. Establish subkind inclusion from the aligned criteria or by exhaustive comparison on a declared common finite domain (C.3.1). Keep both classifications independent of the proposed edge.
 8. For cross-local use, compare the C.3 definitions first. Reuse the same kind when its distinction continues; when two kinds are present, keep both kinds distinct and establish only the exact C.3.3 kind relation, any needed F.9 local-sense relation, and bounded-use claim actually consumed. In either branch, establish assignments independently; reusing the kind neither creates assignments nor licenses their substitution or merger.
 9. If a technical use of *role* still hides another object, use E.10.ROLE and continue with the recovered subject pattern. If the relation itself is unclear, use A.6.P; return `missing-governor` through A.6.RCD only for a recovered relation lacking an applicable governor.
 
@@ -348,7 +352,7 @@ An external notation may call one relation position `role`. Apply E.10.ROLE and 
 | `CC-A2.1` | Every system-role kind is one local `U.Kind`; no `U.Role` or universal `U.SystemRole` is introduced. |
 | `CC-A2.2` | The `U.System` candidate domain, operative work-facing membership condition, intended member/non-member boundary, and continuity rule recover the kind; practice or source provenance only locates or prompts comparison of the definition. |
 | `CC-A2.3` | Kind identity, `KindSignature`, classification judgment, extension, vocabulary episteme, and reference scheme remain distinct. |
-| `CC-A2.4` | Each judgment names one system, system-role kind, signature edition, slice, and `true`/`false`/`unknown` result. |
+| `CC-A2.4` | Form a judgment only for an admissible system and slice. Name both, the system-role kind, signature edition and `true`/`false`/`unknown` result. Reserve `unknown` for an unsettled judgment. |
 | `CC-A2.5` | Membership clauses use directly governed candidate features; labels, records, judgments, extensions, and proposed subkind edges are not features by form. |
 | `CC-A2.6` | An assignment is a membership feature only when the signature cites its independently obtaining predicate; no family-wide assignment-membership law exists. |
 | `CC-A2.7` | Every assignment occurrence belongs to one directly declared `U.SystemRoleAssignment` species with an exact local system-role-kind domain. |

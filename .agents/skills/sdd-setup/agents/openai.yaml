@@ -1,6 +1,0 @@
-interface:
-  display_name: "SDD Setup"
-  short_description: "Настройка локального окружения и проекта"
-  default_prompt: "$sdd-setup"
-policy:
-  allow_implicit_invocation: false

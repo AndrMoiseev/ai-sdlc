@@ -12,7 +12,7 @@ An **operative expression** is an expression prepared for a specified use: calcu
 
 **First useful move.** Select one attainable operation, even provisionally, then identify the parts of the content that must be examined together. When the final question is unknown, compare two available cases or separate their observed events; use what this attempt reveals to develop that question. To compare the sides of a constructed triangle, keep each segment recognizable both as a triangle side and as a radius of the circle used to construct it.
 
-The result is a usable expression and the interpretation needed for its next use. A representation change can also need A.6.3.RT's comparison with the source. Any new subject result obtained while using the expression has its own construction or argument.
+The result is a usable expression and the interpretation needed for its next use. A representation change can also need A.6.3.RT's comparison with the source. Any new subject result obtained while using the expression has its own construction or argument. When the structure is clear but how to reason with it could be lost, start with [Express and reconstruct a line of reasoning](13-a-6-3-rt-oe---construct-an-operative-expression.md#a63rtoe431---express-and-reconstruct-a-line-of-reasoning).
 
 The examples require their stated geometric, grammatical or rhythmic conventions. Use an existing expression directly when the intended operation is already straightforward. Choose another representation language when the available one cannot express a needed distinction. Designing new notation rules or learning a subject operation remains separate work when either is missing.
 
@@ -63,19 +63,19 @@ Try to make two readings disagree. What could be true on one and false on the ot
 
 **Example of a choice introduced in rewriting.** A list service says “Send the name. The service adds it if it is missing.” I rewrite my note as “Check the list. Send the name only if it is missing.” With no other changes to the list, either method can leave the same names on it. Yet if I can submit names and cannot read the list, I can follow only the first instruction. My rewrite has given me an extra test to perform.
 
-**Back to the expression.** For each test, identify who can make it and when. If the effect arises directly from the interaction, describe what produces it. If someone else makes the choice, keep their part in the method. [C.39:4.3.4](../09-part-c---kernel-extension-specifications/98-c-39---find-and-develop-a-way-to-obtain-a-result.md#c39434---devise-and-revise-families-of-methods-of-thought-and-action) helps you devise a method when you cannot obtain the information in time.
+**Back to the expression.** For each test, identify who can make it and when. If the effect arises directly from the interaction, describe what produces it. If someone else makes the choice, keep their part in the method. [C.39:4.3.4](../09-part-c---kernel-extension-specifications/99-c-39---find-and-develop-a-way-to-obtain-a-result.md#c39434---devise-and-revise-families-of-methods-of-thought-and-action) helps you devise a method when you cannot obtain the information in time.
 
 ##### A.6.3.RT.OE:4.1.1 - Let a partial expression help obtain the question
 
-Sometimes the available material reveals a difficulty before it supplies a definite question. Start with an attainable operation on that material: place two reports together, arrange events by their stated times, separate an observation from its interpretation, or compare a proposed outcome with what is available. State what this attempt could distinguish. A provisional operation can be selected while the final inquiry remains open.
+With no definite question yet, what could you try? Put two reports side by side, order events by their stated times, separate observation from interpretation or compare an aim with the available means. What might the arrangement let you distinguish?
 
-Try the operation and inspect what its expression lets you see. An unanswered position can expose a missing observation. Two incompatible interpretations can reveal a conflated question. A row that cannot accommodate a second attempt can reveal that the chosen unit was too coarse. Change the arrangement when the available material warrants that change; obtain a missing contribution when rearrangement cannot supply it.
+**Try an exchange.** In two accounts find expressions that seem to play the same part. Exchange just those. Is the new statement meaningful? Could it be true? Mark it as a conjecture or question. In [the investigator’s notes](../../library/reference/10-library-reference-9---open-ended-development-belongs-across.md#libraryreference9322---learning-to-choose-and-pass-on-a-way-of-reasoning) two such exchanges give two experiments. A table with the relevant columns already named would hide how the investigator found the question.
 
-Give the discovered distinction a meaning in the subject work. If "duration" covers receipt-to-result time in one report and equipment occupation in another, separate their endpoints before calculating a difference. The new labels become useful through those definitions and the observed events. A visually convincing pattern alone does not supply a causal explanation.
+A gap can reveal a missing observation. Two incompatible readings can expose two questions. If a row has nowhere for a second attempt, try a row per attempt. Preserve the link to what was tried. Change the arrangement when the material warrants it. Seek a missing premise when rearrangement cannot supply it.
 
-Use the result to continue, revise the question or stop at the missing basis. B.5.QD and C.40.CD develop the next question when the expression's result changes what must be obtained. Preserve the earlier material that still has a supported interpretation. Replacing the first question does not require rewriting observations to fit the new one.
+Give the distinction its subject meaning. If “duration” means receipt to result in one report and occupation of equipment in another, identify endpoints in the events before subtracting. A visible pattern still needs grounds for any causal explanation.
 
-The construction can stop with a useful distinction or an explicit question. Before a later operation consumes its unresolved part as a fact, supply the missing premise or withhold that dependent result.
+Preserve the earlier material that still has a supported interpretation. Stop with the useful distinction or question, or develop the new inquiry (B.5.QD, C.40.CD). Supply missing grounds before treating a conjecture as a fact.
 
 #### A.6.3.RT.OE:4.2 - Give recurring parts a stable interpretation
 
@@ -113,6 +113,46 @@ An arrangement can reveal several possible analyses. Keep the one needed now ava
 
 A useful relation may require an intermediate expression. Expand a shorthand, introduce a temporary name or separate a compound into parts when that makes the operation executable. Keep the rule relating the intermediate form to its source.
 
+##### A.6.3.RT.OE:4.3.1 - Express and reconstruct a line of reasoning
+
+**I can recover the structure. Could I work out how to reason with it?** Use this method if keeping the objects, the relations and even the answer could still lose how to reach, justify or revise the answer. You may be preparing a representation for your own next thought. Where any sound way of getting the answer will do, leave the choice open.
+
+**When expressing a line of reasoning.** *What question will still be open? → What must I be able to work out for myself? → Which ways through the same structure matter, even if they give the same answer? → Where does each distinction arise, when will I need it and where will I return to it? → What does this form show, hide or put in sequence? → Where might I carry on as before? → How will I show the turn, its reach and the return? → Could I still follow the argument if I began elsewhere or a premise changed?*
+
+**When reconstructing it.** *What am I following and taking for granted? → Where do I first need another operation? → On what objects and under which relation? → What shows me that, and what did I supply myself? → What other structure fits these signs? → Even on this structure, whose starting point, direction, operation or grounds could differ? → Would that change how I obtain or revise the result? → What should I ask for, show in another view or leave open? → Which questions should I now revisit?*
+
+**Find the first place where the difference matters.** Start from the work as it stood before the answer was known. Use [Tracking structural coordinates in reasoning](../09-part-c---kernel-extension-specifications/99-c-39---find-and-develop-a-way-to-obtain-a-result.md#c39435---tracking-structural-coordinates-in-reasoning) to identify the positions, the operations between them and the assumptions still in force. A branch can change with no change of grade. For example, compare replacing part A alone with replacing part B alone. The count stays at one. Neither set of replacements includes the other. Return to the original assembly before considering B, or you may be evaluating a two-part replacement. Here the alternatives differ under the same comparison.
+
+The relation itself can also change. For example, stay with one part at the same scale and switch from its place in an assembly to its part in supplying power. Which assembly contains it? Which other parts could lose power without it? Here the starting object stays the same and the relation determines which connections to follow.
+
+At a change of branch, try carrying forward an assumption peculiar to the previous branch. At a change of relation, try continuing under the old relation. Where would that lose a possibility, admit a spurious one or give the right answer on the wrong grounds? Work back to the first place that could lose the distinction, even if the effect comes much later.
+
+**Choose what the expression will do at that place.** Show which participant, value or earlier choice stays the same. Show what now varies, who can vary it and how long that freedom lasts. If the operation changes, make its starting point and direction recoverable. If the grounds change, supply the new grounds or leave the question open. An extra marker helps when the needed relation is already available but the change is easy to miss. Omit it when the expression and the conventions already show the turn in time.
+
+**Could I recover it in time to use it?** Stop at the choice the expression is meant to support. Which participant has to choose? Set aside what they could consult or interpret only later. At the time of the choice, which situations would still look alike? To guarantee completion, try an action they can take in all of them. At the next choice, identify who decides then. Group the possible situations by what that participant can tell, including earlier observations they can still use. For each group, find one action that works for the whole group. The actions can differ between groups. Follow choices all the way to the required result in time. Check branches that become indistinguishable again and loops that can go on offering moves without finishing. If a later choice fails, try changing an earlier action. You can postpone a distinction if you still have a way to finish and can recover the distinction by the time you need it.
+
+**Who sees the whole picture?** If several participants decide separately, try reading the account once for each of them. On each reading, keep only what that participant can use in time, including what they can recall or infer. Could two situations now look alike yet call for different actions under your proposed rules? Look for rules each can follow with their own information. Check that the resulting actions work **together** in every situation ([C.27.RTA:4.4](../09-part-c---kernel-extension-specifications/54-c-27-rta---relate-the-timing-of-work-across-a-system-and-its.md#c27rta44---work-back-from-the-effect-then-forward-with-the-evidence)). Giving the reader a joint view can hide the need for a message between participants.
+
+If the distinction would come too late, work back from [the last opportunity to choose](../09-part-c---kernel-extension-specifications/54-c-27-rta---relate-the-timing-of-work-across-a-system-and-its.md#c27rta44---work-back-from-the-effect-then-forward-with-the-evidence). Where could the participant first recover the distinction from this expression? Move an available clue forward, give access to an earlier source or change the work so the choice can wait. Read forward again, allowing time to notice, interpret and use the clue. In a retrospective account, showing an earlier event sooner to the reader cannot give the participant earlier knowledge of it.
+
+| Form | What could disappear or slip into the reading? | How to construct and read back the expression |
+| --- | --- | --- |
+| A sequence of signs encoding a structure | The order in which entries are written may be mistaken for precedence. Two references to one object may be read as two objects. | Give repeated references a recoverable identity. Express precedence in the notation meant for it. Parse the result and vary the order of entries where the syntax permits. Which operations would still be allowed? If a particular traversal matters, show its starting point and rule separately. |
+| A view rendered from a scene or model | A hidden part can appear absent. An apparent contact may come from alignment along the line of sight. | Choose a viewpoint where the alternatives differ. If a second view is needed, establish which parts correspond and what stayed fixed between views. Identify what can still vary behind the visible surfaces. |
+| An account unfolding in time | The order of telling can sound like the order of work. A change of viewpoint can let later knowledge enter an earlier choice. | Mark whose question is open and what is known then. Signal the change before it affects a choice. On returning, restore the earlier assumptions and identify which later findings can now be used (A.6.3.NAR:4.3.1). |
+
+**Would another view settle it?** If two different histories give exactly the same record, applying the same rule to that record alone will give the same new view for both. Rearranging it may make a relation easy to see or a calculation affordable. To tell those histories apart, go back to a source that retained the difference or obtain another observation. Ask what connects the new evidence to the same subject at the relevant time. If you had to invent a missing step, test it as a proposed method. Its success alone cannot tell you how the earlier answer was obtained.
+
+**Example of preserving the graph while losing the reasoning.** A finite decision tree shows which choices can follow which. Each fork belongs to one decision maker who knows the branch reached. There are no chance events. All preferences are known and each person strictly ranks the distinct outcomes.
+
+To trace a recorded performance, follow the choices forward from the root. To recommend the first choice, suppose each person will choose the alternative with the outcome they prefer, taking subsequent choices into account. What outcome could the first decision maker expect on a branch they passed over? The record of the performance can leave that question open even when it shows exactly the choice you would recommend.
+
+Where can you already compare the outcomes? At the last decisions. At each one, carry the outcome preferred by the person choosing there back to the preceding fork. Once you have an outcome for each alternative at that fork, compare them using *that* decision maker’s preferences. Continue to the root. If several choices give the preferred outcome, keep them all when the question calls for all the choices.
+
+A serial record can preserve the whole tree of alternatives and outcomes while omitting who chooses at each fork. Try assigning a fork to someone with different preferences. Would the recommendation at the root change? Drawing the same record again cannot settle who chooses. When the tree already identifies each decision maker, “Work back from the last choices. At each fork use the preferences of whoever chooses there” can be enough. Now relax the assumption that each player knows which fork they have reached. For each player, group the forks they cannot tell apart. Which actions, if any, are recommended at every fork in the group? If none is, the player cannot follow the recommendation throughout that group. Find a way to distinguish the forks in time or reconsider what the players can achieve with the information they have.
+
+**Return to the method.** Keep three questions separate. Can I recover the structure? Can I construct the intended argument on it, including the choices left open? What would establish that someone actually used that argument? Trace one complete line through the representation and look for other readings that it also permits. Check in the other direction for legitimate paths it rules out. Adjacent steps can each make sense and still draw on incompatible branches. If the task calls for all alternatives, account for the whole range, including how choices fit together.
+
 #### A.6.3.RT.OE:4.4 - Check what the arrangement says
 
 Read the prepared expression using the selected conventions. Compare its participating parts, grouping, ordering and reference with the source content.
@@ -125,19 +165,73 @@ When the expression is used as a replacement for another, A.6.3.RT compares the 
 
 #### A.6.3.RT.OE:4.5 - Perform the operation and repair the expression
 
-Use the subject Method to perform the intended operation on the prepared expression. Inspect the transition: which parts were selected, how they were combined and what result followed.
+Perform the intended operation. Where did the expression help you see what to use together? If it hid a dependency, a scope or a reference, restore it. Missing distinction in the notation? Change the language. Missing premise or operation? Return to the subject Method.
 
-If the operation cannot be followed, locate what is missing. The expression may hide a shared part, omit a scope delimiter or lack a stable reference. Repair that contribution. If the notation lacks a required distinction, return to selection or design of the representation language. If the subject inference or construction lacks a premise or operation, return to that Method.
+**How can I stop working this out each time?** Change just the expression. What does it take to prepare it? Now keep it fixed and vary how you reason with it. Put the result of a recurring step where you can use it directly. Which change would make it mislead you? Can you [prepare the step](../09-part-c---kernel-extension-specifications/99-c-39---find-and-develop-a-way-to-obtain-a-result.md#c394344---which-paradigm-should-i-learn-or-invent) while leaving that choice open?
 
-**Try a change in each direction.** Keep the reasoning and express it another way. What do you now see at once? Recover the work it took to put that information there. Then keep the expression and try a different way of reaching the conclusion. Which observations, calculations or inferences would you repeat if the subject changed? Which could you keep up to date as you went?
+**Keep the result up to date.** Find what you relied on to select the inputs as well as what you did with them. Reconsider selection when its grounds change. Update references to any grounds that changed even if the answer stayed the same. A note now supported by a different source can look unchanged until that source issues a correction. Keep a way to notice it or return to the sources when needed ([B.5.RR §4.2](../08-part-b---trans-disciplinary-reasoning-cluster/30-b-5-rr---revise-reasoning-after-a-premise-or-question-change.md#b5rr42---recover-the-dependence-that-matters)).
 
-For example, take the common-method question in §4.1. Now I want **all** the methods that work for every task in my collection. Each row of a table tells me which of the candidate methods work for one task. Adding or dropping a task leaves the other rows unchanged. I can check each method afresh or update a shortlist. Adding a task can only remove methods from the shortlist. Dropping a task can put one back. To tell which to restore you can consult the table again or keep track of how many tasks still rule each method out. If I keep only the counts and the shortlist, what will I be told about a task being dropped? If each deletion identifies exactly which methods failed the dropped task, decrement their counts and restore any whose count reaches zero. If only the task name survives, a count of one leaves you guessing which task caused that failure.
+**Example. Which methods work for every required task (§4.1)?** When every outcome is known, list the methods that fail each task, one row per task. Keep methods with zero failures. Suppose other rows stay fixed. Adding tasks can only shrink the list. When a task leaves, recheck the rows or deduct its failures using its row or a notice naming the affected methods.
 
-**Return to the choice.** A representation of a method description may tell you how to choose, while the record of earlier work supplies the facts you need to choose now. Try changing each in turn. Can you still recover the rule? Can you tell which case you face in time to act? Use A.3.2 for the description, C.40:4.11 for developing the material together with its future revisions and C.39:4.3.4 when the method itself needs inventing or changing. To establish how someone actually arrived at an expression, seek evidence of that work (A.3.1.MR).
+**How far will a count take me?** A method fails `f` of `n` tasks. After removing `r` tasks, at least `max(0, f − r)` failures remain and at most `min(f, n − r)`. With only the count and the departing names, compare two assignments. Put as many failures as possible on departing tasks in one and on remaining tasks in the other. When the evidence allows these assignments, both bounds are sharp. One failure in two tasks could stay or go when one leaves. With at most `k` removals and no additions, stop counting at `k + 1` failures. At least one must remain (C.29.1 §4.4.2).
 
-Keep a new conclusion with the construction or argument that establishes it. A diagram can make the argument possible while the argument still supplies the conclusion's justification. Drawing scale, apparent symmetry or a coincident mark supports a subject claim only through the applicable rules.
+**Did the task leave, or did we lose its report?** Cross out the row only if the task leaves. Otherwise keep the task and reconsider its evidence. A surviving total can still prove at least one failure without identifying the task. If the evidence allows both success on every task and failure on some task, mark the verdict open. Would recovering a record settle it? A repeat trial can support a new judgement. It may leave the original outcome unknown.
 
-An inspectable worked operation shows how the expression is used under the stated conventions. It does not establish another recipient's fluent execution, learning or transfer. When those results or explanation quality are the question, select the corresponding assessment. Use C.2.8 for a recipient's recoverable structure and the relevant Explanation Design or learning Method for the needed change.
+**How much of a proof must the shorter record keep?** Try to finish from it. Keep what the record says. Under the subject’s rules try to make the claim true, then false. If both work, find a fact that separates the two completions. What would it still leave open?
+
+**Example of changing the question about one table.** The only methods are A, B and C. The only tasks are X, Y and Z. Each method either works or fails on each task. I shorten the full table by keeping a count and one failure per method.
+
+| Method | Number of tasks it fails | One task it fails |
+| --- | ---: | --- |
+| A | 2 | X |
+| B | 2 | Y |
+| C | 2 | Z |
+
+I can report “No single method works for all three tasks.” In fact, one failure per method already proves it. Can I also report “There is a task we cannot do with any of these methods”?
+
+Each method works on just one task. Suppose A works on Y and B on Z. C could work on X. Then every task has a method. C could instead work on Y, leaving X without one. Both completions give the table above. If I have established that A works on Y and B on Z, I can now ask just “Does C work on X?” With only the table and a yes for C on X, A and B might both work only on Z. To conclude that every task has a method, I still need evidence that Y and Z are both covered.
+
+**Back to choosing the record.** For a positive answer to “Can we handle each task separately?”, I can keep one success **per task**. For a negative answer, I can keep one task with grounds for excluding **every method** on it. In either direction, start with what a reply would have to exhibit ([C.39:4.3.5](../09-part-c---kernel-extension-specifications/99-c-39---find-and-develop-a-way-to-obtain-a-result.md#c39435---tracking-structural-coordinates-in-reasoning)). Show which side you covered in full and which entries you selected. If the next question calls for the other direction, preserve a way to recover the missing facts.
+
+**What if a note I can use now will disappear?** Continue the example with the table above. This time I know that B works on Z. A testing team has already tried one other method. Its report can read AY, AZ, CX or CY. AY means that A works on Y.
+
+The team sends me a short signal based only on that report. With only that signal to tell me about the report, I choose a method by name and ask which task it solves, or I skip the question. If I ask, I get one reply in time, just the task letter. If they have already tried it, they give me the same result. Otherwise they run the test. The methods give the same results throughout. For each report, either outcome allowed by the table for the untested method is still possible.
+
+I give my verdict later using only the evidence available then. I can always tell if I skipped the question. My question is still whether we can handle every task separately. Since B handles Z, I need A on Y **and** C on X.
+
+| What the team knows besides B on Z | What I could do if I knew it too | What decides the answer |
+| --- | --- | --- |
+| AY | Ask about C | Does C work on X? |
+| AZ | Answer no | One method cannot cover both X and Y. |
+| CX | Ask about A | Does A work on Y? |
+| CY | Answer no | No method covers X. |
+
+**Suppose I can read the full report after asking.** The team can just tell me which other method it tried. I ask about the remaining method. I can then use both results. For now I may ask even if the team could already settle the question from its two results.
+
+**Now suppose I will have only my question and the reply** in addition to the original table and B on Z. Try using the same early indication. If they tried A and I ask about C, a reply of X still leaves both AY and AZ open. One means yes, the other no.
+
+**How could I invent a better indication?** Start where I have no choice of question. For AY the answer depends on C alone. Asking about A or B would tell me nothing new. For CX I have to ask about A. These reports need different signals. Can I fit the two remaining reports into the same two groups?
+
+* Could AZ share the signal for AY? No. As we just saw, asking about C could give X in both cases. Try CY instead. With CY, asking about C gives Y for sure. Even if the report was AY, that same reply means no. So AY and CY can go together.
+* Could CY go with CX? Asking about A could give Y in both cases, with opposite conclusions. But AZ can go with CX. A reply of Z to my question about A means no in either case.
+
+**Read back what those groups say.** All the team has to tell me is whether the task in its report is Y. If it is, I ask about C and need X. Otherwise I ask about A and need Y. A reply of Y alone could mean success or failure. Even a complete early report cannot guarantee an answer if the reply is all that survives. After CX I have to ask about A, and Y means yes. After AY I have to ask about C, and Y means no.
+
+**What does the record establish about my earlier thinking?** Under the two-signal rule, with the question and reply I can work out the verdict afresh. If I now wonder for the first time why I chose that test, what evidence survives of my choice? I might have followed someone else's instruction. If I meant to return to the inquiry while doing other work, where would I notice the reply in time? A reminder can bring me back in time even if I have lost the question I need to interpret the reply ([C.39:4.3.5](../09-part-c---kernel-extension-specifications/99-c-39---find-and-develop-a-way-to-obtain-a-result.md#c39435---tracking-structural-coordinates-in-reasoning)).
+
+**Could I avoid every unnecessary request?** Suppose I keep the question and reply or the fact that I asked nothing. By the time I give my verdict the team’s report and signal will be unavailable. This time I must skip the request whenever the report already settles the answer. Give AZ and CY a shared signal to stop and keep AY and CX separate. If I skipped the question, the answer is no. Otherwise I can read the reply as before. AY forces me to ask about C, CX about A, and AZ and CY force me to stop. That takes three distinct signals.
+
+**Now allow extra tests again, keeping the same evidence for my verdict.** Both rules still work. Only one grouping into two signals works, yet the three signals **do not tell me which of the two earlier signals I would have received**. The signal to stop could stand for either AZ or CY. In the other direction, the two-signal rule groups AY with CY. From that signal alone I cannot tell whether I could spare a test. See [MATH.2:4.3.1](../../dpfs/foundational-thinking-dpf-suite/math/15-math-2---treat-objects-as-the-same-while-preserving-operatio.md#math2431---find-the-coarsest-classes-that-preserve-answers-after-every-change) for how to tell whether one adequate grouping can be recovered from every other one.
+
+**When will I know what I have to decide?** Suppose the report will be available again at the verdict, but I have to choose a test before I learn which question about the table I will face. I want to be able to answer any such question. There are four possible tables, two choices for A times two for C. If the signal names the method already tried, I ask about the other one and recover the table. If it tells me only whether the report mentions Y, it groups AY with CY. Asking about A after AY repeats a known result and leaves C open. Asking about C after CY leaves A open. Skipping the test helps neither. Even with the report back, I could fail to answer a question about the untested method.
+
+**Back to choosing a form.** For the coverage question, I can put the task first. I need only distinguish Y from the other two tasks, even if the report never returns. If I learn the question later and the report will return, I put the method first. Can I act on the first field, or does the parser wait for the whole record? With both fields in time I can skip a test on AZ or CY for coverage. To answer any later question about the table, I still need the other method’s result.
+
+Try the same comparison on a chart with a mark at the intersection of a method column and a task row. Which coordinate can I read from my position? Which part of the chart will I be able to consult when the reply comes?
+
+**Return to the choice.** Vary the rule and the record of what happened in turn. Can I recover the rule (A.3.2) and identify the situation in time? What must survive the next edit (C.40:4.11)? If I must invent the method, use C.39:4.3.4. For how someone actually arrived at the expression, seek evidence of that work (A.3.1.MR).
+
+A diagram can enable a proof. Apparent symmetry, coincidence or scale warrants an inference only under the subject’s rules. Keep the grounds with the conclusion. A worked operation leaves another agent’s recovery (C.2.8), fluency and transfer to be assessed separately.
 
 #### A.6.3.RT.OE:4.6 - Return the expression for its next use
 
@@ -183,7 +277,7 @@ Under the same convention, it permits A followed by B or C on its own. The lette
 
 Retain the first grouping when A is a common prerequisite. For example, if A establishes the coordinate reference used by either subsequent construction, the second grouping permits a construction without that reference. The repair changes grouping; it requires no new vocabulary or new domain Method.
 
-If the original work instead permits C independently, the second expression is appropriate. The source work determines that choice.
+Use the second grouping when A followed by B and C alone are the complete alternatives. If A followed by C must also remain possible, include that path too.
 
 #### A.6.3.RT.OE:5.3 - Coordinate a phrase with a recurring hand cycle
 
@@ -266,6 +360,7 @@ The cases favor expressions whose participating parts can be inspected directly 
 - **CC-RT.OE-5 - Executable use.** The intended operation can be followed, or the missing contribution and its consequence are identified.
 - **CC-RT.OE-6 - Result status.** A newly obtained subject result retains its construction or argument.
 - **CC-RT.OE-7 - Useful return.** The expression and necessary qualifications support the next use.
+- **CC-RT.OE-8 - Line of reasoning.** Where the route matters, the intended operations and their grounds can be recovered on the same structure. Legitimate alternatives remain open. A proposed reconstruction can be distinguished from evidence of what someone actually did.
 
 ### A.6.3.RT.OE:8 - Common Anti-Patterns and How to Avoid Them
 
@@ -296,6 +391,8 @@ E.5.2 keeps interpretation portable across notations. C.37 helps choose represen
 
 **Practice question and selected answer.** How can available content be made usable in a notation for an operation? Prepare the participating parts, their common relations and a workable reference; try the subject operation and repair the expression.
 
+**When maintaining the expression (§4.5)** adapt the distinction between a dependency known beforehand and one discovered during the work ([Mokhov, Mitchell and Peyton Jones](https://simon.peytonjones.org/assets/pdfs/build-systems-jfp.pdf)). Ask when updating has the effect of a fresh computation ([Acar, Blume and Donham](https://arxiv.org/abs/1106.0478)). A fresh derivation need not recover the original evidence.
+
 **A comparison for the phrase/cycle use.** Consider a performer who knows the syllable-duration and hand-cycle conventions of :5.3 but still needs to locate the cycle boundaries within this phrase. Pulse-labelled syllables and a joint phrase/cycle expression are both available under the same pulse, duration assignments and six-pulse preparation. The compact syllable notation preserves the phrase and its durations; the performer must derive where the cycle boundaries occur. The joint expression adds the three boundary cues developed in :5.3: hold the first group's `ki` at pulse 12, begin the second group's `ṭa` at 24 and complete the final syllable as the next cycle begins at 36.
 
 Choose those additional cues when locating that relation is the current difficulty. Their price is three more entries to prepare and follow; their gain is that the needed coordination can be read at its common reference instead of being reconstructed during this use. The compact notation remains sufficient when the performer already coordinates the phrase with the cycle. This exchanges a little preparation and notation for an explicit relation. Once that relation can be followed from the compact notation, the extra entries can be omitted.
@@ -315,6 +412,10 @@ Choose those additional cues when locating that relation is the current difficul
 David Kirsh's [analysis of external representations in problem solving](https://link.springer.com/article/10.1007/s00146-010-0272-8) supports making operations possible through external arrangements; Shipman and Marshall's [analysis of premature formality](https://people.engr.tamu.edu/shipman/formality-paper/harmful.html) supports allowing structure to develop with the work. These are conceptual and historical grounds for the construction, not comparative efficacy evidence for the tables.
 
 The sufficient existing log remains the lower-burden alternative when it already supports the same operation.
+
+For §4.3.1, the [RDF distinction between a graph and its serializations](https://www.w3.org/TR/rdf11-concepts/#section-rdf-documents) and [Rendel and Ostermann on printing and parsing](https://www.informatik.uni-marburg.de/~rendel/unparse/rendel10invertible.pdf) support comparing what can be reconstructed with what was expressed. [From Graph to Text and Back (2026)](https://aclanthology.org/2026.acl-industry.140/) uses graph recovery as a check on generated accounts. To explain a method, also try different operations on that same graph. The example uses [backward induction](https://ocw.mit.edu/courses/14.126-game-theory-spring-2024/mit14_126_s24_lecture_2_refinements.pdf#page=9) under perfect information.
+
+[Recent Trends in Inverse Rendering (2026)](https://doi.org/10.1111/cgf.70592) discusses different scenes consistent with a single image and the use of additional observations. [eRST](https://aclanthology.org/2025.cl-1.3/) and [DM Doppelgangers (2026)](https://aclanthology.org/2026.codi-1.6/) distinguish discourse relations from explicit or inferred ways to signal them. Across these practices ask which readings a form permits and what would distinguish them. The means of distinguishing them differ. A syntax rule can settle a grouping. To establish what lies behind an occluding surface you may need another observation. For a reader's actual use, check what the reader could recover under the conditions of that use (C.2.8).
 
 These are conceptual and practice-specific sources for the chosen construction, with the common sequence developed by synthesis. Reopen the choice when an available expression supports the same operation with less preparation, a local repair fails because notation rules are inadequate, or use reveals a consequential relation that the current expression hides.
 

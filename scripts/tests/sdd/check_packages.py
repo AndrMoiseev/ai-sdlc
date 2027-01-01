@@ -4,13 +4,11 @@
 # ///
 """Check the authored resources of one SDD skill without launching its workflow."""
 import argparse
-import ast
 from configparser import ConfigParser
 from functools import cache
 import json
 from pathlib import Path
 import re
-import runpy
 import sys
 from urllib.parse import unquote, urlsplit
 
@@ -20,8 +18,11 @@ from markdown_it import MarkdownIt
 import yaml
 
 
-SKILLS = Path(__file__).resolve().parents[3] / "skills"
-PACKAGES = ("sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect", "sdd-shared")
+ROOT = Path(__file__).resolve().parents[3]
+SKILLS = ROOT / "src/skills"
+CORE = ("sdd-setup", "sdd-change", "sdd-architect", "sdd-code-design")
+PACKAGES = (*CORE, "sdd-skill-conductor", "sdd-doc", "sdd-kb")
+FORMATS = ROOT / "src/cli/internal/formats"
 MARKDOWN = MarkdownIt()
 
 
@@ -57,7 +58,7 @@ def check_package(root):
     meta = frontmatter(entry)
     assert meta["name"] == root.name and 0 < len(meta["description"]) <= 1024, entry
     assert list(root.rglob("SKILL.md")) == [entry], entry
-    if root.name in {"sdd-setup", "sdd-spec", "sdd-apply", "sdd-architect"}:
+    if root.name in {"sdd-setup", "sdd-change", "sdd-architect"}:
         assert meta["disable-model-invocation"] is True, entry
         policy = yaml.safe_load(read(root / "agents/openai.yaml"))["policy"]
         assert policy["allow_implicit_invocation"] is False, root
@@ -96,22 +97,38 @@ def check_package(root):
                 assert (root / name).is_file(), (evaluations, name)
 
 
-def check_spec(root):
-    manifest = yaml.safe_load(read(SKILLS.parent / "packages/aisdlc-core/apm.yml"))
-    assert manifest["dependencies"]["apm"].count({"path": "../../skills/sdd-spec"}) == 1
-    entry = root / "SKILL.md"
-    assert "`mise exec -- sdd interview --instructions`" in read(entry), entry
-    assert json.loads(read(root / "evals/evals.json"))["skill_name"] == root.name
+def check_change(root):
+    core = yaml.safe_load(read(ROOT / "packages/aisdlc-core/apm.yml"))
+    for name in (root.name, "sdd-code-design"):
+        assert core["dependencies"]["apm"].count({"path": f"../../src/skills/{name}"}) == 1, name
     interface = yaml.safe_load(read(root / "agents/openai.yaml"))["interface"]
     assert f"${root.name}" in interface["default_prompt"].split()
+    assert read(root / "README.md").strip()
+    assert not list(root.rglob("*.py")), root
+
+    entry = read(root / "SKILL.md")
+    spec = root / "references/spec"
+    apply = root / "references/apply"
+    assert "`mise exec -- sdd interview --instructions`" in read(spec / "index.md")
+    cases = root / "evals/evals.json"
+    assert json.loads(read(cases))["skill_name"] == root.name
     profiles = json.loads(read(SKILLS.parent / "cli/internal/agent/defaults.json"))
-    roles = {role for profile in profiles.values() for role in profile["roles"]
-             if role.startswith("sdd-spec.")}
-    role_names = re.compile(r"\bsdd-spec\.[a-z]+\b")
-    assert roles == {f"{root.name}.{role}" for role in ("explorer", "reviewer", "judge")}
-    assert set(role_names.findall(read(root / "references/roles.md"))) == roles
-    for path in (entry, *root.glob("references/*.md"), root / "evals/evals.json"):
-        assert set(role_names.findall(read(path))) <= roles, path
+    roles = {role for profile in profiles.values() for role in profile["roles"]}
+    names = re.compile(r"\bsdd-(?:spec|apply|change)\.[a-z-]+\b")
+    for folder, table, prefix in ((spec, "roles.md", "sdd-spec."), (apply, "sessions.md", "sdd-apply.")):
+        assert f"](references/{folder.name}/index.md)" in entry
+        expected = {role for role in roles if role.startswith(prefix)}
+        assert expected and set(names.findall(read(folder / table))) == expected, table
+    for path in (*root.rglob("*.md"), cases):
+        assert set(names.findall(read(path))) <= roles, path
+
+    confirmation = "orchestration.md#подтверждение-реализации"
+    for path in (root / "SKILL.md", spec / "handoff.md", apply / "index.md", apply / "recovery.md"):
+        assert confirmation in read(path), path
+    # The reviewer resolves this sibling from the installed skill root.
+    design = "../sdd-code-design/SKILL.md"
+    assert f"`{design}`" in read(apply / "review.md")
+    assert (root / design).is_file()
 
 
 def check_setup(root):
@@ -119,7 +136,7 @@ def check_setup(root):
     catalog = json.loads(read(assets / "required-tools.json"))
     embedded = SKILLS.parent / "cli/internal/setup/assets/required-tools.json"
     assert catalog == json.loads(read(embedded)), embedded
-    common = {"uv": "uv", "apm": "apm", "git": "conda:git", "scc": "github:boyter/scc",
+    common = {"uv": "uv", "git": "conda:git", "scc": "github:boyter/scc",
               "rg": "ripgrep", "rga": "ripgrep-all"}
     for name, provider in common.items():
         assert catalog[name] == {"scope": "project", "request": f"{provider}@latest"}, name
@@ -161,63 +178,52 @@ def check_setup(root):
 
 def local_skills(deps):
     return {Path(dep["path"]).name for dep in deps
-            if isinstance(dep, dict) and dep.get("path", "").startswith("../../skills/")}
+            if isinstance(dep, dict) and dep.get("path", "").startswith("../../src/skills/")}
 
 
-def check_apply(root):
-    assert json.loads(read(root / "schemas/event.schema.json"))["type"] == "object"
-    runner = runpy.run_path(str(root / "evals/run_refactoring_tests.py"))
-    core = yaml.safe_load(read(SKILLS.parent / "packages/aisdlc-core/apm.yml"))
-    assert set(runner["PACKAGES"]) == local_skills(core["dependencies"]["apm"])
-
-    fixture = json.loads(read(root / "evals/explorer-fixtures.json"))
-    assert fixture["behavioral_result"] == fixture["control"]["behavioral_result"] == "not_run"
-    assert (root / "evals" / fixture["procedure"]).is_file()
-    common = fixture["common"]
-    check = common["check"]
-    assert check["source"] == "spec.md"
-    assert re.fullmatch(r"AC-[a-z][a-z0-9]*(?:-[a-z0-9]+)*-[1-9][0-9]*", common["criterion"]["id"])
-    assert check["criteria"] == [common["criterion"]["id"]]
-    cases = {case["id"]: case for case in json.loads(read(root / "evals/evals.json"))["evals"]}
-    assert {c["name"] for c in fixture["cases"]} == {"ordinary-success", "verbose-failure", "mandatory-skip"}
-    for case in fixture["cases"]:
-        assert case["prompt"] == cases[case["eval_id"]]["prompt"]
-        assert cases[case["eval_id"]]["files"] == []
-        sources = common["sources"] | case["sources"]
-        assert check["location"] in sources and check["location"] in check["run"]["command"]
-        for name, source in sources.items():
-            ast.parse(source, filename=name)
-
-
-def check_shared(root):
-    # Skill authoring and CLI releases can start without an installed SDD CLI.
-    runtime = root / "references/runtime-setup.md"
+def check_preflight():
     for entry in SKILLS.glob("sdd-*/SKILL.md"):
         name = entry.parent.name
+        body = read(entry)
         if name == "sdd-skill-conductor":
-            assert "](references/runtime-setup.md#check-uv)" in read(entry), entry
+            assert "](references/runtime-setup.md#check-uv)" in body, entry
             assert "check-uv" in anchors(entry.parent / "references/runtime-setup.md")
         if name in {"sdd-skill-conductor", "sdd-cli-release"}:
-            assert "../sdd-shared/references/runtime-setup.md" not in read(entry), entry
+            assert "sdd preflight" not in body, entry
             continue
-        relative = "references" if entry.parent == root else "../sdd-shared/references"
-        assert f"]({relative}/runtime-setup.md#базовые-проверки)" in read(entry), entry
-    assert "базовые-проверки" in anchors(runtime)
-    preflight = read(runtime).split("## Базовые проверки\n", 1)[1].split("\n## ", 1)[0]
-    snippets = set(re.findall(r"`([^`\n]+)`", preflight))
-    commands = {s for s in snippets if s.startswith(("mise ", "uv ", "sdd ", "apm ", "git "))}
-    assert commands == {"mise ls --current --json", "mise exec -- sdd version"}, commands
-    assert {"apm.lock.yaml", "packages/aisdlc-core", "resolved_ref", "sdd-v<версия>", "SKILL.md"} <= snippets
-    assert snippets.isdisjoint({"resolved_commit", "deployed_file_hashes"})
-    packages = SKILLS.parent / "packages"
+        command = "MISE_AUTO_INSTALL=false MISE_EXEC_AUTO_INSTALL=false mise exec -- sdd preflight --target codex"
+        assert command in body and "`claude`" in body, entry
+    packages = ROOT / "packages"
     for bundle in ("aisdlc-core", "aisdlc-skills"):
         deps = yaml.safe_load(read(packages / bundle / "apm.yml"))["dependencies"]["apm"]
-        assert {"path": "../../skills/sdd-shared"} in deps and {"path": "../../skills/sdd-setup"} in deps, bundle
-        if bundle == "aisdlc-core":
-            skills = local_skills(deps)
-            assert skills <= snippets, skills - snippets
-    schema = json.loads(read(root / "schemas/settings.schema.json"))["properties"]
-    example = json.loads(read(root / "templates/settings.example.json"))
+        names = local_skills(deps)
+        assert names == (set(CORE) if bundle == "aisdlc-core" else {"sdd-setup", "sdd-skill-conductor"}), names
+
+
+def check_document_schema():
+    schema = json.loads((FORMATS / "documents/schema.json").read_bytes())
+    assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+    definitions = schema["$defs"]
+    metadata = definitions["metadata"]["properties"]
+    assert metadata["schema_version"] == {"const": 1}
+    assert metadata["work_kind"] == {"const": "refactoring"}
+    for name in ("criterion", "decision", "task", "acceptance", "verification"):
+        definition = definitions[name]
+        assert {"sdd_record", "id"} <= set(definition["required"])
+        assert set(definition["required"]) <= definition["properties"].keys()
+        assert definition["additionalProperties"] is False
+    task = definitions["task"]
+    assert task["properties"].keys() - set(task["required"]) == {"preservation_reason", "test_changes"}
+    for name in ("taskCheck", "verification"):
+        check = definitions[name]
+        assert set(check["properties"]["execution_kind"]["enum"]) == {"manual", "behavioral", "deterministic"}
+        assert {"$ref": "#/$defs/executionKind"} in check["allOf"]
+    assert definitions["executionKind"]["then"] == {"required": ["execution_kind"]}
+
+
+def check_profiles():
+    schema = json.loads(read(FORMATS / "setup/schema.json"))["properties"]
+    example = json.loads(read(FORMATS / "setup/example.json"))
     assert example["schema_version"] == schema["schema_version"]["const"]
     subagents = schema["subagents"]
     assert subagents["additionalProperties"] is False and set(subagents["properties"]) == {"profiles"}
@@ -226,6 +232,10 @@ def check_shared(root):
     assert set(profiles) == set(presets)
     assert set(example["subagents"]) == {"profiles"}
     assert set(example["subagents"]["profiles"]) <= set(profiles)
+
+    bindings = {(role, name) for name, preset in presets.items() for role in preset["roles"]}
+    rows = re.findall(r"`(sdd-[\w.-]+)`\s*\|\s*`(sdd-[\w-]+)`", read(FORMATS / "setup/profiles.md"))
+    assert set(rows) == bindings, bindings ^ set(rows)
 
 
 def check_architect(root):
@@ -239,16 +249,14 @@ def check_architect(root):
 def check_resources(name):
     root = SKILLS / name
     check_package(root)
-    checks = {"sdd-setup": check_setup, "sdd-spec": check_spec, "sdd-apply": check_apply,
-              "sdd-shared": check_shared, "sdd-architect": check_architect}
+    if name == "sdd-setup":
+        check_preflight()
+        check_profiles()
+        check_document_schema()
+    checks = {"sdd-setup": check_setup, "sdd-change": check_change,
+              "sdd-architect": check_architect}
     if name in checks:
         checks[name](root)
-    suites = {"sdd-apply": "test_package.py",
-              "sdd-shared": "test_contract.py"}
-    if name in suites:
-        for label, test in runpy.run_path(str(root / "tests" / suites[name])).items():
-            if label.startswith("test_"):
-                test()
 
 
 if __name__ == "__main__":

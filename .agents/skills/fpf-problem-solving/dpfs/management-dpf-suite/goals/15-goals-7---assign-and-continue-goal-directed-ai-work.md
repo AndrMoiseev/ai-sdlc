@@ -39,13 +39,15 @@ Keep the current goal, relevant decisions, accepted results and material remaind
 
 Choose the continuation arrangement from the actual system. A persistent execution can continue within its budget. A new session may need explicit recovery of the task and saved work. Scheduled later work requires an effective scheduling mechanism. A written promise to return later does not establish that mechanism. Before relying on it, verify the relevant supported behavior and identify what happens at interruption or exhaustion.
 
-On resumption, recover what is complete, what remains and any newer instruction that changes the task. Continue from actual evidence. If an external dependency is missing, return its exact effect and preserve independent useful work; avoid repeating the same unavailable action without a changed condition.
+On resumption, recover completed work, newer instructions and what remains. Before repeating a consequential action, establish whether it took effect or could still do so. If uncertain, hold dependent work, report what remains open and continue independent work. Retry a blocked action when the blocking condition changes.
 
 #### GOALS.7:4.4 - Judge completion against the receiving use
 
 Before claiming completion, compare the actual result with the original goal and its latest valid clarifications. Have the necessary actions been performed, the required contributions obtained and the result made usable to its recipient? A successful tool call can establish that the operation ran. A saved artifact can establish availability. Subject correctness and authorization can require different evidence.
 
 Distinguish the result wanted by the recipient, the criterion and environment used to evaluate it, and any reward used to train or select the model. Establish what a reported score warrants under that configuration. When the agent can alter tests, data or a judge that supplies completion evidence, preserve an independently controlled basis for the consequential claim or arrange a suitable independent replay. An authorized improvement to the evaluator needs its own grounds. Use GOALS.2 to examine how apparent success could leave the wanted result absent, and obtain the technical evaluation method appropriate to the system and consequence.
+
+When choosing an answer, a policy or a reward, [recover the selection procedure](18-goals-10---design-how-goal-measures-guide-the-choice-of-work.md#goals1044---find-out-what-gives-one-action-an-advantage). A check on the final answer may leave the learner free to pursue a different result.
 
 Use checks selected for the actual failure consequence, including independent judgement where required. The authoring agent cannot supply independence from its own authorship. Reuse matching results when the candidate and conditions are unchanged. An inability to complete a required step yields a bounded result and a precise unmet condition, rather than a changed definition of success.
 
@@ -88,7 +90,7 @@ Capabilities vary by model, configuration, tools and task. Evaluate the required
 
 ### GOALS.7:9 - Consequences
 
-The agent can do substantial work with fewer avoidable handoffs while returning meaningful exceptions and results. The arrangement also makes interruption and failure recoverable. It requires current knowledge of the system that will do the work; no general prompt can guarantee arbitrary competence or persistence.
+The agent can do substantial work with fewer avoidable handoffs. Recovery extends to results and conditions the system can actually restore or re-establish. Check its limits before relying on continuation.
 
 ### GOALS.7:10 - Architectural Rationale
 

@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Proposed removal of a thin tenant boundary.
 
-Входные файлы из каталога эвалов. [tenant-boundary.ts](../../../../../skills/sdd-code-design/evals/files/tenant-boundary.ts)
+Входные файлы из каталога эвалов. [tenant-boundary.ts](../../../../../src/skills/sdd-code-design/evals/files/tenant-boundary.ts)
 
 ## Со скиллом
 

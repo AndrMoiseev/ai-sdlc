@@ -4,7 +4,7 @@
 
 Ожидаемый результат — One-method upload API and forwarding relay.
 
-Входные файлы из каталога эвалов. [upload-interface.ts](../../../../../skills/sdd-code-design/evals/files/upload-interface.ts)
+Входные файлы из каталога эвалов. [upload-interface.ts](../../../../../src/skills/sdd-code-design/evals/files/upload-interface.ts)
 
 ## Со скиллом
 

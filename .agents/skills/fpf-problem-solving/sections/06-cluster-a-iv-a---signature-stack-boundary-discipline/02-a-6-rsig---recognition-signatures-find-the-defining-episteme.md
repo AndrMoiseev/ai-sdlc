@@ -7,7 +7,7 @@
 ### A.6.RSIG:1 - Problem frame
 
 **Use this when** an encountered description leaves it unclear which defining account to inspect. A boundary clause, method note, interface excerpt or pattern opening can identify a useful next reading if its purpose, applicability and defining source are recoverable.
-**First useful move.** State what the encountered description is for and identify its defining `U.Episteme`, using `definitionEpistemeRef` when a reference is needed. Include an exclusion or rejected neighboring reading only when it changes recognition or use under §4.1.
+**First useful move.** State what the encountered description is for and identify its defining `U.Episteme`, using `definitionEpistemeRef` when a reference is needed. If a fragment could point to several accounts, use §4.2.2 to find what would tell them apart. Include an exclusion or rejected neighboring reading only when it changes recognition or use under §4.1.
 
 This gives the reader a description to inspect before broader comparison or a decision to apply its contents. A summary or excerpt can guide that choice, while its source reference allows the reader to check the defining account.
 
@@ -65,7 +65,7 @@ Point to the defining `U.Episteme` through the available publication. Identify t
 - lexical repair, alias acceptance, or naming governance as such;
 - graph ontology, workflow sequencing, or runtime route semantics.
 
-#### A.6.RSIG:4.2 - Two-level description-recognition shape
+#### A.6.RSIG:4.2 - When to expand a short recognition cue
 
 **Reader-visible minimum.** Ordinary prose is sufficient when it makes these values recoverable:
 
@@ -104,7 +104,7 @@ Use this sequence when authoring or reviewing one recognition-signature repair:
 2. Name the encountered carrier or projection if confusing it with authority is
    a live risk.
 3. State the applicability and any exclusion needed to choose the description.
-4. Name the defining `U.Episteme` to inspect first.
+4. Name the defining `U.Episteme` to inspect first. If the reference is missing or disputed, use §4.2.2.
 5. When the grounded-guard condition in §4.1 holds, name the nearby false
    description or wrong defining `U.Episteme` to reject.
 6. State the useful next inspection or the missing basis that prevents it.
@@ -113,6 +113,14 @@ Use this sequence when authoring or reviewing one recognition-signature repair:
    stretching `A.6.RSIG`.
 
 The result is the recognition statement, its defining source reference and the useful next inspection or limitation. Include a false-neighbor correction only under §4.1.
+
+##### A.6.RSIG:4.2.2 - Which account does a fragment point to?
+
+A phrase can fit several descriptions, even in notes you wrote yourself. Ask what you would have to identify first under each reading. What would you do with it, and what could you conclude? Find the first difference that matters to the work. Look for it in the surrounding text, an earlier draft or a record of the use. Include the edition if a change of meaning matters.
+
+**To recover the source**, follow a surviving reference or an established connection between the fragment and the defining account. Check the passage that supplies the operation and its conditions. For an earlier note, check when the reference entered the text. A later editor may have added it to recommend a method. If several sources still fit, leave the origin open.
+
+**To continue the work**, use the question you need to answer now to choose the account worth inspecting. You can supply a new pointer for that use even when the original source is unknown. If it matters who recognized the need, recover what the performer had already chosen before the pointer appeared. A.15.11 §4.5 covers the origin and use of the cue.
 
 #### A.6.RSIG:4.3 - Common uses
 
@@ -178,9 +186,9 @@ Why the cue is not enough yet:
 
 Recognition repair:
 
-First recover the defining description; the cue alone leaves its boundary claim unresolved. For the worked branch below, suppose inspection of that defining episteme establishes a request-admissibility condition. If the source instead prescribes a duty or states another boundary claim, recognize that content and apply its corresponding entry.
+Which condition makes a request ineligible? Suppose the note cites the boundary policy in [A.6 §4.2](01-a-6---signature-stack-classify-and-place-boundary-claims.md#a642---boundary-discipline-matrix-classify-by-a6b-the-boundary-norm-square). `A-AC-1` gives a necessary header condition. Establish the duty to reject and any actual rejection separately.
 
-1. `description_seen` = one boundary-presented admissibility description.
+1. `description_seen` = the note on rejecting invalid requests.
 2. `encountered_carrier_or_projection` = one clause or excerpt where the
    description is seen.
 3. `reader_viewpoint` = the perspective of a practitioner or reviewer deciding whether this is
@@ -189,8 +197,7 @@ First recover the defining description; the cue alone leaves its boundary claim 
    admissibility conditions.
 5. `excludes` = downstream effect claims, duty allocation, or evidence claims
    not stated by this description.
-6. `definitionEpistemeRef` = the governing boundary description, not one local
-   paraphrase or summary note.
+6. `definitionEpistemeRef` = for the header condition, the policy at the edition the note cites (`A-AC-1`).
 7. `nearby_false_description_or_wrong_definition_episteme` = an evidence/work claim or
    a different routed-quadrant statement mistaken for the governing admissibility
    description.
@@ -217,11 +224,8 @@ Recognition repair:
    deployment initiation under the conditions in the defining description.
 4. `excludes` = success, completion, rollout, or downstream effect guarantees
    not present in the access description itself.
-5. `definitionEpistemeRef` = the defining episteme for the access description;
-   inspect the specification or pattern governing downstream effect separately if that question is current.
-6. `first_admissible_entry_stop_or_reroute` = "this is the access description to
-   inspect first: it describes invocation of `POST /deploy` and deployment
-   initiation, not guaranteed successful completion."
+5. `definitionEpistemeRef` = missing from this cue. Obtain the deployed API’s applicable specification for `POST /deploy`.
+6. `first_admissible_entry_stop_or_reroute` = inspect the operation clause for what an invocation starts and under what conditions. Check permission to invoke and any completion guarantee separately.
 
 #### A.6.RSIG:5.3 - Episteme-side worked recognition repair: method-description applicability
 
@@ -252,6 +256,15 @@ With only the cue, first ask what the pairwise comparison is intended to determi
 6. `nearby_false_description_or_wrong_definition_episteme` = selection/publication doctrine
    treated as if the method note had already settled it.
 7. `first_admissible_entry_stop_or_reroute` = inspect the identified comparison description. Its applicability and any subsequent selection need their own conditions established.
+
+**Example of returning to your own note.** You find “Use pairwise comparison” in your notes on replacing two reports. Which things were you going to compare?
+
+* If you meant to check whether one report format includes every field in another, the pair consists of two sets of fields. Inspect the rule for inclusion in C.29.PO §4.2.
+* If you meant to check whether a reviewer could still establish an earlier finding, take a run in which the old reports established it. Pair that run with one where the finding would be false or the test would not apply. Could both give the reviewer the same evidence after the change? For independent changes by several providers, inspect A.6 §4.7.1.
+
+Suppose the next line in your notes reads “The fields can stay the same. Could the reviewer still tell which test failed?” The question is about distinguishing runs. You can now add “For each finding we need to retain, compare the runs the reviewer must still be able to tell apart. See A.6 §4.7.1.” You might have devised that comparison before ever reading A.6.
+
+**When repairing a cue**, supply enough of the question to identify the operation. If you are assessing whether someone would choose that operation unaided, preserve their first attempt before supplying the repaired cue.
 
 ### A.6.RSIG:6 - Bias-Annotation
 
@@ -315,7 +328,7 @@ The following sources contribute to cue economy, recoverable definition and boun
 | First-contact recognition is narrower than general information architecture or documentation UX. | Jorge Arango (2018), *Living in Information: Responsible Design for Digital Places*; ISO/IEC/IEEE 26514:2022, *Systems and software engineering - Design and development of information for users*. | These sources support purposeful information places and user information shaped around what the user needs. `A.6.RSIG` narrows that to one encountered description: what it is for, what applies, what excludes, what carrier exposed it, and which `definitionEpistemeRef` identifies the defining episteme. | Use the recognition and information-need contribution for one encountered description; broader UX and layout remain outside this task. In the boundary sentence slice, the first repair is not "what does the complete Contract Bundle mean?" but "what description is this, what does it apply to, and which definitionEpistemeRef applies?" |
 | Information scent helps first-contact cue economy but is not the defining episteme. | Raluca Budiu (2020), "Information Scent: How Users Decide Where to Go Next", Nielsen Norman Group. | Information scent treats visible labels, context, and prior knowledge as imperfect estimates of source value. `A.6.RSIG` uses the cue-economy insight and adds definition-episteme and exclusion discipline, with false-neighbor rejection under §4.1's grounded-guard condition. | Visible cues guide inspection; the defining episteme remains the source to inspect. In the API slice, an endpoint label can attract attention and state deployment initiation without promising successful completion. |
 | Description-recognition signatures help human and AI-assisted readers manage applicability and limitation expectations. | Amershi et al. (2019), "Guidelines for Human-AI Interaction", CHI 2019. | Human-AI guidance emphasizes making capabilities and limits clear enough for users to calibrate trust. `A.6.RSIG` adapts that pressure into `applies_to`, `excludes`, `definitionEpistemeRef`, and admissible entry stop for human and AI-assisted readers. | Clarify expectations for the encountered description. In the method-note slice, the reader learns what the note can and cannot settle before using it for a decision. |
-| Description-recognition cues need controlled wording without becoming synonym or alias governance. | Helen Lippell, ed. (2022), *Taxonomies: Practical Approaches to Developing and Managing Vocabularies for Digital Information*. | Taxonomy practice supports governed terms, validation, and maintenance for search and browse. `A.6.RSIG` uses stable cue language while leaving wording repair to `E.10` cues within `F.19`, durable naming, aliases, and collision checks to `F.18`, Bridge claims to `F.9`, and under-specified relation claims to `A.6.P`. | Use stable terms that discriminate the intended description. The worked slices state definitionEpistemeRef, exclusions, and a false neighbor when §4.1's grounded-guard condition holds, instead of adding more query phrases. |
+| Description-recognition cues need controlled wording without becoming synonym or alias governance. | Helen Lippell, ed. (2022), *Taxonomies: Practical Approaches to Developing and Managing Vocabularies for Digital Information*. | Taxonomy practice supports governed terms, validation, and maintenance for search and browse. `A.6.RSIG` uses stable cue language while leaving wording repair to `E.10` cues within `F.19`, durable naming, aliases, and collision checks to `F.18`, Bridge claims to `F.9`, and under-specified relation claims to `A.6.P`. | Use stable terms that discriminate the intended description. The worked passages give or seek `definitionEpistemeRef`, exclusions, and a false neighbor when §4.1's grounded-guard condition holds, instead of adding more query phrases. |
 | Thin echoes and projection snippets need definition-episteme anchors before a reader or retrieval system treats them as the defining episteme. | Lewis et al. (2020), "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"; Liu, Zhang, and Liang (2023), "Evaluating Verifiability in Generative Search Engines"; Gao et al. (2023), "Enabling Large Language Models to Generate Text with Citations". | Retrieval and citation work makes source context, support, and verifiability load-bearing. Before relying on a retrieved fragment, public projection, or local example to identify a defining description, recover the defining `U.Episteme` and the projection relation when relevant. An unresolved fragment may guide further inspection. | Recover the defining source and support for the cue. A retrieved applicability cue does not by itself settle selection semantics. |
 | Description-recognition-signature adequacy is reviewable through small, case-linked checks. | Riehle, Harutyunyan, and Barcomb (2020), *Pattern Discovery and Validation Using Scientific Research Methods*, Technical Report CS-2020-01. | Pattern-validation practice supports explicit evidence and case adequacy. `A.6.RSIG` keeps that pressure lightweight: use the first-contact shape, false-neighbor rejection when §4.1's grounded-guard condition holds, and worked slices first; add `C.25` only for a composite quality-family claim, `C.16.Q` only for overloaded evaluative wording, and empirical evidence when the recognition claim requires it. | Choose evidence for the recognition conclusion being made; an ordinary wording repair need not establish measured reader performance. |
 

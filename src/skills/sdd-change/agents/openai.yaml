@@ -1,0 +1,6 @@
+interface:
+  display_name: "SDD Change"
+  short_description: "Подготовка спецификации и выполнение проверенного плана"
+  default_prompt: "Используй $sdd-change для работы над изменением. Уточни, какая помощь нужна, если я не указал действие."
+policy:
+  allow_implicit_invocation: false

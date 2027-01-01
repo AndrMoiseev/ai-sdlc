@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Согласованные записи и индекс проектной памяти.
 
-Входные файлы из каталога эвалов. [project-notes.md](../../../../../../skills/sdd-code-design/evals/files/project-notes.md)
+Входные файлы из каталога эвалов. [project-notes.md](../../../../../../src/skills/sdd-code-design/evals/files/project-notes.md)
 
 ## Со скиллом
 

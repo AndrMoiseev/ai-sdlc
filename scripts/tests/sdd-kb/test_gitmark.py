@@ -16,7 +16,7 @@ from io import StringIO
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-SCRIPT = ROOT / "skills/sdd-kb/scripts/gitmark.py"
+SCRIPT = ROOT / "src/skills/sdd-kb/scripts/gitmark.py"
 spec = importlib.util.spec_from_file_location("gitmark", SCRIPT)
 g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(g)

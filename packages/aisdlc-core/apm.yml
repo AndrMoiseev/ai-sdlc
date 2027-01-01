@@ -3,12 +3,8 @@ version: "0.1.0"
 description: Specification-driven development, architecture recommendations, implementation, and project terminology.
 dependencies:
   apm:
-    - path: ../common-dependencies
-    - path: ../../skills/sdd-shared
-    - path: ../../skills/sdd-setup
-    - path: ../../skills/sdd-architect
-    - path: ../../skills/sdd-spec
-    - path: ../../skills/sdd-apply
-    - path: ../../skills/sdd-code-design
-    - CodeAlive-AI/ai-driven-development/skills/ubiquitous-language
-    - CodeAlive-AI/ai-driven-development/skills/fpf-problem-solving
+    - path: ../core-dependencies
+    - path: ../../src/skills/sdd-setup
+    - path: ../../src/skills/sdd-architect
+    - path: ../../src/skills/sdd-change
+    - path: ../../src/skills/sdd-code-design

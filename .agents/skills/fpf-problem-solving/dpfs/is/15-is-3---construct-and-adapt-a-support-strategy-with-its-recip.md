@@ -47,6 +47,8 @@ Establish whether the next use requires a change. If a reference has moved, rest
 
 Specify the receiving result and horizon for the comparison. A completed task and a promise of later mastery can have different value to the recipient. Compare them against the declared requirements and preferences, and use the appropriate decision authority if a trade-off must be settled.
 
+**What could a recipient do without the rest of our help?** Include anything they can already use, even if the first meeting supplied it. When deciding whether to keep that meeting, [reconstruct the alternatives before it](../../sections/09-part-c---kernel-extension-specifications/137-c-46---choose-and-revise-help-by-what-it-makes-possible.md#c4642---go-back-to-the-first-difference-the-offer-could-make). Can a person who never attends discover the need and get a suitable contribution in time?
+
 #### IS.3:4.2 - Generate alternatives by changing the obtaining way
 
 Establish the baseline from what the current arrangement can provide, what it leaves unmet and the work it requires. If another way is needed, vary how the contribution would be obtained. Possibilities include the following.
@@ -94,7 +96,7 @@ Use a local variation within the target’s qualified range. A simplified displa
 
 #### IS.3:4.5 - Make performance and support jointly obtainable
 
-For the option or options under consideration, identify who would perform each decisive operation and what it requires at that moment. Check actual capability, usable means, access, timing and permission.
+For the option or options under consideration, identify who would perform each decisive operation and what it requires at that moment. Check actual capability, usable means, access, timing and permission. Before any early commitment, check that the decision maker can choose with the information available then.
 
 Use C.32.MWA.PP to compare materially different arrangements for performance and provision. Examples include shared specialist service and provision within each branch, or expert execution and supported local performance. Consider where the work falls, simultaneous demands and dependencies. Use an applicable existing comparison or selected configuration. A proposal that depends on new relations still needs those relations to become effective. Use C.32.MWA, A.15.8.MS or OCE where the question concerns interacting structures, method-use support or organizational change. Continue with the helping operations and a receiving instruction where either is missing.
 
@@ -178,7 +180,7 @@ The arithmetic case favors a small initial slice because that is the stated rece
 - An adequate existing service or strategy can supply the requested result.
 - Target changes and changes to its introduction or support are distinguishable.
 - Local instructions preserve the decisive operation and its input and receiving conditions.
-- A feasible arrangement connects the necessary performers, means, access and authority at the times their contributions are needed, or identifies the shortfall. For a recurring commitment it also accounts for the choices each party may make and the information available when they must act.
+- Have you established who can act with the means, access, authority and information available at each choice? Distinguish a demonstrated shortfall from an unresolved question of feasibility.
 - A comparison includes the additional work of each alternative and distinguishes the results each promises.
 - If a start is promised, it has a defined scope, effective protection and suitable observations. Report a start as completed when the work has begun.
 - Where an unavailable Method or provider leaves a required contribution missing, its effect on the result is explicit.

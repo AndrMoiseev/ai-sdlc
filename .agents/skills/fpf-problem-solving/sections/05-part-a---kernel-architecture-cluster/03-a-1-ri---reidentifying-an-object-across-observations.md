@@ -20,7 +20,7 @@ This Method assumes that the object-continuation criterion and the relevant subj
 
 Observations describe what was found at particular occasions and under particular conditions. They can differ while concerning one object, or resemble one another while concerning different objects. A repeated name, location or appearance therefore has the identifying force supplied by the subject rules and observation conditions.
 
-Pairwise plausible connections can also conflict. Under a model in which each object is detected once, assigning the same later detection to two earlier objects fails the joint account. Conversely, several complete associations may all satisfy the available constraints.
+Pairwise plausible connections can also conflict. With one distinct detection per object and no extras, assigning the same later detection to two earlier objects fails the joint account. Conversely, several complete associations may all satisfy the available constraints.
 
 The practitioner needs to determine what the observations resolve and carry that result into the next calculation or action.
 
@@ -53,7 +53,7 @@ State the receiving use. Estimating one object's displacement needs its associat
 
 Recover the observations already available, their occasions and the limitations that matter to this question. Distinguish the observed indication from a position, identity or event inferred through it. C.16.MR and C.16.IR help when the measurement interpretation itself remains unresolved.
 
-Recover the subject rules used to connect those observations: allowed changes, motion bounds, lifecycle events or other continuity conditions. Include the observation conditions needed by the connection. “Each object was observed once” and “the set of objects stayed fixed” are substantive premises when they make the association one-to-one.
+Recover the subject rules used to connect those observations: allowed changes, motion bounds, lifecycle events or other continuity conditions. Include the observation conditions needed by the connection. Before matching both lists in full as the same population, check that the objects persisted and that each observation round yielded one distinct detection per object with no omissions or extras.
 
 Keep an assumed rule available as an assumption. A conclusion derived under it can be useful while a later question requires a different or better-supported account. Use the assurance and information work appropriate to that receiving question.
 
@@ -72,7 +72,7 @@ Apply the subject constraints to each materially different connection. Construct
 Compare the surviving alternatives at the distinction required by the receiving use:
 
 - When the supported premises and considered alternatives determine the association, use that conditional identification.
-- When they exclude a proposed association, remove it from the current account.
+- When they exclude a proposed association, set it aside for this use. If the conditions may change, keep the reason for excluding it or a way to recover that reason.
 - When materially different associations remain, retain the unresolved distinction.
 - When none fits, inspect the failed observation, rule or assumption before extending the same account.
 
@@ -80,9 +80,13 @@ A best score answers the ranking question defined by that score. If the work use
 
 #### A.1.RI:4.5 - Resolve only the distinction the next use needs
 
-Try the receiving calculation or decision on the surviving alternatives. If each gives the needed result, continue with that result and leave the unused identity question open. Section :5.1 obtains the same mean position under both surviving associations.
+Try the receiving calculation on the surviving alternatives. If they give the same required result, use it and leave the unused identity question open. In §5.1 the mean position is the same under both associations.
 
-If the difference changes the next action, determine which available fact, observation or subject constraint would distinguish the alternatives. Prefer an already available discriminator. Obtain more information when its likely contribution warrants its cost and delay; C.11.DUA supplies that choice.
+**Can you act without resolving the association?** If you must commit now, ask which actions are available on the information you have. To guarantee the outcome, find one that works under every surviving association. Follow it through any service you rely on. If the service makes a further choice, check what it can distinguish in time (C.39 §4.3.4, C.44 §4.2).
+
+For example, inspectors A and B checked in at terminals 1 and 2 respectively. Only A still owes a report. You must deliver a reminder to A alone. If they stayed put, send the reminder to terminal 1. If they swapped places, use terminal 2. You cannot tell which happened. Can you reply to A’s earlier message? Check whether the service delivers to A alone in time at either terminal. If so, you can act without locating A. If the service sends replies to the original terminal, the same button leaves the problem unsolved. To establish who supplied the eventual report, trace that contribution separately (A.15 §4).
+
+If the choice still depends on the association, determine which available fact, observation or subject constraint would distinguish the alternatives. Prefer an already available discriminator. Obtain more information when its likely contribution warrants its cost and delay; C.11.DUA supplies that choice.
 
 Some work permits a provisional action with the unresolved risk. State what that action assumes and what observation would call for correction. Work that requires the identity to be settled must return to the missing identifying contribution. An unresolved identification need not stop other work whose result is unaffected.
 
@@ -90,7 +94,7 @@ Some work permits a provisional action with the unresolved risk. State what that
 
 Use the association to join the relevant observations, calculate the change or address the continuing object. Keep the premises and unresolved alternatives that can change that use.
 
-Reopen the affected connection when a new observation, changed rule or detected observation error invalidates it. Preserve associations and calculations whose basis still holds. B.5.RR helps carry a changed premise through dependent reasoning.
+When new evidence arrives, a report is corrected or a rule changes, check which connections lose their support and which earlier exclusions lose theirs (B.5.RR). A complete association can remain possible and cease to be the only one. If you started from pairs, recover those that fit separately, including ones that could not take part in any complete association. Rebuild the affected alternatives under the revised conditions. Preserve identifications and calculations whose grounds still hold.
 
 The observations retain their own occasions and claims after their subject is identified. C.2.1 governs observation epistemes and their identities. For a use that needs a separately designated relation occurrence, apply A.6.REL using the direct relation pattern's predicate and occurrence-identity rule.
 
@@ -98,7 +102,7 @@ The observations retain their own occasions and claims after their subject is id
 
 #### A.1.RI:5.1 - Associate two moving objects and retain an unresolved alternative
 
-Consider two persistent point objects with independent motion on one axis; their paths may cross. Each object is observed once at each end of a one-second interval. Positions are assumed known in one common frame. Initially A is at 0 cm and B at 10 cm. Later R is at 1 cm and S at 9 cm.
+Consider two persistent point objects with independent motion on one axis; their paths may cross. At each end of a one-second interval assume one distinct detection per object and no extras. Positions are assumed known in one common frame. Initially A is at 0 cm and B at 10 cm. Later R is at 1 cm and S at 9 cm.
 
 The motion account limits speed to 2 cm/s. Construct the complete associations:
 
@@ -111,7 +115,7 @@ Under these premises, R observes the continuing A and S the continuing B. A's di
 
 Now allow speed up to 10 cm/s. Both associations have admissible straight paths. The observations leave A's displacement as either +1 or +9 cm; choosing the shorter path adds a preference absent from the speed-bound premise.
 
-Suppose the next question is instead the mean position of these two objects. It was 5 cm and is still 5 cm under both associations. That calculation can proceed without another observation. If a following action must address A individually, look for a discriminator that matters to that action or use an explicitly permitted provisional association.
+Suppose the next question is instead the mean position of these two objects. It was 5 cm and is still 5 cm under both associations. That calculation can proceed without another observation. If a later action must address A, could an available service reach A under either association? Where the choice depends on identity, obtain a discriminator in time or use a provisional association only where the task permits the risk.
 
 If the motion premise changes again to a bound below 1 cm/s, neither complete association fits. Reconsider the bound or the observation account before asserting an identification.
 
@@ -121,7 +125,9 @@ Keep the one-second, independent, persistent-point and complete-detection premis
 
 The admissible pairs are A-R, B-R and B-S. B's nearest detection is R. Assigning it first leaves A without a permitted observation. The joint association A-R with B-S satisfies every constraint and uses each later observation once. It is the only complete association under these premises.
 
-The common Method contributes the joint comparison. The supplied motion bound and complete-detection rule determine which associations it tests. If missed or repeated detections become possible, revise those premises and reconstruct the affected alternatives.
+Now increase the displacement limit to 3 cm. This admits A-S. Changing the proposed match for A from R to S frees R for B, so B-R can now occur in a complete association. Nothing about the distance from B to R has changed. If you had saved every former complete association, you would still have to recover whether B-R was individually possible.
+
+**Back to the Method.** When each list has one distinct detection per object in the same population and no extras and all further restrictions concern individual pairs, you can use the reassignment argument in C.32.MWA.PP §4.7.1. Treat each earlier observation as a job and each later one as a slot. A successful reassignment shows that another identification fits. To establish what happened, you still need grounds to exclude the competing accounts. If objects interact or detections can be missed or repeated, include those conditions when reconstructing the alternatives.
 
 #### A.1.RI:5.3 - Separate a process run from a reused number
 

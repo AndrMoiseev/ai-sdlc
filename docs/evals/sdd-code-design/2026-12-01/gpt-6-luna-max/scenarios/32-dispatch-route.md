@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Маршрут чтения исходников и шов для часов.
 
-Входные файлы из каталога эвалов. [dispatch-map.md](../../../../../../skills/sdd-code-design/evals/files/dispatch-map.md)
+Входные файлы из каталога эвалов. [dispatch-map.md](../../../../../../src/skills/sdd-code-design/evals/files/dispatch-map.md)
 
 ## Со скиллом
 

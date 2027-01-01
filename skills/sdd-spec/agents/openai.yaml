@@ -1,6 +1,0 @@
-interface:
-  display_name: "SDD Spec"
-  short_description: "Спецификация изменения по текущему коду и план задач"
-  default_prompt: "Используй $sdd-spec для подготовки или продолжения спецификации изменения."
-policy:
-  allow_implicit_invocation: false

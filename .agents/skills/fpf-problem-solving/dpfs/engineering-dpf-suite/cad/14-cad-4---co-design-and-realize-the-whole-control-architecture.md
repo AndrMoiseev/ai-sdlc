@@ -36,7 +36,7 @@ For an assessment, follow each required behavior to the decisions and physical e
 
 When a conclusion about control depends on what changed, distinguish a change to the controller from a change to its model. Giving a control layer its own observations, timing or authority can change how the system operates. Adding a state to an analyst’s model can distinguish two responses of the same controller to the same disturbance. Ask whether the proposed change alters a permitted action or operating arrangement, the alternatives distinguished for the engineering question, or both. A new sampling period, processor allocation, gain or tolerance matters to the comparison through its effect on a required result.
 
-CAD.1–CAD.3 construct the decomposition, connected dynamics and admissible commands. Existing qualified results can replace repeated design work. When the law changes, check which laws, command histories, disturbances and initial states its error certificate already covers. For $e^+=ae-d$, a proof of $|e|\le0.1$ for $|a|\le0.5$, $|d|\le0.05$ and $|e_0|\le0.1$ covers a gain change from $a=0.5$ to $0.25$: the next error is at most $0.5(0.1)+0.05=0.1$. Re-establish any premise outside the certificate and carry the supported bound into the rest of the comparison.
+CAD.1–CAD.3 construct the decomposition, connected dynamics and admissible commands. Existing qualified results can replace repeated design work. When the law changes, check which laws, command histories, disturbances and initial states its error certificate already covers. For $e^+=ae-d$, a proof of $|e|\le0.1$ for $|a|\le0.5$, $|d|\le0.05$ and $|e_0|\le0.1$ covers a gain change from $a=0.5$ to $0.25$: the next error is at most $0.5(0.1)+0.05=0.1$. For the law in CAD.2:5.1, at $|e|=0.1$ the change raises $|u|$ from $0.05$ to $0.075$. The calculation assumes the actuator delivers the command. With a limit of $0.06$, the first command at the permitted initial error $0.1$ already exceeds it. For a narrower start, check whether $|e|$ can exceed $0.06/0.75=0.08$ before relying on the proof.
 
 #### CAD.4:4.2 - Evaluate feasibility before ranking attractive scores
 
@@ -52,20 +52,20 @@ When the performance claim requires optimality, robust stability or task complet
 
 Use MMP.22 to turn the mathematical operation into a workable computation. Identify the data needed when the operation starts, the work that can be prepared ahead, the result required at its deadline, and what must happen if it is unavailable.
 
-For isolated periodic tasks that each must finish before their next release, compare certified upper bounds on their response times with their periods:
+For isolated periodic tasks due by their next release, with simultaneous delivery usable at that boundary, compare certified response bounds with periods:
 
 $$
 C_{\mathrm{fast}}\leq T_{\mathrm{fast}},\qquad
 C_{\mathrm{plan}}\leq T_{\mathrm{plan}},
 $$
 
-where each C includes the elapsed time from release of a task to the required delivery. Passing these tests certifies timing for that arrangement. A 6 ms upper estimate for a 5 ms deadline leaves timing open if the estimate is loose. An admissible late job defeats the deadline guarantee. On a shared processor, derive response bounds with blocking, interference and communication included. If delivery may extend past the next release, compare each result with its own deadline and the sustained workload with available capacity. For example, two independent 4 ms pipeline stages can deliver one result every 5 ms with a latency of 8 ms. This arrangement needs a consumer that permits that latency and supports the intervening commands.
+where each C includes the elapsed time from release of a task to the required delivery. If the consumer reads before simultaneous delivery, require strict inequalities. A 6 ms upper estimate for a 5 ms deadline leaves timing open if the estimate is loose. An admissible late job defeats the deadline guarantee. On a shared processor, derive response bounds with blocking, interference and communication included. If delivery may extend past the next release, compare each result with its own deadline and the sustained workload with available capacity. For example, two independent 4 ms pipeline stages can deliver one result every 5 ms with a latency of 8 ms. This arrangement needs a consumer that permits that latency and supports the intervening commands.
 
 If planning finishes one period after its observation, model that delay and the command that controls the intervening period. Preparing a future segment can make the delay harmless for a predetermined reference but not automatically for a newly observed obstacle. A faster processor can make another arrangement feasible when computation limited timely delivery and the new arrangement satisfies the other control and execution conditions.
 
 For a design, account for unit conversions, numerical tolerances, update order, saturation and reset behavior that can affect the required duty. For a realized controller, establish how it handles those effects and which lower law it executes. Use applicable evidence already available. Test an unresolved effect or perform a new test when the assignment requires it. Include the optimizer’s constraint tolerance in the margin analysis if it can consume physical clearance.
 
-If an online solver returns only a partial iterate, separate the time spent solving from the test that permits applying its output. A qualified acceptance rule may allow a feasible inexact result and otherwise keep an admissible prior command or plan. Include the cost of that test and the conditions for progress; a timeout says nothing about admissibility, and feasibility alone does not establish progress. The command-governor alternative in :11 is one developed construction, not a fallback rule for every optimizer.
+If an online solver returns only a partial iterate, separate the time spent solving from the test that permits applying its output. A qualified acceptance rule may allow a feasible inexact result and otherwise keep an admissible prior command or plan. Stop solving early enough to test and apply the result or switch to the fallback in time. Check progress separately. The command-governor alternative in :11 is one developed construction, not a fallback rule for every optimizer.
 
 #### CAD.4:4.4 - Search jointly, with bounded conclusions
 
@@ -89,21 +89,21 @@ The resulting control architecture returns to SYSE.6 with its feasible domain, p
 
 #### CAD.4:5.1 - Compare rates at the same requested progression
 
-For the discrete actuator example, assume a dedicated planner resource needs two fast ticks per result. The fast controller has a separate resource. Commands are prepared for their applicability interval; initialization supplies the first segment. The table reports model results using these assumed timings.
+**Example of comparing update periods for the same average rate of reference motion.** Use the sampled axis of CAD.2:5 with $x_{k+1}=x_k+u_k$, $u_k=(r_k-x_k)/2$, $|u_k|\leq0.06$ and $|x_k|\leq1$. Assume exact current position, no disturbance or actuation delay, and initial alignment before the first command. Keep $|r_k|\leq0.9$ in all cases. Since $x_{k+1}=(x_k+r_k)/2$, each new position lies between the previous position and the target. This preserves the position limit without the conservative restriction of CAD.3:5. The planner takes two ticks to produce each command, one at a time, on a separate processor. Initialization supplies the first command. On a tick with a delivery, the controller reads after delivery. To use a new command every $N$ ticks the planner must finish the next one within those $N$ ticks.
 
-At progression 0.025 per fast tick, a held reference changes by $\delta=N/40$. At progression 0.05 it changes by $\delta=N/20$. The sufficient error and input bounds are derived from CAD.2, with $a=1/2$.
+Keep the fast tick fixed. Every $N$ ticks the planner sends a new target to hold or a segment to follow. Compare the allowed advance of the reference over each block, within the available travel. With the same advance per tick $v$, the jump for a held target can be as large as $Nv$. CAD.2:5.1 gives an error bound $E=Nv/(1-2^{-N})$ and an input bound $E/2$. A joined segment with increments at most $v$ gives $E=2v$ (CAD.2:5.2). These errors are relative to the references each arrangement actually applies. If the task specifies the position at each tick, compare both motions with that same timed trajectory.
 
 | Command and demand | N | Error bound E | Input bound | Two-tick planning time fits? |
 | --- | ---: | ---: | ---: | --- |
 | Held, 0.025 per tick | 1 | 0.05 | 0.025 | No |
-| Held, 0.025 per tick | 2 | 0.066667 | 0.033333 | Yes |
-| Held, 0.025 per tick | 4 | 0.106667 | 0.053333 | Yes |
+| Held, 0.025 per tick | 2 | 1/15 | 1/30 | Yes |
+| Held, 0.025 per tick | 4 | 8/75 | 4/75 | Yes |
 | Held, 0.05 per tick | 1 | 0.1 | 0.05 | No |
-| Held, 0.05 per tick | 2 | 0.133333 | 0.066667 | Yes |
-| Held, 0.05 per tick | 4 | 0.213333 | 0.106667 | Yes |
+| Held, 0.05 per tick | 2 | 2/15 | 1/15 | Yes |
+| Held, 0.05 per tick | 4 | 16/75 | 8/75 | Yes |
 | Joined segment, increment at most 0.05 per tick | 4 | 0.1 | 0.05 | Yes |
 
-At the original demand, two held-command arrangements pass this sufficient input test; their compute use and tracking behavior can be compared. At doubled demand, neither of the considered held arrangements that fits the planning time passes it. The N=4 case also has the direct violating first jump shown in CAD.3. For N=2, two successive positive changes of 0.1 from rest produce an input of 1/16 = 0.0625 at the second change, also above the limit.
+At the original demand, the held targets at $N=2$ and $N=4$ pass both the timing and input tests. Compare their computing costs and the resulting motion. At twice the rate, both schedules still leave enough planning time, but each permits a command that exceeds the input limit. For $N=4$, the first jump can already do so (CAD.3:5). For $N=2$, two successive positive changes of 0.1 from rest produce an input of 1/16 = 0.0625 at the second change, also above the limit.
 
 The segment arrangement admits the higher demand under the stated sampled model and margins. It adds a clocked reference generator and continuity checks. The comparison covers the held and joined commands tested here. It leaves the benefit of additional layers open.
 

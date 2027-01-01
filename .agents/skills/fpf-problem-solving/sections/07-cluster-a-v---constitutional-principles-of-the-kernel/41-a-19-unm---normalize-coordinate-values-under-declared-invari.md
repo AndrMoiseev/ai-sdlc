@@ -237,7 +237,7 @@ For example, with fixed method `n(x)=x/10`, domain [0,100] and the same CN-Spec,
 - **UNM‑L1a (Method semantics are governed by the method).** `NormalizationMethod` defines invariants, closure (composition / inverses where defined), and validity rules. UNM consumes these declarations; it does not invent extra admissibility.
 - **UNM-L2 (Directed result before narrower claims).** Return the defined transformed value with its domain and preserved/lost distinctions. Functional equality of outputs forms equivalence classes on that domain. A receiving operation descends only after compatibility and, for a partial operation, representative-independent availability hold. A query descends only when constant on the classes; otherwise retain/refine the input or return the missing distinction.
 - **UNM-L2a (Declared-basis locality).** Every transformed value, function-kernel equivalence and stronger operation/query claim retains the selected method, domain, characteristic space, its separately referenced description episteme, CN-Spec edition, bearer and comparison basis. Keep the scope and data window and the method's declared validity window. Reusing an unchanged equivalence for a new query does not make that query recoverable; assess its own constancy/compatibility and the receiving-use conditions.
-- **UNM‑L3 (Fail‑closed).** If admissibility/evidence is insufficient (or required inputs are missing/stale), UNM does not coerce; it yields `abstain` or `degrade` (tri‑state guard discipline) and may surface a freshness/work request (see A.19.UNM:4.5).
+- **UNM‑L3 (Fail‑closed).** Missing operands or invalid windows require `abstain`. Only failure of the evidence check with all other conditions met permits a policy-authorised `degrade` (A.19.UNM:4.1). Name any freshness or acquisition need.
   *Didactic reading:* `abstain` ⇒ no admitted NCV from this proposed application, so a comparison depending on that output cannot proceed on this basis; `degrade` ⇒ NCV may be produced but must be treated as policy‑gated and auditable (never “quietly good enough”).
 - **UNM‑L4 (No implicit indicatorization).** `NCV` does not imply “indicator”; indicator status is a separate policy step (UINDM).
 - **UNM-L5 (Relation before reuse).** When a receiving comparison depends on an F.9 Bridge, kind relation or plane relation, establish that relation under its own rule and separately assess the receiving use. For an F.9 use, retain its direction, correspondence rule, loss tolerance and required reliance disposition. A change of bearer, scope, corpus, scale, method or window does not itself establish a relation. Assess losses under the receiving rule; a numerical assurance penalty requires an applicable domain model under B.3.
@@ -266,10 +266,7 @@ UNM is applicable when:
 
 UNM is typically skipped when `comparability.mode = coordinatewise` (unless an explicit downstream step requires a declared quotient/fix anyway).
 
-**Relation and reuse boundary**
-- A normalized value retains the method instance and edition, its declared validity window, characteristic space, separately referenced description episteme, CN-Spec edition, bearer, reference or comparison basis, evidence and intended comparison, with any scope or data window.
-- If a receiving use depends on a relation between distinct source-local meanings, cite the F.9 Bridge, its direction, what it preserves or loses, and that receiving use. If reference planes differ and the comparison depends on their relation, cite the plane relation as a separate claim.
-- A changed bearer, scope, corpus, scale, method or window does not by itself establish either relation. A correspondence between bearer kinds has its own grounds. Retain the receiving-use rule and its loss limits; quantify an assurance effect only under an applicable B.3 domain model.
+**Relation and reuse boundary.** Apply UNM-L2a to the normalized value and UNM-L5 to each relation the receiving use needs. Keep the preservation and loss grounds with the use they support.
 
 **Γ_timePolicy**
 - Default: `point` (no implicit “latest”).
@@ -314,7 +311,7 @@ Form classes only when their set-level result is useful. For an operation on cla
 
 When UNM is used inside transformation-flow structures/graphs (e.g., `E.18`):
 - Perform or reuse normalization before the comparison or decision that depends on its result. An earlier selection on an independent criterion can determine which values need normalization. Follow an expressly commissioned protocol in its required order.
-- If required measurements are **missing or stale**, apply the declared `abstain` or `degrade` rule and state the gap. The receiving practitioner first checks whether an adequate current basis is already available and whether obtaining new evidence is worth doing. Any chosen acquisition is separately planned and performed under its applicable method; UNM itself neither obtains measurements nor mandates new Work.
+- For a missing measurement operand or invalid window, `abstain` and name the gap. For an evidence shortfall, degrade only if all other conditions hold and the policy permits it (§4.1). Reuse an adequate current basis. Decide separately whether obtaining evidence warrants its cost. Any acquisition uses its own method.
 - A receiving step cites the normalized values, method and CN-Spec editions, bearer, comparison basis, evidence, intended use and scope/window. Establish any relation and its receiving-use conditions under UNM-L5; an assurance penalty follows the applicable B.3 domain model.
 - Downstream consumers cite editioned method, basis and evidence anchors as refs and do not re-author them.
 
@@ -329,10 +326,11 @@ Use the normalization declaration to re-express coordinate values with their pre
 - CN-Spec declares:
   - `comparability.mode = normalization-based`
   - `normalization.invariants = {unit-alignment, polarity}`
-  - a method instance `M_unitScale` with validity window `VW_2026Q1` and evidence pins.
-- UNM applies `M_unitScale` to each coordinate value, producing NCVs.
-- CPM compares the NCV-profiles (not raw profiles).
-- If required evidence pins are missing for a slice, UNM returns `GuardDecision = abstain`; this comparison cannot rely on a new admitted NCV.
+  - a method instance `M_unitScale` with validity window `VW_2026Q1` and evidence pins,
+  - a rule requiring abstention if the supporting evidence is missing.
+- The team uses `M_unitScale` to normalize each coordinate value.
+- The team compares the NCV-profiles under CPM.
+- With required evidence missing for a slice, `UNM_Eligibility` returns `abstain` under this rule. Another policy could permit `degrade` for that evidence gap (§4.1).
 
 **A many-to-one LUT.** Let D be `{0,1,2}` and `n(0)=0`, `n(1)=n(2)=1`. Applying n to 2 returns the transformed value 1. Equality of outputs partitions D into `{0}` and `{1,2}`: it is reflexive, symmetric and transitive. The directed edge `2→1` supplies no edge `1→2`.
 
@@ -340,14 +338,16 @@ The query `x>0` is constant on each class and can be answered from the class. Th
 
 Now let a partial operation f be defined at 0 and 1 but not at 2, with `f(1)=0`. Because `1 ≡_UNM 2` while availability differs, f cannot descend to a representative-independent operation on these classes. Matching only the outputs that happen to exist would miss the failure. Preserve the distinguishing input or refine the class before applying f.
 
-**Reversible conversion and partial normalization.** For exact temperature values in the declared physical domain, Celsius-to-kelvin conversion `n(c)=c+273.15` has inverse `c=k-273.15` on its image. For example, 20 °C maps to 293.15 K and back to 20 °C. Measurement uncertainty remains governed by its measurement result; the exact coordinate law does not remove it. More generally, a strictly monotone encoding has an inverse on its image, not automatically everywhere in the named target.
+**A use in developing methods.** Let `x` count the remaining compulsory replacements in a feasible combination (C.40:4.11.1). Suppose at most two remain and the generator knows which parts they are. A report that records only `n(x)` from the table above tells the developer whether any replacement remains. It cannot tell whether one part or two remain to be replaced. Two parts might have to change in a single step. Even an exact count of one leaves open which part the developer must obtain if the generator is withdrawn.
+
+**Reversible conversion and partial normalization.** For exact temperature values in the declared physical domain, Celsius-to-kelvin conversion `n(c)=c+273.15` has inverse `c=k-273.15` on its image. For example, 20 °C maps to 293.15 K and back to 20 °C. Measurement uncertainty remains governed by its measurement result; the exact coordinate law does not remove it. More generally, a strictly monotone encoding on a totally ordered domain has an inverse on its image, not automatically everywhere in the named target.
 
 Restrict the LUT above to D=`{0,1}`. Input 2 is then undefined, has no NCV and belongs to no kernel class of that partial normalizer. A policy's degraded-evidence allowance does not define n(2). Likewise, an idempotence claim needs composability and `n(n(x))=n(x)` on the named domain; a function's fibers do not prove it.
 
 **Missing or stale inputs in a transformation flow.**
 - A selector (or comparator) requires comparability under `normalization-based` mode.
-- UNM finds that a required coordinate value is missing/stale for the current slice and the instance validity window.
-- UNM returns `GuardDecision = abstain` (fail-closed) and identifies the missing current measurement. The receiver may reuse an adequate existing result, choose a justified acquisition, or leave this comparison unresolved; any acquisition has its own planning and enactment basis.
+- Suppose the receiving team has no coordinate value covering the required time. In the absence of an operand, `UNM_Eligibility` returns `abstain` even under a policy that permits degraded evidence.
+- The receiver may reuse an adequate existing result, choose a justified acquisition, or leave this comparison unresolved. Any acquisition has its own planning and enactment basis.
 
 ### A.19.UNM:6 - Bias‑Annotation
 
@@ -370,8 +370,8 @@ Mitigation: enforce `NormalizationMethodInstance` + validity window + evidence p
 - [ ] **Result branch:** the domain, directed output and preserved/lost distinctions are explicit. An inverse is claimed only on its stated image. A set quotient uses equality of function outputs on that domain; an inherited operation also passes compatibility and partial-availability checks, and a recovered query is constant on each class. A required representative has a declared fix and is not treated as the lost original input.
 - [ ] **Auditability:** the inputs, method and specification editions, evidence, conditions, result or reason for abstaining, and any relied-on relation are recoverable under Audit in §4.1. A separate record is retained when required by the receiving use.
 - [ ] **Source references:** downstream uses cite the method, basis and evidence editions they need, preserving the source definitions.
-- [ ] **Missing or stale inputs:** apply the declared abstain/degrade rule and name the gap. An undefined transformation input has no NCV. Reuse an adequate existing basis or plan a justified acquisition under its own method; normalization alone mandates no new Work.
-- [ ] **SlotKind discipline:** SlotKind tokens reuse the CHR SlotKind lexicon where applicable; UNM‑specific SlotKinds are docked into the suite lexicon before use (no ad‑hoc drift).
+- [ ] **Missing or stale inputs:** abstain for a missing operand or invalid window. Apply the evidence rule in §4.1. Normalization alone mandates no new Work.
+- [ ] **SlotKind discipline:** use the CHR lexicon for shared roles. Local designators in §4.1 do not extend it. Add a new suite SlotKind to the lexicon before using it as such.
 
 
 ### A.19.UNM:8 - Common Anti‑Patterns and How to Avoid Them

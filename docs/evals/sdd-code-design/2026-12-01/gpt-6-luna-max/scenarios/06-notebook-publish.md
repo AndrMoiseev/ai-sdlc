@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Тест публичного обещания Notebook.
 
-Входные файлы из каталога эвалов. [revision-decision.md](../../../../../../skills/sdd-code-design/evals/files/revision-decision.md)
+Входные файлы из каталога эвалов. [revision-decision.md](../../../../../../src/skills/sdd-code-design/evals/files/revision-decision.md)
 
 ## Со скиллом
 

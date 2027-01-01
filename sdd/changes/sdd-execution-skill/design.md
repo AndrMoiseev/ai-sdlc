@@ -823,7 +823,7 @@ requirements: [REQ-spec-revision, REQ-resume-execution]
 
 Окружениями управляет uv через общий пользовательский внешний кэш.
 Применяются действующие требования
-[package-runtime](../../../skills/sdd-skill-conductor/references/package-runtime.md).
+[package-runtime](../../../src/skills/sdd-skill-conductor/references/package-runtime.md).
 На Windows `UV_CACHE_DIR` указывает на `uv-runtime/cache` в системной
 временной папке; для сторонних uvx применяется соседний `UV_TOOL_DIR`.
 Пути задаются пользовательской настройкой. Собственный менеджер окружений,

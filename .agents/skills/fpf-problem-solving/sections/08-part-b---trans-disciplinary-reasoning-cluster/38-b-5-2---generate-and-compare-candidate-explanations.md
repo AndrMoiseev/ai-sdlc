@@ -22,18 +22,11 @@ Start from what the recipient needs explained and who is to choose the question.
 
 ### B.5.2:2 - Problem
 
-Abductive work can fail in several ways:
-
-1. **Inquiry stalls at surprise.**
-   A team encounters an anomaly, opportunity, or probe question but does not know how to form and compare candidate explanations.
-2. **Origin is lost.**
-   Once a conjecture appears, the initiating prompt, rival candidates, and early plausibility grounds disappear from the record.
-3. **Candidate space collapses too early.**
-   The first plausible-seeming explanation is treated as the explanation, even though alternatives were never exposed.
-4. **Selection becomes opaque.**
-   A chosen conjecture moves downstream without a visible record of why it outranked alternatives.
-5. **Untestable hypotheses survive too long.**
-   A candidate with no interpretable implication or possible discriminating contrast is treated as a useful explanation. Distinguish this from a meaningful conjecture whose possible check is presently unavailable.
+1. **Inquiry stalls at surprise.** Which contrast needs explaining? What else could produce it?
+2. **Origin is lost.** The initiating prompt, early rivals and grounds disappear.
+3. **Candidate space collapses too early.** The first plausible explanation wins before any serious rival is sought.
+4. **Selection becomes opaque.** Why did this conjecture outrank the others?
+5. **Untestable hypotheses survive too long.** A conjecture with no interpretable implication or discriminating contrast passes as an explanation. A meaningful check that is temporarily unavailable poses a different problem.
 
 ### B.5.2:3 - Forces
 
@@ -47,7 +40,7 @@ Abductive work can fail in several ways:
 
 ### B.5.2:4 - Solution - Abductive micro-cycle
 
-`B.5.2` begins from an account that meets `B.5.2.0`'s `U.AbductivePrompt` entry conditions, develops candidate explanations and compares them under explicit plausibility criteria. Return a qualified conjecture when the grounds support it, or an abort, defer or split outcome under §14.2. Preserve the prompt, candidates considered, supports, limitations and allowed downstream use. Abduction alone assigns no `AssuranceLevel`.
+Start from the question admitted under `B.5.2.0` (§4.3). Use the four steps below. Preserve enough of the comparison for another investigator to reopen it (§14.3). Abduction alone assigns no `AssuranceLevel`.
 
 #### B.5.2:4.1 - Nature of abduction in FPF
 
@@ -62,9 +55,9 @@ Abduction develops candidate explanations, models or conjectures for a declared 
 | **3. Apply plausibility filters** | Compare candidates against explicit plausibility criteria. | A short rationale stating why each considered candidate remains live, is deferred or is rejected, and what comparison those grounds support. |
 | **4. Return the supported result** | Select a conjecture when the comparison warrants it; otherwise return the applicable outcome in §14.2. | A hypothesis-bearing `U.Episteme` with its prompt, selection rationale, any live rivals, supports, fragilities and allowed use when a conjecture is selected; otherwise the justified abort, defer or split outcome. |
 
-To construct a candidate, work back from the unexplained contrast. What relation could produce both the observed outcome under one condition and the comparison outcome under the other? Hold the proposed factor fixed and look for another way to obtain the contrast. It might arise from an interaction among components, from how the observation was made, or from an assumption in the account. In a theoretical inquiry, trace apparently incompatible results to their assumptions and vary one that could change what each result says. Keep a candidate when you can show what would follow from it for the prompt.
+**Where would a rival explanation come from?** Work back from the contrast. What could produce the observed outcome under one condition and the comparison outcome under the other? Hold that factor fixed. Could an interaction, the way we observed, or an assumption produce the contrast instead? For an apparent theoretical conflict, recover each result’s premises. Vary one that could change what follows.
 
-The loop is iterable. A selected prime hypothesis may later be replaced, narrowed, or reopened if deduction, probe work, or evidence reveals a better rival.
+What do even my rivals assume? Can I explain the contrast without that assumption? Could the [choice of evidence](../../library/reference/10-library-reference-9---open-ended-development-belongs-across.md#libraryreference93221---how-can-selection-suggest-a-rival-explanation) account for the agreement? If so, model the observer’s choice too. Would I still expect the contrast with material selected another way? Keep a candidate when I can show what follows for the prompt. A rival strengthened by deduction, evidence or a probe may lead me to replace, narrow or reopen the prime hypothesis (§14.3).
 
 #### B.5.2:4.3 - Entry discipline via `U.AbductivePrompt`
 
@@ -80,9 +73,17 @@ The filtering step is local and context-sensitive, but the criteria used **SHALL
 - **Falsifiability / probeability.** What implication, deduction or possible observation could discriminate the candidate from its rivals? Keep that question separate from whether a check is obtainable and worth performing now.
 - **Scope fit.** Is the candidate framed for the declared prompt scope rather than for an inflated or shifted target?
 
-Select the filters needed to judge explanatory adequacy and preference for this prompt and intended use. Make their grounds, any decisive comparison and unresolved trade-offs explicit.
+Choose the filters for the explanatory question and intended use. Give their grounds, any decisive comparison and unresolved trade-offs. If a causal conjecture lacks a testable implication because the mechanisms are unclear, construct comparable accounts with C.28.CM and bring their conditional consequences back here.
 
-When a causal hypothesis cannot yield a discriminating implication because its mechanisms and rival accounts are unspecified, use C.28.CM to construct comparable causal models. Return their conditional consequences and unresolved premises to these plausibility filters. A useful hypothesis whose present question is answered needs no additional model to remain a candidate.
+**Can two observations settle what each leaves open?** What can you adjust in each model to fit one observation? Would the *same* adjustment have to fit a second? Vary a condition under which the rivals predict different changes. Derive the pairs of readings each allows, then the reports the investigator would receive. If the reports can coincide, exhibit how. Guaranteed separation requires disjoint sets of reports.
+
+For example, suppose the rivals predict known responses `f(x)` and `g(x)`, each up to an arbitrary additive constant fixed throughout a series. Each reading can err by any amount from `−e` to `e`, in any combination. There are no other constraints. A single reading fits either account. For a series, subtract `f(x)` from each reading at its setting `x`. One constant fits exactly when the largest and smallest residuals differ by at most `2e`. Their midpoint then works. Repeat for `g`. If neither fits, reopen the assumptions.
+
+**Which settings should we request?** First check that we can produce both settings in one series with the offset unchanged and receive the signed change at the assumed precision. Subtraction cancels the constant. The two predicted changes differ by the absolute difference between the values of `f − g` at our settings. Each change can err by `2e`. Stop as soon as a feasible pair gives a difference greater than `4e` (§15.1).
+
+If any two settings in an explicit finite menu can be combined, keep the smallest and largest values seen and their settings in one pass. Their final spread is `D`. For a monotone difference on a closed interval use its endpoints if attainable. To exclude separation, an upper bound of `4e` on the spread suffices. A search cut short without such a bound may leave the question open.
+
+If `D ≤ 4e`, add the midpoint of those extremes to `g`. These curves differ by at most `2e` everywhere. At every setting their halfway reading fits both. Even choosing each new setting from earlier readings cannot guarantee separation. For `0 < D ≤ 4e` a particular change can still fit just one account. Recalculate for a constrained offset, a different error relation or a coarser report.
 
 #### B.5.2:4.5 - Abductive Unfolding Structure Block
 
@@ -150,7 +151,9 @@ For the hypothesis-led empirical inquiry described in B.5, B.5.2 supplies explan
 
 ### B.5.2:11 - SoTA-Echoing
 
-Iterative comparison keeps a candidate explanation open to revision as rival explanations and plausibility grounds change. A short publication can preserve the prompt, rival candidates and comparison rationale.
+[Yu and Zenker’s distinction between abduction and inference to the best explanation](https://doi.org/10.1007/s10503-017-9443-9) matters in §4.2. Changing which observations we seek can suggest another explanation. Comparing rivals still takes its own grounds.
+
+[Heirung and Mesbah](https://doi.org/10.1016/j.arcontrol.2019.03.002) distinguish separating possible outputs in active fault diagnosis from controlling the probability of an error. [Niu, Shen and Yong](https://doi.org/10.1016/j.automatica.2026.113067) design inputs for uncertain affine models using information that arrives during the experiment. The bound in §4.4 follows here from the fixed offset and the admitted errors. It also shows when adapting the settings cannot help with a guarantee.
 
 ### B.5.2:12 - Relations
 
@@ -172,40 +175,15 @@ Keep the **prompt**, the **candidate set**, and the **selected prime hypothesis*
 
 #### B.5.2:13.1 - Prompt package
 
-A conforming prompt package should make explicit:
-
-- the **prompt species** under `B.5.2.0` and its applicable conditions,
-- the **open question** that makes abduction necessary,
-- the **declared scope** under which the question is being posed,
-- the **witnesses or provenance cues** that made the prompt worth preserving,
-- and any **limitation of an existing explanation or model** that motivates the question.
-
-Use the wording-restoration pattern when the explanatory question, its scope or its intended meanings remain unclear: `A.6.P` for a relation, `A.6.A` for action-first wording, or `C.16.Q` for an evaluative term. Use an adequate question account under `B.5.2.0`'s entry conditions.
+A prompt account should give the `B.5.2.0` species and its conditions, open question, scope, witnesses or provenance cues and any limitation of an existing account that prompted inquiry. Clarify doubtful meanings before comparing answers. Use `A.6.P` for relations, `A.6.A` for action-first wording and `C.16.Q` for evaluative terms.
 
 #### B.5.2:13.2 - Candidate-set note
 
-A candidate-set note preserves the candidates considered and the comparison they support. Make visible:
-
-- candidate identifiers or short names,
-- the differentiating claim each candidate adds,
-- the principal plausibility supports and liabilities of each candidate,
-- whether the candidate remains live, is deferred, or is rejected,
-- and the interpretable implications, deductions or possible discriminating contrasts relevant to the comparison, with an availability limitation when it changes the receiving use.
-
-Keep the serious alternatives considered and the limits of the comparison recoverable, including when no preference is warranted.
+Name each candidate and its distinctive claim, supports, liabilities and relevant implications or possible contrasts. Say which remain live, are deferred or are rejected and why. Preserve the limits of comparison even when it warrants no preference. Include limits on obtaining a check when they affect use.
 
 #### B.5.2:13.3 - Prime-hypothesis record
 
-For a selected prime hypothesis, make these contents recoverable:
-
-- the **selected candidate**,
-- the **prompt** it answers,
-- the **criteria and grounds** supporting its preference, with the limits of that comparison,
-- the **scope** within which it is being advanced,
-- the **allowed downstream use or next question**, which may concern deduction, a possible probe, a separately justified action or reconsideration; include availability limits when they change that use,
-- and any **known fragilities** visible at selection time.
-
-These terms let the recipient choose a permitted continuation from the conjecture.
+Link the selected candidate to the prompt it answers. Give the criteria, grounds and limits of the preference, scope and known fragilities. What can the recipient use it for now? Specify the allowed use or next question, such as deduction, a possible probe, a separately justified action or reconsideration. Include any availability limit that changes that choice.
 
 ### B.5.2:14 - Admissible Transitions, Abort Paths, and Reopening
 
@@ -213,10 +191,7 @@ The abductive loop keeps its outcomes distinct so the recipient can tell whether
 
 #### B.5.2:14.1 - Relation to `B.4.1` and `A.16`
 
-`B.4.1` and `A.16` can help preserve and clarify an initiating publication until it supplies an abductive prompt. `B.5.2` begins only once the publication is ready to function as an abductive prompt. This boundary matters because it prevents two opposite errors:
-
-- **premature abduction**, where a cue is used to begin rival comparison before its question account meets B.5.2.0's entry conditions;
-- **delayed abduction**, where an admissible prompt needs candidate comparison for the receiving question but remains in early cue form without that contribution.
+`B.4.1` and `A.16` help preserve and clarify the initiating publication. Starting comparison before the question meets `B.5.2.0`'s entry conditions is premature. Once it meets them and the recipient needs rival explanations, keeping it as a cue delays the inquiry.
 
 #### B.5.2:14.2 - Abort, defer, and split cases
 
@@ -229,14 +204,9 @@ Not every abductive run should end in a prime hypothesis. Three non-selection ou
 
 #### B.5.2:14.3 - Reopening and rival reinstatement
 
-A prime hypothesis may later lose support under deduction, probe results, or new evidence. When that happens, `B.5.2` prefers explicit reopening to silent replacement.
+Name the prior prime hypothesis and what prompted review. New evidence, changed scope or a contradiction? Which rival returns or enters? Did the ranking, the account of the question or the question change? A new question needs entry grounds (B.5.2.0:4.2.1–4.2.2).
 
-A conforming reopening note should identify:
-
-- which prior prime hypothesis is being reopened,
-- whether a stored rival is being reinstated or a new candidate is entering,
-- what change in evidence, scope, or internal contradiction triggered the reopening,
-- and whether the explanatory question, its prompt account, or only the candidate ranking has changed. Apply `B.5.2.0:4.2.1–4.2.2`: a revised account may concern the same question; a changed question needs its entry grounds.
+**Missing rival?** Recover what [reached comparison](../09-part-c---kernel-extension-specifications/112-c-40---develop-branching-search-from-reusable-material.md#c40484---what-can-i-learn-from-the-winners-when-i-do-not-know-who-competed). If a rival was proposed, trace its first exclusion where possible (C.40:4.2.1). Did it fail a filter or contradict an observation? Reconsider the grounds. To introduce a rival try §4.2. Direct the search if it missed an expressible alternative. Change the representation if it precludes one (C.40:4.11).
 
 
 #### B.5.2:14.4 - Scope discipline during iteration
@@ -251,11 +221,29 @@ A service team notices recurring latency spikes during one operating window. The
 
 Follow one slow request from arrival to completion. A stable count of arrivals can coexist with a growing downstream queue. A separate evening job could reduce the rate at which requests are served. A scheduled backup on the same storage path could also make a request wait. With other traffic held fixed, a cache invalidation regression could generate extra reads per arrival. Each mechanism can lengthen the wait, and several can act in the same window. A trace showing where this request waited may settle its own delay. To explain the recurring spike, establish how the observed requests contribute to the latency statistic and why the proposed relation holds over the relevant windows.
 
-The evening timing and a plausible mechanism keep the backup-interaction conjecture in consideration. The longer queue can fit each proposed mechanism. To prefer one explanation, identify what that mechanism or combination predicts beyond the shared delay and compare those consequences with available observations or constraints. Keep explanations that the available grounds leave tied. A prospective test can still be worth doing. Isolating backup traffic and comparing latency against prior windows is a possible discriminator. When that probe is obtainable and its expected contribution justifies its cost and delay, it can be selected as separate work. The conjecture records no observation from that unperformed probe.
+The evening timing keeps the backup conjecture live. The queue alone cannot rank the accounts. Isolating backup traffic could help if the team can keep the other relevant conditions comparable. Weigh the expected gain against cost and delay before ordering the test. If the test window closes, keep the warranted conjectures and defer any unsupported preference.
 
-Now keep the same observations and rival set but make the probe window unavailable. The qualified conjecture and its uncertainty remain; if the available comparison cannot select a winner, defer that selection. No new test, waiver or study proposal is needed to finish the present abductive result.
+**Suppose we can still vary the number of reads per request.** In a controlled replay, two accounts of extra elapsed time remain. One adds a fixed wait per request. The other adds a known positive delay `q` per read. Each allows an arbitrary timing offset fixed across replays. Assume the errors of §4.4. Which two requests should we try?
 
-In both variants, suppose an existing operational qualification independently supports a bounded diversion to a spare instance for this traffic and interval, with sufficient capacity and permission, across the causal possibilities still open for this decision. C.11 can support that service response on the available basis. Diverting traffic does not identify the cause; a causal claim about the mechanism needs the appropriate C.28 support. If that operational basis is absent, do not infer a justified diversion from conjecture plausibility.
+Choose two counts attainable together in one series. With a difference of `k` reads, the predicted increases are zero and `qk`. A guarantee requires `qk > 4e`. Maximize the feasible separation if needed. Does the observed change fit either prediction within `2e`? With that margin and assuming one account holds, an increase above `qk/2` selects the second. Applying this to the original spikes still requires comparable conditions.
+
+**What should a successor ask the supplier for?** Who chose the counts, who ran the pair and who used the comparison? If the timing offset can reset arbitrarily between runs, even both readings leave the added delay open. With one offset keep the signed change `d` and the conditions. A new rival predicting change `p` fits exactly when `|p − d| ≤ 2e`. For example, with `e > 0`, changes of `qk` and `qk + 2e` both favour the second account over the first. Only the latter admits `p = qk + 4e`.
+
+**How short a report will do if we choose the rival later?** Suppose the report is our only clue to `d`. Sort the agreed `m ≥ 1` distinct predictions. Those that fit form one block in `[d − 2e, d + 2e]`. Each possible block needs its own mark ([C.29.1 §4.4](../09-part-c---kernel-extension-specifications/59-c-29-1---mathematical-result-transfer.md#c29144---determine-whether-a-merged-representation-defines-the-answer)).
+
+**How can we read the mark without a table of blocks?** Both sides know the sorted list and `e`. For the window `[x − 2e, x + 2e]`, count the predictions strictly below its left end and those at or below its right end. Call their sum `r(x)`. Send zero for an empty block, otherwise `r(d)`. For a nonempty block the first count is at most `m − 1` and the second at least one. Including zero, `2m` marks suffice.
+
+As the window moves right, neither count falls. When a prediction enters or leaves, at least one count increases. A listed prediction `p` enters at `p − 2e` and stays through `p + 2e`. It therefore fits exactly when `r(p − 2e) ≤ mark ≤ r(p + 2e)`. Find each count by binary search. Compare the cost of maintaining this common list with sending `d`.
+
+Allow **any real prediction** and every difference matters. For `d₁ < d₂`, prediction `d₁ − 2e` fits only the first. No finite codebook covers a continuous range exactly.
+
+**What if the supplier kept only a range?** Suppose every `d` in `[a,b]` and no other is possible. The prediction fits throughout if `b − 2e ≤ p ≤ a + 2e`. It fits nowhere if `p < a − 2e` or `p > b + 2e`. Otherwise the lost reading matters. For a finite set of possible differences, check the nearest to `p`. At least one fits if and only if that distance is at most `2e`. For rounded readings first check the error model.
+
+**How could we have found a different explanation?** Keep even the exact times at both settings. Which part of the delay could move? Suppose the runs share a prefix of reads and we can add individual delays. Under the second account each extra read adds q. For k ≥ 2, move q from the first extra read to the last, if the mechanism allows this. This changes neither endpoint. For the first extra read this rival predicts zero instead of q. This way we can construct a rival before anyone names a particular fault (B.5.QD §5.3).
+
+Would timing just one more setting help? Suppose stopping after the first extra read preserves the delay up to that point. Compare with the original low setting under the same offset. If `q > 4e` and one account holds, an increase above q/2 identifies uniform delay. For `q ≤ 4e`, the two ranges of possible increases overlap. The earlier guarantee `qk > 4e` can hold while this one fails. If intermediate settings are inaccessible, retaining the old readings more precisely cannot supply that experiment.
+
+**Return to the service decision.** C.11 can support diverting this traffic to a spare instance if an independent qualification covers the interval, capacity, permission and remaining causal possibilities. Conjecture alone cannot justify diversion. A successful diversion still leaves the causal question to C.28.
 
 #### B.5.2:15.2 - Opportunity-driven materials inquiry
 
@@ -271,32 +259,26 @@ In the trial, smooth and ribbed specimens from each of two batches ran at the sa
 
 #### B.5.2:15.3 - Probe-driven theory repair
 
-A maintenance group models the time needed to process a stream of short and long test jobs. The reported mean rose from 5 to 8 minutes between two periods. In matched trials the short jobs still take 2 minutes and the long jobs 10. Which assumption in a model that treats the mean as a property of the equipment should the group reconsider? This is its `ProbeCuePrompt`.
+A maintenance group models the time needed to process a stream of short and long test jobs. The reported mean rose from 5 to 8 minutes between two periods. In a probe that holds job class fixed, matched trials show that the short jobs still take 2 minutes and the long jobs 10. How could the production mean rise while neither class slowed in the trials? This `ProbeCuePrompt` leads the team to reconsider treating the mean as a property of the equipment.
 
 The reports could cover different shifts, the matched trials could miss a delay in production, or the submitted mix could have changed. Both reports cover the same daily operating hours. Booking notes say long jobs became more frequent. Try that explanation: three long jobs in eight would give a mean of 5 minutes, and six in eight would give 8 while the class times stayed fixed.
 
-The mix can reconcile the two observations and the booking notes support the direction of change. Retain it as the working conjecture. Counts by class and start-to-finish times from the two reporting periods would distinguish that account from a production delay missed by the trials.
+The bookings make the changed mix a live conjecture. Weight each class’s earlier production mean by its later share and sum. Compare that prediction with the later overall mean. This calculation needs an earlier mean for each class with positive later share. Compare the two production means within each class as well. Opposite shifts can cancel. A changed mix and a delay can occur together.
 
 ### B.5.2:16 - Authoring and Review Guidance
 
 #### B.5.2:16.1 - For abductive-publication authors
 
-For an abductive publication, make the prompt, serious candidates considered, plausibility grounds and outcome recoverable. If a prime hypothesis is warranted, explain its preference, allowed use and interpretable implication, deduction or possible discriminating contrast. Otherwise state the abort, defer or split outcome and its grounds under §14.2. Return to prompt-shaping or lexical repair when the question, scope or intended meanings remain unclear.
+Can the recipient reopen the comparison from §13, including what the preferred hypothesis predicts and permits? If no preference is warranted, give the outcome and grounds under §14.2. Clarify doubtful scope or wording at the prompt.
 
 #### B.5.2:16.2 - For hypothesis reviewers
 
-Hypothesis reviewers should not ask only whether the chosen hypothesis looks plausible. They should also ask:
-
-- whether the prompt was typed in an admissible way,
-- whether serious alternative explanations were considered and the candidate set and limits of comparison remain recoverable,
-- whether the stated criteria and their grounds support the asserted preference, including any unresolved trade-offs,
-- whether the selected hypothesis has an interpretable implication, deduction or possible discriminating contrast, with the availability and value of any check judged separately,
-- and how the comparison answers the original explanatory question, including the grounds for using a result obtained on a narrower set of cases.
+Check the prompt's entry conditions and recover the serious alternatives considered and the limits of that set. Which stated grounds warrant the preference despite the limits and trade-offs? Try a rival against the same implication or contrast. Assess the availability and value of a check separately. What warrants extending a result on narrower cases to the original question?
 
 
 #### B.5.2:16.3 - For integrators and assurance leads
 
-Integrators receive a qualified conjecture or the justified abort, defer or split outcome. For a conjecture, preserve its prompt, candidates considered, supports, comparison rationale, fragilities and allowed use. Use B.3.3 only for a receiving assurance question, C.11 for a feasible-action or evidence-acquisition choice, and C.28 for causal support when needed. An unavailable probe can leave the explanation unresolved while an independently warranted bounded service action remains useful; do not turn the conjecture into a mandatory work item.
+Carry forward the qualified conjecture with its grounds and limits (§13) or the justified outcome in §14.2. Use B.3.3 for assurance, C.11 for action or acquisition and C.28 for causal support. An unavailable test can leave a conjecture open while a service response remains justified (§15.1).
 
 ### B.5.2:17 - Boundaries of abductive use
 

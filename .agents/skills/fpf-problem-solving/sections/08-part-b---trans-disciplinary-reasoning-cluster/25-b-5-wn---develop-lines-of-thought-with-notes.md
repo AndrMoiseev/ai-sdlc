@@ -6,15 +6,15 @@
 
 ### B.5.WN:1 - Problem frame
 
-Use this pattern when useful observations, reading or tentative thoughts recur across occasions, but keeping them has not yet made them available for developing a question or argument. You remember an interesting distinction without its grounds, find a relevant note without knowing why it matters, or repeatedly start an explanation whose missing connection remains hidden.
+**Use this when** a thought keeps recurring. I can find my note, yet I have lost the grounds or still cannot see how to develop the argument.
 
-This is a branch of reasoning practice: developing thought through addressable notes and meaningful relations between them. Its material is an evolving formulation, the grounds it uses and the connections through which another occasion of reasoning can continue it. A note can be handwritten, an addressable block or a separate file. The method concerns what the practitioner does with that material; storage and retrieval engineering remain further work when the available means are inadequate.
+**What makes a working note useful?** Take an observation, passage or rough idea. Say what it lets me claim or ask. Compare it with an earlier thought. Record the connection that matters, even an unresolved difference.
 
-**First move.** Take one available observation, source passage or rough note. Say what it lets you claim or ask, then compare that formulation with one relevant earlier thought. Write the consequential relation, including an unresolved difference when that is what the comparison produces.
+Give the thought an address so I can reason from it again, on paper, in a block of text or in a separate file. If I cannot store or retrieve what I need, I also have an engineering problem.
 
-The first result can be a better question, a counterexample, a missing premise or a usable continuation. A final publication topic need not be known. An assigned topic also provides an entry: follow the part of its argument that the available material cannot yet support.
+A sharper question, counterexample or missing premise can start an inquiry. For an assigned topic, begin where the argument lacks support.
 
-Use a sufficient project record when it supports the next action. A longer-lived note network is worthwhile when later comparison, recombination or development warrants the work of keeping it usable. Routine recording, factual retrieval and recovery of a specified interrupted action can end without building such a network. Learning to reason independently and obtaining a useful argument with assistance are different purposes.
+For routine capture, lookup or resumption the project record may suffice. Build a lasting network only when further comparisons or combinations warrant its upkeep. Decide whether you need the argument with help or the ability to reason unaided.
 
 ### B.5.WN:2 - Problem
 
@@ -35,11 +35,9 @@ The opposite repair also fails: demanding a polished, correctly classified perma
 
 ### B.5.WN:4 - Solution
 
-Develop the note through its use in reasoning. Recover its meaning, formulate the thought, test a meaningful connection, follow what that connection changes, and leave a usable way to return. These operations can recur in a different order as the work reveals another gap.
+**Recover a thought → put it in your own words → try one useful connection → follow what it changes → leave a way back.**
 
-**Recover a thought → make one useful connection → follow what it changes → leave a usable return.**
-
-A collection becomes useful through these continuations.
+Revisit any of these operations as a gap appears.
 
 #### B.5.WN:4.1 - Enter through available material
 
@@ -51,7 +49,7 @@ Keep a simple stable place and means of addressing notes. A known capture place,
 
 #### B.5.WN:4.2 - Formulate a thought with its grounds
 
-Write the claim, question or conjecture in terms you can use in reasoning. For a source-derived note, recover the source's question, conditions and contribution before stating what follows for your own work. Distinguish the source account from your inference. A useful paraphrase preserves the source's limits; a quotation needs its context when that changes its meaning.
+Write the claim, question or conjecture in terms you can use in reasoning. Recover the source's question, conditions and contribution before drawing your inference. Where the wording fixes what was asked or agreed, copy it with the relevant context and develop your own formulation alongside it.
 
 Keep the reason with the thought. “These jobs have different total delays but equal bench occupation” needs the event choices and calculation that support it. “Delay comes from waiting” is a stronger explanation and needs another basis. Let the note retain the weaker result when that is what the material establishes.
 
@@ -61,41 +59,33 @@ An unresolved question can have a stable address. Its address makes it referable
 
 #### B.5.WN:4.3 - Make the connection do reasoning work
 
-Find an earlier thought that could change the new one or be changed by it. Search by the problem and possible contribution as well as by subject vocabulary. A note about obtaining a usable result may matter in testing, review and delivery although their local words differ.
+What could change this thought or change because of it? Look for a use across subjects.
 
-Read the two thoughts with their grounds. Try the relevant operation:
+**How do I find a question I never thought to ask?** Hide the decision in two notes reaching it. Exchange their grounds. Where the inference stops, did I have another reason, omit a premise or never obtain it?
 
-- compare their meanings and conditions before treating them as agreement or contradiction;
-- use one as a premise and attempt the inference the other needs;
-- use a contrary case to test a general claim;
-- carry a relation into another case and identify what makes that transfer applicable; or
-- expose an unresolved dependency that neither thought supplies.
+**I have only one note.** Where did I stop? Try completing “I set this aside because I couldn’t …”. What would I have needed first? What could I already have done with it? File the thought where I would look for that contribution. Seek a match for the need among [other unfinished work](../09-part-c---kernel-extension-specifications/99-c-39---find-and-develop-a-way-to-obtain-a-result.md#c394345---what-can-i-invent-from-rejected-drafts). A failed conjecture may leave an observation I can use. If I never wrote the thought down, what would still lead me to its source?
 
-State the relation that survives this attempt. “Related to note N” can be enough for a familiar return; otherwise add the reason for the connection. For example, “This second attempt defeats the earlier assumption that one job has one occupation interval; the earlier two-job calculation is unchanged.” The relation tells the later reader what to reconsider.
+**Rearrange by how I got the evidence.** Did one procedure hide what another revealed? Seek missing evidence at the source. Where the procedure hid it, can I borrow the other operation, supply what it needs or devise another observation? Check whether the conclusions still agree.
 
-A resemblance can propose a question before it supports an explanation. Keep that difference in the note. If two cases lack the same result, their causes may differ. A consequential counterexample narrows or rejects the proposed relation; it need not erase the observations that prompted it.
+Keep a way to recover the earlier connections and change the grouping. Try reversing the arrangement. [Two views of the same notes](../../library/reference/08-library-reference-7---how-the-language-makes-connected-work.md#libraryreference7334---what-can-i-work-out-once-and-still-change-for-myself) may suffice. Mark what each connection contributes. “Related” could hide a premise, analogy, objection or gap. Do its conditions still hold?
 
-Use B.5.QD when the result changes the question and B.5.RR when a changed premise must be carried through dependent reasoning. Use the relevant subject method for the inference, experiment or construction. A new arrangement can make a missing premise visible without supplying it.
+Who found the material, chose the pair, supplied a reason or drew the inference? To try inventing a reason, start before hearing a colleague's. To try applying theirs, start before they name a match. Reframe with B.5.QD, revise premises with B.5.RR and settle the inference by the subject method.
 
 #### B.5.WN:4.4 - Provide entries for future occasions
 
-Give a retained thought a route from a question in which it may help. A subject label can be useful, but an entry such as “apparent speed differences with different completion events” names a future reasoning use more directly than “bench notes”.
+**What would make me open the note?** Start with words or marks I used before I knew the answer. Keep the discovery at the other end. Could I pass even that entry without noticing it? [Find where I decide I know enough](43-b-5-pi---initiate-inquiry-from-work.md#b5pi41---give-the-work-an-occasion-to-become-a-question). Put the comparison there.
 
-A small overview can state how several notes connect. It can distinguish an established inference from a promising analogy and expose an open question. Revise that account when the relationships change. Its purpose is to make a line of reasoning findable and inspectable, not to establish a final taxonomy.
+At “which was faster?” bring together what counted as finishing. With comparable starts, would timing both to the same finish preserve the order? “Different definitions of completion” works as an entry once I suspect the cause ([C.39 §4.3.4](../09-part-c---kernel-extension-specifications/99-c-39---find-and-develop-a-way-to-obtain-a-result.md#c39434---devise-and-revise-families-of-methods-of-thought-and-action)).
 
-A journal preserves sequence and contemporaneous context. A note network can expose relations across episodes. A project file holds what one undertaking uses. They may refer to the same observation. Keep one observation's identity and grounds recoverable across these uses; displaying it in several views creates no additional observation.
-
-Use the access arrangement available. A link that only the author can open does not supply another reader with the note. When a collection becomes too difficult to find or maintain, the relevant knowledge-access, notation or integration method can improve that arrangement. A working pair of notes does not require that engineering work in advance.
+Use a journal for sequence, a network of notes for relations across episodes or a project file for one undertaking. Keep grounds distinct from analogies and questions. Several views of one observation still give one observation. Check the intended reader’s access. Improve the overview, notation or means of finding material when the connections become too costly to use or maintain.
 
 #### B.5.WN:4.5 - Develop or defer the emerging question
 
-Follow a connection while it can yield a useful next result under the available means. The result may be a refined question rather than an answer. Ask what evidence or construction could distinguish the live possibilities. Continue with that contribution, or leave the question in a form that a later occasion can use.
+Follow a connection while it can yield a useful next result. Ask what evidence or construction could distinguish the live possibilities. If today's choice consumes the missing premise, obtain it, choose a supported alternative or withhold the dependent conclusion.
 
-Two kinds of return are useful. A known deferred intention can be recalled at its next occasion. A semantic entry can expose a relevant thought while following a different question, including when its author has forgotten that it exists.
+Otherwise consider deferral. In lazy evaluation, a later use can call for the work it needs. Can you still do that here? An interpretation can wait even when the chance to observe which cases a service discarded ends today. Secure that observation while you can if the intended comparison warrants it.
 
-For a deliberate deferral, retain the open question, the basis obtained and what would make continuation worthwhile or necessary. Use a reminder when there is a known occasion. Use a meaningful entry when the future occasion is not known.
-
-Compare deferral with the present reliance. If today's choice consumes the missing premise, obtain it, choose a supported alternative or withhold the dependent conclusion. If no current use consumes it, the question may remain open. This is the resemblance to lazy evaluation: work can wait until its result matters, provided the later use can recover the dependency and initiate the needed work.
+Retain the open question, grounds and occasion for continuing. A reminder can revive an intention. An entry by meaning can surface a forgotten note in a different inquiry and suggest a question nobody intended to pursue.
 
 #### B.5.WN:4.6 - Compose an argument for a recipient
 
@@ -121,11 +111,11 @@ Assess a stronger claim with the evidence it requires. A coherent note connectio
 
 #### B.5.WN:5.1 - From a duration note to a new cross-case question
 
-A practitioner is investigating reports that a bench is slow. Job Q41 is received at 09:05 and has a usable result at 10:00; the bench is occupied from 09:30 to 10:00. Q42 is received at 11:00, occupies the bench immediately and has a usable result at 11:30. The comparison developed in A.6.3.RT.OE distinguishes 55 versus 30 minutes until a result from equal 30-minute occupation.
+A practitioner is investigating reports that a bench is slow. Job Q41 is received at 09:05 and has a usable result at 10:00; the bench is occupied from 09:30 to 10:00. Q42 is received at 11:00, occupies the bench from 11:00 to 11:30 and has a usable result at 11:30. The comparison developed in A.6.3.RT.OE distinguishes 55 versus 30 minutes until a result from equal 30-minute occupation.
 
 A rough cue says “same bench time, different speed”. Before its context disappears, the practitioner writes a usable thought:
 
-> **Compare the same beginning and result events.** Q41 and Q42 both occupy the bench for 30 minutes. Their receipt-to-result durations differ because Q41 begins occupation 25 minutes after receipt. These observations distinguish waiting from occupation; they do not explain why the wait occurred.
+> **Compare the same beginning and result events.** Q41 and Q42 both occupy the bench for 30 minutes. Their receipt-to-result durations differ because Q41 begins occupation 25 minutes after receipt. Establish what happened during those 25 minutes before calling them a wait.
 
 The note returns to the two jobs' observed times. An entry for “apparent speed differences” makes it available beyond a folder devoted to this bench.
 
@@ -141,7 +131,7 @@ In another project, all reviews are reported as completed, but the receiving com
 
 This note states the practitioner's cross-case conjecture and question. Its links name the bench and review contributions and preserve their different grounds. It proposes an inquiry; it does not establish a common cause.
 
-Now change the review facts: all reviewers used a common valid basis, but the recipient has not opened their results. The missing-basis explanation fails in that case. The practitioner narrows the connection to the distinction between a result's availability and its use, retaining the original bench observations.
+Now change the review facts: all reviewers used a common valid basis and made their reports available. The recipient has yet to consult the findings by any channel. The missing-basis explanation fails in that case. The practitioner narrows the connection to the distinction between a result's availability and its use, retaining the original bench observations.
 
 The records already account for the 25-minute difference between receipt and result for Q41 and Q42. Whether the bench is generally slow requires a comparison standard and grounds that cover the jobs to which it applies. In an open inquiry the practitioner can choose the new question about reviews and leave a route back to the bench question. When a decision about the bench is due, return the supported local finding and identify what the decision still requires.
 
@@ -149,25 +139,25 @@ The records already account for the 25-minute difference between receipt and res
 
 A writer is asked whether knowing that both of two real addends are irrational determines whether their sum is rational. The writer knows the usual proof that `sqrt(2)` is irrational. One note contains a theorem about a different pair of addends. Adding a rational number to an irrational one yields an irrational sum. If the sum were rational, subtracting the rational addend would make the other addend rational.
 
-A rough second note asks whether adding two positive irrational numbers must also yield an irrational number. Keeping the quantifiers in the formulation makes a counterexample searchable. The writer tries `sqrt(2)` and `2 - sqrt(2)`. Both are positive. The second is irrational, since making it rational would make `sqrt(2)` rational by subtraction. As a counterexample to the positive-irrational-sum conjecture, this pair suffices because its entries are positive irrationals and their sum is 2.
+A rough second note asks whether adding two **positive** irrational numbers must also yield an irrational number. To break the conjecture, the writer chooses a rational sum first. Split 2 into `sqrt(2)` and `2 − sqrt(2)`. Both are positive. If the second were rational, subtraction would make `sqrt(2)` rational. The writer keeps the pair with the short proof and links it to the earlier note. The earlier argument by subtraction now helps **construct** a counterexample.
 
-The new note retains the two values and that short justification. Its link to the first says: “The first proof requires a rational addend; replacing that condition by an irrational addend permits a rational sum.” Separating the counterexample from its positivity and irrationality grounds would make later use require reconstruction. A small connected note is sufficient.
+The writer also needs an irrational total. Take `sqrt(2)` twice. If `2sqrt(2)` were rational, division by 2 would make `sqrt(2)` rational. Both examples meet the stronger positivity condition. Together they settle the assignment.
 
-The writer also needs grounds that an irrational total is possible. A second pair satisfying the note’s stronger positivity condition suffices. Using `sqrt(2) + sqrt(2) = 2sqrt(2)` gives such a pair: if that sum were rational, division by the nonzero rational 2 would make `sqrt(2)` rational. The two cases support the bounded answer that the sum can be rational or irrational.
+A reader asks for **every attainable total with unrestricted signs**. An assistant suggests splitting the targets by rationality. The writer uses that suggestion. For a rational target `t`, replace 2 in the subtraction argument by `t`. For an irrational one, use `t/2` twice, since doubling a rational half would give a rational total. Every real total is attainable.
 
-The writer can now answer the assignment. Both examples satisfy its premises, and their sums have different rationality. The first note explains why its theorem cannot decide between them. If a reader asks for **every attainable total with unrestricted signs**, the same two examples supply only two totals. For any rational target `r`, take `sqrt(2)` and `r − sqrt(2)`, which are both irrational. For an irrational target `t`, take `t/2` twice. If `t/2` were rational, doubling it would make `t` rational. Thus with unrestricted signs every real total is attainable. The second question needs this argument across targets. The first can end with the two examples.
+The writer notices a new question. **Can I generate candidates without knowing which case applies?** Keep the subtraction and vary the first addend. Pair each of `sqrt(2)` and `2sqrt(2)` with its complement to `t`. If both complements were rational, their difference `sqrt(2)` would be rational. The list always contains a solution. One fixed first addend cannot suffice across all targets, since the target could equal that addend.
 
-A later question about squares can enter through the same concern with what an operation preserves. The present note does not answer it. The writer either develops that question through the relevant mathematics or retains the possible connection for another occasion.
+What if the recipient needs **one guaranteed pair**? Suppose the writer can pass on exact expressions in `t`, but must choose between these two first addends knowing only an interval of positive length containing `t`. For either choice, subtract it from the interval. The resulting interval contains a rational number, so the chosen complement could be rational. Generating a sufficient list and selecting a valid member require different help. That distinction is worth keeping with the proof.
 
 #### B.5.WN:5.3 - Carry a developing question into operational case work
 
 An engineer has the notes in :5.1, including their corrected question about availability and use. The engineer keeps an entry for “completed activity, receiving result still unavailable”.
 
-At an authorized support handover, a customer asks whether faster export workers would make a checked report available by 08:45. The current export delivers the file by 08:00. The senior analyst starts at 08:30 and the required duplicate check takes at least 30 minutes. The proposed workers would only advance delivery of the file. Private row contents remain in the customer's system. The engineer may examine the support question and recommend further work.
+At an authorized support handover, a customer asks whether faster export workers would make a checked report available by 08:45. The current export delivers the file by 08:00. Only the senior analyst may do the required duplicate check. It takes at least 30 minutes and can start no earlier than 08:30. The proposed workers would only advance delivery of the file. Private row contents remain in the customer's system. The engineer may examine the support question and recommend further work.
 
 The engineer follows the entry and brings the earlier question to this episode: which result must “finished” supply to the analyst, and what work remains after that event? The comparison produces a note:
 
-> **Time the result the customer needs.** With this staffing and check, the report cannot be released before 09:00. Earlier export still leaves the analyst starting at 08:30. The proposed purchase cannot meet 08:45 on those terms. The bench and review notes suggested looking beyond the recorded completion event. The grounds for the answer come from this customer's schedule and required check.
+> **Time the result the customer needs.** With this staffing and check, the report cannot be released before 09:00. Earlier export cannot advance that 08:30 limit. The proposed purchase cannot meet 08:45 on those terms. The bench and review notes suggested looking beyond the recorded completion event. The grounds for the answer come from this customer's schedule and required check.
 
 This answers the purchase question. Suppose the customer also asks whether the manual reconciliation work can be reduced. Follow what happens to the data, which duplicate the analyst removes, and which transfer or check creates the work. A repeated delivery of a valid export and duplicate rows already present inside one export can both lead to a morning correction. Changing the resend procedure could affect the first cause while leaving the second untouched.
 
@@ -179,7 +169,7 @@ The ordinary case record retains the duplicate episode, the protocol question an
 
 The longer-lived note contributes a separately developed question, its grounds and its limits across the bench, review and export occasions. Making that thought available costs the formulation and maintenance of the note and entry. Use the record when it supplies the needed question. Keep the network contribution only for continuations that use it.
 
-Finally change the governing source. A new manual describes v2 but additionally requires destination certification. The available report identifies v2 and says nothing about certification. Preserve that observation, the original duplicate episode and the question that connected them. Revise the conditional advice: the former basis is insufficient for this proposed resend. Obtain the certification contribution through an authorized route or withhold the action; the protocol fact need not be collected again merely because another premise is missing.
+Finally change the governing source. A new manual describes v2 but additionally requires destination certification. The available report identifies v2 and says nothing about certification. Preserve that observation, the original duplicate episode and the question that connected them. Revise the conditional advice: the former basis is insufficient for this proposed resend. Require both authorized certification and confirmation of the missing receipt before resend. The protocol fact need not be collected again merely because another premise is missing.
 
 The note has helped construct and carry a question into work. The allowed encounter, configuration read, interpretation of the manual and controlled operational action remain contributions with their own conditions.
 
@@ -193,7 +183,7 @@ Use the case. If several cases later expose a recurring unexplained relation, fo
 
 The method favors work in which thoughts can be expressed, compared and revisited. Tacit performance can supply observations, but written description does not by itself teach the performance. Source familiarity affects how much context a useful note needs.
 
-The examples are constructed reasoning cases. They establish their calculations and inferences. Assistance may produce a useful formulation while leaving the user's own ability to formulate and connect unchanged.
+The stated premises and reasoning warrant the conclusions. In these constructed cases the reader can follow how a practitioner chooses which question to carry over. Assistance can supply a formulation while leaving the user’s own ability to make the connection open.
 
 ### B.5.WN:7 - Conformance Checklist
 
@@ -233,21 +223,17 @@ B.5.QD develops a question from a result, B.5.RR revises dependent reasoning, an
 
 ### B.5.WN:11 - SoTA-Echoing
 
-**Practice question.** How can retained material develop thought across occasions without making capture and organization the whole activity?
+**How can notes develop thought?** Adapt Sönke Ahrens, *How to Take Smart Notes* (revised edition, 2022), chapters 2 and 10–13. Formulate what you understand, connect it and draft to expose gaps. The appendix allows abbreviated and unresolved notes. Stable addresses leave classification open.
 
-**Selected line.** Adapt the connected practice in Sönke Ahrens, *How to Take Smart Notes*, revised and expanded edition (2022): source understanding and own formulation, meaningful connections, questions that develop through work, and composition that exposes missing argument. Chapter 2's overview, chapters 10–12's reading and connection work and chapter 13's development of a written contribution supply that account. The appendix qualifies historical practice: an addressable note can remain abbreviated or unresolved. Stable routine arrangements enable comparison without making substantive classification final.
+[Suwa and Tversky, pp. 341–343](https://adrenaline.ucsd.edu/kirsh/fileupload/Diagrams/external_reps_contribute_dynamic_tversky.pdf#page=2) describe designers discovering unintended relations in sketches. In §4.3 rearrange notes to invite another reading. Whether it prompts a useful discovery remains to be seen.
 
-**Comparable alternatives.** Compare a sufficient chronological project record, a persistent note network and direct drafting for a fixed question. In :5.1 the project record preserves the bench events and supports its immediate calculation. The additional note and problem-based entry cost formulation and maintenance; they make the later cross-case comparison available without requiring the writer to remember the bench episode. If no such continuation is needed, retain the project record alone.
-
-In :5.2 an assigned question starts the work; the existing theorem and two constructed cases suffice. Building a larger collection before writing would add no needed premise.
-
-In :5.3 the case record supplies same-case resumption, while the connected note carries a question developed across unlike episodes. The comparison retains both the useful transfer and the no-network alternative; changed operational conditions require their own qualification.
+**Alternatives.** A chronological record suffices for the bench calculation (§5.1). A linked note costs work but can prompt a later comparison without recalling the bench. For the assigned question in §5.2, draft directly from the theorem and two cases. In §5.3 resume from the case record. Use the network to pursue the question across cases and establish what transfers under the changed conditions.
 
 Luhmann's 1981 account, [*Kommunikation mit Zettelkästen*](https://ckrybus.com/static/papers/luhmann1981.pdf), is a historical example of sustained practice. Andy Matuschak's [daily working log](https://notes.andymatuschak.org/Daily_working_log) and [writing strategy](https://notes.andymatuschak.org/Executable_strategy_for_writing) provide inspectable digital-practice alternatives. Their descriptions are method accounts, not controlled efficacy comparisons.
 
-**Decision and cost.** Adopt stable addressability and recoverable source returns when later reasoning uses them. Adapt note unity to independent use and connected inference, and retain temporary project views when their argument develops differently. Reject a universal promotion ladder or note-count target: neither selects the useful result in these cases. The accepted burden is selective formulation and connection in exchange for an available later continuation.
+**Decision and cost.** Give independently usable thoughts stable addresses and a return to source. Keep project views where arguments develop differently. Relate the work of writing and linking to the inquiry it enables. Neither note counts nor a fixed sequence of promotions decides that.
 
-Reopen the arrangement when useful thoughts repeatedly remain unfindable, mandatory structure suppresses a needed distinction, maintenance exceeds the contribution to work, or a simpler available practice supports the same continuation with less effort.
+Reconsider the arrangement when thoughts remain hard to find, a required form hides a distinction, upkeep outweighs use or a simpler practice supports the same inquiries at lower total cost, including the changeover.
 
 ### B.5.WN:12 - Relations
 

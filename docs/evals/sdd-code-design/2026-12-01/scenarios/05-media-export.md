@@ -4,7 +4,7 @@
 
 Ожидаемый результат — Предложение по возобновлению выгрузки.
 
-Входные файлы из каталога эвалов. [archive-reader.md](../../../../../skills/sdd-code-design/evals/files/archive-reader.md)
+Входные файлы из каталога эвалов. [archive-reader.md](../../../../../src/skills/sdd-code-design/evals/files/archive-reader.md)
 
 ## Со скиллом
 
